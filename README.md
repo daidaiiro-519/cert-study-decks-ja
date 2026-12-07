@@ -1,0 +1,137 @@
+# 資格対策スライドデッキ（非公式）
+
+AWS 認定資格の試験対策として作った、1ファイルで開ける HTML のスライドデッキと、それを作り・検査するためのスクリプトです。ブラウザで HTML を開くだけで読めます（`?export` などの表示切り替えはデッキ内の案内を見てください）。
+
+> **ご注意**
+> - これは個人が作った**非公式**の学習資料です。Amazon Web Services（AWS）、Anthropic、そのほかの試験の実施団体とは関係がなく、それらが作成・確認・承認したものではありません。
+> - デッキの説明は、架空の会社「**みなと商店**」のケース（物語）で組み立てています。登場する会社・人物・システムはすべて架空です。
+> - 試験の範囲・配分・サービスの仕様は変わります。受験の前に、必ず公式の試験ガイドと AWS のドキュメントで確かめてください。
+> - 各デッキの対応表には、範囲の確認のため、公式の試験ガイドのタスクと項目の文言（英語）を、出典を示して載せています。
+
+## デッキの一覧
+
+`index.html` を開くと、すべてのデッキへのリンクがあります。GitHub Pages を有効にすれば、ブラウザでそのまま読めます。
+
+### AWS Certified Cloud Practitioner（CLF-C02）（7本）
+
+| ファイル | 内容 |
+|---|---|
+| [decks/clf/clf-1.html](decks/clf/clf-1.html) | 分野1：クラウドのコンセプト |
+| [decks/clf/clf-2.html](decks/clf/clf-2.html) | 分野2：セキュリティとコンプライアンス（物語つき網羅版） |
+| [decks/clf/clf-3a.html](decks/clf/clf-3a.html) | 分野3 前編：クラウドテクノロジーとサービス（物語つき網羅版） |
+| [decks/clf/clf-3b.html](decks/clf/clf-3b.html) | 分野3 中編：ネットワークとストレージ（物語つき網羅版） |
+| [decks/clf/clf-3c.html](decks/clf/clf-3c.html) | 分野 3 後編：AI/ML と分析、その他のサービス |
+| [decks/clf/clf-4a.html](decks/clf/clf-4a.html) | 分野4 前編：料金モデルとコストの管理（物語つき網羅版） |
+| [decks/clf/clf-4b.html](decks/clf/clf-4b.html) | 分野4 後編：技術リソースと AWS サポート |
+
+### AWS Certified Solutions Architect – Associate（SAA-C03）（4本）
+
+| ファイル | 内容 |
+|---|---|
+| [decks/saa/saa-1.html](decks/saa/saa-1.html) | ドメイン1：セキュアなアーキテクチャの設計（物語つき網羅版） |
+| [decks/saa/saa-2.html](decks/saa/saa-2.html) | ドメイン2：弾力性に優れたアーキテクチャの設計（物語つき網羅版） |
+| [decks/saa/saa-3.html](decks/saa/saa-3.html) | ドメイン3：高パフォーマンスなアーキテクチャの設計（物語つき網羅版） |
+| [decks/saa/saa-4.html](decks/saa/saa-4.html) | ドメイン4：コスト最適化アーキテクチャの設計（物語つき網羅版） |
+
+### AWS Certified Developer – Associate（DVA-C03）（12本）
+
+| ファイル | 内容 |
+|---|---|
+| [decks/dva/dva-1a.html](decks/dva/dva-1a.html) | 分野1 前編：AWS で動くアプリのコード（物語つき網羅版） |
+| [decks/dva/dva-1b.html](decks/dva/dva-1b.html) | 分野1 後編・Lambda：Lambda のコード（物語つき網羅版） |
+| [decks/dva/dva-1c.html](decks/dva/dva-1c.html) | 分野1 後編・データストア：開発で使うデータストア（物語つき網羅版） |
+| [decks/dva/dva-2a.html](decks/dva/dva-2a.html) | 分野2 前編・認証と認可：アプリケーションと AWS のサービスの認証と認可（物語つき網羅版） |
+| [decks/dva/dva-2b.html](decks/dva/dva-2b.html) | 分野2 中編・暗号化と機密データ：AWS のサービスによる暗号化と機密データの管理（物語つき網羅版） |
+| [decks/dva/dva-2c.html](decks/dva/dva-2c.html) | 分野2 後編・AI サービスのセキュリティ：AI サービスの使用と統合のセキュリティのリスクの特定と軽減（物語つき網羅版） |
+| [decks/dva/dva-3a.html](decks/dva/dva-3a.html) | 分野3 前編・デプロイの準備：アプリケーションの成果物の準備（物語つき網羅版） |
+| [decks/dva/dva-3b.html](decks/dva/dva-3b.html) | 分野3 中編・テスト：AWS の環境でのアプリケーションのテストの実装と自動化（物語つき網羅版） |
+| [decks/dva/dva-3c.html](decks/dva/dva-3c.html) | 分野3 後編・CI/CD：AWS の CI/CD のサービスによるコードのデプロイ（物語つき網羅版） |
+| [decks/dva/dva-4a.html](decks/dva/dva-4a.html) | 分野4 前編・根本原因の分析 |
+| [decks/dva/dva-4b.html](decks/dva/dva-4b.html) | 分野4 中編・ログ記録とモニタリング |
+| [decks/dva/dva-4c.html](decks/dva/dva-4c.html) | 分野4 後編・アプリケーションの最適化 |
+
+### AWS Certified CloudOps Engineer – Associate（SOA-C03）（13本）
+
+| ファイル | 内容 |
+|---|---|
+| [decks/soa/soa-1a.html](decks/soa/soa-1a.html) | 分野1 その1・メトリクスとアラーム（物語つき網羅版） |
+| [decks/soa/soa-1b.html](decks/soa/soa-1b.html) | 分野1 その2・見つけて直す（物語つき網羅版） |
+| [decks/soa/soa-1c.html](decks/soa/soa-1c.html) | 分野1 その3・性能の最適化（物語つき網羅版） |
+| [decks/soa/soa-2a.html](decks/soa/soa-2a.html) | 分野2 その1・スケーリングと伸縮性（物語つき網羅版） |
+| [decks/soa/soa-2b.html](decks/soa/soa-2b.html) | 分野2 その2・高可用性と回復力（物語つき網羅版） |
+| [decks/soa/soa-2c.html](decks/soa/soa-2c.html) | 分野2 その3・バックアップと復元（物語つき網羅版） |
+| [decks/soa/soa-3a.html](decks/soa/soa-3a.html) | 分野3 その1・リソースの構築と管理（物語つき網羅版） |
+| [decks/soa/soa-3b.html](decks/soa/soa-3b.html) | 分野3 その2・既存リソースの自動化（物語つき網羅版） |
+| [decks/soa/soa-4a.html](decks/soa/soa-4a.html) | 分野4 その1・セキュリティのツールとポリシー（物語つき網羅版） |
+| [decks/soa/soa-4b.html](decks/soa/soa-4b.html) | 分野4 その2・データとインフラの保護（物語つき網羅版） |
+| [decks/soa/soa-5a.html](decks/soa/soa-5a.html) | 分野5 その1・ネットワークの機能と接続（物語つき網羅版） |
+| [decks/soa/soa-5b.html](decks/soa/soa-5b.html) | 分野5 その2・DNS とコンテンツの配信（物語つき網羅版） |
+| [decks/soa/soa-5c.html](decks/soa/soa-5c.html) | 分野5 その3・ネットワークのトラブルシューティング（物語つき網羅版） |
+
+### AWS Certified Data Engineer – Associate（DEA-C01）（18本）
+
+| ファイル | 内容 |
+|---|---|
+| [decks/dea/dea-1a.html](decks/dea/dea-1a.html) | 分野1 その1・データの取り込み 前半（物語つき網羅版） |
+| [decks/dea/dea-1b.html](decks/dea/dea-1b.html) | 分野1 その2・データの取り込み 後半（物語つき網羅版） |
+| [decks/dea/dea-1c.html](decks/dea/dea-1c.html) | 分野1 その3・データの変換 前半（物語つき網羅版） |
+| [decks/dea/dea-1d.html](decks/dea/dea-1d.html) | 分野1 その4・データの変換 後半（物語つき網羅版） |
+| [decks/dea/dea-1e.html](decks/dea/dea-1e.html) | 分野1 その5・パイプラインのオーケストレーション（物語つき網羅版） |
+| [decks/dea/dea-1f.html](decks/dea/dea-1f.html) | 分野1 その6・プログラミングの考え方（物語つき網羅版） |
+| [decks/dea/dea-1g.html](decks/dea/dea-1g.html) | 分野1 その7・CI/CD・分散処理・データ構造（物語つき網羅版） |
+| [decks/dea/dea-2a.html](decks/dea/dea-2a.html) | 分野2 その1・データストアの選び方（物語つき網羅版） |
+| [decks/dea/dea-2b.html](decks/dea/dea-2b.html) | 分野2 その2・移さずに読む・ロック・表の形式・ベクトルの索引（物語つき網羅版） |
+| [decks/dea/dea-2c.html](decks/dea/dea-2c.html) | 分野2 その3・データカタログ（物語つき網羅版） |
+| [decks/dea/dea-2d.html](decks/dea/dea-2d.html) | 分野2 その4・データのライフサイクル（物語つき網羅版） |
+| [decks/dea/dea-2e.html](decks/dea/dea-2e.html) | 分野2 その5・データモデルとスキーマの変化（物語つき網羅版） |
+| [decks/dea/dea-3a.html](decks/dea/dea-3a.html) | 分野3 その1・処理の自動化（物語つき網羅版） |
+| [decks/dea/dea-3b.html](decks/dea/dea-3b.html) | 分野3 その2・処理の自動化（後半）（物語つき網羅版） |
+| [decks/dea/dea-3c.html](decks/dea/dea-3c.html) | 分野3 その3・データの分析（物語つき網羅版） |
+| [decks/dea/dea-3d.html](decks/dea/dea-3d.html) | 分野3 その4・パイプラインの保守と監視（物語つき網羅版） |
+| [decks/dea/dea-3e.html](decks/dea/dea-3e.html) | 分野3 その5・データの品質（物語つき網羅版） |
+| [decks/dea/dea-4a.html](decks/dea/dea-4a.html) | 分野4 その1・認証のしくみ（物語つき網羅版） |
+
+公式の試験ガイド：
+[CLF-C02](https://docs.aws.amazon.com/pdfs/aws-certification/latest/cloud-practitioner-02/cloud-practitioner-02.pdf)・
+[SAA-C03](https://docs.aws.amazon.com/pdfs/aws-certification/latest/solutions-architect-associate-03/solutions-architect-associate-03.pdf)・
+[DVA-C03](https://docs.aws.amazon.com/pdfs/aws-certification/latest/developer-associate-03/developer-associate-03.pdf)・
+[SOA-C03](https://docs.aws.amazon.com/pdfs/aws-certification/latest/sysops-administrator-associate-03/sysops-administrator-associate-03.pdf)・
+[DEA-C01](https://docs.aws.amazon.com/pdfs/aws-certification/latest/data-engineer-associate-01/data-engineer-associate-01.pdf)
+
+## フォルダの構成
+
+| フォルダ | 中身 |
+|---|---|
+| `decks/` | 試験ごとのデッキ（HTML 1ファイルで完結。フォントは Google Fonts から読み込みます） |
+| `tools/kit/` | 図と構成図を描く部品（`aws.py`・`figkit.py`・`figgen.py`）、ケースと物語の部品（`casekit.py`・`story_clf.py`・`mechkit.py`）、共通の部品（`lib.py`） |
+| `tools/check/` | 検査用（図の重なり `fig_overlap_check.py`、はみ出しやスライドの撮影 `ck.py`・`look.py`・`shot.js` など、確認問題の書き出し `quizdump.py`） |
+| `tools/patch/` | 公開済みのデッキに対応表や確認問題を差し込む流れ（`build.sh` → `patches.py` → `extract.py` → `compose.py` → `awspatch.py`） |
+| `tools/claude-decks/` | 別のデッキ群に使った対応表の差し込みと用語の置き換え（`patch.py`・`mapcov.py`・`termfix.py` など） |
+| `docs/` | 作り方の決まり（`STANDARD.md`・`STORY-STANDARD.md`・`MECH-GUIDE.md`・`wording-rules.md`） |
+
+スクリプトは作業用のもので、`/tmp/...` などの作業フォルダのパスがそのまま書かれています。使うときは、パスを自分の環境に合わせて書き換えてください。Python 3 と、撮影・検査には Playwright（Python または Node.js）を使います。
+
+## AWS のアイコンについて
+
+構成図の一部に、AWS が配布している [AWS Architecture Icons](https://aws.amazon.com/architecture/icons/) を使っています。アイコンの権利は Amazon.com, Inc. またはその関連会社にあります。使い方は同ページの案内に従ってください。このリポジトリは AWS の公式教材ではありません。
+
+AWS、Amazon Web Services と各サービスの名前は、Amazon.com, Inc. またはその関連会社の商標です。
+
+## 入れていないもの
+
+- 書籍の内容をまとめたナレッジ（著作権のため）
+- 試験ガイドの要点をまとめたファイル（元の資料の扱いのため）
+- 古い版、作業途中のファイル、作業メモ
+
+## 最新に合わせる手順
+
+デッキは作者の作業場で直したあとに公開し直しています。このリポジトリを最新に合わせるときは、次の順で行います。
+
+1. 作業場で公開し直したデッキの最新の HTML を取り出す（作業場の `public-repo/manifest.json` に、デッキの ID と公開ページの対応がある）。
+2. `decks/<試験>/<ID>.html` に上書きする。ファイル名は変えない。新しいデッキは同じ決まり（例：`dea-4b.html`）で足し、README と `index.html` の一覧にも足す。
+3. 上書きした HTML に、メールアドレス・鍵・非公開ページへのリンクが入っていないかを確かめる（`python3 tools/check/scan_public.py decks` で検査できる）。
+4. 変わったデッキの名前を書いてコミットし、`main` に push する。
+
+## ライセンス
+
+未定です（決まるまでは、すべての権利を作者が持ちます）。
