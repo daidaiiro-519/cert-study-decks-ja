@@ -134,4 +134,6 @@ AWS、Amazon Web Services と各サービスの名前は、Amazon.com, Inc. ま�
 
 ## ライセンス
 
-未定です（決まるまでは、すべての権利を作者が持ちます）。
+- **デッキと文書**（`decks/`・`docs/`・`index.html`・この README）：[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.ja)（全文は [LICENSE-CONTENT](LICENSE-CONTENT)）。出典（このリポジトリと作者 daidaiiro-519）を示せば、改変・再配布・商用利用ができます。
+- **スクリプト**（`tools/`）：[MIT](LICENSE)。
+- **除外**：AWS Architecture Icons、試験ガイドから引いた項目の英文、AWS のサービス名などの商標は、このライセンスの対象外です。それぞれの権利者の条件に従ってください。
