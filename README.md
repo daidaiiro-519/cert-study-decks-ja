@@ -10,7 +10,7 @@ AWS 認定資格の試験対策として作った、1ファイルで開ける HT
 
 ## まとめてダウンロード
 
-すべてのデッキを1つにまとめた zip があります：[dist/cert-study-decks-ja.zip](dist/cert-study-decks-ja.zip)（58本）。開いたページの「Download raw file」（↓のボタン）で保存し、展開して `index.html` を開いてください。
+すべてのデッキを1つにまとめた zip があります：[dist/cert-study-decks-ja.zip](dist/cert-study-decks-ja.zip)（60本）。開いたページの「Download raw file」（↓のボタン）で保存し、展開して `index.html` を開いてください。
 
 ## デッキの一覧
 
@@ -74,8 +74,6 @@ AWS 認定資格の試験対策として作った、1ファイルで開ける HT
 
 ### AWS Certified Data Engineer – Associate（DEA-C01）（18本）
 
-分野1〜3 その1 は作り直し後の版。分野3 その2 以降と分野4 は作り直し前の版で、作り直しが済みしだい差し替えます。
-
 | ファイル | 内容 |
 |---|---|
 | [decks/dea/dea-1a.html](decks/dea/dea-1a.html) | 分野1 その1・データの取り込み 前半（物語つき網羅版） |
@@ -97,9 +95,9 @@ AWS 認定資格の試験対策として作った、1ファイルで開ける HT
 | [decks/dea/dea-3e.html](decks/dea/dea-3e.html) | 分野3 その5・データの品質（物語つき網羅版） |
 | [decks/dea/dea-4a.html](decks/dea/dea-4a.html) | 分野4 その1・認証のしくみ（物語つき網羅版） |
 
-### AWS Certified Machine Learning Engineer – Associate（MLA-C02）（4本）
+### AWS Certified Machine Learning Engineer – Associate（MLA-C02）（6本）
 
-作成中。いまは分野1 その1〜3 と分野2 その1 だけです。
+作成中です。できた分から足していきます。
 
 | ファイル | 内容 |
 |---|---|
@@ -107,6 +105,8 @@ AWS 認定資格の試験対策として作った、1ファイルで開ける HT
 | [decks/mla/mla-1b.html](decks/mla/mla-1b.html) | 分野1 その2・データ変換と特徴量エンジニアリング（物語つき網羅版） |
 | [decks/mla/mla-1c.html](decks/mla/mla-1c.html) | 分野1 その3・データ品質とバイアス（物語つき網羅版） |
 | [decks/mla/mla-2a.html](decks/mla/mla-2a.html) | 分野2 その1・モデリングアプローチの選択（物語つき網羅版） |
+| [decks/mla/mla-2b.html](decks/mla/mla-2b.html) | 分野2 その2・トレーニングと改良（物語つき網羅版） |
+| [decks/mla/mla-2c.html](decks/mla/mla-2c.html) | 分野2 その3・パフォーマンスの分析（物語つき網羅版） |
 
 公式の試験ガイド：
 [CLF-C02](https://docs.aws.amazon.com/pdfs/aws-certification/latest/cloud-practitioner-02/cloud-practitioner-02.pdf)・
