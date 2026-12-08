@@ -10,7 +10,7 @@ AWS 認定資格の試験対策として作った、1ファイルで開ける HT
 
 ## まとめてダウンロード
 
-すべてのデッキを1つにまとめた zip があります：[dist/cert-study-decks-ja.zip](dist/cert-study-decks-ja.zip)（60本）。開いたページの「Download raw file」（↓のボタン）で保存し、展開して `index.html` を開いてください。
+すべてのデッキを1つにまとめた zip があります：[dist/cert-study-decks-ja.zip](dist/cert-study-decks-ja.zip)（65本）。開いたページの「Download raw file」（↓のボタン）で保存し、展開して `index.html` を開いてください。
 
 ## デッキの一覧
 
@@ -95,7 +95,7 @@ AWS 認定資格の試験対策として作った、1ファイルで開ける HT
 | [decks/dea/dea-3e.html](decks/dea/dea-3e.html) | 分野3 その5・データの品質（物語つき網羅版） |
 | [decks/dea/dea-4a.html](decks/dea/dea-4a.html) | 分野4 その1・認証のしくみ（物語つき網羅版） |
 
-### AWS Certified Machine Learning Engineer – Associate（MLA-C02）（6本）
+### AWS Certified Machine Learning Engineer – Associate（MLA-C02）（11本）
 
 作成中です。できた分から足していきます。
 
@@ -107,6 +107,11 @@ AWS 認定資格の試験対策として作った、1ファイルで開ける HT
 | [decks/mla/mla-2a.html](decks/mla/mla-2a.html) | 分野2 その1・モデリングアプローチの選択（物語つき網羅版） |
 | [decks/mla/mla-2b.html](decks/mla/mla-2b.html) | 分野2 その2・トレーニングと改良（物語つき網羅版） |
 | [decks/mla/mla-2c.html](decks/mla/mla-2c.html) | 分野2 その3・パフォーマンスの分析（物語つき網羅版） |
+| [decks/mla/mla-3a.html](decks/mla/mla-3a.html) | 分野3 その1・デプロイのインフラストラクチャ（物語つき網羅版） |
+| [decks/mla/mla-3b.html](decks/mla/mla-3b.html) | 分野3 その2・リソースのプロビジョニング（物語つき網羅版） |
+| [decks/mla/mla-3c.html](decks/mla/mla-3c.html) | 分野3 その3・CI/CD パイプライン（物語つき網羅版） |
+| [decks/mla/mla-4a.html](decks/mla/mla-4a.html) | 分野4 その1・モデルの監視（物語つき網羅版） |
+| [decks/mla/mla-4b.html](decks/mla/mla-4b.html) | 分野4 その2・コストとパフォーマンス（物語つき網羅版） |
 
 公式の試験ガイド：
 [CLF-C02](https://docs.aws.amazon.com/pdfs/aws-certification/latest/cloud-practitioner-02/cloud-practitioner-02.pdf)・
