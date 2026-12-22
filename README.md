@@ -10,7 +10,7 @@ AWS 認定資格の試験対策として作った、1ファイルで開ける HT
 
 ## まとめてダウンロード
 
-すべてのデッキを1つにまとめた zip があります：[dist/cert-study-decks-ja.zip](dist/cert-study-decks-ja.zip)（92本）。開いたページの「Download raw file」（↓のボタン）で保存し、展開して `index.html` を開いてください。
+すべてのデッキを1つにまとめた zip があります：[dist/cert-study-decks-ja.zip](dist/cert-study-decks-ja.zip)（111本）。開いたページの「Download raw file」（↓のボタン）で保存し、展開して `index.html` を開いてください。
 
 ## デッキの一覧
 
@@ -143,6 +143,30 @@ AWS 認定資格の試験対策として作った、1ファイルで開ける HT
 | [decks/sap/sap-5c.html](decks/sap/sap-5c.html) | 分野5 その3・オブザーバビリティ（物語つき網羅版） |
 | [decks/sap/sap-5d.html](decks/sap/sap-5d.html) | 分野5 その4・運用の自動化（物語つき網羅版） |
 
+### AWS Certified DevOps Engineer – Professional（DOP-C02）（19本）
+
+| ファイル | 内容 |
+|---|---|
+| [decks/dop/dop-1a.html](decks/dop/dop-1a.html) | 分野1 その1・CI/CD パイプライン（物語つき網羅版） |
+| [decks/dop/dop-1b.html](decks/dop/dop-1b.html) | 分野1 その2・自動テスト（物語つき網羅版） |
+| [decks/dop/dop-1c.html](decks/dop/dop-1c.html) | 分野1 その3・アーティファクト（物語つき網羅版） |
+| [decks/dop/dop-1d.html](decks/dop/dop-1d.html) | 分野1 その4・デプロイ方法（物語つき網羅版） |
+| [decks/dop/dop-2a.html](decks/dop/dop-2a.html) | 分野2 その1・IaC と構成管理（物語つき網羅版） |
+| [decks/dop/dop-2b.html](decks/dop/dop-2b.html) | 分野2 その2・アカウントの自動化（物語つき網羅版） |
+| [decks/dop/dop-2c.html](decks/dop/dop-2c.html) | 分野2 その3・運用の自動化（物語つき網羅版） |
+| [decks/dop/dop-3a.html](decks/dop/dop-3a.html) | 分野3 その1・高可用性（物語つき網羅版） |
+| [decks/dop/dop-3b.html](decks/dop/dop-3b.html) | 分野3 その2・拡張性（物語つき網羅版） |
+| [decks/dop/dop-3c.html](decks/dop/dop-3c.html) | 分野3 その3・自動の復旧（物語つき網羅版） |
+| [decks/dop/dop-4a.html](decks/dop/dop-4a.html) | 分野4 その1・ログとメトリクスの収集（物語つき網羅版） |
+| [decks/dop/dop-4b.html](decks/dop/dop-4b.html) | 分野4 その2・監視と分析（物語つき網羅版） |
+| [decks/dop/dop-4c.html](decks/dop/dop-4c.html) | 分野4 その3・監視からの自動化（物語つき網羅版） |
+| [decks/dop/dop-5a.html](decks/dop/dop-5a.html) | 分野5 その1・イベントの処理（物語つき網羅版） |
+| [decks/dop/dop-5b.html](decks/dop/dop-5b.html) | 分野5 その2・設定変更での対応（物語つき網羅版） |
+| [decks/dop/dop-5c.html](decks/dop/dop-5c.html) | 分野5 その3・失敗の原因調査（物語つき網羅版） |
+| [decks/dop/dop-6a.html](decks/dop/dop-6a.html) | 分野6 その1・ID とアクセス管理（物語つき網羅版） |
+| [decks/dop/dop-6b.html](decks/dop/dop-6b.html) | 分野6 その2・セキュリティ制御の自動化（物語つき網羅版） |
+| [decks/dop/dop-6c.html](decks/dop/dop-6c.html) | 分野6 その3・監視と監査（物語つき網羅版） |
+
 公式の試験ガイド：
 [CLF-C02](https://docs.aws.amazon.com/pdfs/aws-certification/latest/cloud-practitioner-02/cloud-practitioner-02.pdf)・
 [SAA-C03](https://docs.aws.amazon.com/pdfs/aws-certification/latest/solutions-architect-associate-03/solutions-architect-associate-03.pdf)・
@@ -150,7 +174,8 @@ AWS 認定資格の試験対策として作った、1ファイルで開ける HT
 [SOA-C03](https://docs.aws.amazon.com/pdfs/aws-certification/latest/sysops-administrator-associate-03/sysops-administrator-associate-03.pdf)・
 [DEA-C01](https://docs.aws.amazon.com/pdfs/aws-certification/latest/data-engineer-associate-01/data-engineer-associate-01.pdf)・
 [MLA-C02](https://docs.aws.amazon.com/pdfs/aws-certification/latest/machine-learning-engineer-associate-02/machine-learning-engineer-associate-02.pdf)・
-[SAP-C03](https://docs.aws.amazon.com/pdfs/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03.pdf)
+[SAP-C03](https://docs.aws.amazon.com/pdfs/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03.pdf)・
+[DOP-C02](https://docs.aws.amazon.com/pdfs/aws-certification/latest/devops-engineer-professional-02/devops-engineer-professional-02.pdf)
 
 ## フォルダの構成
 
