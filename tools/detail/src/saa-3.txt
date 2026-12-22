@@ -1,0 +1,165 @@
+# 3.1-1 S3 と CloudFront で商品画像を配信する
+| u=users:お客様 | a=alb:EC サイト | e=ec2:画像も保存 | b-=ebs:台ごとに違う画像
+| . | c+=cloudfront:画像をキャッシュ | s+=s3:商品画像 | .
+| [cloud] *
+| - u>a; a>e; e>b bad 同期されない
+| + u>a; a>e; u>c 画像; c>s OAC; e>s dash 保存
+! 商品画像を各 EC2 のディスクに置く
+m CloudFront のオリジンアクセスコントロール（OAC）を使うと、S3 を非公開のまま、CloudFront からだけ読ませることができます。
+d EFS は複数の Linux から使う NFS の共有、FSx for Windows は SMB の共有です。HTTP で配信する画像なら S3 です。
+e 「静的コンテンツ」「どのサーバーからも同じファイル」と出たら、S3 と CloudFront です。
+w S3 はブロックストレージではないので、DB のデータファイルの置き場所には使えません。
+# 3.1-2 S3 のプレフィックスを分けてスループットを上げる
+! すべての画像を 1 つのプレフィックスに置く
+| a=ec2:画像の処理 | p-=tag:images/／1 つに集中 | s=s3:商品画像
+| . | q+=tag:images/01/／images/02/ … | .
+| [cloud] a s p q
+| - a>p; p>s bad スロットリング
+| + a>q 並列で読む; q>s プレフィックスごとに増える
+m S3 は、プレフィックスごとに毎秒 3,500 回の書き込みと、5,500 回の読み取りに対応します。
+d マルチパートアップロードは、1 つのファイルを分けて並列に送ります。Transfer Acceleration は、エッジから AWS のネットワークで送ります。
+e 「100 MB を超えるファイルのアップロード」はマルチパート、「海外から 1 つのバケットへ速く」は Transfer Acceleration です。
+w 1 回の PUT で送れるのは 5 GB までです。それを超えるファイルは、マルチパートが必要です。
+# 3.1-3 Storage Gateway と DataSync で社内のファイルを S3 に置く
+| h=users:倉庫の社員 | g+=sgw:S3 File Gateway | s+=s3:社内のファイル
+| f=onprem:ファイルサーバー | d+=datasync:以前の分を移行 | .
+| [cloud] s g d
+| - h>f bad 容量が一杯
+| + h>g NFS・SMB; g>s 保存; f>d 一括; d>s
+! 倉庫のファイルサーバーに追加し続ける
+m DataSync は、転送の中で暗号化と整合性の確認を行い、変更されたファイルだけを定期的に送れます。
+d Volume Gateway はブロックストレージ（iSCSI）、Tape Gateway は仮想のテープです。ファイルの共有なら File Gateway です。
+e 「既存のアプリを変えずに容量を増やす」は Storage Gateway、「一度に移す、毎晩コピー」は DataSync、「取引先と SFTP」は Transfer Family です。
+w FSx File Gateway は、新規の顧客への提供を終了しています。S3 File Gateway は引き続き使えます。
+# 3.2-1 Auto Scaling のターゲット追跡で台数を決める
+| u=users:お客様 | a=alb:リクエストを分散 | e=ec2:EC サイト
+| . | w+=cloudwatch:目標との差 | g+=asg:ターゲット追跡
+| [cloud] *
+| - u>a; a>e bad 台数が固定
+| + u>a; a>e; a>w 件数; w>g; g>e 台数を増減
+! EC サイトの台数を固定する
+m ターゲット追跡は、目標の値を決めるだけで、必要なアラームを自動で作ります。スケールアウトは速く、スケールインはゆっくり行います。
+d ステップスケーリングは超えた幅に応じて台数を変え、スケジュールは時刻で、予測スケーリングは過去の傾向で先に増やします。
+e 「毎週月曜の朝に混む」はスケジュールか予測スケーリング、「SQS の待ちが増える」は 1 台あたりの待ち件数でのターゲット追跡です。
+w メモリの使用率は、CloudWatch エージェントで送らないと、スケーリングに使えません。
+# 3.2-2 ワークロードに合う EC2 と Lambda のサイズを選ぶ
+! ワークロードに合わない大きさで動かす
+| v=ec2:画像の変換 | m-=ec2:汎用の M 系 | l=lambda:注文の関数／メモリ 128 MB
+| . | c+=ec2:C 系に変更 | n+=lambda:メモリ 1,024 MB
+| [cloud] *
+| - v>m bad CPU 不足; m>l dash
+| + v>c 計算が速い; l>n CPU も増える
+m Lambda は、メモリを増やすと CPU も比例して増えます。1,769 MB で 1 vCPU 分になります。処理が速くなり、費用が変わらないこともあります。
+d Graviton（名前に g が付くタイプ）は、同じ世代の x86 より価格に対する性能が高いとされます。アプリが ARM に対応している必要があります。
+e 「大きなデータをメモリに載せる」は R 系、「科学技術計算、動画の変換」は C 系、「ローカルの高速なディスク」は I 系です。
+w T 系は、CPU クレジットを使い切ると性能が下がるか、追加料金がかかります。
+# 3.3-1 ElastiCache を DB の前段に配置して読み取りを速くする
+! 同じ商品を毎回 DB から読む
+| u=users:お客様 | e=ec2:EC サイト | c+=elasticache:人気の商品
+| . | . | d=aurora:商品の DB
+| [vpc] e c d
+| - u>e; e>d bad CPU 90%
+| + u>e; e>c 先に読む; e>d ないときだけ
+m Valkey と Redis OSS は、レプリカ、自動フェイルオーバー、バックアップに対応します。Memcached は、マルチスレッドの単純なキャッシュです。
+d DAX は DynamoDB 専用で、アプリのコードをほとんど変えずに使えます。RDS や Aurora の前には ElastiCache を置きます。
+e 「ミリ秒未満の応答」「ランキング」「セッション」と出たら、ElastiCache です。
+w 書き込みが多く、同じデータを読み返さない処理では、キャッシュの効果がありません。
+# 3.3-2 Aurora レプリカで読み取りを分散する
+! 重いレポートを注文と同じ DB で読む
+| o=ec2:EC サイト | w=aurora:ライター
+| r=ec2:売上のレポート | p+=aurora:リーダー
+| [vpc] *
+| - o>w; r>w bad 注文も遅くなる
+| + o>w 書き込み; r>p リーダーエンドポイント; w>p dash 同じストレージ
+m Aurora のレプリカは、ストレージを共有するので、遅れは通常 100 ミリ秒未満です。最大 15 個まで作れ、自動で増減できます。
+d リードレプリカは読み取りだけを増やします。書き込みを速くするには、インスタンスを大きくするか、データを分割します。
+e 「レポートや分析が本番に影響する」と出たら、リードレプリカに向けます。
+w レプリカには遅れがあります。書いた直後の値が必要な読み取りは、ライターから行います。
+# 3.3-3 RDS Proxy で Lambda の接続をプールする
+! Lambda から DB に直接接続する
+| a=apigw:注文の API | l=lambda:同時に 500 個 | p+=rdsproxy:接続をプール
+| . | s+=secrets:DB の認証情報 | d=aurora:注文の DB
+| [cloud] *
+| - a>l; l>d bad 接続が上限に
+| + a>l; l>p; p>d 少ない接続; p>s dash
+m RDS Proxy は、フェイルオーバーのときも接続を保ち、アプリから見える停止の時間を短くします。IAM 認証も使えます。
+d ElastiCache は読み取りの回数を減らし、RDS Proxy は接続の数を減らします。解決する問題が違います。
+e 「too many connections」「Lambda と RDS」と出たら、RDS Proxy です。
+w RDS Proxy は VPC の中からだけ接続できます。インターネットには公開できません。
+# 3.4-1 CloudFront で海外の顧客にエッジから配信する
+| u=users:海外の顧客 | c+=cloudfront:近くのエッジ | a=alb:東京の EC サイト
+| . | . | s=s3:商品画像
+| [region] a s
+| - u>a bad 毎回東京まで; u>s bad
+| + u>c 近い; c>a 動的; c>s 画像
+! 海外の顧客も東京に直接接続する
+m CloudFront は、キャッシュできない動的なページでも、エッジから先を AWS のネットワークで運ぶので速くなります。
+d Global Accelerator は、2 つの固定の IP アドレスを提供し、TCP と UDP に対応します。キャッシュはしません。
+e 「ゲームや VoIP の UDP」「許可リストに載せる固定の IP」は Global Accelerator、「画像、動画、Web」は CloudFront です。
+w キャッシュのキーに不要なヘッダーやクッキーを含めると、キャッシュに当たる割合が下がります。
+# 3.4-2 VPC の CIDR を将来の分まで確保する
+! サブネットを小さく切りすぎる
+| v=vpcsvc:VPC 10.0.0.0/16 | s-=subnet:/28（使えるのは 11 個） | e=eks:コンテナの基盤
+| . | p+=subnet:/20（使えるのは 4,091 個） | .
+| [region] *
+| - v>s; s>e bad IP が足りない
+| + v>p 層と AZ ごとに分ける; p>e
+m 各サブネットの最初の 4 つと最後の 1 つの IP アドレスは、AWS が予約します。/28 では 11 個しか使えません。
+d サブネットの大きさは、後から変えられません。VPC には、セカンダリの CIDR を追加できます。
+e 「EKS の Pod に割り当てる IP が足りない」「オンプレミスと重ならない範囲」と出たら、CIDR の設計の問題です。
+w オンプレミスやほかの VPC と CIDR が重なると、VPN、ピアリング、Transit Gateway で接続できなくなります。
+# 3.4-3 Direct Connect で安定した帯域を確保する
+! インターネットの VPN だけで接続する
+| o=onprem:本社 | v-=vpn:インターネット経由 | g=tgw:VPC を集約
+| . | d+=dx:専用線 | e=ec2:社内システム
+| [cloud] *
+| - o>v; v>g bad 帯域が不安定; g>e
+| + o>d; d>g 一定の帯域; g>e
+m 専用接続は 1、10、100、400 Gbps、ホスト接続は 50 Mbps から選べます。Direct Connect Gateway を使うと、複数のリージョンの VPC に接続できます。
+d VPN はすぐに始められ、1 本のトンネルは標準で最大 1.25 Gbps です。Direct Connect は開通に数週間以上かかります。
+e 「高い可用性が必要」と出たら、別々の場所の 2 本の Direct Connect、「費用を抑えた予備」と出たら VPN をバックアップにします。
+w 暗号化の要件があれば、Direct Connect の上に VPN を張るか、MACsec を使います。
+# 3.5-1 Data Firehose でログを数分ごとに S3 へ配信する
+! ログを夜に 1 回まとめて集計する
+| e=ec2:EC サイトのログ | f+=firehose:まとめて変換 | s=s3:ログのデータレイク
+| . | b-=batch:夜の集計 | q=athena:分析
+| [region] *
+| - e>b; b>s bad 翌日まで見えない; s>q
+| + e>f 送信; f>s 数分ごと; s>q
+m Firehose は、サイズか時間のどちらかに達すると配信します。Lambda での変換と、Parquet への変換もできます。
+d Data Streams は、複数のアプリが読み、読み直しもできます。データの保持とシャードの管理が必要です。Firehose は配信だけで、保持しません。
+e 「管理の手間を最小に、S3 や Redshift、OpenSearch へ」は Firehose、「1 秒以内の処理、再処理」は Data Streams です。
+w 以前の名前は Kinesis Data Firehose です。
+# 3.5-2 Glue で Parquet に変換し、Athena のスキャン量を減らす
+| s=s3:CSV のログ | g+=glue:Parquet に変換 | p+=s3:日付で分割
+| . | c=gluecatalog:テーブルの定義 | a=athena:SQL を実行
+| [region] *
+| - s>a bad; c>a dash
+| + s>g; g>p; p>a; c>a dash
+! CSV のログを Athena ですべて読む
+m Athena の料金は、スキャンしたデータの量で決まります。列指向、圧縮、パーティションの 3 つで減らします。
+d Glue は変換、EMR は Spark や Hadoop を細かく設定したい場合、Redshift は繰り返し行う複雑な集計に向きます。
+e 「Athena の費用と時間を減らす」と出たら、Parquet か ORC への変換と、日付のパーティションです。
+w ファイルが小さすぎると、かえって遅くなります。128 MB 以上を目安にまとめます。
+# 3.5-3 Lake Formation で列と行の権限を一元管理する
+| k=users:経理 | a=athena:SQL を実行 | s=s3:データレイク
+| m=users:販売 | l+=lakeformation:列と行の許可 | p-=tag:バケットポリシー／部署の数だけ
+| [region] a s l
+| - k>a; m>a; a>s bad 全部の列; p>s dash
+| + k>a; m>a; a>s 許可した列; l>a dash 認可
+! 部署ごとにバケットの権限を書く
+m Lake Formation の許可は、Athena、Redshift Spectrum、EMR、Glue から読むときに、同じように効きます。
+d S3 のバケットポリシーで分けられるのは、パスの単位までです。列や行の単位で許可するなら Lake Formation です。
+e 「データレイク」「列レベル、行レベル」「権限を 1 か所で」と出たら、Lake Formation です。
+w 使う人に S3 を直接読む権限が残っていると、Lake Formation の制限を避けて読めてしまいます。
+# 3.5-4 データ量と回線の帯域で転送方法を選ぶ
+! 100 TB を細い回線で送る
+| o=onprem:本社の 100 TB | i-=internet:100 Mbps の回線 | s=s3:データレイク
+| . | d+=datasync:回線で転送 | x+=dx:10 Gbps の専用線
+| [cloud] s d x
+| - o>i; i>s bad 約 93 日
+| + o>x 太い回線; x>d dash; d>s 自動で検証
+m 100 TB を 100 Mbps の回線で送ると、計算上でも約 93 日かかります。10 Gbps なら約 1 日です。
+d DataSync は回線での転送、Data Transfer Terminal は、自分のストレージを AWS の施設に持ち込んで送る方法です。
+e 「データ量 ÷ 帯域幅」で日数を計算し、期限に間に合うかで選びます。
+w Snow ファミリーは、新規の顧客への提供を終了しています。問題集では、今も正解として出ることがあります。

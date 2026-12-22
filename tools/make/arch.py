@@ -440,9 +440,9 @@ def compare(text, need, wrong, right, accent='#6D28D9', **k):
     if tw(need, 24) > 1380: raise ArchError('求められていることが長い：' + need)
     tint = '#%02X%02X%02X' % tuple(round(255 - (255 - int(accent[i:i + 2], 16)) * .08) for i in (1, 3, 5))
     for x, f, st, sw, lab, c, t, sd in ((0, '#F3F1EC', '#DDD8CF', 2, '✕ よくある間違い', BAD, wrong, '-'), (872, tint, accent, 3, '✓ 正しい設計', accent, right, '+')):
-        w = tw(lab, 22) + 38; W = tw(t, 22) * 1.03 + 26
-        if W > 760 - w: raise ArchError('間違い・正しい設計の題が長い：' + t)
-        o += R(x, 70, 792, 470, 22, f, st, sw, ' data-frame="1"') + R(x + 14, 80, w, 40, 20, c, c) + T(x + 14 + w / 2, 108, lab, 22, '#FFFFFF', True) + R(x + 24 + w, 80, W, 40, 10, '#FFFFFF', c, 1.5) + T(x + 37 + w, 108, t, 22, c, True, 'start')
+        w = tw(lab, 22) + 38; z = 22 if tw(t, 22) * 1.03 + 26 <= 760 - w else max(17, (734 - w) / tw(t, 1) / 1.03); W = tw(t, z) * 1.03 + 26
+        if W > 762 - w: raise ArchError('間違い・正しい設計の題が長い：' + t)
+        o += R(x, 70, 792, 470, 22, f, st, sw, ' data-frame="1"') + R(x + 14, 80, w, 40, 20, c, c) + T(x + 14 + w / 2, 108, lab, 22, '#FFFFFF', True) + R(x + 24 + w, 80, W, 40, 10, '#FFFFFF', c, 1.5) + T(x + 37 + w, 108 - (22 - z) * .35, t, z, c, True, 'start')
         b, s = fig(text, t, 'side', accent, sd, inner=True, **k); say.append(s); o += R(x + 8, 128, 776, 404, 14, '#FFFFFF', '#FFFFFF', 0, ' data-frame="1"') + f'<g transform="translate({x + 12} 132)">{b}</g>'
     o += R(804, 277, 56, 56, 28, accent, accent) + '<path data-deco="1" d="M816 305 H846 M834 292 L848 305 L834 318" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>'
     return f'<svg class="carded cmp2" width="1664" height="540" viewBox="0 0 1664 540" role="img" aria-label="{html.escape("左：" + say[0] + "。右：" + say[1])}"><g font-family="BIZ UDPGothic, sans-serif">{o}</g></svg>'

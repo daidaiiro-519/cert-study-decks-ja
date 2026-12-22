@@ -6,6 +6,8 @@
     # 1.1-1 CloudFormation で検証環境を数分で作成する     ← ケースの番号と新しい題（題を変えないときは番号だけ）
     m しくみと設定／d ほかの選択肢との違い／e 試験での問われ方／w 注意／c コードの補足／x コードの注意／t 表の補足
     @ 14 伸縮性は**需要に合わせて増減する**性質          ← 14 枚目の題
+    | u=users:お客様 | s=s3:…   ← 比較の図を描き直すとき。1 行ごとに | を付け、make/arch.py の書き方で書く
+    ! よくある間違いの題／? 求められていること／b 問題点       ← 図を描き直すときの文（書かなければ今の文）
     ~ 直す前 => 直した後                                  ← 本文の語の直し（デッキの全部）"""
 import glob, html, json, os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE))
@@ -15,13 +17,35 @@ def width(t): return sum(1 if ord(c) > 0x2E7F else .56 for c in t)
 def head(b, inner, plain):
     k = 1640 / max(1, width(plain)) / 64 * .97; st = '' if k >= 1 else ' style="font-size:%dpx"' % max(44, 64 * k)
     return re.sub(r'<h2\b[^>]*>.*?</h2>', lambda m: '<h2%s>%s</h2>' % (st, inner), b, count=1, flags=re.S)
+CSS = '''
+.slide.episode.cmpnew .ep{display:flex;flex-direction:column;gap:22px;flex:1 1 0;min-height:0}
+.slide.episode.cmpnew .ep svg.cmp2{flex:0 0 auto;width:1664px;height:474px}
+.slide.episode.cmpnew .eptext{grid-template-columns:1fr 1fr;gap:24px}
+.slide.episode.cmpnew .eptext p{font-size:27px;line-height:1.45;padding:16px 26px}
+.slide.episode.cmpnew .eptext b{font-size:24px}
+'''
+def redraw(b, c, f, right, accent, i, used):
+    sys.path.insert(0, ROOT + '/tools/make'); import arch
+    m = re.search(r'(<div class="ep">)(.*?)(</div>\s*<div class="(?:explain|notes|tip|detail))', b, re.S)
+    if not m: print(i, c['id'], '図の場所が分からない'); return b
+    old = m[2]; bad = f.get('b')
+    if not bad:
+        q = re.search(r'問題点</text>(.*?)</g>', old, re.S) or re.search(r'問題点</b>(.*?)</p>', old, re.S)
+        bad = html.unescape(re.sub(r'<[^>]+>', '', q[1])) if q else ''
+    try: v = arch.compare('\n'.join(f['fig']), f.get('?', ''), f.get('!', c['wrong'].split('。')[0]), right, accent)
+    except (arch.ArchError, Exception) as e: print(i, c['id'], '図：', e); return b
+    if not f.get('?'): v = v.replace('height="540" viewBox="0 0 1664 540"', 'height="474" viewBox="0 68 1664 474"', 1); v = re.sub(r'(<g font-family="[^"]*">).*?(<rect x="0(?:\.0)?" y="70)', r'\1\2', v, count=1, flags=re.S)
+    used.update(arch.icons_of(v)); t = lambda x: html.escape(x, quote=False)
+    return b[:m.start()] + '<div class="ep">' + v + '<div class="eptext"><p class="bad"><b>⚠ 問題点</b>%s</p><p class="key"%s><b>見分け方（問題文のキーワード）</b>%s</p></div>' % (t(bad), ' style="font-size:%dpx"' % (23 if width(c['key']) > 100 else 25) if width(c['key']) > 78 else '', t(c['key'])) + m[3] + b[m.end():]
 def build(i):
-    data, titles, pages, subs, cur = {}, {}, {}, [], None
+    data, titles, pages, subs, cur, figs = {}, {}, {}, [], None, {}
     for l in open('%s/src/%s.txt' % (HERE, i), encoding='utf-8'):
         l = l.rstrip('\n'); k, _, v = l.partition(' ')
         if not l.strip(): continue
         if k == '#': cur, _, t = v.partition(' '); data[cur] = {}; titles[cur] = t.strip()
         elif k == '@': n, _, t = v.partition(' '); pages[int(n)] = t
+        elif k == '|': figs.setdefault(cur, {}).setdefault('fig', []).append(v)
+        elif k in '!?b' and len(k) == 1: figs.setdefault(cur, {})[k] = v
         elif k == '~': subs.append(v.split(' => '))
         elif k in KEY: data[cur].setdefault(KEY[k], []).append(v)
         else: raise SystemExit('%s: 読めない行 %s' % (i, l))
@@ -36,13 +60,22 @@ def build(i):
         if x not in ids: print(i, 'ケースが無い', x)
     for x in ids:
         if x not in data: print(i, '補足が無い', x)
+    accent = re.search(r'--accent:\s*(#[0-9A-Fa-f]{6})', s)[1]; used = set()
     n = [0]
     def one(m):
         n[0] += 1; c = at.get(n[0]); b = m[2]
         if c and titles.get(c['id']): t = titles[c['id']]; b = head(b, 'ケース%s：<span class="accent">%s</span>' % (c['id'].split('-')[-1], html.escape(t, quote=False)), 'ケース00：' + t)
-        elif n[0] in pages: t = html.escape(pages[n[0]], quote=False); b = head(b, re.sub(r'\*\*(.+?)\*\*', r'<span class="accent">\1</span>', t), t.replace('**', ''))
-        return m[1] + b + m[3]
-    open(p, 'w', encoding='utf-8').write(SEC.sub(one, s))
+        if c and figs.get(c['id'], {}).get('fig'): b = redraw(b, c, figs[c['id']], titles[c['id']] or c['title'], accent, i, used)
+        if n[0] in pages and not c: t = html.escape(pages[n[0]], quote=False); b = head(b, re.sub(r'\*\*(.+?)\*\*', r'<span class="accent">\1</span>', t), t.replace('**', ''))
+        a = m[1]
+        if 'class="carded cmp2"' in b and 'eptext' in b and 'episode' in a and 'cmpslide' not in a and 'cmpnew' not in a: a = a.replace('slide episode', 'slide episode cmpnew', 1)
+        return a + b + m[3]
+    s = SEC.sub(one, s); ic = json.load(open(ROOT + '/tools/make/parts/icons.json', encoding='utf-8')) if used else {}
+    add = [k for k in sorted(used) if 'id="%s"' % k not in s]
+    if add: s = s.replace('<symbol ', ''.join(ic[k] for k in add) + '<symbol ', 1)
+    s = re.sub(r'\n\.slide\.episode\.cmpnew [^\n]*', '', s)
+    if used: s = s.replace('</style>', CSS + '</style>', 1)
+    open(p, 'w', encoding='utf-8').write(s)
     print(i, 'ケース', len(data), '題', sum(1 for t in titles.values() if t), 'ページ', len(pages))
 if __name__ == '__main__':
     for i in sys.argv[1:]: build(i)
