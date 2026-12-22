@@ -10,11 +10,11 @@ AWS 認定資格の試験対策として作った、1ファイルで開ける HT
 
 ## まとめてダウンロード
 
-すべてのデッキを1つにまとめた zip があります：[dist/cert-study-decks-ja.zip](dist/cert-study-decks-ja.zip)（66本）。開いたページの「Download raw file」（↓のボタン）で保存し、展開して `index.html` を開いてください。
+すべてのデッキを1つにまとめた zip があります：[dist/cert-study-decks-ja.zip](dist/cert-study-decks-ja.zip)（70本）。開いたページの「Download raw file」（↓のボタン）で保存し、展開して `index.html` を開いてください。
 
 ## デッキの一覧
 
-`index.html` を開くと、すべてのデッキへのリンクがあります。GitHub Pages を有効にすれば、ブラウザでそのまま読めます。
+`index.html` は、すべてのデッキを探せる索引です。サービス・やりたいこと・試験ガイドの項目・言葉から探し、該当するケース・確認問題のページへ直接飛べます。各デッキの右下の「目次・検索」からも、デッキの中のページと、同じサービスを扱うほかのデッキへ移れます。GitHub Pages を有効にすれば、ブラウザでそのまま読めます。
 
 ### AWS Certified Cloud Practitioner（CLF-C02）（7本）
 
@@ -72,7 +72,7 @@ AWS 認定資格の試験対策として作った、1ファイルで開ける HT
 | [decks/soa/soa-5b.html](decks/soa/soa-5b.html) | 分野5 その2・DNS とコンテンツの配信（物語つき網羅版） |
 | [decks/soa/soa-5c.html](decks/soa/soa-5c.html) | 分野5 その3・ネットワークのトラブルシューティング（物語つき網羅版） |
 
-### AWS Certified Data Engineer – Associate（DEA-C01）（18本）
+### AWS Certified Data Engineer – Associate（DEA-C01）（22本）
 
 | ファイル | 内容 |
 |---|---|
@@ -94,6 +94,10 @@ AWS 認定資格の試験対策として作った、1ファイルで開ける HT
 | [decks/dea/dea-3d.html](decks/dea/dea-3d.html) | 分野3 その4・パイプラインの保守と監視（物語つき網羅版） |
 | [decks/dea/dea-3e.html](decks/dea/dea-3e.html) | 分野3 その5・データの品質（物語つき網羅版） |
 | [decks/dea/dea-4a.html](decks/dea/dea-4a.html) | 分野4 その1・認証のしくみ（物語つき網羅版） |
+| [decks/dea/dea-4b.html](decks/dea/dea-4b.html) | 分野4 その2・認可のしくみ（物語つき網羅版） |
+| [decks/dea/dea-4c.html](decks/dea/dea-4c.html) | 分野4 その3・暗号化とマスキング（物語つき網羅版） |
+| [decks/dea/dea-4d.html](decks/dea/dea-4d.html) | 分野4 その4・監査のためのログ（物語つき網羅版） |
+| [decks/dea/dea-4e.html](decks/dea/dea-4e.html) | 分野4 その5・プライバシーとガバナンス（物語つき網羅版） |
 
 ### AWS Certified Machine Learning Engineer – Associate（MLA-C02）（12本）
 
@@ -125,6 +129,9 @@ AWS 認定資格の試験対策として作った、1ファイルで開ける HT
 | フォルダ | 中身 |
 |---|---|
 | `decks/` | 試験ごとのデッキ（HTML 1ファイルで完結。フォントは Google Fonts から読み込みます） |
+| `index/` | 索引のデータ（`tools/index/` が作ります） |
+| `tools/index/` | 索引と、デッキの目次・検索ボタンを作る道具（決まりは `docs/INDEX-SPEC.md`） |
+| `tools/make/` | 新しいデッキを、文と図の指定から作る道具（使い方は `tools/make/README.md`） |
 | `tools/kit/` | 図と構成図を描く部品（`aws.py`・`figkit.py`・`figgen.py`）、ケースと物語の部品（`casekit.py`・`story_clf.py`・`mechkit.py`）、共通の部品（`lib.py`） |
 | `tools/check/` | 検査用（図の重なり `fig_overlap_check.py`、はみ出しやスライドの撮影 `ck.py`・`look.py`・`shot.js` など、確認問題の書き出し `quizdump.py`） |
 | `tools/patch/` | 公開済みのデッキに対応表や確認問題を差し込む流れ（`build.sh` → `patches.py` → `extract.py` → `compose.py` → `awspatch.py`） |
@@ -150,7 +157,7 @@ AWS、Amazon Web Services と各サービスの名前は、Amazon.com, Inc. ま�
 デッキは作者の作業場で直したあとに公開し直しています。このリポジトリを最新に合わせるときは、次の順で行います。
 
 1. 作業場で公開し直したデッキの最新の HTML を取り出す（作業場の `public-repo/manifest.json` に、デッキの ID と公開ページの対応がある）。
-2. `decks/<試験>/<ID>.html` に上書きする（公開中のデッキは開くのを軽くする直しが入った版。自分でビルドし直した HTML なら、その直しを通してから入れる）。ファイル名は変えない。新しいデッキは同じ決まり（例：`dea-4b.html`）で足し、README と `index.html` の一覧にも足す。
+2. `decks/<試験>/<ID>.html` に上書きする（公開中のデッキは開くのを軽くする直しが入った版。自分でビルドし直した HTML なら、その直しを通してから入れる）。ファイル名は変えない。新しいデッキは同じ決まり（例：`dea-4b.html`）で足し、README の一覧にも足す。足したら `tools/index/build_index.py` → `patch_nav.py` → `build_portal.py` の順に動かし、索引を作り直す。
 3. 上書きした HTML に、メールアドレス・鍵・非公開ページへのリンクが入っていないかを確かめる（`python3 tools/check/scan_public.py decks` で検査できる）。
 4. `tools/make_zip.sh` で `dist/cert-study-decks-ja.zip` を作り直す。
 5. 変わったデッキの名前を書いてコミットし、`main` に push する。
