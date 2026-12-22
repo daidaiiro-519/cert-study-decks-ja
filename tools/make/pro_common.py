@@ -11,7 +11,7 @@
 import importlib, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import figs, gridfig
-from deckmaker import Deck, NUMS, ROOT
+from deckmaker import Deck, NUMS
 G = 'https://docs.aws.amazon.com/pdfs/aws-certification/latest/'
 EXAMS = {
  'sap': dict(code='SAP-C03', cert='AWS Certified Solutions Architect - Professional', accent='#9D174D', guide='solutions-architect-professional-03',
@@ -48,12 +48,6 @@ def code_size(self, k, n, cs, w):
     if fs < 21: self._err(w + ' コード', '1 行が長い（字が %d px になる）' % fs)
     if fs < cur: self.sl[-1]['body'] = b.replace('<pre style="font-size:%dpx' % cur, '<pre style="font-size:%dpx' % fs)
 _code, Deck._code = Deck._code, code_size
-
-def fix_shell(path):
-    """拡大のとき、コードの枠から行がはみ出すまで広げない。>= などを 1 文字に合成しない（合字を止める）"""
-    h = open(path, encoding='utf-8').read(); a = 'if(LIM-bottom(s)<36||over(s)){box'
-    if a in h: h = h.replace(a, "if(LIM-bottom(s)<36||over(s)||[...s.querySelectorAll('.codebox pre')].some(p=>p.scrollWidth>p.clientWidth+10)){box")
-    h = h.replace('</head>', '<style>pre,code{font-variant-ligatures:none}table.kw:not(.recap) td{padding-top:12px !important;padding-bottom:12px !important}</style></head>', 1); open(path, 'w', encoding='utf-8').write(h)
 
 def items(task, cases):
     """items_<試験>.py から、そのタスクの項目を取り出し、ケースの skill（'1.2.1'、複数なら '1.2.1 1.2.2'）と結び付ける"""
@@ -93,7 +87,6 @@ def make(name):
                           why=' '.join(o[1] for o in q[1] if o[2:]) or q[1][0][1], code=q[2] if len(q) > 2 else None) for q in c['quiz']],
                skills=['S' + x[0].split('.')[-1] for x in m.ITEMS if i in x[3]], kw=kw[i], src=[tuple(reversed(s.split('|'))) for s in m.SOURCES if 'aws-certification' not in s] if i == 1 else ())
     d.end(); [d._err('構成図', x) for x in gridfig.WARN]; d.build(M['closing'], M['rules'], M['next'])
-    fix_shell('%s/decks/%s/%s.html' % (ROOT, ex, M['id']))
 
 if __name__ == '__main__':
     for a in [x for x in sys.argv[1:] if not x.startswith('-')]: make(os.path.basename(a).removesuffix('.py'))

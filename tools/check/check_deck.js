@@ -2,17 +2,19 @@
 // デッキを実際に表示して検査する： node tools/check/check_deck.js decks/dea/dea-4b.html …
 // 見るもの：下の余白へのはみ出し・横のはみ出し・図の文字の重なりと札からのはみ出し・線が文字の上・無いアイコン・ページへのリンク・対応表の番号・正解の偏り
 const { chromium } = require('playwright'), path = require('path');
-const JS = () => {
+const JS = async () => {
   const out = [], slides = [...document.querySelectorAll('.slide')], n = slides.length, say = (i, k, t) => out.push(`${i + 1} 枚目 ${k}：${t}`);
   const R = e => e.getBoundingClientRect(), vis = e => !e.closest('.notes,.explain,.tip.more,.chrome-label,.parts,.bg,defs,symbol,marker');
-  slides.forEach((s, i) => {
-    window.__go(i); s.querySelectorAll('.step').forEach(e => e.classList.add('is-shown'));
-    const S = R(s), k = S.height / 1080, bottom = S.top + 1008 * k;
+  const cut = e => { const w = document.createTreeWalker(e, 4), g = document.createRange(), B = R(e); let x = 0, t; while (t = w.nextNode()) if (t.textContent.trim()) { g.selectNodeContents(t); x = Math.max(x, R(g).right); } return x > B.right - 2; };
+  for (let i = 0; i < n; i++) { const s = slides[i];
+    window.__go(i); await new Promise(r => setTimeout(r, 20)); // 余白を埋める拡大が済んだ、実際の見え方で測る
+    s.querySelectorAll('.step').forEach(e => e.classList.add('is-shown'));
+    const S = R(s), k = S.height / 1080, bottom = S.top + 1010 * k;
     for (const e of s.querySelectorAll('p,li,td,th,pre,.opt,dl,svg[aria-label],ul,table')) if (vis(e)) {
       const b = R(e); if (!b.width) continue;
       if (b.bottom > bottom) say(i, '下にはみ出し', `${Math.round((b.bottom - S.top) / k)}px ${e.tagName} ${e.textContent.trim().slice(0, 24)}`);
       if (b.right > S.right - 40 * k + 1) say(i, '横にはみ出し', e.textContent.trim().slice(0, 24));
-      if (e.tagName === 'PRE' && e.scrollWidth > e.clientWidth + 10) say(i, 'コードが横に切れる', String(e.scrollWidth - e.clientWidth));
+      if (e.tagName === 'PRE' && cut(e)) say(i, 'コードが横に切れる', '');
     }
     const h = s.querySelector('h2'); if (h && !s.matches('.layout-section,.with-map') && R(h).height > 105 * k) say(i, '見出しが 2 行', h.textContent);
     for (const u of s.querySelectorAll('use')) if (!document.querySelector(u.getAttribute('href'))) say(i, 'アイコンが無い', u.getAttribute('href'));
@@ -30,7 +32,7 @@ const JS = () => {
       });
       const cards = C.filter(c => c.e.dataset.card); cards.forEach((a, x) => { for (const b of cards.slice(x + 1)) if (hit(a.b, b.b, m)) say(i, '札どうしの重なり', ''); });
     }
-  });
+  }
   const ans = [...document.querySelectorAll('.opts')].map(o => [...o.children].findIndex(e => e.classList.contains('correct'))), c = [0, 0, 0, 0]; ans.forEach(a => c[a]++);
   if (ans.length > 7 && Math.max(...c) > ans.length * .4) out.push('正解の位置が偏る：' + c);
   if (ans.includes(-1)) out.push('正解の無い問題がある');

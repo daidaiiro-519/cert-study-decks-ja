@@ -41,15 +41,16 @@ dict(skill='1.2.1', wrong='各アプリに API キーを配る', right='ロー�
   src='''{ "Version": "2012-10-17", "Statement": [
   { "Effect": "Allow",
     "Action": "bedrock:InvokeModel",
-    "Resource": "arn:aws:bedrock:*:*:application-inference-profile/shop1" },
+    "Resource":
+      "arn:aws:bedrock:*:*:application-inference-profile/p1" },
   { "Effect": "Allow",
     "Action": "bedrock:InvokeModel",
     "Resource": "arn:aws:bedrock:*::foundation-model/*",
     "Condition": { "StringLike": {
       "bedrock:InferenceProfileArn":
-        "arn:aws:bedrock:*:*:application-inference-profile/shop1"
+        "arn:aws:bedrock:*:*:application-inference-profile/p1"
     } } }
-] }''', marks=[(4, 'application-inference-profile', '部門ごとに作り、タグを付けた推論プロファイルです。'), (7, 'foundation-model', 'プロファイルの先のモデルにも、許可が必要です。'), (9, 'InferenceProfileArn', 'モデルの直接の呼び出しを防ぎ、プロファイル経由だけを許可します。')]),
+] }''', marks=[(5, 'application-inference-profile', '部門ごとに作り、タグを付けた推論プロファイルです。'), (8, 'foundation-model', 'プロファイルの先のモデルにも、許可が必要です。'), (10, 'InferenceProfileArn', 'モデルの直接の呼び出しを防ぎ、プロファイル経由だけを許可します。')]),
  table=dict(title='モデルを共有する方法は、|統制と独立性|で選ぶ', cols=['方法', '向く場面', '注意'], rows=[('各アカウントで直接使う', '部門の独立性を優先する', 'ログとガードレールを、組織で別にそろえる'), ('共通アカウントのロールを引き受ける', '記録と費用を 1 か所で管理する', 'クォータを全部門で共有する'), ('API Gateway などの入口を置く', '部門ごとの回数や、使えるモデルを細かく制限する', '入口の開発と運用が必要になる')], hi=1),
  quiz=[('40 アカウントのアプリが、AI 共通アカウントの Amazon Bedrock を使う。長期の認証情報を配らず、部門ごとの費用を Cost Explorer で確認したい。運用の手間が最も少ない方法はどれか。',
   [('部門ごとにタグ付きのアプリケーション推論プロファイルを作り、引き受けたロールで許可する', '認証情報は一時的で、費用はプロファイルのタグで分かれます。'), ('部門ごとに IAM ユーザーを作り、アクセスキーを Secrets Manager で配る', '長期の認証情報が残り、要件に合いません。'), ('モデル呼び出しのログからトークン数を数え、部門の費用を計算する仕組みを開発する', '計算はできますが、開発と保守が必要です。'), ('Bedrock の API に部門名の HTTP ヘッダーを付ける', 'ヘッダーの値は、請求の集計に使われません。')]),
@@ -59,7 +60,7 @@ dict(skill='1.2.1', wrong='各アプリに API キーを配る', right='ロー�
 dict(skill='1.2.1', wrong='1 つのリージョンだけで処理', right='地域の中で分散する',
  need='セールの集中でも処理を続け、データの処理は決められた地域の中に限りたい',
  L=[('ecs', '商品説明アプリ', '要求が 5 倍'), ('bedrock', '東京のモデル', '上限に到達'), ('ci-warn', '要求の失敗', 'スロットリング')], Lc=['セールの日に要求が失敗', '再試行で遅れが増える'],
- R=[('ecs', '商品説明アプリ', ''), ('bedrock', '② 推論プロファイル', '地域を限定'), ('globe', '複数のリージョン', '自動で分散')], Rc=['空いているリージョンで処理', '保存したデータは移動しない'],
+ R=[('ecs', '商品説明アプリ', ''), ('bedrock', '② 推論プロファイル', '地域を限定'), ('internet', '複数のリージョン', '自動で分散')], Rc=['空いているリージョンで処理', '保存したデータは移動しない'],
  prob='東京だけでモデルを呼び、セールの日に要求がクォータを超えて、説明文の作成が止まる',
  key='「処理能力の不足」「地域の外に出さない」→ 地理的なクロスリージョン推論',
  kw=('推論の処理能力を増やし、地域は限定', '地理的クロスリージョン推論', 'global は地域を限定しない'),
@@ -135,7 +136,7 @@ dict(skill='1.2.2', wrong='道具を全エージェントに実装', right='Agen
   steps=['エージェントは、Gateway に MCP で接続し、使える道具の一覧を受け取ります。', 'Policy が、道具の呼び出しごとに、利用者と引数から可否を判断します。', '宛先の API に必要な認証情報は、Identity が管理します。エージェントのコードには書きません。', 'Gateway が、MCP の呼び出しを API や Lambda の呼び出しに変換します。']),
  code=dict(title='道具の|説明と引数|を定義する', sec='AgentCore Gateway ・ Lambda のターゲット', cap='在庫の関数を、check_stock という道具として登録する設定', lang='json',
   src='''{ "mcp": { "lambda": {
-  "lambdaArn": "arn:aws:lambda:ap-northeast-1:111122223333:function:stock",
+  "lambdaArn": "arn:aws:lambda:*:111122223333:function:stock",
   "toolSchema": { "inlinePayload": [ {
     "name": "check_stock",
     "description": "商品番号と店舗から、今の在庫数を返す",
@@ -210,11 +211,12 @@ dict(skill='1.2.4', wrong='意味の近さだけで検索', right='ハイブリ�
         "numberOfResults": 20,
         "overrideSearchType": "HYBRID",
         "filter": {"orAll": [
-            {"equals": {"key": "store", "value": claims["store"]}},
+            {"equals": {"key": "store",
+                        "value": claims["store"]}},
             {"equals": {"key": "store", "value": "all"}},
         ]},
     }},
-)''', marks=[(6, 'HYBRID', '意味の検索と、語の検索を組み合わせます。'), (8, 'claims["store"]', '検証済みのトークンの値を使います。質問の文からは取りません。')]),
+)''', marks=[(6, 'HYBRID', '意味の検索と、語の検索を組み合わせます。'), (9, 'claims["store"]', '検証済みのトークンの値を使います。質問の文からは取りません。')]),
  table=dict(title='ベクトルストアは、|検索の要件と費用|で選ぶ', cols=['ベクトルストア', '特徴', '選ぶ場面'], rows=[('OpenSearch Serverless', 'ハイブリッド検索、豊富な絞り込み', '型番や固有名詞の検索、高い頻度の検索'), ('S3 Vectors', '意味の検索だけ。保存の費用が低い', '大量の文書を、低い頻度で検索する'), ('Aurora PostgreSQL（pgvector）', 'ハイブリッド検索、業務データと同じ DB', '既存の PostgreSQL の運用をそろえる'), ('Neptune Analytics', '文書の関係をたどる GraphRAG', '人・会社・契約のつながりを質問する')], hi=0),
  quiz=[('RAG のチャットで、製品の型番を含む質問の正答率が低い。文書の内容の質問には正しく答える。ベクトルストアは S3 Vectors である。最も適切な改善はどれか。',
   [('ハイブリッド検索に対応する OpenSearch Serverless に移し、語の一致も使う', 'S3 Vectors は意味の検索だけのため、型番の一致には別のストアが必要です。'), ('S3 Vectors のまま、overrideSearchType を HYBRID にする', 'S3 Vectors は、ハイブリッド検索に対応していません。'), ('取得する件数を 5 から 100 に増やす', '関係のない候補が増え、費用も上がります。'), ('より大きな基盤モデルに変える', '正しい文書が渡されなければ、モデルを変えても正答できません。')]),
