@@ -10,7 +10,7 @@ AWS 認定資格の試験対策として作った、1ファイルで開ける HT
 
 ## まとめてダウンロード
 
-すべてのデッキを1つにまとめた zip があります：[dist/cert-study-decks-ja.zip](dist/cert-study-decks-ja.zip)（70本）。開いたページの「Download raw file」（↓のボタン）で保存し、展開して `index.html` を開いてください。
+すべてのデッキを1つにまとめた zip があります：[dist/cert-study-decks-ja.zip](dist/cert-study-decks-ja.zip)（76本）。開いたページの「Download raw file」（↓のボタン）で保存し、展開して `index.html` を開いてください。
 
 ## デッキの一覧
 
@@ -27,6 +27,17 @@ AWS 認定資格の試験対策として作った、1ファイルで開ける HT
 | [decks/clf/clf-3c.html](decks/clf/clf-3c.html) | 分野 3 後編：AI/ML と分析、その他のサービス |
 | [decks/clf/clf-4a.html](decks/clf/clf-4a.html) | 分野4 前編：料金モデルとコストの管理（物語つき網羅版） |
 | [decks/clf/clf-4b.html](decks/clf/clf-4b.html) | 分野4 後編：技術リソースと AWS サポート |
+
+### AWS Certified AI Practitioner（AIF-C01）（6本）
+
+| ファイル | 内容 |
+|---|---|
+| [decks/aif/aif-1.html](decks/aif/aif-1.html) | 分野1・AI と ML の基礎（物語つき網羅版） |
+| [decks/aif/aif-2.html](decks/aif/aif-2.html) | 分野2・生成 AI の基礎（物語つき網羅版） |
+| [decks/aif/aif-3a.html](decks/aif/aif-3a.html) | 分野3 前半・基盤モデルの応用：設計とプロンプト（物語つき網羅版） |
+| [decks/aif/aif-3b.html](decks/aif/aif-3b.html) | 分野3 後半・基盤モデルの応用：学習と評価（物語つき網羅版） |
+| [decks/aif/aif-4.html](decks/aif/aif-4.html) | 分野4・責任ある AI（物語つき網羅版） |
+| [decks/aif/aif-5.html](decks/aif/aif-5.html) | 分野5・セキュリティ・コンプライアンス・ガバナンス（物語つき網羅版） |
 
 ### AWS Certified Solutions Architect – Associate（SAA-C03）（4本）
 
@@ -118,6 +129,7 @@ AWS 認定資格の試験対策として作った、1ファイルで開ける HT
 
 公式の試験ガイド：
 [CLF-C02](https://docs.aws.amazon.com/pdfs/aws-certification/latest/cloud-practitioner-02/cloud-practitioner-02.pdf)・
+[AIF-C01](https://docs.aws.amazon.com/aws-certification/latest/ai-practitioner-01/ai-practitioner-01.html)・
 [SAA-C03](https://docs.aws.amazon.com/pdfs/aws-certification/latest/solutions-architect-associate-03/solutions-architect-associate-03.pdf)・
 [DVA-C03](https://docs.aws.amazon.com/pdfs/aws-certification/latest/developer-associate-03/developer-associate-03.pdf)・
 [SOA-C03](https://docs.aws.amazon.com/pdfs/aws-certification/latest/sysops-administrator-associate-03/sysops-administrator-associate-03.pdf)・

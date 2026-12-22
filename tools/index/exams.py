@@ -1,8 +1,9 @@
 """試験の一覧。新しい試験は 1 行足し、decks/<id>/<id>-<分野><枝番>.html にデッキを置く。"""
-G = 'https://docs.aws.amazon.com/aws-certification/latest/examguides/'
-def e(code, name, level, page): return dict(code=code, name=name, level=level, guide=G + page + '.html')
+G = 'https://docs.aws.amazon.com/aws-certification/latest/'
+def e(code, name, level, page): return dict(code=code, name=name, level=level, guide='%s%s/%s.html' % (G, page, page))
 EXAMS = {
  'clf': e('CLF-C02', 'Cloud Practitioner', 'ファンデーショナル', 'cloud-practitioner-02'),
+ 'aif': e('AIF-C01', 'AI Practitioner', 'ファンデーショナル', 'ai-practitioner-01'),
  'saa': e('SAA-C03', 'Solutions Architect', 'アソシエイト', 'solutions-architect-associate-03'),
  'dva': e('DVA-C03', 'Developer', 'アソシエイト', 'developer-associate-03'),
  'soa': e('SOA-C03', 'CloudOps Engineer', 'アソシエイト', 'sysops-administrator-associate-03'),

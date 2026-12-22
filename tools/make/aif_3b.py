@@ -28,7 +28,7 @@ D.goal('お店らしいモデルの、育て方', [
  ('学習', 'purple', 1.05, ['①ci-cube:学習の段|足りない所だけ', '②ci-split:学び方|目的で選ぶ']),
  ('使う', 'green', 1.05, ['bedrock:自分用のモデル|魚の言葉が分かる', 'ci-check:評価|3.4 で測る'])],
  ['a>c', 'b>d', 'c>e', 'd>f'], 'お店らしいモデルを育てる流れです。左で手本のデータと人の好みを集め、中央で目的に合う学習をし、右で使って確かめます。番号はケースの番号です。', back_title='4 つの間違いを直した育て方')
-D.services([('bedrock', 'Amazon Bedrock のカスタマイズ', 'サーバーの管理なしで、ファインチューニングや蒸留を行う'), ('sagemaker', 'Amazon SageMaker AI', '学習のしかたを、細かく決めて行う'), ('groundtruth', 'SageMaker Ground Truth', '人の手で、データに印や順位を付ける'), ('s3', 'Amazon S3', '学習のデータを置く')], '学習の道具')
+D.services([('bedrock', 'Amazon Bedrock のカスタマイズ', 'サーバーの管理なしで、ファインチューニングや蒸留を行う'), ('sagemaker', 'Amazon SageMaker AI', '学習のしかたを、細かく決めて行う'), ('groundtruth', 'SageMaker Ground Truth', '人の手で、データに印や順位を付ける（新規の受付は終了）'), ('s3', 'Amazon S3', '学習のデータを置く')], '学習の道具')
 D.case('一から作ろうとする', '足りない段だけ足す', '魚の専門用語が分かるモデルを、少ない費用で持ちたい',
  bad=dict(spec='users:開発者|魚に強いモデル -> !ci-cube:一から事前学習|大量の GPU と文章 -> !costexplorer:数億円|日本語も怪しい', chip_items=['言葉の基本から、教え直している']),
  good=dict(spec='ci-cube:学習済みの土台|言葉は知っている -> *ci-tool:①足りない段だけ|魚の言葉を足す -> *ci-check:用語が通じる|数日で終わる', chip_items=['土台は、買った物を使う']),

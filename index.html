@@ -70,7 +70,7 @@ const words=()=>$('q').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
 const hi=(e,t)=>{const w=words();if(!w.length){e.append(t);return e;}const r=new RegExp('('+w.map(s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')','gi');t.split(r).forEach((s,i)=>e.append(i%2?E('mark',null,s):s));return e;};
 const hits=()=>tab==='s'?ALL.filter(c=>c.services.includes(sel)):ALL.filter(c=>c.topics.includes(sel));
 const kase=c=>{const r=E('article','c'),t=E('div','t'),a=link(c.d,c.anchor,'');hi(a,c.title);t.append(a);
- r.append(E('div','m','タスク '+c.task+' ・ ケース'+c.n+' ・ '+c.services.map(s=>D.services[s].name).join('、')),t);
+ r.append(E('div','m','タスク '+c.task+' ・ ケース'+c.n+(c.services.length?' ・ '+c.services.map(s=>D.services[s].name).join('、'):'')),t);
  const x=E('p','x');x.append(E('b',null,'✕ よくある間違い：'));hi(x,c.wrong);r.append(x);
  if(c.key){const k=E('p','x k');k.append(E('b',null,'見分け方：'));k.firstChild.style.color='inherit';hi(k,c.key);r.append(k);}
  const p=E('div','p');c.pages.slice(1).forEach(g=>{const l=link(c.d,g[0],'');l.append(E('span',null,g[1]+' p.'+g[0]),g[2]);p.append(l);});
