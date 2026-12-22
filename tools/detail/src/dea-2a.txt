@@ -1,0 +1,106 @@
+@ 5 2.1 前半の完成図：**用途に合うデータストアの構成**
+g 5 用途に合うデータストアの構成
+| u=users:店のアプリ | a=aurora:pgvector で類似検索#7 | r=redshift:列指向の DWH#1,2,4 | b=quick:売上のダッシュボード | v=users:分析の担当者
+| . | m=memorydb:カートの DB#8 | l=lakeformation:列と行の権限#6 | t=athena:許可した列だけ検索 | .
+| k=onprem:配送の Kafka アプリ | q=msk:MSK Serverless#3 | s=s3:データレイク#5 | e=emr:途中は HDFS#5 | .
+| p=users:取引先 | f=transfer:SFTP の受け口#9 | . | . | .
+| [cloud] a r b m l t q s e f
+| u>a; u>m; a>r ゼロ ETL; r>b; k>q; q>s; e>s 結果を保存; l>s dash 許可; l>t dash; s>t; b>v; t>v; p>f; f>s
+# 2.1-1 Redshift の列指向で多くの行を集計する
+! 注文を受ける DB で分析もする
+| o=rds:注文の DB | r+=redshift:3 年分の売上 | b=quick:売上のレポート
+| [region] *
+| - o>b bad 40 分かかる
+| + o>r 複製; r>b 数秒
+m 列ごとに 1 MB のブロックに保存し、最小と最大の値（ゾーンマップ）で、不要なブロックを読みません。
+d OLTP（1 件ずつの読み書き）は RDS、Aurora、DynamoDB、OLAP（多くの行の集計）は Redshift です。
+e 「数年分のデータの複雑な集計」「BI」と出たら、Redshift です。
+w 1 行ずつの更新は遅くなります。まとめて COPY します。
+# 2.1-2 Redshift Serverless で使った時間だけ支払う
+! 週 2 時間のために常時稼働する
+| u=users:分析の担当者 | c-=redshift:24 時間のクラスター | s=s3:データレイク
+| . | v+=redshift:Serverless | m+=tag:使用量の上限
+| [cloud] c s v m
+| - u>c; c>s bad 使わない時間も課金
+| + u>v; v>s 使う間だけ; m>v dash
+m 基本の RPU を決めると、負荷に応じて自動で増えます。使用量の上限で、費用の増えすぎを防ぎます。
+d 使う時間が短い、量が読めないなら Serverless、一日中使うならプロビジョンドとリザーブドノードです。
+e 「断続的な分析」「クラスターの管理をなくす」と出たら、Redshift Serverless です。
+w 最小の課金は 60 秒です。短い SQL を頻繁に送ると、割高になります。
+# 2.1-3 Amazon MSK Serverless で Kafka の運用を減らす
+! Kafka のアプリを別の API に書き直す
+| p=onprem:Kafka のアプリ | m+=msk:MSK Serverless | s=s3:データレイク
+| . | k-=kinesis:別の API | i+=iam:IAM で認証
+| [cloud] m k s i
+| - p>k bad コードを書き直す; k>s
+| + p>m 設定だけ変更; m>s; m>i dash
+m ブローカーの数やストレージの管理が不要です。認証は IAM アクセスコントロールで行います。
+d 既存の Kafka の資産があるなら MSK、新しく AWS で作るなら Kinesis Data Streams も選べます。
+e 「Kafka のコードを変えずに AWS へ」と出たら、Amazon MSK です。
+w Serverless には、スループットとパーティションの数の上限があります。細かい設定が必要なら、プロビジョンドです。
+# 2.1-4 分散キーとソートキーで Redshift の結合を速くする
+! EVEN のまま大きな表を結合する
+| o=tag:注文の表 | e-=tag:EVEN／行を順に配る | r=redshift:スライスごとに処理
+| . | k+=tag:DISTKEY customer_id／SORTKEY order_date | .
+| [region] *
+| - o>e; e>r bad 行が移動する
+| + o>k; k>r 同じスライスで結合
+m よく結合する列を分散キー、日付の範囲で絞る列をソートキーにします。小さなマスターの表は `ALL` にします。
+d `KEY` は結合の列、`ALL` は全ノードに複製、`EVEN` は均等、`AUTO` は Redshift が選びます。
+e 実行計画に `DS_BCAST_INNER` や `DS_DIST_BOTH` が出たら、行の移動が起きています。
+w 値の偏った列を分散キーにすると、1 つのスライスに集中します。
+# 2.1-5 EMR の結果を S3 に保存してクラスターを終了する
+! 結果を HDFS だけに書く
+| e=emr:毎晩の集計 | h-=tag:HDFS／終了すると消える | a=athena:朝の分析
+| . | s+=s3:結果を保存 | .
+| [region] *
+| - e>h; h>a bad 見つからない
+| + e>s EMRFS; s>a
+m `s3://` のパスに書くと、EMRFS を通して S3 に保存されます。途中の結果は、速い HDFS に置けます。
+d HDFS はクラスターと同じ寿命、S3 はクラスターから独立しています。
+e 「処理の後にクラスターを終了し、費用を下げる」と出たら、S3 への保存です。
+w クラスターを一時的なものにすると、毎回新しい設定で始められます。メタストアは Glue Data Catalog に置きます。
+# 2.1-6 Lake Formation で列と行の権限を設定する
+! S3 のパスの権限だけで制御する
+| u=users:分析の担当者 | a=athena:会員の表を検索 | s=s3:会員のデータ
+| . | p-=iam:バケットのポリシー | l+=lakeformation:phone の列を除外
+| [cloud] a s p l
+| - u>a; a>s bad 電話番号も見える; p>s dash
+| + u>a; a>s 許可した列だけ; l>s dash
+m データフィルターで、列の一覧と行の条件（`region = '東京'` など）を決めて許可します。
+d IAM と S3 のポリシーはファイルの単位、Lake Formation は表、列、行、セルの単位です。
+e 「列レベル」「行レベル」「データレイク」と出たら、Lake Formation です。
+w 場所を Lake Formation に登録し、`IAMAllowedPrincipals` の許可を外さないと、制限が効きません。
+# 2.1-7 Aurora PostgreSQL の pgvector と HNSW で類似検索をする
+! 全件と距離を計算する
+| u=users:お客様 | l=lambda:似た商品を検索 | a=aurora:商品のベクトル
+| . | . | h+=tag:HNSW の索引
+| [cloud] l a h
+| - u>l; l>a bad 50 万件と比較
+| + u>l; l>a 近い順に 5 件; h>a dash
+m `CREATE INDEX … USING hnsw (embedding vector_cosine_ops)` で作ります。近似の検索で、速さと引き換えに、まれに漏れがあります。
+d 既存の PostgreSQL のデータと一緒に使うなら pgvector、大規模な検索なら OpenSearch Service、安い保管なら S3 Vectors です。
+e 「RDB のデータと、ベクトルの検索を 1 つの DB で」と出たら、pgvector です。
+w 索引の距離の種類と、SQL の演算子（`<=>` はコサイン距離）をそろえます。
+# 2.1-8 Amazon MemoryDB を耐久性のある主の DB にする
+! DB とキャッシュを二重に管理する
+| u=users:お客様 | l=lambda:カートの関数 | m+=memorydb:カートの DB
+| . | c-=elasticache:キャッシュ | d-=dynamodb:カートの DB
+| [cloud] l m c d
+| - u>l; l>c; l>d bad 値がずれる
+| + u>l; l>m 読み書き
+m 書き込みを、複数の AZ のトランザクションログに保存してから応答します。読み取りはマイクロ秒、書き込みは数ミリ秒です。
+d ElastiCache はほかの DB の前のキャッシュ、MemoryDB は主の DB として使えます。Valkey と互換です。
+e 「マイクロ秒の読み取り」「データを失わない」「Redis 互換」と出たら、MemoryDB です。
+w すべてのデータがメモリに載るので、大きなデータでは費用が高くなります。
+# 2.1-9 AWS Transfer Family で SFTP のファイルを S3 に受け取る
+! メールで届いた CSV を手作業で保存する
+| p=users:取引先 | t+=transfer:SFTP のサーバー | s=s3:受け取りのバケット
+| . | u-=users:担当者が保存 | w=glue:取り込みのジョブ
+| [cloud] t s w
+| - p>u メール; u>s bad 手作業; s>w
+| + p>t SFTP; t>s; s>w 到着で開始
+m マネージドワークフローで、受け取った後のコピー、タグ付け、復号、独自の処理をつなげられます。
+d Transfer Family は SFTP、FTPS、FTP、AS2 の受け口、DataSync は大量のファイルの同期です。
+e 「取引先は SFTP のまま変えられない」と出たら、Transfer Family です。
+w エンドポイントは、使わない間も時間で課金されます。利用者ごとに、見える範囲をホームディレクトリで絞ります。

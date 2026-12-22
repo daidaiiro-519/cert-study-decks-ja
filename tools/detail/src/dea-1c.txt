@@ -1,0 +1,140 @@
+@ 5 1.2 前半の完成図：**変換の実行環境とデータソースへの接続**
+g 5 変換の実行環境とデータソースへの接続
+| . | a=aurora:在庫の DB | g=glue:JDBC で並列に読む#2,4,5,10,11 | s=s3:データレイク
+| u=users:分析の担当者 | j=quick:JDBC・ODBC で接続#6 | t=athena:連携クエリ#7 | r=redshift:ゼロ ETL と連携クエリ#8,9
+| . | k=eks:EMR on EKS#1 | m=emr:Spot のタスクノード#12 | f=fargate:コンテナの変換#3
+| [cloud] a g s j t r k m f
+| a>g; g>s ; u>j; j>t SQL; t>s; a>r 複製 dash; k>m dash; m>s; f>s
+# 1.2-1 EMR on EKS で既存のクラスターを使って Spark を動かす
+! Spark 専用のクラスターを別に持つ
+| u=users:データの担当者 | v+=emr:仮想クラスター | k=eks:既存のクラスター
+| . | e-=emr:Spark 専用の EC2 | s=s3:データレイク
+| [cloud] v k e s
+| - u>e bad 2 つを保守; e>s; k>s dash
+| + u>v ジョブを送信; v>k Pod で実行; k>s
+m EMR の仮想クラスターを、EKS の名前空間に対応づけます。ジョブごとの IAM ロールは、IRSA か Pod Identity で渡します。
+d サーバーもクラスターも持たないなら EMR Serverless、細かい設定なら EMR on EC2、既存の EKS を使うなら EMR on EKS です。
+e 「Kubernetes に統一」「既存の EKS の空きを使う」と出たら、EMR on EKS です。
+w EMR の料金に加えて、EKS とノードの料金もかかります。
+# 1.2-2 Lambda の 15 分を超える変換を Glue の Spark ジョブに移す
+! 大きなデータを Lambda で変換する
+| s=s3:売上のファイル 200 GB | g+=glue:Spark のジョブ | o=s3:変換後の Parquet
+| . | l-=lambda:15 分で時間切れ | .
+| [region] *
+| - s>l; l>o bad 終わらない
+| + s>g 分散して読む; g>o
+m Glue のジョブの既定のタイムアウトは 480 分です。ワーカーの種類と数で、処理の能力を決めます。
+d 小さく短い処理は Lambda、サーバーレスの Spark は Glue、Hadoop の細かい制御は EMR、コンテナは ECS や AWS Batch です。
+e 「データが増えて、Lambda が時間切れ」と出たら、Glue か EMR です。
+w Lambda のメモリを増やすと速くはなりますが、15 分の上限は変わりません。
+# 1.2-3 Fargate のタスクサイズを決めて Fargate Spot で安くする
+! 既定のサイズのまま通常の料金で動かす
+| q=ecs:変換のサービス | f-=fargate:0.5 GB で停止 | s=s3:データレイク
+| . | p+=fargate:Spot・4 vCPU・16 GB | .
+| [region] *
+| - q>f bad メモリ不足; f>s dash
+| + q>p 最大 70% 割引; p>s
+m タスクの CPU を決めると、選べるメモリの範囲が決まります。4 vCPU なら 8〜30 GB です。
+d Fargate Spot は中断できる処理、通常の Fargate は止められない処理です。キャパシティプロバイダーで、割合を混ぜられます。
+e 終了コード 137 や `OutOfMemoryError` と出たら、タスクのメモリの不足です。
+w Fargate Spot は、2 分前の通知で中断されます。途中の結果を S3 に残します。
+# 1.2-4 Glue の JDBC 接続と Secrets Manager で DB を読む
+! 接続の情報をスクリプトに直接書く
+| g=glue:変換のジョブ | c+=tag:Glue の JDBC 接続 | d=rds:在庫の DB
+| p-=tag:パスワードを 直接記述 | x+=secrets:DB の認証情報 | .
+| [vpc] g c d p
+| - p>g dash; g>d bad 接続できない
+| + g>c; c>d 3306 番; c>x dash
+m 接続には、JDBC の URL、サブネット、セキュリティグループ、シークレットの名前を書きます。
+d クローラーも同じ接続を使えます。スクリプトの引数にパスワードを渡すと、履歴に残ります。
+e 「Glue から VPC の DB に、パスワードを書かずに」と出たら、Glue の接続と Secrets Manager です。
+w 1 つの接続には、1 つのサブネットを指定します。S3 への経路（エンドポイントか NAT）も必要です。
+# 1.2-5 hashfield で JDBC の読み取りを並列にする
+! 1 本の接続で全件を読む
+| d=rds:売上の表 1 億行 | o-=tag:接続は 1 本 | g=glue:変換のジョブ
+| . | h+=tag:hashfield で 8 分割 | .
+| [region] *
+| - d>o; o>g bad 数時間かかる
+| + d>h 8 本の SQL; h>g 並列
+m `hashfield` は列の値、`hashexpression` は数値の式で分けます。`hashpartitions` は同時に読む数です。
+d Spark の JDBC なら `partitionColumn`、`lowerBound`、`upperBound`、`numPartitions` で分けます。
+e 「JDBC の読み込みが遅く、1 つのエグゼキューターだけが動く」と出たら、並列読み込みです。
+w 並列の数を増やしすぎると、DB の負荷と接続の数が上がります。リードレプリカから読む方法もあります。
+# 1.2-6 JDBC・ODBC ドライバーで BI ツールを Athena に接続する
+! CSV をダウンロードして渡す
+| b=users:BI ツールの利用者 | d+=tag:JDBC・ODBC ドライバー | a=athena:売上の分析
+| . | c-=tag:CSV を手作業で渡す | s=s3:データレイク
+| [cloud] a s
+| - a>c bad 古いデータ; c>b; a>s
+| + b>d; d>a SQL; a>s
+m ドライバーに、リージョン、ワークグループ、結果の出力先、認証の方法を設定します。
+d Quick は Athena に直接接続できます。ほかの BI ツールには、JDBC か ODBC のドライバーが必要です。
+e 「既存の BI ツールから、S3 のデータを SQL で」と出たら、Athena のドライバーです。
+w 利用者には、Athena、Glue Data Catalog、データの S3、結果の S3 の権限が必要です。
+# 1.2-7 Athena の連携クエリで S3 と DB を結合する
+! DB を毎晩 S3 に複製して結合する
+| u=users:分析の担当者 | a=athena:結合の SQL | s=s3:売上のデータ
+| . | l+=lambda:コネクタ | d=dynamodb:在庫の表
+| . | g-=glue:毎晩複製する | .
+| [cloud] a s l d g
+| - u>a; a>s; d>g; g>s bad 1 日遅れ
+| + u>a; a>s; a>l; l>d 今の値
+m データソースごとのコネクタが Lambda で動き、結果を Athena に渡します。RDS、DynamoDB、Redshift などに対応します。
+d Athena の連携クエリは S3 以外との結合、Redshift の連携クエリは RDS と Aurora の読み取り、Spectrum は S3 の読み取りです。
+e 「データを移さずに、複数のソースを SQL で」と出たら、連携クエリです。
+w 大きな表の全件を読むと、Lambda と元の DB に負荷がかかります。条件で絞ります。
+# 1.2-8 Redshift の連携クエリで Aurora の今のデータを読む
+! Aurora のデータを毎日 COPY する
+| a=aurora:在庫の DB | e+=tag:外部スキーマ | r=redshift:分析の DWH
+| . | s-=s3:毎日書き出す | k+=secrets:DB の認証情報
+| [region] *
+| - a>s; s>r bad COPY は 1 日 1 回
+| + a>e; e>r 今の値を読む; r>k dash
+m `CREATE EXTERNAL SCHEMA … FROM POSTGRES` で、DB のエンドポイント、シークレット、IAM ロールを指定します。
+d 連携クエリは複製せずにその場で読み、ゼロ ETL 統合は Redshift に複製を続けます。
+e 「Redshift から、運用中の DB の最新の値を結合」と出たら、連携クエリです。
+w 対応するのは PostgreSQL と MySQL（RDS と Aurora）です。DB の側のセキュリティグループで許可します。
+# 1.2-9 Aurora のゼロ ETL 統合で Redshift に複製する
+! 夜間の ETL ジョブで複製する
+| a=aurora:注文の DB | z+=tag:ゼロ ETL 統合 | r=redshift:分析の DWH
+| . | g-=glue:夜間の ETL | .
+| [region] *
+| - a>g; g>r bad 1 日遅れ
+| + a>z; z>r 数秒で複製
+m 統合を作ると、最初に全体を複製し、その後は変更を続けて反映します。ジョブの作成と監視が要りません。
+d DMS は多くの種類の DB と変換に対応し、ゼロ ETL は決まった組み合わせを、設定だけで行います。
+e 「パイプラインを作らずに、ほぼリアルタイムで Redshift へ」と出たら、ゼロ ETL 統合です。
+w 主キーのない表は複製できません。Redshift の側では、統合から DB を作る操作が必要です。
+# 1.2-10 Glue の Flex で急がないジョブを安く動かす
+! すべてのジョブを標準で動かす
+| t=eventbridge:毎日 3 時 | s-=glue:標準の実行 | o=s3:月次の集計
+| . | f+=glue:Flex の実行 | .
+| [region] *
+| - t>s; s>o bad 割高
+| + t>f; f>o 約 34% 安い
+m Flex は、空いている計算の容量を使います。開始までの時間と、実行の時間が変わることがあります。
+d 時間に厳しいジョブは標準、テストや 1 回だけの処理は Flex です。
+e 「締め切りに余裕がある」「費用を下げる」と出たら、Flex です。
+w 途中でワーカーが減ることがあります。ストリーミングや Python シェルのジョブには使えません。
+# 1.2-11 Glue の Auto Scaling でワーカーを自動で増減する
+! 最大の負荷に合わせて台数を固定する
+| s=s3:日ごとに量が違う | f-=glue:常に 100 ワーカー | o=s3:変換後のデータ
+| . | a+=glue:最大 100 で自動調整 | .
+| [region] *
+| - s>f; f>o bad 空きが多い
+| + s>a; a>o 必要な分だけ
+m `--enable-auto-scaling` を `true` にすると、`NumberOfWorkers` は最大の数になります。
+d Auto Scaling は台数、Flex は単価、ブックマークは読む量を減らします。
+e 「処理の段階で必要なワーカーの数が違う」と出たら、Glue の Auto Scaling です。
+w データの偏りで 1 つのタスクだけが遅い場合は、台数を増やしても速くなりません。
+# 1.2-12 EMR のタスクノードだけをスポットにする
+! すべてのノードをオンデマンドで動かす
+| p=emr:プライマリノード | c=emr:コアノード（HDFS） | s=s3:データレイク
+| . | t+=spot:タスクノード | .
+| [region] *
+| - p>c bad 全部が定価; c>s
+| + p>c; c>s; p>t 最大 90% 割引
+m タスクノードは計算だけを行い、HDFS のデータを持ちません。中断されても、データは失われません。
+d プライマリの停止はクラスターの終了、コアの停止は HDFS のデータの損失につながります。
+e 「費用を下げ、データを失わない」と出たら、タスクノードをスポットにします。
+w インスタンスフリートで複数のタイプを指定すると、中断の影響を小さくできます。

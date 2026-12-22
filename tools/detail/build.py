@@ -25,6 +25,21 @@ CSS = '''
 .slide.episode.cmpnew .eptext p{font-size:27px;line-height:1.45;padding:16px 26px}
 .slide.episode.cmpnew .eptext b{font-size:24px}
 '''
+def expand(f):
+    """枠の * に、文字だけの札（tag）も入れる"""
+    t = re.sub(r'(>[\w,]+(?: (?:bad|dash|x|both))*) (\d+) (?=[^;\s])', r'\1 =\2 ', '\n'.join(f)); ids = re.findall(r'(?:^|\|)\s*(\w+)[-+]?=tag:', t, re.M)
+    return re.sub(r'(\[[^\]]+\] )\*(?= |$)', lambda m: m[1] + ' '.join(['*'] + ids), t, flags=re.M) if ids else t
+def drawn(text, make, where):
+    """線の文が図に入らないときは、その文だけを外して描き直す"""
+    import arch
+    for _ in range(5):
+        try: return make(text)
+        except arch.ArchError as e:
+            m = re.search('文を置けない：(.+?)（|線の文が、線に重なる：([^／]+)', str(e)); w = m and (m[1] or m[2]).strip()
+            n = w and re.sub(r'(>[^;\n]*?) =?%s(?= *(?:;|$))' % re.escape(w), r'\1', text, flags=re.M)
+            if not n or n == text: raise
+            print(where, '文を外した：', w); text = n
+    raise arch.ArchError('文が入らない')
 def redraw(b, c, f, right, accent, i, used):
     sys.path.insert(0, ROOT + '/tools/make'); import arch
     m = re.search(r'(<div class="ep">)(.*?)(</div>\s*<div class="(?:explain|notes|tip|detail))', b, re.S)
@@ -33,14 +48,14 @@ def redraw(b, c, f, right, accent, i, used):
     if not bad:
         q = re.search(r'問題点</text>(.*?)</g>', old, re.S) or re.search(r'問題点</b>(.*?)</p>', old, re.S)
         bad = html.unescape(re.sub(r'<[^>]+>', '', q[1])) if q else ''
-    try: v = arch.compare('\n'.join(f['fig']), f.get('?', ''), f.get('!', c['wrong'].split('。')[0]), right, accent)
+    try: v = drawn(expand(f['fig']), lambda x: arch.compare(x, f.get('?', ''), f.get('!', c['wrong'].split('。')[0]), right, accent), i + ' ' + c['id'])
     except (arch.ArchError, Exception) as e: print(i, c['id'], '図：', e); return b
     if not f.get('?'): v = v.replace('height="540" viewBox="0 0 1664 540"', 'height="474" viewBox="0 68 1664 474"', 1); v = re.sub(r'(<g font-family="[^"]*">).*?(<rect x="0(?:\.0)?" y="70)', r'\1\2', v, count=1, flags=re.S)
     used.update(arch.icons_of(v)); t = lambda x: html.escape(x, quote=False)
     return b[:m.start()] + '<div class="ep">' + v + '<div class="eptext"><p class="bad"><b>⚠ 問題点</b>%s</p><p class="key"%s><b>見分け方（問題文のキーワード）</b>%s</p></div>' % (t(bad), ' style="font-size:%dpx"' % (23 if width(c['key']) > 100 else 25) if width(c['key']) > 78 else '', t(c['key'])) + m[3] + b[m.end():]
 def goal(b, f, accent, i, n, used):
     sys.path.insert(0, ROOT + '/tools/make'); import arch
-    try: v = arch.fig('\n'.join(f['fig']), f['t'].replace('**', ''), 'goal', accent)
+    try: v = drawn(expand(f['fig']), lambda x: arch.fig(x, f['t'].replace('**', ''), 'goal', accent), '%s %d' % (i, n))
     except Exception as e: print(i, n, '完成図：', e); return b
     used.update(arch.icons_of(v)); return re.sub(r'(<div class="ep">).*?(</div>\s*<div class="(?:explain|notes|tip|detail))', lambda m: m[1] + v + m[2], b, count=1, flags=re.S)
 BAR = re.compile(r'<rect x="0" y="[\d.]+" width="1664" height="44"[^>]*/><text[^>]*>この章で直すこと（番号＝図の番号＝ケースの番号）</text>')

@@ -1,0 +1,140 @@
+@ 5 1.1 前半の完成図：**ストリーム・CDC・バッチの取り込み**
+g 5 ストリーム・CDC・バッチの取り込み
+| a=users:店のアプリ | . | k=kinesis:注文のストリーム#1 | . | r=redshift:分析の DWH#4,9
+| . | b=rds:注文の DB | d=dms:全ロードと CDC#2 | s=s3:データレイク | g=glue:差分のジョブ#7,8
+| . | c=dynamodb:カートの表 | l=lambda:変更を処理#3,12 | t=eventbridge:時刻とイベント#10,12 | w=gluecrawler:表の定義を更新#11
+| f=internet:SaaS と取引先 | p=appflow:増分のフロー#6 | . | m=msk:配送の Kafka | e=glue:ストリーミング ETL#5
+| [cloud] k r b d s g c l t w p m e
+| a>k; k>r ストリーミング取り込み; b>d; d>s ; c>l Streams; l>s; s>g; g>r COPY; f>p; p>s; m>e; t>w; g>w dash; e>r
+# 1.1-1 Kinesis Data Streams で注文を数秒で分析に届ける
+! 夜間のバッチで翌朝に届ける
+| u=users:店のアプリ | k+=kinesis:注文のストリーム | f=flink:リアルタイム集計
+| . | b-=batch:夜間のバッチ | r=redshift:分析の DWH
+| [region] *
+| - u>b; b>r bad 翌朝に届く; r>f dash
+| + u>k; k>f 数秒; k>r
+m 1 シャードは、書き込みが毎秒 1 MB か 1,000 レコードまでです。保持期間は既定で 24 時間、最長 365 日です。
+d Data Streams は複数のコンシューマーと再処理、Data Firehose は S3 や Redshift への配信だけを行います。
+e 「数秒以内」「複数のアプリが同じデータを読む」と出たら、Kinesis Data Streams です。
+w 同じパーティションキーのレコードは同じシャードに入り、その中で順序が守られます。
+# 1.1-2 DMS の全ロードと CDC で変更だけを複製する
+! 毎晩 DB の全件を読み直す
+| d=rds:注文の DB | m+=dms:全ロードと CDC | s=s3:データレイク
+| . | g-=glue:全件を抽出 | .
+| [region] *
+| - d>g bad 毎晩全件; g>s
+| + d>m binlog; m>s 変更だけ
+m CDC は DB のトランザクションログを読みます。MySQL なら、バイナリログの形式を `ROW` にします。
+d 移行タイプは、全ロードだけ、全ロードと CDC、CDC だけの 3 つです。DWH への複製だけなら、ゼロ ETL 統合もあります。
+e 「移行の間も DB を止めない」「変更を続けて複製」と出たら、全ロードと CDC です。
+w ログの保持期間が短いと、CDC が追いつく前に消えて、失敗します。
+# 1.1-3 DynamoDB Streams で項目の変更だけを処理する
+! 表を定期的に Scan する
+| u=users:お客様 | d=dynamodb:カートの表 | l+=lambda:変更を処理
+| . | c-=lambda:全件を Scan | a=s3:分析用に保存
+| [region] *
+| - u>d; d>c bad 毎回全件; c>a
+| + u>d; d>l Streams; l>a
+m ストリームのレコードは 24 時間保持されます。値は `KEYS_ONLY`、`NEW_IMAGE`、`OLD_IMAGE`、`NEW_AND_OLD_IMAGES` から選びます。
+d 24 時間より長い保持や、多くのコンシューマーが必要なら、Kinesis Data Streams for DynamoDB を使います。
+e 「項目の変更をきっかけに処理」「変更の前と後を比べる」と出たら、DynamoDB Streams です。
+w ストリームには、有効にした後の変更だけが入ります。既存の項目は、S3 へのエクスポートで取り出します。
+# 1.1-4 Redshift のストリーミング取り込みで数秒後に集計する
+! S3 を経由して DWH に読み込む
+| u=users:店のアプリ | k=kinesis:注文のストリーム | r=redshift:分析の DWH
+| . | f-=firehose:まとめて配信 | s-=s3:一時的な保存先
+| [region] *
+| - u>k; k>f; f>s; s>r bad 数分遅れる
+| + u>k; k>r 数秒で読む
+m 外部スキーマでストリームを参照し、マテリアライズドビューに取り込みます。`AUTO REFRESH YES` で自動で更新されます。
+d COPY は S3 のファイルのまとまった読み込み、ストリーミング取り込みは Kinesis と MSK から直接の読み込みです。
+e 「S3 を経由しない」「Redshift で低いレイテンシー」と出たら、ストリーミング取り込みです。
+w ストリームとクラスターは、同じリージョンに置きます。
+# 1.1-5 Glue のストリーミング ETL で Kafka を変換して保存する
+! Kafka のデータを手作業で書き出す
+| m=msk:配送の Kafka | g+=glue:ストリーミング ETL | s=s3:Parquet で保存
+| . | u-=users:手作業で変換 | .
+| [region] m g s
+| - m>u bad 毎日手作業; u>s
+| + m>g 続けて読む; g>s 100 秒ごと
+m Spark Structured Streaming で、既定では 100 秒ごとのマイクロバッチを処理します。チェックポイントで、読んだ位置を保存します。
+d ミリ秒単位の集計や複雑な状態は Managed Service for Apache Flink、変換なしの配信は Data Firehose です。
+e 「Spark の経験がある」「サーバーレスで Kafka を変換」と出たら、Glue のストリーミング ETL です。
+w ジョブは止めるまで動き続けます。料金も、その間かかります。
+# 1.1-6 AppFlow で SaaS のデータを増分で取り込む
+! SaaS から CSV を手作業で取り出す
+| v=internet:営業の SaaS | a+=appflow:毎日の増分フロー | s=s3:データレイク
+| . | u-=users:CSV を取り出す | .
+| [cloud] a s
+| - v>u bad 毎週手作業; u>s
+| + v>a 増分だけ; a>s
+m フローのトリガーは、オンデマンド、スケジュール、イベントの 3 つです。途中でのマスク、絞り込み、検証もできます。
+d DMS は DB、DataSync はファイル、AppFlow は Salesforce などの SaaS からの転送です。
+e 「Salesforce」「コードを書かずに」「定期的に S3 へ」と出たら、AppFlow です。
+w 増分の転送には、更新日時の列が必要です。
+# 1.1-7 Glue のジョブのブックマークで増えたファイルだけを読む
+! 毎回すべてのファイルを読む
+| s=s3:日ごとのファイル | g=glue:変換のジョブ | o=s3:変換後のデータ
+| . | b+=tag:ブックマーク／前回の位置 | .
+| [region] *
+| - s>g bad 毎回全件; g>o
+| + s>g 新しい分だけ; g>o; b>g dash
+m `--job-bookmark-option job-bookmark-enable` を指定し、スクリプトで `job.init` と `job.commit` を呼びます。
+d S3 ではファイルの更新日時、JDBC では主キーなどの増える列で、処理した範囲を記録します。
+e 「処理済みのデータを、もう一度処理しない」と出たら、ジョブのブックマークです。
+w `transformation_ctx` を書き忘れると、記録されません。やり直すときは、ブックマークをリセットします。
+# 1.1-8 groupFiles で小さなファイルをまとめて読む
+! 1 ファイルごとに 1 タスクで読む
+| s=s3:小さなファイル 10 万個 | g=glue:変換のジョブ | o=s3:変換後のデータ
+| . | p+=tag:groupFiles／groupSize で指定 | .
+| [region] *
+| - s>g bad タスクが多すぎる; g>o
+| + s>g まとめて読む; g>o; p>g dash
+m `groupFiles` を `inPartition`、`groupSize` をバイト数で指定すると、複数のファイルを 1 つのタスクで読みます。
+d 読むときの工夫が `groupFiles`、保存した後にまとめるのがコンパクションです。
+e 「小さなファイルが多く、ジョブが遅い」「ドライバーのメモリ不足」と出たら、グループ化です。
+w Parquet などの列指向の形式では使えません。書き出すときに、大きさをそろえます。
+# 1.1-9 Redshift Data API で接続を張らずに SQL を実行する
+! 関数から JDBC の接続を張り続ける
+| l=lambda:集計の関数 | a+=apigw:Redshift Data API | r=redshift:分析の DWH
+| . | j-=tag:JDBC ドライバー／接続を維持 | .
+| [region] *
+| - l>j; j>r bad 接続が上限に
+| + l>a SQL を送信; a>r 非同期
+m `ExecuteStatement` は ID をすぐに返し、`DescribeStatement` で状態、`GetStatementResult` で結果を取得します。
+d 対話的な BI ツールは JDBC と ODBC、Lambda や Step Functions からは Data API が向きます。
+e 「ドライバーと接続の管理をなくす」「サーバーレスから Redshift」と出たら、Data API です。
+w 結果は 24 時間保持され、1 つの結果は 100 MB までです。大きな結果は UNLOAD で S3 に出します。
+# 1.1-10 EventBridge Scheduler で決まった時刻にジョブを起動する
+! EC2 の cron で起動する
+| s+=eventbridge:毎日 2 時（日本時間） | g=glue:取り込みのジョブ | d=s3:データレイク
+| e-=ec2:cron のサーバー | . | .
+| [region] *
+| - e>g bad 停止すると動かない; g>d
+| + s>g; g>d
+m 式は、1 回だけの `at`、間隔の `rate`、日時の `cron` の 3 種類です。タイムゾーンも指定できます。
+d EventBridge のルールの cron は UTC だけです。Scheduler はタイムゾーン、再試行、DLQ に対応します。
+e 「サーバーを管理せずに、決まった時刻」と出たら、EventBridge Scheduler です。
+w Scheduler の実行ロールに、ジョブを開始する権限が必要です。
+# 1.1-11 Glue の条件付きトリガーでクローラーの後にジョブを動かす
+! クローラーの終わりを人が確認する
+| c=gluecrawler:表の定義を更新 | t+=tag:条件付きトリガー／SUCCEEDED | g=glue:変換のジョブ
+| . | u-=users:終わりを確認 | .
+| [cloud] c t g
+| - c>u; u>g bad 手作業で開始
+| + c>t 成功; t>g 自動で開始
+m トリガーは、スケジュール、条件付き、オンデマンド、EventBridge のイベントで動きます。
+d Glue だけの流れなら Glue のワークフロー、複数のサービスなら Step Functions、多くの DAG なら MWAA です。
+e 「クローラーが成功したら、次のジョブ」と出たら、条件付きトリガーです。
+w トリガーは、有効（アクティブ）にしないと動きません。
+# 1.1-12 S3 イベント通知でファイルの到着と同時に処理する
+! 15 分ごとにバケットを確認する
+| u=users:取引先 | s=s3:受け取りのバケット | l=lambda:取り込みの関数
+| . | c-=eventbridge:15 分ごと | r=redshift:分析の DWH
+| [cloud] *
+| - u>s; c>l bad 空でも起動; l>r
+| + u>s; s>l イベント通知; l>r
+m イベントは `s3:ObjectCreated:*` などで、プレフィックスとサフィックスで絞れます。
+d 直接の宛先は Lambda、SQS、SNS です。Glue のワークフローや Step Functions を起動するなら、EventBridge を通します。
+e 「ファイルが届いたら、すぐに処理」と出たら、イベント通知です。
+w 通知は少なくとも 1 回届きます。同じファイルを 2 回処理しても、結果が変わらないようにします。

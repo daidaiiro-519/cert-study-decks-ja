@@ -1,0 +1,141 @@
+@ 5 1.1 後半の完成図：**止まらない取り込みと再処理**
+g 5 止まらない取り込みと再処理
+| u=users:店の端末 | k=kinesis:注文のストリーム#7,9 | l=lambda:集計の関数#1,3,12 | t=dynamodb:集計の表#6
+| . | . | q=sqs:失敗時の送信先#2 | p=rdsproxy:接続を共有#8
+| . | s=sns:注文のトピック#10 | b=sqs:在庫と配送のキュー#10 | d=rds:在庫の DB
+| x=internet:取引先の API | n=nat:Elastic IP#4 | g=glue:在庫の取り込み#5 | e=eventbridge:アーカイブと再生#11
+| [cloud] k l t q p s b g d e n
+| u>k; k>l ESM; l>t; l>q 失敗; l>p; p>d; u>s; s>b; g>d; g>n; n>x; e>b
+# 1.1-1 Lambda のイベントソースマッピングでストリームを読む
+! 1 台のサーバーでシャードを読む
+| k=kinesis:注文のストリーム | m+=tag:イベントソース マッピング | l+=lambda:集計の関数
+| . | e-=ec2:読み取りのサーバー | t=dynamodb:集計の表
+| [region] *
+| - k>e; e>t bad 止まると更新なし
+| + k>m; m>l バッチ; l>t
+m Lambda がシャードを 1 秒に 1 回ポーリングし、バッチサイズかウィンドウに達すると、関数を呼び出します。
+d EC2 なら KCL（Kinesis Client Library）、Lambda ならイベントソースマッピングで、読んだ位置を管理します。
+e 「サーバーレス」「ストリームのレコードを処理」と出たら、イベントソースマッピングです。
+w 同じレコードが 2 回処理されることがあります。処理は、べき等にします。
+# 1.1-2 失敗したバッチを分割して送信先に退避する
+! 壊れた 1 件を期限まで再試行する
+| k=kinesis:注文のストリーム | l=lambda:分割して再試行 | t=dynamodb:集計の表
+| . | . | q+=sqs:失敗時の送信先
+| [region] *
+| - k>l bad 同じバッチを再試行; l>t dash 進まない
+| + k>l; l>t 残りは進む; l>q 失敗の情報
+m `BisectBatchOnFunctionError`、`MaximumRetryAttempts`、`MaximumRecordAgeInSeconds` と、送信先を設定します。
+d Kinesis では、失敗するとシャードの順序を守るために止まります。SQS の標準キューは、ほかのメッセージを処理し続けます。
+e 「1 件の不正なレコードで、処理が進まない」と出たら、バッチの分割です。
+w 送信先が SQS か SNS なら、届くのはシャードと位置の情報だけです。S3 を選ぶと、レコードの中身も残せます。
+# 1.1-3 並列化係数でシャードあたりの同時実行を増やす
+! シャードごとに関数 1 つで処理する
+| k=kinesis:シャード | l-=lambda:同時に 1 つ | t=dynamodb:集計の表
+| . | m+=lambda:同時に 4 つ | .
+| [region] *
+| - k>l; l>t bad 30 分遅れる
+| + k>m 係数 4; m>t 追いつく
+m `ParallelizationFactor` は 1〜10 です。同じパーティションキーの順序は守られます。
+d シャードを増やすと書き込みの上限も増えますが、料金も増えます。処理だけが遅いなら、並列化係数です。
+e `IteratorAge` が増え続けると出たら、関数の処理が追いついていません。
+w バッチサイズを大きくすると、1 回の処理の時間も長くなります。タイムアウトを確認します。
+# 1.1-4 NAT ゲートウェイの Elastic IP で送信元を固定する
+! 送信元の IP アドレスが決まっていない
+| g=glue:取り込みのジョブ | n+=nat:Elastic IP | a=internet:取引先の API
+| . | x-=igw:IP アドレスが不定 | .
+| [cloud] g n x
+| - g>x; x>a bad 拒否される
+| + g>n; n>a 許可済み
+m Glue の接続にプライベートサブネットを指定し、そのルートを NAT ゲートウェイに向けます。
+d 受信の側で IP を固定するなら NLB や Global Accelerator、送信の側なら NAT ゲートウェイの Elastic IP です。
+e 「取引先の許可リストに登録」と出たら、NAT ゲートウェイの Elastic IP です。
+w AZ ごとに NAT ゲートウェイを置くと、登録する IP アドレスも、その数だけ増えます。
+# 1.1-5 自己参照のセキュリティグループで Glue を VPC の DB に接続する
+! 自分からの受信のルールがない
+| g=glue:sg-etl のジョブ | s=sg:sg-etl | d=rds:在庫の DB
+| . | r+=tag:自己参照のルール／全 TCP | .
+| [vpc] *
+| - g>s; s>d bad 接続できない
+| + g>s; s>d 3306 番; r>s dash
+m Glue のワーカーは互いに通信するので、同じセキュリティグループからの全 TCP の受信を許可します。
+d DB の側では、`sg-etl` からの DB のポートだけを許可します。インターネットには公開しません。
+e 「At least one security group must open all ingress ports」と出たら、自己参照のルールです。
+w S3 への通信も VPC を通るので、S3 のゲートウェイエンドポイントか NAT ゲートウェイが必要です。
+# 1.1-6 指数バックオフで未処理の項目を書き直す
+! 拒否された項目をそのまま捨てる
+| l=lambda:取り込みの関数 | b=tag:BatchWriteItem／25 項目まで | d=dynamodb:在庫の表
+| . | u+=tag:指数バックオフ／未処理の項目 | .
+| [region] *
+| - l>b; b>d bad 一部が書けない
+| + l>b; b>d; b>u 残り; u>d 待って再試行
+m `BatchWriteItem` は、書けなかった項目を `UnprocessedItems` で返します。間隔を倍にしながら、残りだけを送り直します。
+d `ProvisionedThroughputExceededException` は容量の不足、`ThrottlingException` は API の回数の上限です。
+e 「一括の書き込みで、一部の項目だけ入らない」と出たら、`UnprocessedItems` の再試行です。
+w 続けて起きるなら、オンデマンドか、Auto Scaling の上限を見直します。
+# 1.1-7 パーティションキーを分散させてホットシャードを防ぐ
+! 店の番号をキーにして偏らせる
+| u=users:店の端末 | h-=kinesis:シャード 1 に集中 | l=lambda:集計の関数
+| . | k+=kinesis:全シャードに分散 | .
+| [cloud] h l k
+| - u>h bad 店の番号; h>l
+| + u>k 注文番号; k>l
+m パーティションキーの MD5 ハッシュで、シャードが決まります。値の種類が多いほど、均等になります。
+d 全体の量が足りないならシャードの追加かオンデマンド、1 つだけ詰まるならキーの見直しです。
+e 「平均は上限より低いのに、`ProvisionedThroughputExceededException`」と出たら、ホットシャードです。
+w キーを変えると、順序が守られる単位も変わります。順序が必要な単位を、先に決めます。
+# 1.1-8 RDS Proxy で DB の接続を共有する
+! 関数ごとに DB へ接続する
+| l=lambda:同時に 1,000 個 | p+=rdsproxy:接続をプール | d=rds:在庫の DB
+| . | s+=secrets:DB の認証情報 | .
+| [region] *
+| - l>d bad too many connections
+| + l>p; p>d; p>s dash
+m プロキシが接続をまとめて持ち、関数の終わった接続をほかの関数に使い回します。
+d 接続の数は RDS Proxy、同じ読み取りの回数は ElastiCache、読み取りの分散はリードレプリカです。
+e 「Lambda の数が増えると、DB に接続できない」と出たら、RDS Proxy です。
+w 同時実行の数を予約で抑える方法もあります。その場合は、処理の量も下がります。
+# 1.1-9 拡張ファンアウトでコンシューマーごとに帯域を確保する
+! 5 つのコンシューマーで帯域を分け合う
+| k=kinesis:注文のストリーム | f+=tag:拡張ファンアウト／専用 2 MB/秒 | a=lambda:在庫の集計
+| . | s-=tag:共有 2 MB/秒 | b=flink:売上の集計
+| [region] *
+| - k>s; s>a bad 遅れる; s>b bad
+| + k>f; f>a; f>b
+m `RegisterStreamConsumer` で登録すると、シャードからのプッシュで届き、遅延は約 70 ミリ秒です。
+d 共有スループットは、シャードごとに全体で毎秒 2 MB、拡張ファンアウトはコンシューマーごとに毎秒 2 MB です。
+e 「コンシューマーを追加したら、`ReadProvisionedThroughputExceeded`」と出たら、拡張ファンアウトです。
+w コンシューマーとシャードの時間、読んだ量に、追加料金がかかります。
+# 1.1-10 SNS から SQS へファンアウトして処理を独立させる
+! 送信先ごとに順に送る
+| o=lambda:注文の関数 | t+=sns:注文のトピック | a=sqs:在庫のキュー
+| . | . | b=sqs:配送のキュー
+| . | . | c=sqs:ポイントのキュー
+| [region] *
+| - o>a; a>b bad 順に送る; b>c bad
+| + o>t 発行は一度; t>a; t>b; t>c
+m キューごとに、処理の速さ、再試行、DLQ を別々に決められます。
+d 多くのソースを 1 つに集めるのがファンイン、1 つを多くに配るのがファンアウトです。
+e 「1 つのイベントを、複数のシステムが独立して処理」と出たら、SNS と SQS です。
+w キューのポリシーで、SNS のトピックからの送信を許可します。
+# 1.1-11 EventBridge のアーカイブとリプレイで再処理する
+! 元のデータを残さない
+| e=eventbridge:注文のイベントバス | l=lambda:変換の関数 | t=redshift:分析の DWH
+| a+=tag:アーカイブ／30 日保持 | s+=s3:元のデータ | .
+| [region] *
+| - e>l; l>t bad やり直せない
+| + e>l; l>t; e>a 保存; a>l リプレイ; e>s dash
+m アーカイブは、パターンに合うイベントを決めた日数保持し、時間の範囲を指定してリプレイします。
+d Kinesis は保持期間の中で位置を戻し、S3 は元のファイルから、EventBridge はアーカイブから再処理します。
+e 「処理の誤りを直した後、同じデータで再処理」と出たら、元データの保存とリプレイです。
+w リプレイは元の順序を保証しません。二重の処理になっても困らないようにします。
+# 1.1-12 タンブリングウィンドウで呼び出しをまたいで集計する
+! 呼び出しごとに別々に数える
+| k=kinesis:注文のストリーム | l=lambda:集計の関数 | t=dynamodb:5 分ごとの合計
+| . | w+=tag:タンブリング ウィンドウ／300 秒 | .
+| [region] *
+| - k>l; l>t bad 合計がずれる
+| + k>l; l>t 5 分の合計; w>l 状態を渡す
+m 関数は `state` を受け取り、更新して返します。最後の呼び出しでは `isFinalInvokeForWindow` が `true` です。
+d 単純な集計は Lambda のウィンドウ、結合や長い状態は Managed Service for Apache Flink です。
+e 「ステートフルな処理」「時間の範囲で集計」と出たら、ウィンドウです。
+w Lambda のウィンドウは最長 15 分で、状態は 1 MB までです。

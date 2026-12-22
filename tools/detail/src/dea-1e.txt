@@ -1,0 +1,139 @@
+@ 5 1.3 の完成図：**イベントから始まるワークフロー**
+g 5 イベントから始まるワークフロー
+| u=users:取引先 | s=s3:受け取りのバケット#5 | e=eventbridge:ファイル到着のルール#5 | f=sfn:Standard のワークフロー#3,6,7,8,9
+| . | w=glue:Glue のワークフロー#1,2 | m=mwaa:Airflow の DAG#4 | g=glue:変換のジョブ
+| p=users:担当者 | n=sns:失敗の通知#12 | q=sqs:失敗したイベント#11,12 | l=lambda:取り込みの関数#10,11
+| [cloud] s e f w m g n q l
+| u>s; s>e; e>f 起動; f>g .sync; e>w dash; m>g; f>l; l>q 失敗; q>n dash; n>p
+# 1.3-1 Glue のワークフローで取り込みの後に変換を動かす
+! 時刻をずらして 2 つのジョブを動かす
+| a=glue:取り込みのジョブ | t+=tag:条件付きトリガー | b=glue:変換のジョブ
+| . | c-=eventbridge:1 時間後に起動 | .
+| [region] *
+| - c>b bad 終わる前に開始; a>c dash
+| + a>t 成功; t>b
+m ワークフローは、クローラー、ジョブ、トリガーをまとめ、実行ごとの状態を 1 つの画面で示します。
+d Glue だけの処理は Glue のワークフロー、ほかのサービスも含むなら Step Functions か MWAA です。
+e 「前のジョブの成功を条件に、次のジョブ」と出たら、条件付きトリガーです。
+w 1 つのワークフローの最初のトリガーは、1 つだけです。
+# 1.3-2 バッチ条件で届いたファイルをまとめて処理する
+! ファイル 1 つごとにワークフローを起動する
+| s=s3:届いたファイル | e=eventbridge:到着のルール | w=glue:Glue のワークフロー
+| . | b+=tag:バッチ条件／100 件か 900 秒 | .
+| [region] *
+| - s>e; e>w bad 1 件ごとに起動
+| + s>e; e>w まとめて起動; b>w dash
+m `BatchSize` はイベントの数、`BatchWindow` は待つ秒数です。どちらかに達すると、起動します。
+d すぐに処理するなら 1 件ごと、小さいファイルが多いならまとめて処理します。
+e 「同時に多くのファイルが届き、起動の数が上限」と出たら、バッチ条件です。
+w ウィンドウを指定しないと、件数がそろうまで待ちます（最大 900 秒の既定）。
+# 1.3-3 Step Functions でジョブの順番と待ちを管理する
+! Lambda から次の Lambda を呼び出す
+| e=eventbridge:毎日 2 時 | f+=sfn:日次のワークフロー | g=glue:変換のジョブ
+| . | l-=lambda:呼び出して待つ | r=redshift:DWH に COPY
+| [region] *
+| - e>l; l>g bad 15 分で切れる; g>r
+| + e>f; f>g 終わるまで待つ; f>r
+m `.sync` を付けると、Glue や EMR のジョブが終わるまで待ちます。待つ間の料金はかかりません（Standard）。
+d `.sync` はジョブの完了を待つ、`.waitForTaskToken` は人や外部のシステムの返事を待つ統合です。
+e 「複数のサービスの順番、分岐、再試行」と出たら、Step Functions です。
+w 状態の間で渡せるデータは 256 KB までです。大きなデータは S3 に置き、場所だけを渡します。
+# 1.3-4 Amazon MWAA で Airflow の DAG を動かす
+! EC2 で Airflow を自分で運用する
+| u=users:開発者 | s+=s3:dags フォルダー | m+=mwaa:Airflow の環境
+| . | e-=ec2:Airflow のサーバー | g=glue:変換のジョブ
+| [cloud] s m e g
+| - u>e bad 更新と復旧も自分で; e>g
+| + u>s DAG を保存; s>m; m>g
+m DAG、`requirements.txt`、プラグインを S3 に置くと、環境に反映されます。ワーカーは自動で増減します。
+d Python の DAG と多くの外部連携なら MWAA、AWS のサービスだけのサーバーレスの流れなら Step Functions です。
+e 「既存の Airflow の DAG を変えずに、運用を減らす」と出たら、MWAA です。
+w 環境は、使わない間も時間で課金されます。小さな処理だけなら、Step Functions のほうが安くなります。
+# 1.3-5 EventBridge のルールでファイルの到着から処理を始める
+! 時刻を決めて届いたかを見に行く
+| u=users:取引先 | s=s3:受け取りのバケット | e+=eventbridge:到着のルール
+| . | c-=lambda:5 分ごとに確認 | f=sfn:取り込みの処理
+| [cloud] s e c f
+| - u>s; c>f bad 空振りが多い
+| + u>s; s>e Object Created; e>f
+m バケットの EventBridge への通知を有効にし、パターンで、バケット名とキーのプレフィックスを指定します。
+d S3 イベント通知は Lambda、SQS、SNS へ直接、EventBridge は 20 種類以上のターゲットに送れます。
+e 「ファイルの到着で、Step Functions を起動」と出たら、S3 から EventBridge です。
+w ルールの条件が広いと、処理の結果のファイルでも起動し、ループになります。
+# 1.3-6 Step Functions の Retry で一時的な失敗を再試行する
+! 1 回の失敗で全体を止める
+| f=sfn:日次のワークフロー | g=glue:変換のジョブ | r=redshift:分析の DWH
+| . | t+=tag:Retry／間隔 2 倍、3 回 | .
+| [region] *
+| - f>g bad 一時的なエラー; g>r dash 進まない
+| + f>g 待って再試行; g>r; t>g dash
+m `ErrorEquals`、`IntervalSeconds`、`MaxAttempts`、`BackoffRate` を設定します。既定は 3 回、間隔は 2 倍です。
+d スロットリングやタイムアウトは再試行、入力の誤りや権限の不足は Catch で別の処理に進めます。
+e 「一時的なネットワークのエラーから自動で回復」と出たら、Retry です。
+w `JitterStrategy` を `FULL` にすると、多くの実行の再試行が、同時に集中しなくなります。
+# 1.3-7 Step Functions の Catch で失敗した後の処理に進む
+! 失敗しても誰にも伝わらない
+| f=sfn:日次のワークフロー | g=glue:変換のジョブ | r=redshift:分析の DWH
+| . | c+=lambda:後片付け | n+=sns:担当者に通知
+| [region] *
+| - f>g; g>r bad 失敗したまま終了
+| + f>g; g>r; f>c Catch; c>n
+m `Catch` に、受け取るエラーの名前と、次の状態を書きます。`ResultPath` で、エラーの内容を元の入力に加えられます。
+d 先に `Retry`、尽きたら `Catch` の順に動きます。
+e 「再試行しても失敗したら、一時ファイルを消して通知」と出たら、Catch です。
+w `States.ALL` は、ほとんどのエラーを受け取ります。最後に 1 つだけ書きます。
+# 1.3-8 Step Functions の redrive で失敗した手順から再開する
+! 最初の手順からすべてやり直す
+| a=glue:取り込み（3 時間） | b=glue:変換（失敗） | c=redshift:COPY
+| f=sfn:ワークフロー | r+=tag:redrive／失敗した状態から | .
+| [region] *
+| - f>a bad 最初から; a>b; b>c
+| + f>r; r>b 再開; b>c; a>b dash 成功済み
+m 成功した状態の結果はそのまま使い、失敗した状態から、同じ入力と定義で続けます。
+d 新しい実行は最初から、redrive は失敗した所から始まります。
+e 「長い処理の最後で失敗した」と出たら、redrive です。
+w Standard ワークフローだけで、実行の終わりから 14 日以内に使えます。定義を直しても、redrive には反映されません。
+# 1.3-9 Step Functions の分散 Map で大量のファイルを並列処理する
+! 1 件ずつ順番に処理する
+| s=s3:画像 10 万枚 | m+=sfn:分散 Map | l=lambda:画像を変換
+| . | f-=sfn:1 件ずつ繰り返す | o=s3:変換後の画像
+| [region] *
+| - s>f; f>l bad 数日かかる; l>o
+| + s>m 一覧を読む; m>l 並列; l>o
+m S3 の一覧、CSV、JSON、インベントリを入力にし、子の実行を最大 10,000 まで並列に動かします。
+d インライン Map は最大 40 の並列と 256 KB までの入力、分散 Map は大量の項目です。
+e 「S3 の数百万のオブジェクトを並列に処理」と出たら、分散 Map です。
+w `ToleratedFailurePercentage` で、許す失敗の割合を決めます。Lambda の同時実行の上限にも注意します。
+# 1.3-10 Express ワークフローで短く大量の処理を動かす
+! 短い処理を Standard で大量に動かす
+| k=kinesis:クリックのイベント | s-=sfn:Standard | d=dynamodb:集計の表
+| . | x+=sfn:Express | w+=cwlogs:実行の記録
+| [region] *
+| - k>s bad 状態遷移の料金; s>d
+| + k>x; x>d; x>w dash
+m Express は最長 5 分で、毎秒 10 万回以上の開始に対応します。料金は、実行の数、時間、メモリです。
+d Standard は最長 1 年で厳密に 1 回、非同期の Express は少なくとも 1 回の実行です。
+e 「IoT やストリームの、短く大量の処理」と出たら、Express です。
+w 作った後に、種類は変えられません。Express は `.sync` を使えず、履歴は CloudWatch Logs で見ます。
+# 1.3-11 Lambda の失敗時の送信先にイベントを残す
+! 再試行の後にイベントが消える
+| s=s3:イベント通知 | l=lambda:取り込みの関数 | r=redshift:分析の DWH
+| . | . | q+=sqs:失敗時の送信先
+| [region] *
+| - s>l; l>r bad 2 回の再試行後に破棄
+| + s>l; l>r; l>q イベントと理由
+m 非同期呼び出しは、失敗すると 2 回まで再試行します。送信先には、入力、エラー、試した回数が入ります。
+d DLQ には元のイベントだけ、送信先には失敗の理由も入ります。
+e 「失敗したイベントを調べて、後で再処理」と出たら、失敗時の送信先です。
+w 実行ロールに、送信先への書き込みの権限が必要です。
+# 1.3-12 EventBridge と SNS でジョブの失敗を通知する
+! 翌朝まで失敗に気づかない
+| g=glue:変換のジョブ | e+=eventbridge:FAILED のルール | n+=sns:失敗のトピック | u=users:担当者
+| . | l-=cwlogs:失敗の記録 | q+=sqs:後で処理するキュー | .
+| [cloud] g e l n q
+| - g>l; l>u bad 翌朝に確認
+| + g>e 状態の変化; e>n; n>u; n>q
+m Glue の `Glue Job State Change` イベントを、`FAILED` と `TIMEOUT` で絞ります。
+d CloudWatch アラームはメトリクスのしきい値、EventBridge は状態の変化をきっかけにします。
+e 「ジョブが失敗したら、すぐにメールと再処理のキューへ」と出たら、EventBridge と SNS です。
+w SNS のトピックポリシーで、EventBridge からの発行を許可します。

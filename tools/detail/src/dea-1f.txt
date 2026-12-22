@@ -1,0 +1,140 @@
+@ 5 1.4 前半の完成図：**効率のよいコードとテンプレートでのデプロイ**
+g 5 効率のよいコードとテンプレートでのデプロイ
+| u=users:開発者 | c=git:スクリプトとジョブの定義#7,8 | t=cfn:CloudFormation・CDK・SAM#10,11 | w=cloudwatch:JSON のログ#9
+| . | s=s3:日付で分けたファイル | l=lambda:同時実行とメモリを設定#3,4,5 | f=efs:共有のファイル#12
+| . | g=glue:必要な月だけ読む#2,6 | r=redshift:COPY で並列に読む#1 | .
+| [cloud] c t w s l f g r
+| u>c コミット; c>t デプロイ; t>l 作成; s>l; l>w dash; l>f マウント; s>g; g>r
+# 1.4-1 Redshift の COPY で S3 のファイルを並列に読み込む
+! 1 行ずつ INSERT する
+| s=s3:分割したファイル | c+=tag:COPY 1 つ | r=redshift:分析の DWH
+| . | i-=lambda:1 行ずつ INSERT | .
+| [region] *
+| - s>i; i>r bad 数時間かかる
+| + s>c; c>r 並列に読む
+m ファイルの数をスライスの数の倍数にし、圧縮後 1 MB〜1 GB の近いサイズにそろえると、並列に読めます。
+d 読み込みは COPY、書き出しは UNLOAD、S3 に置いたままの検索は Spectrum です。
+e 「大量のデータを、最も速く Redshift に」と出たら、分割したファイルと 1 つの COPY です。
+w 同じ表に複数の COPY を同時に実行すると、順番待ちになります。`STL_LOAD_ERRORS` で、失敗した行を調べます。
+# 1.4-2 push_down_predicate で必要なパーティションだけを読む
+! 全期間を読んでから絞り込む
+| s=s3:年月で分けた売上 | g=glue:月次の集計 | o=s3:集計の結果
+| . | p+=tag:push_down_predicate／year=2026, month=11 | .
+| [region] *
+| - s>g bad 3 年分を読む; g>o
+| + s>g 1 か月分だけ; g>o; p>g dash
+m ファイルを読む前に、Data Catalog のパーティションの情報だけで絞り込みます。
+d `push_down_predicate` は読む前、`Filter` は読んだ後の絞り込みです。`catalogPartitionPredicate` は、パーティションインデックスも使います。
+e 「パーティションがあるのに、ジョブが全件を読む」と出たら、述語のプッシュダウンです。
+w 条件に使えるのは、パーティションの列だけです。
+# 1.4-3 予約済み同時実行で取り込みの関数の数を制限する
+! 上限を決めずに関数を動かす
+| s=s3:大量のファイル | l=lambda:取り込みの関数 | d=rds:在庫の DB
+| . | r+=tag:予約済み同時実行 50 | o-=lambda:注文の関数も停止
+| [region] *
+| - s>l; l>d bad 接続が不足; l>o bad
+| + s>l; l>d 最大 50; r>l dash
+m 予約した数は、その関数の枠の確保と上限の両方になります。アカウントの既定の上限は、リージョンごとに 1,000 です。
+d 予約済みは枠の確保と上限、プロビジョンドは初期化した環境の用意です。
+e 「1 つの関数が、ほかの関数に影響する」と出たら、予約済み同時実行です。
+w 上限を超えた非同期の呼び出しは、自動で再試行されます。SQS なら、最大同時実行数の設定もあります。
+# 1.4-4 プロビジョンド同時実行で最初の応答を速くする
+! アクセスが増えてから初期化する
+| u=users:店の画面 | a=apigw:在庫の API | l=lambda:在庫の関数
+| . | . | p+=tag:プロビジョンド／初期化済み 20
+| [region] a l p
+| - u>a; a>l bad 初期化を待つ
+| + u>a; a>l すぐに応答; p>l dash
+m エイリアスかバージョンに設定し、Application Auto Scaling のスケジュールで、混む時間だけ増やせます。
+d SnapStart は、初期化の後の状態を保存して起動を速くします。Java、Python、.NET で使えます。
+e 「コールドスタートをなくす」「一定の応答時間」と出たら、プロビジョンド同時実行です。
+w 用意している間は、呼び出しがなくても料金がかかります。
+# 1.4-5 メモリの割り当てと初期化の再利用で Lambda を速くする
+! 128 MB のまま、毎回接続を作る
+| s=s3:売上のファイル | a-=lambda:128 MB | o=s3:変換後のデータ
+| . | b+=lambda:1,769 MB・接続を再利用 | .
+| [region] *
+| - s>a; a>o bad 40 秒
+| + s>b; b>o 短くなる
+m CPU はメモリに比例し、1,769 MB で 1 vCPU 分になります。クライアントの作成は、ハンドラーの外に書きます。
+d CPU の不足にはメモリ、待ち時間の長さには並列の処理、起動の遅さにはプロビジョンド同時実行です。
+e 「費用を増やさずに、Lambda を速く」と出たら、メモリの調整です。Power Tuning で確かめます。
+w ハンドラーの外の変数は、次の呼び出しにも残ります。利用者ごとのデータは置きません。
+# 1.4-6 Glue の Python シェルで小さな処理を動かす
+! 小さな CSV に Spark を使う
+| s=s3:5 MB の CSV | k-=glue:Spark のジョブ | o=s3:整形したデータ
+| . | p+=glue:Python シェル | .
+| [region] *
+| - s>k; k>o bad 最低 2 ワーカー
+| + s>p; p>o 1/16 DPU から
+m Python シェルは、1/16 DPU か 1 DPU で動きます。pandas などのライブラリも使えます。
+d 15 分以内なら Lambda、それより長い小さな処理は Python シェル、大量のデータは Spark です。
+e 「Spark が不要な小さなデータ」「15 分を超える」と出たら、Python シェルです。
+w 1 台で動くので、データがメモリに入る大きさまでです。
+# 1.4-7 Glue の Git 連携でジョブのバージョンを管理する
+! スクリプトを手作業で配る
+| u=users:開発者 | g=glue:変換のジョブ | r+=git:ジョブの定義と履歴
+| . | f-=tag:手元のファイル | .
+| [cloud] g r
+| - u>f; f>g bad どれが最新か不明
+| + u>g 編集; g>r コミット
+m ジョブごとに、リポジトリとブランチを設定し、送る操作と取り込む操作を行います。GitHub や CodeCommit などに対応します。
+d Git 連携は 1 つのジョブの履歴、CloudFormation や CDK は環境の全体の定義です。
+e 「Glue Studio で作ったジョブを、Git で管理」と出たら、Git 連携です。
+w 取り込むと、今のジョブの定義は上書きされます。
+# 1.4-8 Glue のコンテナイメージで変換を手元でテストする
+! 本番のデータで初めて動かす
+| u=users:開発者 | c+=tag:Glue のコンテナ／pytest | g=glue:本番のジョブ
+| . | . | s=s3:本番のデータ
+| [cloud] g s
+| - u>g bad 本番で失敗; g>s
+| + u>c テスト; c>g 成功後; g>s
+m AWS が公開する Glue のイメージを Docker で動かすと、同じライブラリで、Spark の変換を試せます。
+d 手元のコンテナは無料で繰り返せます。対話型セッションは、AWS の上でデータを見ながら書く方法です。
+e 「料金をかけずに、Glue のスクリプトの単体テスト」と出たら、コンテナイメージです。
+w 本番の個人情報を手元に置きません。小さい見本のデータを作ります。
+# 1.4-9 Lambda の JSON ログでレベルとリクエストを絞り込む
+! 文章のログを目で読む
+| l=lambda:取り込みの関数 | w=cwlogs:ロググループ | i+=tag:Logs Insights／level = ERROR
+| . | . | u-=users:目で探す
+| [cloud] l w i
+| - l>w テキスト; w>u bad 見つからない
+| + l>w JSON; w>i 項目で検索
+m ログ形式を JSON にすると、`timestamp`、`level`、`requestId` が項目になります。
+d ログ形式は書き方、`ApplicationLogLevel` は出力する量、保持期間は残す長さの設定です。
+e 「1 回の呼び出しのログだけを取り出す」と出たら、`requestId` での絞り込みです。
+w ログの取り込みの量で課金されます。本番では、DEBUG を出力しません。
+# 1.4-10 CloudFormation と CDK でデータ基盤をコード化する
+! コンソールで手作業で作る
+| u=users:開発者 | t+=cfn:テンプレート | d=glue:開発の環境
+| . | m-=tag:コンソールで作成 | p=glue:本番の環境
+| [cloud] t d p m
+| - u>m; m>d; m>p bad 設定が違う
+| + u>t; t>d; t>p 同じ構成
+m 変更セットで、追加、変更、置き換えを確かめてから実行します。
+d CloudFormation は YAML と JSON、CDK は Python などの言語、Terraform はほかのクラウドにも対応します。
+e 「同じ環境を、何度でも作る」と出たら、IaC です。
+w データの入った S3 や DB には、`DeletionPolicy: Retain` を付けます。
+# 1.4-11 AWS SAM でサーバーレスのパイプラインをまとめてデプロイする
+! 関数や表を 1 つずつ作る
+| u=users:開発者 | m+=sam:1 つのテンプレート | l=lambda:取り込みの関数
+| . | . | f=sfn:ワークフロー
+| . | h-=tag:別々に作成 | d=dynamodb:状態の表
+| [cloud] m l f d h
+| - u>h; h>l; h>f; h>d bad 権限の漏れ
+| + u>m sam deploy; m>l; m>f; m>d
+m `sam build` で依存関係をまとめ、`sam deploy` で CloudFormation のスタックを作ります。
+d `AWS::Serverless::Function`、`StateMachine`、`SimpleTable` は短い書き方で、普通の CloudFormation のリソースも一緒に書けます。
+e 「Lambda、Step Functions、DynamoDB をまとめてデプロイ」と出たら、AWS SAM です。
+w `SimpleTable` は、パーティションキーだけの表です。ソートキーが必要なら `AWS::DynamoDB::Table` です。
+# 1.4-12 エフェメラルストレージか EFS で Lambda の容量を増やす
+! 512 MB の /tmp に大きなファイルを置く
+| s=s3:3 GB のファイル | l=lambda:変換の関数 | t-=tag:/tmp 512 MB
+| . | e+=tag:/tmp を 10 GB に | f+=efs:関数の間で共有
+| [region] *
+| - s>l; l>t bad 容量が不足
+| + s>l; l>e; l>f
+m `/tmp` は 512 MB〜10,240 MB で設定できます。EFS は VPC の中のアクセスポイントを通して、`/mnt/` の下にマウントします。
+d 1 回の処理の一時ファイルは `/tmp`、複数の関数で共有する大きなファイルやモデルは EFS です。
+e 「No space left on device」と出たら、エフェメラルストレージの拡張です。
+w `/tmp` の内容は、同じ実行環境の次の呼び出しに残ることがあります。使い終わったら消します。

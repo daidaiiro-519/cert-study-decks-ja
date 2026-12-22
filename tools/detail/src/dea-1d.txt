@@ -1,0 +1,139 @@
+@ 5 1.2 後半の完成図：**形式の変換と、データの提供**
+g 5 形式の変換と、データの提供
+| u=users:店のアプリ | f=firehose:Parquet に変換#3 | s=s3:データレイク | g=glue:Spark のジョブ#1,4,5,6,7
+| p=users:取引先 | a=apigw:在庫の API#8 | l=lambda:在庫の関数#8,9 | r=redshift:SUPER と外部モデル#9,10,11
+| . | t=athena:CTAS#2 | b=bedrock:バッチ推論#12 | .
+| [cloud] f s g a l r t b
+| u>f; f>s; g>s both; g>r COPY; p>a; a>l; l>r Data API; t>s; s>b both; r>b SQL から
+# 1.2-1 CSV を Parquet に変換して読む量を減らす
+! CSV のまま毎回すべてを読む
+| c=s3:CSV のログ | g+=glue:Parquet に変換 | p+=s3:列ごとに保存
+| . | . | a=athena:分析の SQL
+| [region] *
+| - c>a bad 全部の列を読む
+| + c>g; g>p; p>a 必要な列だけ
+m Parquet と ORC は、列ごとに圧縮し、ブロックごとの最小と最大の値を持ちます。条件に合わないブロックは読みません。
+d Parquet と ORC は分析、Avro は行の単位の書き込みとスキーマの変化、CSV と JSON は受け渡しに向きます。
+e 「Athena の費用と時間を減らす」と出たら、Parquet への変換、圧縮、パーティションです。
+w 小さなファイルに分かれると、効果が下がります。128 MB〜1 GB を目安にまとめます。
+# 1.2-2 Athena の CTAS で SQL だけで Parquet に変換する
+! 1 回の変換のために Glue ジョブを作る
+| c=s3:CSV の売上 | a+=athena:CTAS | p=s3:Parquet の売上
+| . | g-=glue:変換だけのジョブ | .
+| [region] *
+| - c>g; g>p bad 作成と保守が必要
+| + c>a SQL 1 つ; a>p
+m `CREATE TABLE … WITH (format='PARQUET', partitioned_by=…) AS SELECT …` で、変換、圧縮、パーティションを同時に行います。
+d 新しい表を作るのが CTAS、既存の表に足すのが `INSERT INTO`、CSV などで書き出すのが `UNLOAD` です。
+e 「SQL だけで、一度だけ変換」と出たら、CTAS です。
+w 1 回で作れるパーティションは 100 までです。それより多ければ、`INSERT INTO` を繰り返します。
+# 1.2-3 Data Firehose で JSON を Parquet に変換して保存する
+! JSON で保存してから変換する
+| u=users:店のアプリ | f=firehose:配信ストリーム | s=s3:データレイク
+| . | c+=gluecatalog:スキーマ | g-=glue:後から変換
+| [cloud] f s c g
+| - u>f; f>s JSON; s>g bad 変換が必要
+| + u>f JSON; f>s Parquet; c>f dash
+m 形式の変換には、読む形式（OpenX か Hive の JSON）、Glue のスキーマ、書く形式（Parquet か ORC）を指定します。
+d Lambda での変換は内容の加工、形式の変換は列指向への変換です。CSV なら、先に Lambda で JSON にします。
+e 「コードを書かずに、届いたデータを Parquet に」と出たら、Data Firehose の形式の変換です。
+w バッファのサイズは 64 MB 以上が必要です。S3 の圧縮の設定は、無効にします。
+# 1.2-4 groupFiles でドライバーのメモリ不足を防ぐ
+! 小さなファイルの一覧でドライバーが停止する
+| s=s3:10 万個の JSON | d=glue:ドライバー | e=glue:エグゼキューター
+| . | g+=tag:groupFiles／inPartition | .
+| [region] *
+| - s>d bad メモリ不足; d>e dash
+| + s>d まとめて管理; d>e; g>d dash
+m ドライバーは、すべてのファイルの一覧とタスクの情報を持ちます。まとめると、管理するタスクが減ります。
+d ドライバーの不足はファイルの数や `collect()`、エグゼキューターの不足は 1 つのパーティションの大きさが原因です。
+e 「ドライバーが OOM」「小さなファイルが多い」と出たら、グループ化です。
+w ファイルが 5 万個を超えると自動で有効になります。それより少なければ、自分で指定します。
+# 1.2-5 fetchsize で JDBC の全件読み込みによるメモリ不足を防ぐ
+! 全行を一度に受け取る
+| d=rds:注文の表 | g=glue:エグゼキューター | s=s3:データレイク
+| . | f+=tag:fetchsize 1,000／DynamicFrame | .
+| [region] *
+| - d>g bad 全行を取得; g>s dash
+| + d>g 少しずつ; g>s; f>g dash
+m Glue の DynamicFrame は、既定で 1,000 行ずつ取得します。Spark の JDBC では `fetchsize` を指定します。
+d 取得する行数の調整が `fetchsize`、同時に読む接続の数が `hashpartitions` です。
+e 「JDBC から読むと、エグゼキューターが OOM」と出たら、`fetchsize` です。
+w MySQL のドライバーは、既定で全行をメモリに載せます。
+# 1.2-6 Spark UI でデータの偏りを見つけて均等に分ける
+! 台数だけを増やす
+| g=glue:遅いジョブ | u+=tag:Spark UI／段階ごとの時間 | r+=tag:repartition／均等に分ける
+| . | w-=tag:ワーカーを追加 | .
+| [region] *
+| - g>w bad 1 つだけが動く
+| + g>u 原因を確認; u>r 偏りを直す
+m Spark UI のイベントログを S3 に保存すると、タスクごとの時間と、シャッフルの量を見られます。
+d タスクの 1 つだけが長いなら偏り、全体が待っているならワーカーの不足です。
+e 「1 つのエグゼキューターだけ忙しい」と出たら、データスキューです。
+w 圧縮した 1 つの大きな gzip ファイルは分割できず、1 つのタスクだけで読まれます。
+# 1.2-7 Glue のジョブ実行インサイトで失敗の原因を特定する
+! すべてのログを目で読む
+| g=glue:失敗したジョブ | i+=tag:ジョブ実行 インサイト | u=users:開発者
+| . | l-=cwlogs:大量のログ | .
+| [cloud] g i l
+| - g>l; l>u bad 数時間かかる
+| + g>i; i>u 行・原因・対策
+m `--enable-job-insights` を `true` にすると、失敗したスクリプトの行と、推奨の対策がログに出ます。
+d インサイトは失敗の原因、Spark UI は遅さの原因、CloudWatch のメトリクスはメモリと CPU の推移です。
+e 「ジョブの失敗の行と原因を、早く知る」と出たら、ジョブ実行インサイトです。
+w Glue 2.0 以降の Spark のジョブで使えます。
+# 1.2-8 API Gateway と Lambda でデータを API として提供する
+! 取引先に毎日 CSV を送る
+| p=users:取引先のシステム | a+=apigw:在庫の API | l+=lambda:在庫を検索
+| . | c-=ses:CSV をメールで送信 | d=dynamodb:在庫の表
+| [cloud] a l c d
+| - d>c; c>p bad 昨日の在庫
+| + p>a GET /stock; a>l; l>d
+m 使用量プランと API キーで、取引先ごとのリクエストの数を制限できます。
+d REST と HTTP はリクエストと応答、WebSocket は続けての通知、AppSync は GraphQL です。
+e 「外部のシステムに、今のデータを提供」と出たら、API Gateway と Lambda です。
+w 認証には、IAM、Cognito、Lambda オーソライザーを使います。API キーだけでは、認証になりません。
+# 1.2-9 Redshift Data API で Lambda から SQL を実行する
+! 関数に JDBC ドライバーを含めて接続する
+| l=lambda:集計の関数 | a+=tag:Redshift Data API | r=redshift:分析の DWH
+| . | j-=tag:JDBC ドライバー | e+=eventbridge:完了のイベント
+| [region] *
+| - l>j; j>r bad VPC と接続の管理
+| + l>a; a>r 非同期で実行; r>e
+m Secrets Manager か一時的な認証情報で認証します。関数を VPC に入れる必要がありません。
+d 結果を待つ処理は、Step Functions か、完了のイベントを EventBridge で受けて続けます。
+e 「Lambda から Redshift に、ドライバーなしで」と出たら、Data API です。
+w 1 つの SQL の実行は、最長 24 時間です。結果の大きいものは UNLOAD を使います。
+# 1.2-10 Redshift の SUPER 型で半構造化データを扱う
+! JSON を文字列の列に入れる
+| k=kinesis:クリックの JSON | v-=tag:VARCHAR の列 | r=redshift:分析の DWH
+| . | s+=tag:SUPER 型の列／PartiQL で検索 | .
+| [region] *
+| - k>v; v>r bad 毎回解析する
+| + k>s; s>r 列のように読む
+m `JSON_PARSE` で SUPER 型に入れ、`event.item.id` のように、ドットで中の値を読みます。
+d 項目が決まっているなら普通の列、よく変わるなら SUPER 型、S3 に置いたままなら Spectrum です。
+e 「スキーマが変わる JSON を、Redshift の SQL で」と出たら、SUPER 型です。
+w 大文字と小文字を区別するキーには、設定（`enable_case_sensitive_identifier`）が必要です。
+# 1.2-11 Redshift の SQL から Bedrock のモデルを呼び出す
+! 口コミを人が 1 件ずつ分類する
+| r=redshift:口コミの表 | m+=tag:外部モデル | b+=bedrock:基盤モデル
+| . | u-=users:担当者が分類 | .
+| [cloud] r m b
+| - r>u bad 数日かかる
+| + r>m SQL の関数; m>b 分類
+m `CREATE EXTERNAL MODEL` で、モデルの ID と、プロンプトを登録します。SQL の中で関数として呼び出します。
+d Redshift ML は SageMaker AI で予測のモデルを作り、外部モデルは Bedrock の基盤モデルで文章を扱います。
+e 「DWH のデータを移さずに、SQL で要約や分類」と出たら、Bedrock の外部モデルです。
+w 行の数だけモデルを呼び出します。対象を絞ってから実行します。
+# 1.2-12 Bedrock のバッチ推論で大量の要約を安く処理する
+! 1 件ずつ同期で呼び出す
+| s=s3:問い合わせの JSONL | b+=bedrock:バッチ推論のジョブ | o=s3:要約の結果
+| . | l-=lambda:1 件ずつ呼び出す | .
+| [region] *
+| - s>l; l>o bad スロットリング
+| + s>b まとめて入力; b>o 半額
+m 入力は、1 行に 1 件の JSONL です。オンデマンドの約半分の料金で、24 時間以内を目安に終わります。
+d すぐに応答が必要なら通常の呼び出し、急がない大量の処理ならバッチ推論です。
+e 「数万件」「急がない」「費用を抑える」と出たら、バッチ推論です。
+w 対応するモデルとリージョンが決まっています。最小の件数もあります。
