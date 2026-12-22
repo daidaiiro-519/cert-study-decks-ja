@@ -112,11 +112,13 @@ AWS 認定資格の試験対策として作った、1ファイルで開ける HT
 | [decks/mla/mla-4b.html](decks/mla/mla-4b.html) | 分野4 その2・コストとパフォーマンス（物語つき網羅版） |
 | [decks/mla/mla-4c.html](decks/mla/mla-4c.html) | 分野4 その3・セキュリティ（物語つき網羅版） |
 
-### AWS Certified Security – Specialty（SCS-C03）（1本）
+### AWS Certified Security – Specialty（SCS-C03）（3本）
 
 | ファイル | 内容 |
 |---|---|
 | [decks/scs/scs-1a.html](decks/scs/scs-1a.html) | 分野1 その1・モニタリングとアラート（物語つき網羅版） |
+| [decks/scs/scs-1b.html](decks/scs/scs-1b.html) | 分野1 その2・ロギング（物語つき網羅版） |
+| [decks/scs/scs-1c.html](decks/scs/scs-1c.html) | 分野1 その3・監視とログのトラブルシューティング（物語つき網羅版） |
 
 公式の試験ガイド：
 [CLF-C02](https://docs.aws.amazon.com/pdfs/aws-certification/latest/cloud-practitioner-02/cloud-practitioner-02.pdf)・
