@@ -176,6 +176,10 @@ def draw(size, title, frames=(), parts=None, lines=(), accent='#6D28D9', colw=No
     for g in G:
         for i in g.get('ids') and P or ():
             if i not in g['ids'] and hitr(P[i]['q'], g['r'], 1): err.append(f'枠の外の物が、枠の中に入る：{g["t"]} に {P[i]["name"]}')
+    for l in lines:                                                                 # 枠で囲んだ部品どうしが近すぎると、間に矢印を引けない
+        if l[0] in P and l[1] in P and abs(P[l[0]]['y'] - P[l[1]]['y']) < 40:
+            u, v = sorted((P[l[0]]['q'], P[l[1]]['q'])); g = v[0] - u[2]
+            if g < 24: err.append(f'部品の間が狭い（段を分ける）：{P[l[0]]["name"]} と {P[l[1]]["name"]}')
     # ---- 線の道：通ってよい縦と横の線の上で、短く・曲がりの少ない道を選ぶ
     span = lambda lo, hi, k=6: ([(lo + hi) / 2 + d * 11 for d in range(-k, k + 1) if lo + 3 <= (lo + hi) / 2 + d * 11 <= hi - 3] or [(lo + hi) / 2])
     xs, ys = set(), set(); cols = {}
@@ -390,7 +394,7 @@ def parse(text, side=''):
                 if i in P or i in hide: raise ArchError(f'id が重なる：{i}')
                 if sd and side and sd != side: hide.add(i); continue
                 nm, _, ro = t.strip().partition('／')
-                if not _ and ic not in PLAIN and not ic.startswith('ci-'): nm, ro = '', nm
+                if not _ and ic not in PLAIN and not ic.startswith('ci-') and not re.match(r'(Amazon|AWS) ', nm): nm, ro = '', nm
                 o = dict(n=[int(v) for v in n.split(',')] if n else [], tone={'!': 'bad', '*': 'key'}.get(tn, ('bad' if sd == '-' else 'key') if sd and side else ''))
                 P[i] = (ic, nm.strip(), ro.strip(), float(cc or c), float(rr or row), o)
         row += 1
