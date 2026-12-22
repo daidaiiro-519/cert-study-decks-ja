@@ -30,6 +30,7 @@ TERMS = {  # 共通の用語の説明が、別の試験の場面に寄ってい�
  'パーティション': 'データを分けて置く単位', 'クラスター': '一緒に働く、複数のサーバーのまとまり', 'パイプライン': '処理を、決まった順につないだもの', 'レプリケーション': '別の場所へ、データの写しを作り続けること',
  'ローテーション': '古いキーや認証情報を、新しいものに替えること', 'ワークグループ': 'Athena で、利用者やクエリをまとめ、上限と設定を分ける単位', 'インスタンス': '起動している仮想サーバーやデータベースの 1 台',
  'アーカイブ': '後で使うために、まとめて保存しておくこと', '有効期限': 'その時刻を過ぎると使えなくなる期限', '並列度': '同時に進める処理の数', 'タスク': '1 つの処理の単位。ECS では、一緒に動くコンテナのまとまり'}
+sk = lambda n: (lambda x: x if x[0] == 'K' else 'S' + x)(n.split('.')[-1])  # '1.2.3' → 'S3'、'1.2.K1' → 'K1'
 em = lambda t: re.sub(r'\|([^|]+)\|', r'**\1**', t)
 
 def spec(nodes, bad):
@@ -59,7 +60,7 @@ def make(name):
     if not hasattr(m, 'ITEMS'): [c.update(ex=m.META['id'].split('-')[0]) for c in m.CASES]; m.ITEMS = items(m.META['task'], m.CASES)
     M = m.META; ex = M['id'].split('-')[0]; E = EXAMS[ex]; n = int(M['task'].split('.')[0])
     d = Deck(M['id'], E['code'], E['cert'], '%s 対策 %s・%s（物語つき網羅版）' % (E['code'], M['part_title'], M['title']), M['part_title'], M['hero'], E['weights'], n, accent=E['accent'],
-             guide='%s (%s) Exam Guide' % (E['cert'], E['code']), date='2026-12-22', facts=[('65 + 10', '採点＋採点外の問題'), ('750', '合格ライン／1,000'), ('%d 項目' % len(m.ITEMS), 'このデッキのスキル'), ('補償型', '全体の点で合否')])
+             guide='%s (%s) Exam Guide' % (E['cert'], E['code']), date='2026-12-22', facts=[('65 + 10', '採点＋採点外の問題'), ('750', '合格ライン／1,000'), ('%d 項目' % len(m.ITEMS), 'このデッキの項目'), ('補償型', '全体の点で合否')])
     d.guide_url = G + '%s/%s.pdf' % (E['guide'], E['guide'])
     own = dict(TERMS, **M.get('terms', {})); d.allterms = {k: v for k, v in d.allterms.items() if 'ここでは' not in v and '系譜' not in v or k in own}
     d.gl_per = M.get('gl_per', 12)
@@ -67,7 +68,7 @@ def make(name):
     N = len(m.CASES); gridfig.ACC = E['accent']
     d.front(M['hero_sub'], 'タスク %s の %d 項目を %d ケースで' % (M['task'], len(m.ITEMS), N), M['intro'], FRONT % E['code'], em(M['how_title']), M['how'], M['how_note'])
     d.task(M['task'], M['title'], 'タスク %s。%s' % (M['task'], M['task_ja']), M['intro'])
-    d.items([('%s-S%s' % (M['task'], i[0].split('.')[-1]), i[1], i[2]) for i in m.ITEMS])
+    d.items([('%s-%s' % (M['task'], sk(i[0])), i[1], i[2]) for i in m.ITEMS])
     d.goal(M['goal'], M['zones'], M['links'], M['goal_note'], M.get('back'), M.get('back_note'), frame=M.get('frame', 'みなと商店グループの AWS Organizations'))
     d.services(m.SERVICES, M.get('svc_name', '役割の一覧'))
     kw = {k[2]: (k[0], k[1], k[3]) for k in getattr(m, 'KEYWORDS', ())} or {i: c['kw'] for i, c in enumerate(m.CASES, 1)}
@@ -86,7 +87,7 @@ def make(name):
                table=dict(title=em(t['title']), sec=t.get('sec', '比べて選ぶ'), head=t['cols'], rows=[[em(x) for x in r] for r in t['rows']], hi=() if hi is None else (hi,) if isinstance(hi, int) else hi) if t else None,
                quiz=[dict(q=q[0], a=[o[0] for o in q[1] if o[2:]] or q[1][0][0], w=[o[:2] for j, o in enumerate(q[1]) if (not o[2:] if any(p[2:] for p in q[1]) else j)],
                           why=' '.join(o[1] for o in q[1] if o[2:]) or q[1][0][1], code=q[2] if len(q) > 2 else None) for q in c['quiz']],
-               skills=['S' + x[0].split('.')[-1] for x in m.ITEMS if i in x[3]], kw=kw[i], src=[tuple(reversed(s.split('|'))) for s in m.SOURCES if 'aws-certification' not in s] if i == 1 else ())
+               skills=[sk(x[0]) for x in m.ITEMS if i in x[3]], kw=kw[i], src=[tuple(reversed(s.split('|'))) for s in m.SOURCES if 'aws-certification' not in s] if i == 1 else ())
     d.end(); [d._err('構成図', x) for x in gridfig.WARN]; d.build(M['closing'], M['rules'], M['next'])
 
 if __name__ == '__main__':
