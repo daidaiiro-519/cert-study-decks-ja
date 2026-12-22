@@ -174,7 +174,7 @@ class Deck:
                     if r and r[-1][1] == q - 1: r[-1][1] = q
                     else: r.append([q, q])
                 out.append('<tr><th>%s</th><td><span class="en">%s</span><span class="ja">%s</span></td><td>%s</td><td>%s</td></tr>' % (iid, esc(en), esc(ja), '・'.join(sl), '・'.join('<span style="white-space:nowrap">%s</span>' % ('問%d' % a if a == b else '問%d〜問%d' % (a, b)) for a, b in r)))
-            per = 4; n = -(-len(out) // per)
+            per = getattr(s, 'cov_per', 4); n = -(-len(out) // per)  # 原文が長い章は、デッキ側で cov_per を小さくする
             for i in range(n):
                 s.add('<h2>対応表 %s%s：<span class="accent">%d項目</span>すべてに説明と問題</h2>\n    <table class="vs covtbl covitem"><thead><tr><th>項目</th><th>試験ガイドの項目（原文）と日本語の要点</th><th>スライド</th><th>確認問題</th></tr></thead><tbody>%s</tbody></table>' % (num, '・%d/%d' % (i + 1, n) if n > 1 else '', len(rows), ''.join(out[i * per:i * per + per])),
                       '', 'シラバス対応表 ・ タスク ' + num, '試験ガイドの項目ごとに、説明のスライドの番号と、確認問題の番号を並べた表です。', part='まとめ', subj=False)
