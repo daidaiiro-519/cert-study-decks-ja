@@ -40,6 +40,11 @@ def patch(path):
     s = re.sub(r'<style id="nav2">.*?</style>', '', s, flags=re.S); s = re.sub(r'<meta name="deck-portal"[^>]*>', '', s)
     s = s.replace('</head>', '<meta name="deck-portal" content="../../index.html"><style id="nav2">' + CSS + '</style></head>', 1)
     assert 'id="deckindex"' in s
+    # 矢印の先（marker）は、最初に出る定義が隠れたスライドの中にあると描かれない。いつも表示される先頭の <defs> に集める
+    a = s.index('<main'); h, b = s[:a], s[a:]; h = re.sub(r'<g id="mk-all">.*?</g>', '', h, flags=re.S)
+    ms = {}
+    for m in re.finditer(r'<marker id="([^"]+)".*?</marker>', b, re.S): ms.setdefault(m[1], m[0])
+    h = h.replace('<defs>', '<defs><g id="mk-all">' + ''.join(v for k, v in ms.items() if 'id="%s"' % k not in h) + '</g>', 1); s = h + b
     open(path, 'w', encoding='utf-8').write(s); return len(seen)
 if __name__ == '__main__':
     for p in sys.argv[1:] or sorted(glob.glob(ROOT + '/decks/*/*.html')): print(os.path.basename(p), patch(p))

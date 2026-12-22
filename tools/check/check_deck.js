@@ -1,0 +1,51 @@
+#!/usr/bin/env node
+// デッキを実際に表示して検査する： node tools/check/check_deck.js decks/dea/dea-4b.html …
+// 見るもの：下の余白へのはみ出し・横のはみ出し・図の文字の重なりと札からのはみ出し・線が文字の上・無いアイコン・ページへのリンク・対応表の番号・正解の偏り
+const { chromium } = require('playwright'), path = require('path');
+const JS = () => {
+  const out = [], slides = [...document.querySelectorAll('.slide')], n = slides.length, say = (i, k, t) => out.push(`${i + 1} 枚目 ${k}：${t}`);
+  const R = e => e.getBoundingClientRect(), vis = e => !e.closest('.notes,.explain,.tip.more,.chrome-label,.parts,.bg,defs,symbol,marker');
+  slides.forEach((s, i) => {
+    window.__go(i); s.querySelectorAll('.step').forEach(e => e.classList.add('is-shown'));
+    const S = R(s), k = S.height / 1080, bottom = S.top + 1008 * k;
+    for (const e of s.querySelectorAll('p,li,td,th,pre,.opt,dl,svg[aria-label],ul,table')) if (vis(e)) {
+      const b = R(e); if (!b.width) continue;
+      if (b.bottom > bottom) say(i, '下にはみ出し', `${Math.round((b.bottom - S.top) / k)}px ${e.tagName} ${e.textContent.trim().slice(0, 24)}`);
+      if (b.right > S.right - 40 * k + 1) say(i, '横にはみ出し', e.textContent.trim().slice(0, 24));
+      if (e.tagName === 'PRE' && e.scrollWidth > e.clientWidth + 10) say(i, 'コードが横に切れる', String(e.scrollWidth - e.clientWidth));
+    }
+    const h = s.querySelector('h2'); if (h && !s.matches('.layout-section,.with-map') && R(h).height > 105 * k) say(i, '見出しが 2 行', h.textContent);
+    for (const u of s.querySelectorAll('use')) if (!document.querySelector(u.getAttribute('href'))) say(i, 'アイコンが無い', u.getAttribute('href'));
+    for (const v of s.querySelectorAll('svg[aria-label]')) {
+      const V = R(v), T = [...v.querySelectorAll('text')].filter(t => t.textContent.trim()).map(t => ({ t: t.textContent, b: R(t), e: t }));
+      const C = [...v.querySelectorAll('rect')].filter(r => !r.dataset.deco && !r.dataset.frame && r.getAttribute('stroke') !== null).map(e => ({ b: R(e), e }));
+      const hit = (a, b, m) => a.left < b.right - m && b.left < a.right - m && a.top < b.bottom - m && b.top < a.bottom - m;
+      const m = 3 * k;
+      T.forEach((a, x) => {
+        for (const b of T.slice(x + 1)) if (hit(a.b, b.b, m * 1.6)) say(i, '文字の重なり', a.t.slice(0, 16) + ' × ' + b.t.slice(0, 16));
+        if (a.b.left < V.left - 1 || a.b.right > V.right + 1 || a.b.bottom > V.bottom + 1) say(i, '図の外の文字', a.t);
+        const cx = (a.b.left + a.b.right) / 2, cy = (a.b.top + a.b.bottom) / 2;
+        const box = C.filter(r => r.b.left <= cx && r.b.right >= cx && r.b.top <= cy && r.b.bottom >= cy).sort((p, q) => p.b.width * p.b.height - q.b.width * q.b.height)[0];
+        if (!box) say(i, '札に載っていない文字', a.t); else if (a.b.left < box.b.left - 1 || a.b.right > box.b.right + 1) say(i, '札からはみ出す文字', a.t);
+      });
+      const cards = C.filter(c => c.e.dataset.card); cards.forEach((a, x) => { for (const b of cards.slice(x + 1)) if (hit(a.b, b.b, m)) say(i, '札どうしの重なり', ''); });
+    }
+  });
+  const ans = [...document.querySelectorAll('.opts')].map(o => [...o.children].findIndex(e => e.classList.contains('correct'))), c = [0, 0, 0, 0]; ans.forEach(a => c[a]++);
+  if (ans.length > 7 && Math.max(...c) > ans.length * .4) out.push('正解の位置が偏る：' + c);
+  if (ans.includes(-1)) out.push('正解の無い問題がある');
+  document.querySelectorAll('.covitem tbody tr').forEach(r => { const q = r.cells[2].textContent, z = q.match(/\d+/g) || []; if (!z.length || !r.cells[3].textContent.trim()) out.push('対応表に空き：' + r.cells[0].textContent); z.forEach(x => { if (+x > n) out.push('対応表の番号：' + x); }); });
+  const D = JSON.parse(document.getElementById('deckindex').textContent);
+  D.cases.forEach(x => { if (slides[x.slide - 1].dataset.anchor !== x.anchor) out.push('目印のずれ：' + x.anchor); });
+  return { n, cases: D.cases.length, quiz: ans.length, pos: c, out };
+};
+(async () => {
+  const b = await chromium.launch(); let bad = 0;
+  for (const f of process.argv.slice(2)) {
+    const p = await b.newPage({ viewport: { width: 1920, height: 1080 } }); p.on('pageerror', e => { bad++; console.log('✕ スクリプトの誤り', e.message); });
+    await p.goto('file://' + path.resolve(f)); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(900);
+    const r = await p.evaluate(JS); bad += r.out.length;
+    console.log(path.basename(f), `${r.n} 枚 ケース ${r.cases} 問 ${r.quiz} 正解の位置 ${r.pos} 指摘 ${r.out.length}`); [...new Set(r.out)].forEach(x => console.log('  ✕ ' + x)); await p.close();
+  }
+  await b.close(); process.exit(bad ? 1 : 0);
+})();
