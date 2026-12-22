@@ -1,0 +1,169 @@
+# SCS-C03 6.1 見直しの原稿：図（AWS 公式の書き方）と「詳しく」
+@図
+G acct 管理アカウント@0,0-1,2; ou Security OU@4,0-4,0; ou Workloads OU@4,1-4,1; ou 移行用の OU@4,2-4,2; acct 非常用のアカウント@6,1-6,1 | cf codepipeline CfCT/自社の設定 0,0; ct ctlake AWS Control Tower/土台の管理 0,1; ai permissions AI オプトアウト/AI サービスへの提供 1,0; og orgs AWS Organizations/OU の設計 1,1; ro iam ルートユーザー/ルートの管理 1,2; sc permissions SCP/できる操作の上限 2,0; rc permissions RCP/リソースの上限 2,1; de permissions 宣言型ポリシー/EC2 の設定 2,2; da securityhub 委任管理者/監視の管理 4,0; au guardduty 新しいアカウント/監視の有効化 4,1; in account かもめ食品/合併した会社 4,2; bg role 非常用のロール/障害のときの入口 6,1 | cf>ct ct>og og>ai og>ro og>sc og>rc og>de sc>da rc>au de>in da>au bg>au
+@1 AWS Organizations の OU を、必要な制限ごとに設計する
+L acct 管理アカウント@0,0-0,0; ou 部署ごとの OU@1,0-2,0 | m ec2 通販のサーバー/SCP が効かない 0,0!; o account 本番アカウント/部署で分ける 1,0!; w account 開発アカウント/同じ OU 2,0! | m>o! o>w!
+R acct 管理アカウント@0,0-0,1; ou Security OU@1,0-1,0; ou Workloads OU@2,0-2,0; ou Sandbox OU@1,1-1,1 | m orgs AWS Organizations/組織の管理だけ 0,0; s securityhub 監視アカウント/ログと監視 1,0; w ec2 本番アカウント/開発と分離 2,0; b lambda 試験アカウント/試す場所 1,1 | m>s s>w m>b
+MT 管理アカウントは空にし、制限の違う物を別の OU に分ける
+M acct 管理アカウント@0,1-0,1; ou Security OU@2,0-2,0; ou Infrastructure OU@4,0-4,0; ou Workloads OU@2,2-2,2; ou Suspended OU@4,2-4,2 | r orgs AWS Organizations/ワークロードなし 0,1; s securityhub 監視とログ/2 つのアカウント 2,0; i tgw AWS Transit Gateway/共通のネットワーク 4,0; w ec2 本番と開発/Prod と NonProd 2,2; x account 閉鎖前のアカウント/強い制限で隔離 4,2 | r>s:1 s>i:2 r>w:3 w>x:4
+比|仕 OU は、同じポリシーを付けるアカウントのまとまりです。OU に付けたポリシーは、下の OU とアカウントに引き継がれます。|違 管理アカウントには SCP も RCP も効きません。メンバーアカウントには、ルートユーザーも含めて効きます。|試 「管理アカウントの EC2 を SCP で制限できない」→ メンバーアカウントへの移動です。
+図|仕 AWS のおすすめの設計では、Security と Infrastructure を基本の OU とし、業務の物を Workloads に置きます。|違 部署で分けると、組織変更のたびに制限も変わります。制限で分けると、部署が変わっても同じです。|試 「新しいアカウントにも漏れなく適用」→ アカウントではなく、OU への適用です。
+TT OU は会社の組織図でなく、必要な制限で分ける
+表|違 「一括請求のみ」の組織ではポリシーを使えません。「すべての機能」の有効化が必要です。|試 「SCP を付けられない」→ 機能の設定か、SCP のポリシータイプの有効化を確認します。|注 OU の階層は最大で 5 つです。
+問1|覚 管理アカウントには、業務のリソースを置きません。
+問2|覚 本番と開発は必要な制限が違うので、OU を分けます。
+@2 招待したアカウントを、検証用の OU で確かめてから本番に移す
+L ou 本番の OU@1,0-2,0 | k account かもめ食品/確認せずに招待 0,0; o permissions SCP/強い制限 1,0!; s lambda AWS Lambda/注文が 50 分停止 2,0! | k>o! o>s!
+R ou 検証用の OU@1,0-1,1; ou 本番の OU@2,0-2,1 | k account かもめ食品/招待を承認 0,0; t account 移行中のアカウント/弱い制限 1,0; o account 本番のアカウント/確認の後 2,0; l cloudtrail AWS CloudTrail/影響を調べる 1,1 | k>t t>o l>t
+MT 招待の前に確認し、使う操作を調べ、1 つずつ移す
+M acct 管理アカウント@0,0-2,0; ou 検証用の OU@4,0-4,2; ou 本番の OU@2,2-2,2 | c config 参加の前の確認/ポリシーと契約 0,0; i orgs AWS Organizations/招待と承認 2,0; t account 移行中のアカウント/検出だけを有効 4,0; r cloudtrail AWS CloudTrail/使う操作を確認 4,2; w account 本番のアカウント/1 つずつ移す 2,2; p permissions SCP/離脱を禁止 0,2 | c>i:1 i>t:2 t>r:3 r>w:4 p>w
+比|仕 アカウントが組織に入った瞬間に、ルートと OU の SCP と RCP が効きます。最初に入れる OU の選択が大切です。|違 新しく作ったアカウントには止まる業務がありません。招待したアカウントには、すでに動いている業務があります。|試 「合併した会社のアカウントを影響なく取り込む」→ 制限の少ない OU で確認します。
+図|仕 IAM の最終アクセスの情報は、組織の管理アカウントから OU ごとに確認できます。使われていないサービスが分かります。|違 CloudTrail は実際の操作を 1 つずつ、最終アクセスの情報は最後に使った日を示します。|試 「SCP の影響を適用の前に調べる」→ 最終アクセスの情報と CloudTrail です。
+CT LeaveOrganization と CloseAccount を拒否する
+コ|仕 ルートに付けると、すべてのメンバーアカウントに効きます。管理アカウントには効きません。|試 「メンバーが組織から抜けるのを防ぐ」→ organizations:LeaveOrganization の拒否です。
+TT 組織の ID・委任・契約・共有が変わる
+表|違 ポリシーの組織の ID は自動で変わりません。委任管理者の設定も、新しい組織で作り直します。|試 「移った後、共有の S3 に入れない」→ aws:PrincipalOrgID の古い値です。|注 リザーブドインスタンスと Savings Plans の共有も変わります。
+問1|覚 使っている操作と SCP の内容を、移す前に比べます。
+問2|覚 招待したアカウントには、管理用のロールを自分で作ります。
+@3 AWS Control Tower に、業務を止めずに既存の OU を登録する
+L cloud@0,0-2,0 | o orgs 今の組織/28 アカウント 0,0; n orgs 新しい組織/引っ越しに半年 1,0!; w ec2 業務のアカウント/停止の心配 2,0! | o>n! n>w!
+R acct 管理アカウント@0,0-1,1; ou 既存の OU@2,0-2,1 | o orgs 今の組織/そのまま使用 0,0; c ctlake AWS Control Tower/既存の組織に設定 1,0; a account 既存のアカウント/少しずつ登録 2,0; r config AWS Config/前の設定を整理 2,1 | o>c c>a r>a
+MT ランディングゾーンを作り、確認してから OU を登録する
+M acct 管理アカウント@0,0-0,2; acct ログと監査のアカウント@2,0-2,0; ou 既存の OU@4,0-4,2 | s ctlake AWS Control Tower/ランディングゾーン 0,0; g s3 Amazon S3/ログの保管 2,0; p config 事前の確認/ロールと Config 4,0; e account 既存のアカウント/OU ごとに登録 4,2; f servicecatalog Account Factory/標準の新しいアカウント 2,2; d eventbridge Amazon EventBridge/ドリフトの通知 0,2 | s>g:1 g>p:2 p>e:3 f>e:4 d>f
+比|仕 ランディングゾーンは、複数のアカウントを使うための標準の土台です。ログの集約、監査、アカウントの作成の仕組みを含みます。|違 Organizations はアカウントのまとまりとポリシーの機能です。Control Tower は、その上に標準の設定を作ります。|試 「既存の組織」「標準の環境」「手間を少なく」→ Control Tower です。
+図|仕 OU の登録では、中のアカウントに StackSets でロールや Config のルールが入ります。業務のリソースは変わりません。|違 OU の登録はまとめて、アカウントの登録は 1 つずつ行います。|試 「登録したアカウントの設定が変えられた」→ ドリフトの検出と、再登録か更新です。
+TT 登録の失敗は、ロール・Config・ドリフトから調べる
+表|違 既存の Config のレコーダーは、サポートへの依頼と手順で残せる場合もあります。通常は、削除してから登録します。|試 「登録に必要なロールの名前」→ AWSControlTowerExecution です。|注 ホームリージョンは、後から変えられません。
+問1|覚 新しい組織に引っ越さず、今の組織に設定できます。
+問2|覚 アカウントとリージョンに 1 つの Config のレコーダーが、作成の衝突の原因です。
+@4 Control Tower の 3 種類のコントロールを組み合わせて防ぐ
+L ou Workloads OU@1,0-2,0 | d users 開発担当/設定の間違い 0,0; c ctlake 必須のコントロール/追加なし 1,0!; e ebs Amazon EBS/暗号化なし 11 個 2,0! | d>c! c>e!
+R ou Workloads OU@1,0-2,1 | d users 開発担当/設定の間違い 0,0; p cffn プロアクティブ/作成の前に停止 1,0; v permissions 予防/操作を拒否 2,0; t config 検出/今ある違反を発見 1,1 | d>p p>v p>t
+MT 操作・作成の前・作成の後の 3 か所で違反を止める
+M acct 管理アカウント@0,1-0,1; ou Workloads OU@2,0-4,2 | g ctlake AWS Control Tower/OU ごとに有効化 0,1; v permissions 予防/SCP・RCP・宣言型 2,0; p cffn プロアクティブ/CloudFormation フック 2,1; s ec2 Amazon EC2/合格した物だけ作成 4,1; t config 検出/AWS Config ルール 2,2; r securityhub 違反の一覧/今ある物を確認 4,2 | g>v:1 g>p:2 p>s:3 g>t:4 t>r
+比|仕 コントロールは、OU に対して有効にするルールです。OU の中のすべてのアカウントに効きます。|違 必須のコントロールは Control Tower 自身の設定を守る物です。EBS の暗号化などは、自分で選んで有効にします。|試 「CloudFormation で作る前に止める」→ プロアクティブです。「違反を一覧にする」→ 検出です。
+図|仕 予防は SCP、RCP、宣言型ポリシー、検出は Config ルール、プロアクティブは CloudFormation フックで動きます。|違 予防は API を拒否し、プロアクティブはテンプレートの内容を調べます。検出は止めません。|試 「コンソールからの作成も防ぐ」→ 予防のコントロールです。
+TT 予防・検出・プロアクティブは、動く時点が違う
+表|違 「必須」「強く推奨」「選択的」は勧める度合い、「予防」「検出」「プロアクティブ」は動き方の分類です。|試 「推奨の設定を OU にまとめて適用」→ コントロールカタログから選び、OU で有効にします。|注 本番の前に、試験の OU で影響を調べます。
+問1|覚 作る前にテンプレートを調べるのは、プロアクティブコントロールです。
+問2|覚 1 つの種類では足りません。コンソールの操作には予防を使います。
+@5 Control Tower のカスタマイズ（CfCT）で、自社の設定を配る
+L cloud@1,0-2,0 | h users 担当者/手で追加 0,0; n account 新しいアカウント/標準の設定だけ 1,0!; m role 監視のロール/3 か所で漏れ 2,0! | h>n! n>m!
+R acct 管理アカウント@0,0-1,1; ou Workloads OU@2,0-2,1 | g code 設定のリポジトリ/レビューの後 0,0; c codepipeline CfCT/自動で展開 1,0; n account 新しいアカウント/すぐに設定 2,0; s permissions 自社の SCP/OU に適用 2,1 | g>c c>n s>n
+MT アカウントの作成をきっかけに、SCP とリソースを配る
+M acct 管理アカウント@0,0-4,0; ou Workloads OU@2,2-4,2 | a servicecatalog Account Factory/アカウントを作成 0,0; e eventbridge Amazon EventBridge/作成の完了 2,0; p codepipeline CfCT/設定のパイプライン 4,0; s permissions SCP・RCP/OU に適用 4,2; r cfnstack StackSets/ロールを作成 2,2; d config AWS Config/ずれを発見 0,2 | a>e:1 e>p:2 p>s:3 s>r:4 d>r
+比|仕 CfCT は、AWS が公開しているソリューションです。設定のファイルを変えると、CodePipeline がすべての対象に配ります。|違 Control Tower のコントロールは用意された物から選び、CfCT は自社で書いた SCP とテンプレートを配ります。|試 「Control Tower に自社の設定を自動で追加」→ CfCT です。
+図|仕 Control Tower は、アカウントの作成の後に CreateManagedAccount のイベントを出します。これがパイプラインを始めます。|違 StackSets だけでもリソースは配れますが、SCP の適用はできません。CfCT は両方を 1 つのファイルで管理します。|試 「作成の直後に自動で処理」→ ライフサイクルイベントと EventBridge です。
+CT manifest.yaml に、scp と stack_set の対象の OU を書く
+コ|仕 deploy_method で SCP かテンプレートかを選び、deployment_targets に OU の名前を書きます。|試 「新しいアカウントにもすぐ反映」→ アカウントの番号ではなく、OU を対象にします。
+TT CloudFormation か Terraform かで、拡張の方法を選ぶ
+表|違 CfCT は CloudFormation と SCP、AFT は Terraform でアカウントの作成から管理します。|試 「Terraform でアカウントを作成」→ AFT です。|注 Control Tower が作った SCP は変えずに、自社の SCP を別に追加します。
+問1|覚 CloudFormation と SCP を OU に自動で配るのは、CfCT です。
+問2|覚 会社の標準が Terraform なら、AFT を選びます。
+@6 AWS Organizations の SCP で、使えるリージョンを制限する
+L cloud@1,0-2,0 | a users 漏れた管理者の権限/何でもできる 0,0!; i iam IAM ポリシー/管理者が変更 1,0!; e ec2 海外の Amazon EC2/6 台 2,0! | a>i! i>e!
+R ou Workloads OU@1,0-2,1 | a users アカウントの管理者/制限を外せない 0,0; s permissions SCP/OU に適用 1,0; e ec2 Amazon EC2/東京と大阪だけ 2,0; g r53 グローバルサービス/例外にする 1,1 | a>s s>e s>g
+MT ルートからアカウントまでの SCP と、IAM の許可が重なる
+M acct 管理アカウント@0,0-0,0; ou Workloads OU@2,0-4,2 | r orgs 組織のルート/FullAWSAccess 0,0; o permissions OU の SCP/リージョンの拒否 2,0; a account アカウント/SCP が権限の上限 4,0; i iam IAM の許可/別に必要 4,2; k role 有効な権限/両方が許可した操作 2,2; l cloudtrail AWS CloudTrail/拒否を記録 0,2 | r>o:1 o>a:2 a>i:3 i>k:4 k>l
+比|仕 SCP は権限の上限です。OU に付けると、アカウントの管理者もルートユーザーも、その上限を超えられません。|違 IAM ポリシーとアクセス許可の境界は、アカウントの中の管理者が変えられます。SCP は管理アカウントだけが変えられます。|試 「アカウントの管理者も含めて制限」→ SCP です。
+図|仕 許可は、ルート、OU、アカウントのすべての階層で必要です。拒否は、どこか 1 か所にあれば効きます。|違 拒否リストは FullAWSAccess を残して Deny を足し、許可リストは FullAWSAccess を外して使う物だけを許可します。|試 「承認したサービスだけを使わせる」→ 許可リストの方法です。
+CT NotAction で例外を除き、aws:RequestedRegion で拒否
+コ|仕 NotAction には、IAM、Organizations、CloudFront、Route 53 などのグローバルサービスを書きます。|試 「SCP の後に IAM が使えない」→ グローバルサービスの例外の漏れです。
+TT 管理アカウントとサービスのロールには効かない
+表|違 SCP は自社のユーザーとロールの操作を制限します。すでに動いている EC2 は止まりません。|試 「外部のアカウントからの S3 のアクセスを防ぐ」→ SCP ではなく RCP です。|注 SCP の大きさには上限があります。例外が多いときは、OU の分け方を見直します。
+問1|覚 アカウントの中から外せない制限は、SCP です。
+問2|覚 有効な権限は、SCP の許可と IAM の許可の重なる部分です。
+@7 リソースコントロールポリシー（RCP）で、組織の外からの利用を拒否
+L cloud@1,0-2,0 | x onprem 前の取引先/外のアカウント 0,0!; b s3 Amazon S3/読める 1,0!; s permissions SCP/自社の人だけに効く 2,0 | x>b! s>b
+R cloud@1,0-2,1 | x onprem 前の取引先/外のアカウント 0,0!; r permissions RCP/組織の外を拒否 1,0; b s3 Amazon S3/自社だけ 2,0; m role 自社のロール/使える 2,1 | x>r! r>b m>b
+MT 間違ったバケットポリシーでも、RCP の拒否が優先される
+M cloud@2,0-4,2 | c users リクエストした人/自社か外か 0,0; p s3 バケットポリシー/間違って許可 2,0; r permissions RCP/組織の ID を確認 4,0; d config 403 AccessDenied/外の人は拒否 4,2; s cloudtrail AWS CloudTrail/サービスは例外 2,2 | c>p:1 p>r:2 r>d:3 s>r:4
+比|仕 RCP は、組織のアカウントにあるリソースへのアクセスの上限です。リクエストした人がどのアカウントでも効きます。|違 SCP は「自社の人が何をできるか」、RCP は「自社のリソースに誰が何をできるか」の上限です。|試 「組織の外の ID を、すべてのリソースで拒否」→ RCP です。
+図|仕 組織に入っている RCP の既定の RCPFullAWSAccess は、外せません。拒否の記述を加えて使います。|違 S3 のブロックパブリックアクセスは公開を防ぎます。決めた外部のアカウントへの許可は、RCP で防ぎます。|試 「データ境界を作る」→ SCP、RCP、VPC エンドポイントポリシーの組み合わせです。
+CT PrincipalOrgID と PrincipalIsAWSService の 2 条件で拒否
+コ|仕 1 つの記述の条件は、すべて一致したときに効きます。「組織の外」で「AWS のサービスでない」場合だけを拒否します。|試 「混乱した代理を防ぐ」→ aws:SourceOrgID の条件も加えます。
+TT SCP は自社の人、RCP は自社のリソースを制限する
+表|違 どちらも許可は与えず、管理アカウントには効きません。対象が、人かリソースかで選びます。|試 「RCP で使えないサービス」→ そのサービスのリソースポリシーで制限します。|注 取引先との正しい共有は、適用の前に例外にします。
+問1|覚 バケットポリシーを 1 つずつ直さなくても、RCP でまとめて守れます。
+問2|覚 サービスからのリクエストは、aws:PrincipalIsAWSService で除きます。
+@8 EC2 の宣言型ポリシーで、AMI の公開ブロックを維持する
+L cloud@0,0-2,0 | a permissions SCP/24 個の API を拒否 0,0; n ec2 Amazon EC2/新しい API は一覧にない 1,0!; m ami AMI/公開された 2,0! | a>n! n>m!
+R acct 管理アカウント@0,0-0,1; acct メンバーアカウント@1,0-2,1 | a permissions 宣言型ポリシー/公開を禁止 0,0; e ec2 Amazon EC2/設定をいつも維持 1,0; m ami AMI/公開できない 2,0; u users 担当者/理由と連絡先を表示 1,1 | a>e e>m e>u
+MT 今の設定を調べ、望む状態を宣言し、サービスが維持する
+M acct 管理アカウント@0,0-2,0; acct メンバーアカウント@4,0-4,2 | r doc 状況レポート/今の設定を調査 0,0; p permissions 宣言型ポリシー/望む状態 2,0; s ec2 Amazon EC2/アカウントで変更不可 4,0; n ami AMI/新しい API でも公開不可 4,2; e users 担当者/自社の説明を表示 2,2 | r>p:1 p>s:2 s>n:3 n>e:4
+比|仕 宣言型ポリシーは、操作ではなくサービスの設定を決めます。サービスの側で、その状態が守られます。|違 SCP は API の名前で拒否します。新しい API が増えると、一覧の見直しが必要です。|試 「将来の API でも維持」「独自のエラーメッセージ」→ 宣言型ポリシーです。
+図|仕 ポリシーを外すと、アカウントの設定は、適用の前の状態に戻ります。|違 Config は違反を後から見つけます。宣言型ポリシーは、違反する状態を作れなくします。|試 「適用の前に影響を知る」→ アカウント状況レポートです。
+CT image_block_public_access と、IMDS の既定を書く
+コ|仕 値は @@assign で決めます。exception_message に、担当者に見せる説明を書きます。|試 「すべての EC2 で IMDSv2 を必須」→ 既定の設定に加え、SCP の ec2:MetadataHttpTokens で強制します。
+TT 人・リソース・設定のどれを決めるかで選ぶ
+表|違 SCP と RCP は許可の上限、宣言型ポリシーはサービスの状態、バックアップポリシーは計画を決めます。|試 「VPC のインターネット接続をまとめて止める」→ VPC ブロックパブリックアクセスの宣言型ポリシーです。|注 前から公開している AMI は、別に直します。
+問1|覚 API が増えても守られるのが、宣言型ポリシーの利点です。
+問2|覚 新しい公開を止める設定と、公開済みの物の修正は別です。
+@9 AI サービスのオプトアウトポリシーで、データの利用を断る
+L cloud@1,0-1,0 | v users お客様/問い合わせの音声 0,0; a textract AWS の AI サービス/設定は未確認 1,0!; i internet サービスの改善/19 アカウントで使用 2,0! | v>a a>i!
+R cloud@1,0-2,1 | v users お客様/問い合わせの音声 0,0; a textract AWS の AI サービス/処理だけ 1,0; r s3 Amazon S3/結果を自社で保管 2,0; p permissions オプトアウト/組織に適用 1,1 | v>a a>r p>a
+MT default を optOut にし、下の OU での変更も禁止する
+M acct 管理アカウント@0,0-2,0; ou すべての OU@4,0-4,2 | e orgs AWS Organizations/ポリシータイプを有効化 0,0; p permissions オプトアウトポリシー/default を optOut 2,0; l permissions 子のポリシー/変更を禁止 4,0; a account アカウント/有効なポリシー 4,2; n textract 新しい AI サービス/自動で対象 2,2 | e>p:1 p>l:2 l>a:3 a>n:4
+比|仕 一部の AI サービスは、処理した内容をサービスの改善に使うことがあります。オプトアウトポリシーで、組織としてまとめて断れます。|違 SCP で AI サービスを拒否すると、業務でも使えません。オプトアウトなら、使いながら断れます。|試 「AI サービスに内容を保存・使用させない」→ オプトアウトポリシーです。
+図|仕 断ると、改善のために保存されていた内容も削除されます。|違 ポリシーの継承では、親と子の内容が 1 つにまとまります。SCP のような許可の評価とは違います。|試 「アカウントに効いている内容を確認」→ 有効なポリシー（DescribeEffectivePolicy）です。
+CT @@assign で optOut、@@none で子の変更を禁止する
+コ|仕 @@operators_allowed_for_child_policies に @@none を書くと、下のポリシーは値を変えられません。|試 「将来の AI サービスも対象」→ サービス名でなく、default に書きます。
+TT 改善への利用・使用の禁止・入出力の検査は別の対策
+表|違 オプトアウトは「データを何に使うか」、SCP は「誰がサービスを使えるか」を決めます。|試 「承認した基盤モデルだけを許可」→ bedrock:InvokeModel を限定する SCP です。|注 AI サービスごとのデータの扱いは、サービス条件で確かめます。
+問1|覚 default に書くと、今後の AI サービスも対象になります。
+問2|覚 子のポリシーの変更を防ぐのは、@@none の指定です。
+@10 SCP と RCP による拒否を、エラーメッセージから切り分ける
+L ou 本番の OU@1,0-2,0 | u users 開発担当/拒否された 0,0; s permissions 本番の SCP/2 時間外す 1,0!; w ec2 本番のアカウント/制限なし 2,0! | u>s! s>w!
+R cloud@1,0-2,1 | u users 開発担当/拒否された 0,0; e cloudtrail AWS CloudTrail/エラーの種類を確認 1,0; p orgs AWS Organizations/ルートから順に調査 2,0; t permissions 試験の OU/直して確認 2,1 | u>e e>p p>t
+MT 拒否・RCP・SCP・境界・IAM の順に評価を確かめる
+M cloud@0,0-4,2 | d permissions 明示的な拒否/どこにあっても拒否 0,0; r s3 RCP/リソースの上限 2,0; s orgs SCP/すべての階層で許可 4,0; b role 境界とセッション/さらに上限 4,2; i iam IAM の許可/最後に必要 2,2; o ec2 操作の結果/許可される 0,2 | d>r:1 r>s:2 s>b:3 b>i:4 i>o
+比|仕 アクセス拒否のメッセージには、拒否したポリシーの種類が表示されます。新しい形では、ポリシーの ARN も表示されます。|違 explicit deny は拒否の記述、no … allows は許可の不足です。直す場所が違います。|試 「原因を最小の影響で調べる」→ メッセージの確認と、試験の OU での再現です。
+図|仕 リソースポリシーで別の経路から許可される場合もありますが、明示的な拒否は必ず優先されます。|違 IAM Policy Simulator は IAM と SCP の評価を試せますが、条件やリソースによって実際と違うことがあります。|試 「IAM は許可、結果は拒否」→ SCP、RCP、境界、セッションポリシーを疑います。
+TT メッセージの言葉から、直すポリシーを決める
+表|違 SCP の拒否は自社の人のアカウント、RCP の拒否はリソースのあるアカウントのポリシーを見ます。|試 「EC2 のエンコードされたエラー」→ sts:DecodeAuthorizationMessage で復号します。|注 権限のない相手には、詳しい理由が表示されないことがあります。
+問1|覚 service control policy の explicit deny は、OU とルートも含めて調べます。
+問2|覚 上の階層で許可していない操作は、下の階層で許可しても使えません。
+@11 セキュリティの監視を、委任管理者のアカウントに任せる
+L acct 管理アカウント@1,0-1,0 | u users 監視の担当 7 人/毎日使用 0,0; m orgs AWS Organizations/すべてを変更できる 1,0!; g guardduty 28 アカウント/全部に影響 2,0! | u>m! m>g!
+R acct 監視アカウント@1,0-1,0; acct 管理アカウント@1,1-1,1; acct 28 アカウント@2,0-2,1 | u users 監視の担当 7 人/必要な権限だけ 0,0; s securityhub 委任管理者/まとめて監視 1,0; g guardduty Amazon GuardDuty/各アカウント 2,0; m orgs AWS Organizations/委任だけ 1,1 | u>s s>g m>s
+MT 管理アカウントは委任だけ、日々の運用は監視アカウントで行う
+M acct 管理アカウント@0,0-0,0; acct 監視アカウント@2,0-2,2; acct 28 アカウント@4,0-4,2 | t orgs AWS Organizations/信頼されたアクセス 0,0; d securityhub 委任管理者/監視の設定 2,0; r guardduty Amazon GuardDuty/リージョンごと 4,0; a config 自動の有効化/新しいアカウントも 4,2; v detective Amazon Detective/調査と対応 2,2 | t>d:1 d>r:2 r>a:3 a>v:4
+比|仕 委任管理者は、特定のサービスについて、組織の全体を管理できるメンバーアカウントです。|違 管理アカウントには SCP が効かず、すべてのアカウントに影響します。使う人を最小にするため、運用を分けます。|試 「管理アカウントの使用を最小に」→ 委任管理者です。
+図|仕 信頼されたアクセスを有効にすると、サービスが組織のアカウントの一覧を見て、必要なロールを作れます。|違 信頼されたアクセスは「サービスに許可」、委任管理者は「アカウントに管理を任せる」設定です。|試 「GuardDuty の委任管理者を設定するアカウント」→ 管理アカウントから、1 つのメンバーを選びます。
+TT 監視とログの保管は、別のアカウントに分ける
+表|違 GuardDuty と Macie はリージョンごと、Security Hub CSPM の中央設定は複数のリージョンをまとめて管理します。|試 「調査の担当者がログを消せないように」→ ログの保管のアカウントを分けます。|注 委任管理者の権限も強いので、使うロールを限定します。
+問1|覚 監視用のメンバーアカウントに、サービスごとの管理を任せます。
+問2|覚 GuardDuty は、使うリージョンのすべてで同じ設定をします。
+@12 Security Hub の中央設定で、新しいアカウントを自動で守る
+L acct 新しいアカウント@1,0-1,0 | n orgs アカウントの作成/設定を待つ 0,0; s securityhub AWS Security Hub/23 日間なし 1,0!; x users 担当者/停止もできる 2,0! | n>s! x>s!
+R ou Workloads OU@1,0-2,1 | n orgs アカウントの作成/OU に入れる 0,0; p permissions 設定ポリシー/自動で適用 1,0; s securityhub AWS Security Hub/すぐに有効 2,0; x permissions SCP/停止を禁止 2,1 | n>p p>s x>s
+MT OU に入ると、基準・検出・集約・停止の禁止が付く
+M acct 監視アカウント@2,0-2,1; ou Workloads OU@4,0-4,2 | a orgs アカウントの作成/OU を選択 0,0; p securityhub 設定ポリシー/基準と除外 2,0; e guardduty Amazon GuardDuty/保護プランも有効 4,0; r securityhub 結果の集約/東京で確認 2,1; k permissions SCP/停止を禁止 4,2 | a>p:1 p>e:2 e>r:3 k>e:4
+比|仕 中央設定では、委任管理者が設定ポリシーを作り、ルート、OU、アカウントに関連付けます。|違 ローカル設定はアカウントとリージョンごとに有効にします。中央設定は、メンバーが変更できません。|試 「すべてのアカウントとリージョンで同じ基準」→ 中央設定です。
+図|仕 中央設定の前に、ホームリージョンを決め、結果を集めるリージョンをつなぎます。|違 GuardDuty は、委任管理者の自動の有効化か、組織のポリシーで適用します。設定ポリシーの対象は Security Hub CSPM です。|試 「メンバーが監視を止めるのを防ぐ」→ SCP の拒否です。|注 Security Hub CSPM には AWS Config が必要です。
+TT サービスごとの、自動で有効にする機能を覚える
+表|違 GuardDuty などは専用の自動の有効化、独自のロールは StackSets の自動デプロイを使います。|試 「新しいアカウントの操作も記録」→ 組織の証跡です。アカウントごとの設定は要りません。|注 有効にする範囲で料金が変わります。保護プランは対象を選びます。
+問1|覚 設定ポリシーを OU に付けると、後から入るアカウントも対象です。
+問2|覚 guardduty:DeleteDetector などの操作を、SCP で拒否します。
+@13 IAM のルートアクセスの一元管理で、ルートの認証情報をなくす
+L acct メンバーアカウント@1,0-2,0 | m email 退職者のメール/2 アカウント 0,0!; r iam ルートユーザー/MFA なし 1,0!; a account 8 アカウント/止められない権限 2,0! | m>r! r>a!
+R acct メンバーアカウント@0,0-0,1; acct 監視アカウント@1,0-2,1 | a iam ルートユーザー/認証情報なし 0,0; c iam 一元管理/委任管理者 1,0; t tempcred 一時的な認証情報/必要な操作だけ 2,0; m mfa 管理アカウント/MFA で保護 1,1 | c>a c>t m>c
+MT 認証情報を消し、必要なときだけ AssumeRoot を使う
+M acct 管理アカウント@0,0-0,2; acct メンバーアカウント@2,0-4,2 | e iam 一元管理/組織で有効化 0,0; d iam ルートの認証情報/パスワードとキーを削除 2,0; n account 新しいアカウント/最初から持たない 4,0; s sts sts:AssumeRoot/決めた操作だけ 4,2; w guardduty Amazon GuardDuty/ルートの使用を通知 2,2; g mfa ルートの MFA/2 つ以上を登録 0,2 | e>d:1 d>n:2 n>s:3 e>g:4 w>s
+比|仕 一元管理を有効にすると、メンバーアカウントのルートのパスワード、アクセスキー、証明書、MFA を中央から削除できます。|違 SCP はルートの操作を制限しますが、認証情報は残ります。一元管理では、盗まれる物そのものがなくなります。|試 「メンバーのルートの認証情報をなくす」→ ルートアクセスの一元管理です。
+図|仕 sts:AssumeRoot は、S3 と SQS のポリシーの修復など、決めたタスクだけの最長 15 分の認証情報を返します。|違 AssumeRole はロールの権限、AssumeRoot はメンバーのルートの限定された権限です。|試 「全員を拒否したバケットポリシーを直す」→ AssumeRoot の S3 のタスクです。
+TT 管理アカウントのルートだけは残るので、MFA で守る
+表|違 FIDO2 のキーとパスキーは偽のサイトで使えません。TOTP のコードは、偽のサイトに入力してしまうことがあります。|試 「ルートのアクセスキーがある」→ すぐに削除します。|注 復旧のメールと電話番号も、個人の物にしません。
+問1|覚 認証情報を消しても、中央から必要な操作を行えます。
+問2|覚 フィッシングに強い MFA を、2 つ以上、別の場所に置きます。
+@14 非常用の IAM ロール（ブレークグラス）を準備し、使用を通知する
+L cloud@1,0-2,0 | i idc IAM Identity Center/停止 0,0!; u iam 昔の IAM ユーザー/急いで復活 1,0!; p ec2 本番の Amazon EC2/管理者で操作 2,0! | i>u! u>p!
+R acct 非常用のアカウント@0,0-0,1; acct 本番のアカウント@1,0-2,1 | h mfa 非常用の利用者/2 人で開ける 0,0; r role 非常用のロール/短い時間 1,0; p ec2 本番の Amazon EC2/必要な操作 2,0; n eventbridge Amazon EventBridge/全員に通知 1,1 | h>r r>p r>n
+MT 条件を決め、2 人で開け、使用を通知し、後で元に戻す
+M acct 非常用のアカウント@2,0-2,2; acct 本番のアカウント@4,0-4,2 | d users 責任者/使う条件を判断 0,0; o mfa 非常用の利用者/MFA は別に保管 2,0; r role 非常用のロール/各アカウント 4,0; n eventbridge Amazon EventBridge/すぐに通知 4,2; c secrets 認証情報の変更/使った後 2,2; t users 訓練/3 か月ごと 0,2 | d>o:1 o>r:2 r>n:3 n>c:4 t>c
+比|仕 ブレークグラスは、通常の入口が使えないときだけに使う、強い権限の入口です。普段は誰も使いません。|違 一時的な昇格アクセス（TEAM など）は IAM Identity Center を使います。その停止には備えられません。|試 「IdP の停止のときの緊急アクセス」→ 専用のアカウントの非常用の利用者とロールです。
+図|仕 EventBridge ルールで、コンソールへのサインインと AssumeRole のイベントを見つけ、SNS で全員に知らせます。|違 CloudWatch Logs のメトリクスフィルターでも通知できます。EventBridge の方が早く、設定も簡単です。|試 「使用をすぐに知る」→ CloudTrail のイベントと EventBridge です。
+TT 独立性・例外・監視・訓練の 4 つを先に決める
+表|違 非常用の利用者は決めた人が使う入口、ルートユーザーはルートだけの操作のための最後の手段です。|試 「非常用のロールが SCP で拒否」→ aws:PrincipalArn の条件で例外にします。|注 一度も試していない入口は、本番で使えないことがあります。
+問1|覚 IdP に依存しないこと、使用を通知することの 2 つが条件です。
+問2|覚 SCP を外さず、1 つのロールだけを例外にします。

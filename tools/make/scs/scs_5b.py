@@ -21,7 +21,7 @@ D.case(1, '', wrong='既定の暗号化だけで十分', right='カスタマー�
  L=f('u users 運用担当|S3 の権限あり 0,0; s s3 給与のデータ|SSE-S3 1,0!; x users 内容|読める 2,0!', 'u>s! s>x!'),
  R=f('u users 運用担当|キーの権限なし 0,0; s s3 給与のデータ|SSE-KMS 1,0; k kms 人事のキー|人事だけ 2,0; c cloudtrail 記録|復号の履歴 2,1', 'u>s s>k k>c'),
  mech=m('S3 のポリシーとキーポリシーの両方の評価', 'p users 人事の担当者|GetObject 0,0; s s3 S3|暗号文とデータキー 2,0; k kms KMS|キーポリシー 4,0; c cloudtrail CloudTrail|誰がいつ使ったか 4,2; b config バケットキー|KMS のリクエストを減らす 2,2; d orgs 必須にする|別のキーを拒否 0,2',
-   'p>s:1 s>k:2 k>c:3 s>b:4 b>d', '読み取りを要求する｜S3 は、まず S3 の許可を確かめます。','キーを使う｜S3 は、本人の権限で KMS に復号を依頼します。','使用を記録する｜復号のたびに、CloudTrail で確認できます。','リクエストを減らす｜S3 バケットキーで、KMS の料金とリクエストの数を減らします。'),
+   'p>s:1 s>k:2 k>c:3 s>b:4 b>d', '読み取りをリクエストする｜S3 は、まず S3 の許可を確かめます。','キーを使う｜S3 は、本人の権限で KMS に復号を依頼します。','使用を記録する｜復号のたびに、CloudTrail で確認できます。','リクエストを減らす｜S3 バケットキーで、KMS の料金とリクエストの数を減らします。'),
  code=code('AWS KMS','人事だけが使えるキー','給与のキーのポリシーの記述。人事のロールが、S3 を通して使う場合だけを許可します','json','''
 {
   "Sid": "HrUseThroughS3",
@@ -405,7 +405,7 @@ D.src = [('SCS-C03 試験ガイド', GUIDE)] + [(a, G_ + b) for a, b in [
  ('KMS のキーストア','kms/latest/developerguide/key-store-overview.html'),
  ('S3 Object Lock','AmazonS3/latest/userguide/object-lock.html'),
  ('SSE-C の既定の設定','AmazonS3/latest/userguide/default-s3-c-encryption-setting-faq.html'),
- ('Glacier のボールトロック','fr_fr/amazonglacier/latest/dev/vault-lock.html'),
+ ('Glacier のボールトロック','amazonglacier/latest/dev/vault-lock.html'),
  ('Lambda のコード署名','lambda/latest/dg/governance-code-signing.html'),
  ('EFS のライフサイクル','efs/latest/ug/lifecycle-management-efs.html'),
  ('FSx for Lustre のバックアップ','fsx/latest/LustreGuide/using-backups-fsx.html'),
