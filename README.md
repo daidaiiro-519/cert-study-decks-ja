@@ -10,7 +10,7 @@ AWS 認定資格の試験対策として作った、1ファイルで開ける HT
 
 ## まとめてダウンロード
 
-すべてのデッキを1つにまとめた zip があります：[dist/cert-study-decks-ja.zip](dist/cert-study-decks-ja.zip)（70本）。開いたページの「Download raw file」（↓のボタン）で保存し、展開して `index.html` を開いてください。
+すべてのデッキを1つにまとめた zip があります：[dist/cert-study-decks-ja.zip](dist/cert-study-decks-ja.zip)（86本）。開いたページの「Download raw file」（↓のボタン）で保存し、展開して `index.html` を開いてください。
 
 ## デッキの一覧
 
@@ -116,7 +116,7 @@ AWS 認定資格の試験対策として作った、1ファイルで開ける HT
 | [decks/mla/mla-4b.html](decks/mla/mla-4b.html) | 分野4 その2・コストとパフォーマンス（物語つき網羅版） |
 | [decks/mla/mla-4c.html](decks/mla/mla-4c.html) | 分野4 その3・セキュリティ（物語つき網羅版） |
 
-### AWS Certified Security – Specialty（SCS-C03）（13本）
+### AWS Certified Security – Specialty（SCS-C03）（16本）
 
 | ファイル | 内容 |
 |---|---|
@@ -133,6 +133,9 @@ AWS 認定資格の試験対策として作った、1ファイルで開ける HT
 | [decks/scs/scs-5a.html](decks/scs/scs-5a.html) | 分野5 その1・転送中のデータの保護（物語つき網羅版） |
 | [decks/scs/scs-5b.html](decks/scs/scs-5b.html) | 分野5 その2・保管中のデータの保護（物語つき網羅版） |
 | [decks/scs/scs-5c.html](decks/scs/scs-5c.html) | 分野5 その3・機密データ・認証情報・キーの保護（物語つき網羅版） |
+| [decks/scs/scs-6a.html](decks/scs/scs-6a.html) | 分野6 その1・AWS アカウントの一元的なデプロイと管理（物語つき網羅版） |
+| [decks/scs/scs-6b.html](decks/scs/scs-6b.html) | 分野6 その2・クラウドリソースの安全で一貫したデプロイ（物語つき網羅版） |
+| [decks/scs/scs-6c.html](decks/scs/scs-6c.html) | 分野6 その3・AWS リソースのコンプライアンスの評価（物語つき網羅版） |
 
 公式の試験ガイド：
 [CLF-C02](https://docs.aws.amazon.com/pdfs/aws-certification/latest/cloud-practitioner-02/cloud-practitioner-02.pdf)・
