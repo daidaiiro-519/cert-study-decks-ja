@@ -210,7 +210,7 @@ Task:
           - Name: DB_SECRET
             ValueFrom: !GetAtt Db.MasterUserSecret.SecretArn
         Environment:
-          - { Name: DB_HOST, Value: !GetAtt Db.Endpoint.Address }''', marks=[(6, 'ManageMaster', 'パスワードの作成と定期の変更を、RDS と Secrets Manager に任せます。'), (17, 'ValueFrom', '値ではなく、シークレットの ARN だけを書きます。'), (20, 'DB_HOST', '秘密でない値は、普通の環境変数で渡します。')]),
+          - { Name: DB_HOST, Value: !GetAtt Db.Endpoint.Address }''', marks=[(6, 'ManageMaster', 'パスワードの作成と定期の変更を、RDS と Secrets Manager に任せます。'), (18, 'ValueFrom', '値ではなく、シークレットの ARN だけを書きます。'), (20, 'DB_HOST', '秘密でない値は、普通の環境変数で渡します。')]),
  table=dict(title='設定の値の置き場所を、|秘密か・変わるか|で選ぶ', cols=['値', '置き場所', '理由'], rows=[('データベースのパスワード', 'Secrets Manager', '自動で変えられる'), ('外の会社の API キー', 'Secrets Manager', '別のアカウント・リージョンにも置ける'), ('接続先・大きさの設定', 'Parameter Store（標準）', '無料で使える'), ('動作中に切り替える機能', 'AWS AppConfig', '少しずつ広げ、戻せる'), ('AWS への権限', 'IAM ロール', '長く使うキーを持たない')], hi=0),
  quiz=[('CloudFormation で作る RDS のパスワードを、テンプレートにもパラメータにも残さず、30 日ごとに自動で変えたい。どうするか。',
   [('ManageMasterUserPassword を有効にし、Secrets Manager に管理させる', '値は誰にも表示されず、変更も自動です。'), ('NoEcho のパラメータで、毎回入力する', '表示は隠れますが、人が値を知り、自動の変更もありません。'), ('Parameter Store の String に置く', '暗号化されず、自動の変更もありません。'), ('テンプレートを暗号化して、S3 に置く', '復号できる人が値を見られ、変更も手作業です。')]),

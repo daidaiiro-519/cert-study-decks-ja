@@ -174,7 +174,7 @@ def handler(event, context):
         ec2.modify_managed_prefix_list(
             PrefixListId=PL, CurrentVersion=ver,
             AddEntries=[{"Cidr": c} for c in add],
-            RemoveEntries=[{"Cidr": c} for c in drop])''', marks=[(10, '24', '一覧が壊れていても、広い範囲を許可しません。'), (15, 'add or drop', '同じ内容が 2 回届いたら、何もしません。'), (20, 'CurrentVersion', '同時に変えた人がいれば、失敗します。上書きを防ぎます。')]),
+            RemoveEntries=[{"Cidr": c} for c in drop])''', marks=[(10, '24', '一覧が壊れていても、広い範囲を許可しません。'), (15, 'add or drop', '同じ内容が 2 回届いたら、何もしません。'), (19, 'CurrentVersion', '同時に変えた人がいれば、失敗します。上書きを防ぎます。')]),
  table=dict(title='出来事と、|変えるもの|を結び付ける', cols=['出来事', '受け取り方', '変えるもの'], rows=[('外の会社の IP の変更', 'S3 のイベント', 'プレフィックスリスト'), ('AWS の IP の範囲の変更', 'SNS の AmazonIpSpaceChanged', '外の会社に渡す一覧'), ('新しい VPC', 'CloudTrail の CreateVpc', 'フローログ・関連付け'), ('スポットの中断の予告', 'EC2 のイベント', '台を外して、先に増やす'), ('設定の値の変更', 'Parameter Store のイベント', 'アプリの読み直し')], hi=0),
  quiz=[('同じ 30 個の外部の IP の範囲を、組織の 90 個のセキュリティグループで許可している。範囲は毎月変わる。変更の手間と漏れを減らしたい。どうするか。',
   [('カスタマーマネージドプレフィックスリストを作り、AWS RAM で共有して、セキュリティグループから参照する', '1 か所の変更が、全部に届きます。'), ('90 個を順に直すスクリプトを、毎月手で動かす', '途中の失敗と、新しい SG の漏れが残ります。'), ('0.0.0.0/0 を許可する', 'だれでもつながります。'), ('NAT ゲートウェイの Elastic IP を増やす', '相手の IP の変更とは、関係しません。')]),

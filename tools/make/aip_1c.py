@@ -55,7 +55,7 @@ res = EvaluateDataQuality().process_rows(
 rows = SelectFromCollection.apply(
     dfc=res, key="rowLevelOutcomes").toDF()
 good = rows.filter("DataQualityEvaluationResult = 'Passed'")
-bad = rows.filter("DataQualityEvaluationResult = 'Failed'")''', marks=[(5, 'between', '0 より大きく、500,001 より小さい値だけを通します。0 円は通りません。'), (14, 'CloudWatch', '合格率を、毎日の数字として送ります。'), (20, 'Failed', '合わない行を消さずに、理由と一緒に残します。')], note='RowCount のように全体を見る決まりは、行ごとの結果では「対象外」になります。全体の結果で見ます。'),
+bad = rows.filter("DataQualityEvaluationResult = 'Failed'")''', marks=[(5, 'between', '0 より大きく、500,001 より小さい値だけを通します。0 円は通りません。'), (15, 'CloudWatch', '合格率を、毎日の数字として送ります。'), (21, 'Failed', '合わない行を消さずに、理由と一緒に残します。')], note='RowCount のように全体を見る決まりは、行ごとの結果では「対象外」になります。全体の結果で見ます。'),
  table=dict(title='データの|5 つの決まり|', cols=['決まり', '例', 'モデルに渡すとどうなるか'], rows=[('空がない', '重さが空', 'もっともらしい値を作る'), ('範囲の中', '値段が 0 円', 'そのまま書く'), ('重複がない', '同じ商品が 2 行', '答えが毎回変わる'), ('新しい', '先月の在庫', '自信を持って古い答え'), ('形が合う', '日付が 3 種類', '順番を間違える')], hi=0),
  quiz=[('S3 に毎日届く数百万行の表を、生成 AI の入力に使う。空の欄や範囲の外の値を見つけ、合わない行をよけたい。サーバーの管理はしたくない。どうするか。',
   [('AWS Glue Data Quality で決まりを書き、行ごとの結果で分ける', '大量の行を、書いた決まりで確かめ、合う行と合わない行に分けられます。'), ('プロンプトに「値が変なら無視して」と書く', 'モデルは、必ず見つけるとは限りません。'), ('Amazon Macie で調べる', '個人情報などを見つけるもので、値の範囲は見ません。'), ('温度を 0 にする', '入力の誤りは、直りません。')]),

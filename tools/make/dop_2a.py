@@ -208,7 +208,7 @@ dict(skill='2.1.2', wrong='アカウントごとに実行する', right='StackSe
     StackInstancesGroup:
       - DeploymentTargets:
           OrganizationalUnitIds: [ ou-ab12-prod ]
-        Regions: [ ap-northeast-1, ap-northeast-3 ]''', marks=[(5, 'SERVICE_MANAGED', '組織の信頼されたアクセスを使います。各アカウントのロールを、先に作る必要がありません。'), (8, 'AutoDeployment', 'OU に入ったアカウントに自動で配り、出たら消します。'), (14, 'FailureTolerance', 'リージョンごとに、失敗が 2 つを超えたら止めます。')]),
+        Regions: [ ap-northeast-1, ap-northeast-3 ]''', marks=[(5, 'SERVICE_MANAGED', '組織の信頼されたアクセスを使います。各アカウントのロールを、先に作る必要がありません。'), (7, 'AutoDeployment', 'OU に入ったアカウントに自動で配り、出たら消します。'), (14, 'FailureTolerance', 'リージョンごとに、失敗が 2 つを超えたら止めます。')]),
  table=dict(title='StackSets の権限は、|2 つの方式|から選ぶ', cols=['', 'サービスマネージド', 'セルフマネージド'], rows=[('配り先', 'OU・組織', 'アカウントの番号'), ('ロールの準備', '**要らない**', '管理側と配り先に作る'), ('新しいアカウント', '**自動で配る**', '手で足す'), ('組織の外のアカウント', 'できない', '**できる**'), ('管理アカウント', '配られない', '配れる')], hi=1),
  quiz=[('Organizations の本番の OU にある 46 のアカウントに、AWS Config のルールを配る。今後 OU に入るアカウントにも、自動で配りたい。各アカウントでの準備は避けたい。どうするか。',
   [('サービスマネージドの StackSets で OU を指定し、自動デプロイを有効にする', 'ロールの準備が要らず、新しいアカウントにも配られます。'), ('セルフマネージドの StackSets で、46 の番号を指定する', 'ロールの準備と、番号の追加が要ります。'), ('CodePipeline に、46 の段階を作る', 'アカウントが増えるたびに、段階も増やすことになります。'), ('1 つのスタックを、RAM で共有する', 'スタックは、RAM で共有するものではありません。')]),
