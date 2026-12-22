@@ -18,6 +18,7 @@ dop-4c
 dop-5a
 dop-5b
 dop-5c
+dop-6a
 sap-1a
 sap-1b
 sap-1c
