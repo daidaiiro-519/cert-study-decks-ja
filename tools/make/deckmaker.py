@@ -15,8 +15,8 @@ def rich(t):
     return re.sub(r'`(.+?)`', r'<code>\1</code>', t)
 
 class Deck:
-    def __init__(s, id, code, cert, title, part_title, hero, weights, on, accent='#6D28D9', guide='', date='', facts=None, lead='', next='', motif='', seed=7):
-        """id: dea-4b／code: DEA-C01／hero: (1 行目, 2 行目)／weights: [(分野, %)]／on: 強調する分野の番号（1 から）"""
+    def __init__(s, id, code, cert, title, part_title, hero, weights, on, accent='#6D28D9', guide='', date='', facts=None, lead='', next='', motif='', seed=7, frame='東京リージョン'):
+        """id: dea-4b／code: DEA-C01／hero: (1 行目, 2 行目)／weights: [(分野, %)]／on: 強調する分野の番号（1 から）／frame: 図の外側の枠の題"""
         s.__dict__.update({k: v for k, v in locals().items() if k != 's'}); figs.A[0] = accent; figs.USED.clear()
         s.sl, s.items_, s.srcs, s.myterms, s.no, s.nq, s.used, s.rng = [], [], [], {}, set(), 0, {}, random.Random(seed); s.pos = []
         s.chap = None; s.errs = []; s.icons = json.loads(P('icons.json')); s.allterms = json.loads(P('terms.json')); s.svcd = json.loads(P('svc.json')); s.allcases = []
@@ -72,8 +72,8 @@ class Deck:
     def items(s, rows):
         """[(番号, 原文, 日本語)]。番号は 4.2-S1 の形"""
         s.items_[-1][1].extend(rows)
-    def goal(s, title, zones, links, note, back_title=None, back_note=None, frame='東京リージョン'):
-        s.chap['goal'] = (title, zones, links, note, back_title, back_note, frame)
+    def goal(s, title, zones, links, note, back_title=None, back_note=None, frame=None):
+        s.chap['goal'] = (title, zones, links, note, back_title, back_note, frame or s.frame)
     def services(s, rows, name='道具'):
         """[(アイコン, 名前, 説明の文)]"""
         s.chap['svc'], s.chap['svcname'] = rows, name
@@ -98,7 +98,7 @@ class Deck:
         return s.nq
     def _case(s, n, c):
         t = s.chap['num']; cs = '%s ケース%d' % (t, n); w = '%s ケース%d' % (s.id, n); a0 = len(s.sl) + 1; r = c['right']
-        try: fig = s._raw(c['cmp_svg']) if c['cmp_svg'] else figs.compare(c['wrong'], r, c['need'], c['bad'], c['good'])
+        try: fig = s._raw(c['cmp_svg']) if c['cmp_svg'] else figs.compare(c['wrong'], r, c['need'], dict(dict(frame=s.frame), **c['bad']), dict(dict(frame=s.frame), **c['good']))
         except (FigError, KeyError) as e: fig = s._err(w + ' 比較', e)
         for nm, v in (('問題点', c['problem']), ('見分け方', c['key'])):
             if figs.tw(plain(v), 1) > 69: s._err(w, '%sが長い（%d 字、69 字まで）' % (nm, figs.tw(plain(v), 1)))
@@ -108,7 +108,7 @@ class Deck:
             '左がよくある間違い（%s）、右が正しい設計（%s）です。%s' % (c['wrong'], r, c['story']), cs)
         pages = [c['mech']] if isinstance(c['mech'], dict) else list(c['mech'] or [])
         for m in pages:
-            try: fig = s._raw(m['svg']) if m.get('svg') else figs.mech(m['rows'], m['steps'], plain(m['title']), **{k: v for k, v in m.items() if k in ('frame', 'fcolor', 'wide', 'H', 'panel')})
+            try: fig = s._raw(m['svg']) if m.get('svg') else figs.mech(m['rows'], m['steps'], plain(m['title']), **{k: v for k, v in dict(dict(frame=s.frame), **m).items() if k in ('frame', 'fcolor', 'wide', 'H', 'panel')})
             except FigError as e: fig = s._err(w + ' 図', e)
             s.add('<h2>%s</h2>\n    %s' % (rich(m['title']), fig), 'figfill mech', 'ケース%d の続き ・ 構成と流れ' % n, c['story'] + ' ' + ' '.join(m['steps']), cs)
         for k in (c['code'] if isinstance(c['code'], list) else [c['code']] if c['code'] else []): s._code(k, n, cs, w)
