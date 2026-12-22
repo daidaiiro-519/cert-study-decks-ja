@@ -41,3 +41,26 @@ addEventListener('keydown',e=>{if(box.classList.contains('on')){if(e.key==='Esca
  if(e.metaKey||e.ctrlKey||document.body.classList.contains('export'))return;
  if(e.key==='t'||e.key==='T'){e.preventDefault();open(false);}else if(e.key==='/'){e.preventDefault();open(true);}},true);
 })();
+/*詳しく：右下のいつも同じ場所のボタンから開く、見出しつきの補足。中身は各スライドの <div class="detail" hidden>（なければ data-tip の文）*/
+(()=>{const slides=[...document.querySelectorAll('.slide')],nav=document.querySelector('.nav');if(!nav||!window.__go)return;
+const $=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;};
+const D=JSON.parse(document.getElementById('deckindex').textContent),portal=document.querySelector('meta[name="deck-portal"]').content;
+const btn=$('button','morebtn');btn.append($('i',null,'i'),'詳しく');btn.setAttribute('aria-expanded','false');btn.setAttribute('aria-haspopup','dialog');nav.prepend(btn);document.body.classList.add('has-more');
+const box=$('div','dpanel'),head=$('header'),h=$('b'),x=$('button',null,'✕'),body=$('div','dbody');box.setAttribute('role','dialog');box.setAttribute('aria-label','詳しく');x.setAttribute('aria-label','閉じる');
+head.append(h,x);box.append(head,body);document.body.append(box);
+const cur=()=>slides.find(s=>s.classList.contains('is-active'))||slides[0];
+const fill=()=>{const s=cur(),d=s.querySelector('.detail'),t=s.querySelector('h1,h2'),m=s.querySelector('.tip.more');h.textContent=(t?t.textContent:s.dataset.section||'詳しく').replace(/\s+/g,' ').trim();body.textContent='';
+ if(d){const c=d.cloneNode(true);c.hidden=false;c.removeAttribute('class');body.append(...c.childNodes);}
+ else body.append($('p',null,((m&&m.dataset.tip)||'').replace(/^解説：/,'')));
+ const n=slides.indexOf(s)+1,ks=D.cases.map((c,i)=>[c,i]).filter(([c])=>s.dataset.case&&c.pages.concat(c.quiz.map(q=>[q[1]])).some(p=>p[0]===n)).map(r=>r[1]);
+ const sv=D.services.filter(v=>v.cases.some(k=>ks.includes(k)));
+ if(sv.length){const p=$('p','dsv');p.append($('span',null,'サービス辞書で見る'));sv.forEach(v=>{const a=$('a',null,v.name);a.href=portal+'#s-'+v.id;p.append(a);});body.append(p);}body.scrollTop=0;};
+const close=()=>{box.classList.remove('on');btn.setAttribute('aria-expanded','false');},open=()=>{fill();box.classList.add('on');btn.setAttribute('aria-expanded','true');x.focus({preventScroll:true});};
+const on=()=>box.classList.contains('on');
+btn.addEventListener('click',e=>{e.stopPropagation();on()?close():open();});x.addEventListener('click',e=>{e.stopPropagation();close();btn.focus();});box.addEventListener('click',e=>e.stopPropagation());
+addEventListener('click',e=>{if(on()&&!e.target.closest('.dpanel,.nav')){e.stopPropagation();e.preventDefault();close();}},true);
+new MutationObserver(()=>{if(on())fill();}).observe(document.querySelector('main')||document.body,{subtree:true,attributes:true,attributeFilter:['class']});
+addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||document.body.classList.contains('export')||e.target.closest('input'))return;
+ if(e.key==='Escape'&&on()){e.stopPropagation();close();btn.focus();}else if(e.key==='i'||e.key==='I'){e.preventDefault();on()?close():open();}
+ else if(on()&&e.target.closest('.dpanel')&&[' ','Enter','ArrowUp','ArrowDown','PageUp','PageDown'].includes(e.key))e.stopPropagation();},true);
+})();
