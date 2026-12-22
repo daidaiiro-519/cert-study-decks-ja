@@ -1,6 +1,6 @@
 # SCS-C03 6.1 見直しの原稿：図（AWS 公式の書き方）と「詳しく」
 @図
-G acct 管理アカウント@0,0-1,2; ou Security OU@4,0-4,0; ou Workloads OU@4,1-4,1; ou 移行用の OU@4,2-4,2; acct 非常用のアカウント@6,1-6,1 | cf codepipeline CfCT/自社の設定 0,0; ct ctlake AWS Control Tower/土台の管理 0,1; ai permissions AI オプトアウト/AI サービスへの提供 1,0; og orgs AWS Organizations/OU の設計 1,1; ro iam ルートユーザー/ルートの管理 1,2; sc permissions SCP/できる操作の上限 2,0; rc permissions RCP/リソースの上限 2,1; de permissions 宣言型ポリシー/EC2 の設定 2,2; da securityhub 委任管理者/監視の管理 4,0; au guardduty 新しいアカウント/監視の有効化 4,1; in account かもめ食品/合併した会社 4,2; bg role 非常用のロール/障害のときの入口 6,1 | cf>ct ct>og og>ai og>ro og>sc og>rc og>de sc>da rc>au de>in da>au bg>au
+G acct 管理アカウント@0,0-1,2; ou Security OU@5,0-5,0; ou Workloads OU@5,1-5,1; ou 移行用の OU@5,2-5,2; acct 非常用のアカウント@6,1-6,1 | cf codepipeline CfCT/自社の設定 0,0; ct ctlake AWS Control Tower/土台の管理 0,1; ai permissions AI オプトアウト/AI サービスへの提供 1,0; og orgs AWS Organizations/OU の設計 1,1; ro iam ルートユーザー/ルートの管理 1,2; sc permissions SCP/できる操作の上限 3,0; rc permissions RCP/リソースの上限 3,1; de permissions 宣言型ポリシー/EC2 の設定 3,2; da securityhub 委任管理者/監視の管理 5,0; au guardduty 新しいアカウント/監視の有効化 5,1; in account かもめ食品/合併した会社 5,2; bg role 非常用のロール/障害のときの入口 6,1 | cf>ct ct>og og>ai og>ro og>sc og>rc og>de sc>da rc>au de>in da>au bg>au
 @1 AWS Organizations の OU を、必要な制限ごとに設計する
 L acct 管理アカウント@0,0-0,0; ou 部署ごとの OU@1,0-2,0 | m ec2 通販のサーバー/SCP が効かない 0,0!; o account 本番アカウント/部署で分ける 1,0!; w account 開発アカウント/同じ OU 2,0! | m>o! o>w!
 R acct 管理アカウント@0,0-0,1; ou Security OU@1,0-1,0; ou Workloads OU@2,0-2,0; ou Sandbox OU@1,1-1,1 | m orgs AWS Organizations/組織の管理だけ 0,0; s securityhub 監視アカウント/ログと監視 1,0; w ec2 本番アカウント/開発と分離 2,0; b lambda 試験アカウント/試す場所 1,1 | m>s s>w m>b
@@ -16,7 +16,7 @@ TT OU は会社の組織図でなく、必要な制限で分ける
 L ou 本番の OU@1,0-2,0 | k account かもめ食品/確認せずに招待 0,0; o permissions SCP/強い制限 1,0!; s lambda AWS Lambda/注文が 50 分停止 2,0! | k>o! o>s!
 R ou 検証用の OU@1,0-1,1; ou 本番の OU@2,0-2,1 | k account かもめ食品/招待を承認 0,0; t account 移行中のアカウント/弱い制限 1,0; o account 本番のアカウント/確認の後 2,0; l cloudtrail AWS CloudTrail/影響を調べる 1,1 | k>t t>o l>t
 MT 招待の前に確認し、使う操作を調べ、1 つずつ移す
-M acct 管理アカウント@0,0-2,0; ou 検証用の OU@4,0-4,2; ou 本番の OU@2,2-2,2 | c config 参加の前の確認/ポリシーと契約 0,0; i orgs AWS Organizations/招待と承認 2,0; t account 移行中のアカウント/検出だけを有効 4,0; r cloudtrail AWS CloudTrail/使う操作を確認 4,2; w account 本番のアカウント/1 つずつ移す 2,2; p permissions SCP/離脱を禁止 0,2 | c>i:1 i>t:2 t>r:3 r>w:4 p>w
+M acct 管理アカウント@0,0-2,0; ou 検証用の OU@4,0-4,2; ou 本番の OU@2,2-2,2 | c doc 参加の前の確認/ポリシーと契約 0,0; i orgs AWS Organizations/招待と承認 2,0; t account 移行中のアカウント/検出だけを有効 4,0; r cloudtrail AWS CloudTrail/使う操作を確認 4,2; w account 本番のアカウント/1 つずつ移す 2,2; p permissions SCP/離脱を禁止 0,2 | c>i:1 i>t:2 t>r:3 r>w:4 p>w
 比|仕 アカウントが組織に入った瞬間に、ルートと OU の SCP と RCP が効きます。最初に入れる OU の選択が大切です。|違 新しく作ったアカウントには止まる業務がありません。招待したアカウントには、すでに動いている業務があります。|試 「合併した会社のアカウントを影響なく取り込む」→ 制限の少ない OU で確認します。
 図|仕 IAM の最終アクセスの情報は、組織の管理アカウントから OU ごとに確認できます。使われていないサービスが分かります。|違 CloudTrail は実際の操作を 1 つずつ、最終アクセスの情報は最後に使った日を示します。|試 「SCP の影響を適用の前に調べる」→ 最終アクセスの情報と CloudTrail です。
 CT LeaveOrganization と CloseAccount を拒否する
@@ -73,11 +73,11 @@ TT 管理アカウントとサービスのロールには効かない
 表|違 SCP は自社のユーザーとロールの操作を制限します。すでに動いている EC2 は止まりません。|試 「外部のアカウントからの S3 のアクセスを防ぐ」→ SCP ではなく RCP です。|注 SCP の大きさには上限があります。例外が多いときは、OU の分け方を見直します。
 問1|覚 アカウントの中から外せない制限は、SCP です。
 問2|覚 有効な権限は、SCP の許可と IAM の許可の重なる部分です。
-@7 リソースコントロールポリシー（RCP）で、組織の外からの利用を拒否
+@7 リソースコントロールポリシー（RCP）で、外部の利用を拒否
 L cloud@1,0-2,0 | x onprem 前の取引先/外のアカウント 0,0!; b s3 Amazon S3/読める 1,0!; s permissions SCP/自社の人だけに効く 2,0 | x>b! s>b
 R cloud@1,0-2,1 | x onprem 前の取引先/外のアカウント 0,0!; r permissions RCP/組織の外を拒否 1,0; b s3 Amazon S3/自社だけ 2,0; m role 自社のロール/使える 2,1 | x>r! r>b m>b
 MT 間違ったバケットポリシーでも、RCP の拒否が優先される
-M cloud@2,0-4,2 | c users リクエストした人/自社か外か 0,0; p s3 バケットポリシー/間違って許可 2,0; r permissions RCP/組織の ID を確認 4,0; d config 403 AccessDenied/外の人は拒否 4,2; s cloudtrail AWS CloudTrail/サービスは例外 2,2 | c>p:1 p>r:2 r>d:3 s>r:4
+M cloud@2,0-4,2 | c users リクエストした人/自社か外か 0,0; p s3 バケットポリシー/間違って許可 2,0; r permissions RCP/組織の ID を確認 4,0; d permissions 403 AccessDenied/外の人は拒否 4,2; s cloudtrail AWS CloudTrail/サービスは例外 2,2 | c>p:1 p>r:2 r>d:3 s>r:4
 比|仕 RCP は、組織のアカウントにあるリソースへのアクセスの上限です。リクエストした人がどのアカウントでも効きます。|違 SCP は「自社の人が何をできるか」、RCP は「自社のリソースに誰が何をできるか」の上限です。|試 「組織の外の ID を、すべてのリソースで拒否」→ RCP です。
 図|仕 組織に入っている RCP の既定の RCPFullAWSAccess は、外せません。拒否の記述を加えて使います。|違 S3 のブロックパブリックアクセスは公開を防ぎます。決めた外部のアカウントへの許可は、RCP で防ぎます。|試 「データ境界を作る」→ SCP、RCP、VPC エンドポイントポリシーの組み合わせです。
 CT PrincipalOrgID と PrincipalIsAWSService の 2 条件で拒否

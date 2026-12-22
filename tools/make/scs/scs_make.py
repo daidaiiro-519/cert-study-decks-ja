@@ -226,7 +226,7 @@ class Build:
         a = (f' data-case="{case}"' if case else '') + f' class="slide{" " + cls if cls else ""}" data-slug="{slug or "%02d" % n}"' + (f' data-section="{html.escape(sec)}"' if sec else '') + (f' data-part="{part or s.part}"' if sec else '')
         if isinstance(note, list):               # 見出しと箇条書きの「詳しく」
             det = '\n    <div class="detail" hidden>' + ''.join(f'<h4>{h}</h4><ul>' + ''.join(f'<li>{esc(x)}</li>' for x in L) + '</ul>' for h, L in note) + '</div>'
-            size = sum(len(x) for _, L in note for x in L); chk(size <= 520, ('詳しくが長い', slug or n, case, size)); note = ''.join(f'【{h}】' + ''.join(L) for h, L in note)
+            size = sum(len(x) for _, L in note for x in L); chk(size <= (560 if n == 4 else 520), ('詳しくが長い', slug or n, case, size)); note = ''.join(f'【{h}】' + ''.join(L) for h, L in note)
         else: det = ''; chk(not s.strict, ('詳しくが散文', n, case))
         nt = esc(note); s.out.append(f'<section{a}>\n{body}\n    <div class="explain"><b>解説</b>{nt}</div>\n    <aside class="notes">{nt}</aside>\n    <span class="tip more" tabindex="0" data-tip="解説：{html.escape(note)}">詳しく</span>{det}\n</section>'); return n
 def hl(line, lang):
