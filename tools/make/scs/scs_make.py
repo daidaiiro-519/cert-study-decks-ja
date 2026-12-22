@@ -9,6 +9,9 @@ AC, TINT, LIGHT, RED = '#166534', '22,101,52', '#E6F3EA', '#B42318'
 CIRC = '①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳'
 esc = lambda s: html.escape(s, quote=False)
 
+PROB = []
+def chk(ok, *msg):                              # 直す所をためて、最後にまとめて出す
+    if not ok: PROB.append(msg[0] if len(msg) == 1 else msg)
 # ---- 原稿の部品 ----
 class O:
     def __init__(s, **k): s.__dict__.update(k)
@@ -20,6 +23,25 @@ def T(title, head, rows, hi, note): return O(title=title, head=head, rows=rows, 
 def Q(stem, right, why, wrong, code=None): return O(stem=stem, right=right, why=why, wrong=wrong, code=code)
 def Code(svc, title, cap, lang, text, notes): return O(svc=svc, title=title, cap=cap, lang=lang, text=text, notes=notes)
 def A(id, kind, label, c, r, nums, now, fixed): return O(id=id, kind=kind, label=label, c=c, r=r, nums=nums, now=now, fixed=fixed, sub='', bad=0)
+# 短い書き方（1.2 から使う）。部品 'id アイコン 名前|補足 列,行'（末尾の ! は赤）を ; で、線 'a>b'（!＝赤、:1＝番号、=文字）を空白で区切る
+def _n(t):
+    out = []
+    for x in filter(None, (y.strip() for y in t.replace(chr(10), ' ').split(';'))):
+        m = re.match(r'(\w+) ([\w-]+) (.+?) (\d),(\d)(!?)$', x); assert m, ('部品の書き方', x)
+        lb, _, sb = m[3].partition('|'); out.append(N(m[1], m[2], lb.strip(), sb.strip(), int(m[4]), int(m[5]), 1 if m[6] else 0))
+    return out
+def _e(t):
+    out = []
+    for x in t.split():
+        m = re.match(r'(\w+)>(\w+)(?::(\d+)|=([^!]+))?(!?)$', x); assert m, ('線の書き方', x)
+        out.append(E(m[1], m[2], int(m[3]) if m[3] else (m[4] or ''), 'bad' if m[5] else ''))
+    return out
+_s = lambda x: tuple(y.strip() for y in x.split('｜'))
+def f(n, e, *chips): return F(_n(n), _e(e), list(chips))
+def m(title, n, e, *steps): return M(title, _n(n), _e(e), [_s(x) for x in steps])
+def t(title, head, rows, hi, note): return T(title, _s(head), [_s(x) for x in rows.strip().split('\n')], hi, note)
+def q(stem, right, why, *wrong, code=None): return Q(stem, right, why, [_s(x) for x in wrong], code)
+def code(svc, title, cap, lang, text, *notes): return Code(svc, title, cap, lang, text, list(notes))
 class Deck:
     def __init__(s, id, task, short, **k): s.id, s.task, s.short, s.cases = id, task, short, []; s.__dict__.update(k)
     def case(s, n, title, **k): assert n == len(s.cases) + 1, n; k.setdefault('code', None); s.cases.append(O(n=n, title=title, **k))
@@ -60,10 +82,10 @@ def node(n, cx, cy, maxw, size=72, good=None, fs=24, tag=None):
     """cy はアイコンの中心。戻り値は (svg, 札の下端, 札の半幅)"""
     ICONS.add(n.kind); h = size / 2; f1 = fs
     while tw(n.label, f1) + 24 > maxw and f1 > 18: f1 -= 1
-    assert tw(n.label, f1) + 20 <= maxw + 4, ('名前が長い', n.label, maxw)
+    chk(tw(n.label, f1) + 20 <= maxw + 4, ('名前が長い', n.label, maxw))
     f2 = 20
     while n.sub and tw(n.sub, f2) + 20 > maxw and f2 > 17: f2 -= 1
-    assert not n.sub or tw(n.sub, f2) + 16 <= maxw + 6, ('補足が長い', n.sub, maxw)
+    chk(not n.sub or tw(n.sub, f2) + 16 <= maxw + 6, ('補足が長い', n.sub, maxw))
     c = RED if n.bad else '#1F2328'; st = RED if n.bad else (AC if good else '#D0D7DE')
     w = max(tw(n.label, f1) + 26, tw(n.sub, f2) + 24 if n.sub else 0, 84); H = 68 if n.sub else 40; y = cy + h + 6
     s = rect(cx - h, cy - h, size, size, 10, '#FFFFFF', '#FFFFFF', 0) + f'<use href="#aws-{n.kind}" x="{cx-h+3:.1f}" y="{cy-h+3:.1f}" width="{size-6}" height="{size-6}"/>'
@@ -86,7 +108,7 @@ def route(a, b, P, occ, size):
         return (e1 + e2) / 2
     if free(b.r, a.c, b.c): m = gap(a.c, d)
     elif free(a.r, a.c, b.c): m = gap(b.c, -d)
-    else: raise SystemExit(f'線の道が無い {a.id}->{b.id}')
+    else: chk(0, f'線の道が無い {a.id}->{b.id}'); m = gap(a.c, d)
     return [(sx, ay), (m, ay), (m, by), (ex, by)]
 def line(pts, tone):
     c = {'bad': RED, 'good': AC}.get(tone, '#57606A'); k = {'bad': 'B', 'good': 'A'}.get(tone, 'N')
@@ -98,7 +120,8 @@ def graph(ns, es, X, Y, maxw, size, good=False, tone='good', fs=24):
     for n in ns:
         assert (n.c, n.r) not in occ, ('重なり', n.id)
         s, b, w = node(n, X[n.c], Y[n.r], maxw, size, good and not n.bad, fs); body += s; P[n.id] = (X[n.c], Y[n.r], b, w); occ[n.c, n.r] = n
-    by = {n.id: n for n in ns}; ln = mk = ''
+    by = {n.id: n for n in ns}; ln = mk = ''; used = {x for e in es for x in (e.a, e.b)}
+    for n in ns: chk(not es or n.id in used, '線の無い部品', n.label, n.sub)
     for e in es:
         p = route(by[e.a], by[e.b], P, occ, size); ln += line(p, e.tone or tone); cx, cy = longest(p)
         if isinstance(e.t, int): mk += num(cx, cy, e.t)
@@ -111,14 +134,14 @@ def side(f, bad, lab):
     g += graph(f.n, f.e, X, Y, 236 if cs == 2 else 300, 68 if two else 84, not bad, 'bad' if False else ('' if bad else 'good'))
     ys = [274, 330] if len(f.chips) == 2 else [300]
     if two and f.chips: ys = [342]
-    for y, t in zip(ys, f.chips): assert not two or 'two' == '', ('2 段の図に注記は置けない', t); g += chip(384, y, t, bad)
+    for y, t in zip(ys, f.chips): chk(not two or 'two' == '', ('2 段の図に注記は置けない', t)); g += chip(384, y, t, bad)
     return g
 def compare(c):
     g = rect(0, 0, 1664, 54, 12) + rect(10, 8, 232, 38, 8, AC, AC, 0) + txt(126, 35, '求められていること', 22, '#FFFFFF', 1) + txt(258, 36, c.need, 24, b=1, a='start')
-    assert tw(c.need, 24) < 1390, c.need
+    chk(tw(c.need, 24) < 1390, '要件が長い', c.need)
     for x, bad, t, st, f, fill in ((0, 1, c.wrong, RED, c.L, '#F3F1EC'), (872, 0, c.right, AC, c.R, '#EAF3EE')):
         g += rect(x, 70, 792, 470, 22, fill, '#DDD8CF' if bad else st, 2 if bad else 3, ' data-frame="1"'); hd = '✕ よくある間違い' if bad else '✓ 正しい設計'; w = tw(hd, 22) + 36
-        g += rect(x + 14, 80, w, 40, 20, st, st, 0) + txt(x + 14 + w / 2, 108, hd, 22, '#FFFFFF', 1) + rect(x + 24 + w, 80, tw(t, 22) + 28, 40, 10, '#FFFFFF', st) + txt(x + 38 + w, 108, t, 22, st, 1, 'start')
+        g += rect(x + 14, 80, w, 40, 20, st, st, 0) + txt(x + 14 + w / 2, 108, hd, 22, '#FFFFFF', 1) + rect(x + 24 + w, 80, tw(t, 22) + 34, 40, 10, '#FFFFFF', st) + txt(x + 38 + w, 108, t, 22, st, 1, 'start')
         g += f'<g transform="translate({x+12} 132)">{side(f, bad, getattr(c, "place", "みなと商店の AWS 環境"))}</g>'
     g += f'<rect x="804" y="277" width="56" height="56" rx="28" fill="{AC}"/><path d="M816 305 H846 M834 292 L848 305 L834 318" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>'
     return svg('carded cmp2', 1664, 540, f'左：{c.wrong}。右：{c.right}', g)
@@ -127,7 +150,7 @@ def mech(m):
     Y = [118, 338, 558] if rows == 2 else ([190, 470] if rows == 1 else [300])
     g += graph(m.n, m.e, {0: 160, 1: 352, 2: 545, 3: 738, 4: 930}, Y, 270 if not any(n.c % 2 for n in m.n) else 180, 84)
     x, w = 1114, 550; g += rect(x, 0, w, 700, 14, '#FBF4E6', '#B7791F', 2.5, ' data-frame="1"') + pill(x + 12, 10, '番号の順に見る', '#975A16')
-    blocks = [(h, wrap(t, w - 64, 23)) for h, t in m.steps]; hs = [54 + 33 * len(l) for _, l in blocks]; gap = min(26, (700 - 62 - sum(hs)) / len(hs)); assert gap >= 7, ('手順の文が長い', m.title, gap); y = 62
+    blocks = [(h, wrap(t, w - 64, 23)) for h, t in m.steps]; hs = [54 + 33 * len(l) for _, l in blocks]; gap = min(26, (700 - 62 - sum(hs)) / len(hs)); chk(gap >= 7, ('手順の文が長い', m.title, gap)); y = 62
     for i, ((h, l), H) in enumerate(zip(blocks, hs), 1):
         g += rect(x + 14, y, w - 28, H, 10, extra=' data-card="1"') + num(x + 40, y + 25, i) + txt(x + 66, y + 34, h, 24, AC, 1, 'start')
         for k, s in enumerate(l): g += txt(x + 32, y + 67 + 33 * k, s, 23, a='start')
@@ -140,7 +163,7 @@ def arch(D, fixed):
     for n in D.arch:
         s, b, w = node(n, X[n.c], Y[n.r], 250, 72, fixed); body += s; t = n.fixed if fixed else n.now; f = 20
         while t and tw(t, f) + 20 > 256 and f > 16: f -= 1
-        if t: assert tw(t, f) + 14 <= 262, ('札が長い', t); c = AC if fixed else RED; w2 = tw(t, f) + 20; body += rect(X[n.c] - w2 / 2, b + 5, w2, 34, 8, LIGHT if fixed else '#FDECEA', c, 1.5) + txt(X[n.c], b + 28, t, f, c, 1); b += 39
+        if t: chk(tw(t, f) + 14 <= 262, ('札が長い', t)); c = AC if fixed else RED; w2 = tw(t, f) + 20; body += rect(X[n.c] - w2 / 2, b + 5, w2, 34, 8, LIGHT if fixed else '#FDECEA', c, 1.5) + txt(X[n.c], b + 28, t, f, c, 1); b += 39
         for k, i in enumerate(n.nums): mk += num(X[n.c] + 46 + 34 * k, Y[n.r] - 28, i, AC if fixed else RED)
         P[n.id] = (X[n.c], Y[n.r], b, w); occ[n.c, n.r] = n
     by = {n.id: n for n in D.arch}
@@ -175,7 +198,7 @@ def hl(line, lang):
     return re.sub(r'(--[a-z][\w-]*)', r'<span class="f">\1</span>', e)
 def pre(c, size=0):
     L = c.text.strip('\n').split('\n'); tags = {l: i for i, (l, _) in enumerate(c.notes, 1)}; m = max(sum(1 if ord(x) > 0x2E80 else .6 for x in l) + (3 if i in tags else 0) for i, l in enumerate(L, 1))
-    fs = min(26, int(800 / m) if m else 26, int(690 / len(L) / 1.65)); assert fs >= 20, ('コードが大きい', c.title, fs)
+    fs = min(26, int(800 / m) if m else 26, int(690 / len(L) / 1.65)); chk(fs >= 20, ('コードが大きい', c.title, fs))
     if size: return min(980, max(800, int(m * fs) + 90))        # コードの枠の幅
     return f'<pre style="font-size:{fs}px !important">' + ''.join(f'<span class="line{" hl" if i in tags else ""}">{hl(l, c.lang) or " "}{f"<span class=tag>{tags[i]}</span>".replace("class=tag", chr(99) + "lass=" + chr(34) + "tag" + chr(34)) if i in tags else ""}</span>' for i, l in enumerate(L, 1)) + '</pre>'
 X_ = f'<svg class="mk x" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="{RED}"/><path d="M13 13 L27 27 M27 13 L13 27" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/></svg>'
@@ -231,8 +254,8 @@ def build(D):
         qs = []
         for i, q in enumerate(c.quiz):
             nq += 1; qs.append(nq); k = (nq * 7 + nq // 4) % 4; opts = [(x, w, 0) for x, w in q.wrong]; opts.insert(k, (q.right, q.why, 1)); assert len(opts) == 4, (c.n, q.stem)
-            ex = '正解は ' + 'ABCD'[k] + f' です。{q.why}。' + ''.join(f'{"ABCD"[j]} は、{w}。' for j, (x, w, r) in enumerate(opts) if not r); assert len(ex) >= 90, ex
-            cd = pre(q.code) if q.code else ''
+            ex = '正解は ' + 'ABCD'[k] + f' です。{q.why}。' + ''.join(f'{"ABCD"[j]} は、{w}。' for j, (x, w, r) in enumerate(opts) if not r); chk(len(ex) >= 90, '解説が短い', ex)
+            cd = pre(q.code).replace('<pre style="font-size:', '<pre style="line-height:1.4;padding:12px 24px !important;--x:') if q.code else ''
             B.add(f'    <h2>確認問題 {nq}</h2>\n    <div class="quiz">\n      <p class="q">{esc(q.stem)}</p>{cd}\n      <div class="opts">' + ''.join(f'<div class="opt{" correct" if r else ""}"><span class="l">{"ABCD"[j]}</span><span>{esc(x)}</span>{"<span class=" + chr(34) + "mark step" + chr(34) + ">正解</span>" if r else ""}</div>' for j, (x, w, r) in enumerate(opts)) + f'</div>\n      <p class="callout answer step" style="font-size:25px;line-height:1.5">{esc(ex)}</p>\n    </div>', ex, f'確認問題 {nq}', case=cs)
         rng[c.n] = (a, len(B.out)); qno[c.n] = qs
     ch = chunks(C, 5)
@@ -265,9 +288,9 @@ def build(D):
     miss = ICONS - set(sy); assert not miss, ('アイコンが無い', miss)
     b = head.find('<svg width="0"'); keep = ''.join(x for x in re.findall(r'<symbol id="ci-.*?</symbol>', head, re.S))
     head = head[:b] + '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>' + keep + ''.join(sy[i] for i in sorted(ICONS)) + f'<g id="shields">{motif(0)}</g><g id="shields2">{motif(1)}</g></defs></svg>\n<main class="deck">\n'
-    head = head.replace('</head>', '<style>table.kw.recap td{padding:15px 24px;line-height:1.4}table.kw td{padding-top:20px;padding-bottom:20px}table.caselist td{padding:12px 28px}.bars{gap:12px}.bars .row{font-size:28px;grid-template-columns:640px minmax(0,1fr) 110px}.bars .row span:first-child{white-space:nowrap}.bars .track{height:26px}.bars{padding:20px 24px !important}.fact span{font-size:25px}.fact b{font-size:44px}.fact{padding:18px 24px}.bars+.facts+.caption{margin:0}.notes-list.sx b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.notes-list.sx li>div{min-width:0}.slide .callout:not(.answer){font-size:27px;line-height:1.6}.slide h2{font-size:58px}.covitem td:nth-child(4){width:190px!important}</style></head>', 1)
+    head = head.replace('</head>', '<style>.quiz pre{font-size:22px !important;margin:0}.quiz:has(pre) .q{padding-top:14px !important;padding-bottom:14px !important}.quiz:has(pre) .opt{padding-top:10px !important;padding-bottom:10px !important;min-height:0 !important}table.kw.recap td{padding:15px 24px;line-height:1.4}table.kw td{padding-top:20px;padding-bottom:20px}table.caselist td{padding:12px 28px}.bars{gap:12px}.bars .row{font-size:28px;grid-template-columns:640px minmax(0,1fr) 110px}.bars .row span:first-child{white-space:nowrap}.bars .track{height:26px}.bars{padding:20px 24px !important}.fact span{font-size:25px}.fact b{font-size:44px}.fact{padding:18px 24px}.bars+.facts+.caption{margin:0}.notes-list.sx b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.notes-list.sx li>div{min-width:0}.slide .callout:not(.answer){font-size:27px;line-height:1.6}.slide h2{font-size:58px}.covitem td:nth-child(4){width:190px!important}</style></head>', 1)
     tail = tail.replace('#6D28D9', AC); out = f'{ROOT}/decks/scs/{D.id}.html'; os.makedirs(os.path.dirname(out), exist_ok=True)
     open(out, 'w', encoding='utf-8').write(head + '\n'.join(B.out) + tail); print(D.id, len(B.out), '枚', nq, '問', len(C), 'ケース', '用語', len(G))
 if __name__ == '__main__':
     sys.modules['scs_make'] = sys.modules['__main__']
-    for m in sys.argv[1:]: build(importlib.import_module(m).D)
+    for _a in sys.argv[1:]: PROB.clear(); build(importlib.import_module(_a).D); [print('  ✕', x) for x in PROB]
