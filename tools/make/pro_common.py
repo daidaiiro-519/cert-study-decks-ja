@@ -134,7 +134,7 @@ def make2(m, d, E):
         elif cs == T + ' 選び方':
             x['body'] = re.sub(r'<h2>.*?</h2>', lambda h: '<h2>%s のキーワード：<span class="accent">問題文の言葉から答えを選ぶ</span>%s</h2>' % (T, (re.search(r'（\d/\d）', h[0]) or [''])[0]), b, count=1)
             put(d, j, '章 問題文の決まった言い回しから、選ぶサービスと設定をすぐに思い出せるようにします。\n読 左の列だけを見て、中央の答えを言えるかを確かめてください。右の列は、理由の覚え方です。\n読 2 つの答えで迷ったら、問題文の「最も少ない運用の負担で」「最も低いコストで」などの条件で決めます。', 'キーワード')
-        elif cs == T + ' まとめ': put(d, j, '章 ケースで直した構成を、困りごとと正しい設計の組で振り返ります。\n読 右の列を隠して、左の困りごとから正しい設計を言えるかを確かめてください。\n読 言えなかったケースは、「目次・検索」から同じ番号のケースを開き、比較の図と確認問題を見直します。', '振り返り')
+        elif cs == T + ' まとめ': x['body'] = x['body'].replace('みなと商店の困りごと', 'よくある間違い'); put(d, j, '章 ケースで直した構成を、よくある間違いと正しい設計の組で振り返ります。\n読 右の列を隠して、左の間違いから正しい設計を言えるかを確かめてください。\n読 言えなかったケースは、「目次・検索」から同じ番号のケースを開き、比較の図と確認問題を見直します。', '振り返り')
     pg = iter(m.CASES); c = None; qn = 0
     for j, x in enumerate(d.sl, 1):
         if 'cmpslide' in x['cls']:
@@ -146,7 +146,9 @@ def make2(m, d, E):
         elif c and '<div class="quiz">' in x['body']:
             q = c['quiz'][qn]; qn += 1; L = [(l, html.unescape(re.sub('<[^>]+>', '', t)), 'correct' in k) for k, l, t in re.findall(r'<div class="opt( correct)?"><span class="l">(.)</span><span>(.*?)</span>', x['body'])]
             why = {plain(o[0]): o[1] for o in q[1]}; ok = lambda t: next(o for o in q[1] if plain(em(o[0])) == t or plain(o[0]) == t)
-            put(d, j, '\n'.join(['正 ' + ok(t)[1] for _, t, r in L if r] + ['違 %s：%s' % (l, ok(t)[1]) for l, t, r in L if not r] + ['覚 ' + q[2]]), 'ケース%d 問%d' % (n, qn))
+            T2 = ['正 ' + ok(t)[1] for _, t, r in L if r] + ['違 %s：%s' % (l, ok(t)[1]) for l, t, r in L if not r] + ['覚 ' + q[2]]
+            if sum(size(v[2:]) for v in T2) < 125: T2.append('覚 見分け方は、%s。' % plain(c['key']).rstrip('。'))   # 短いときは、ケースの見分け方も書く
+            put(d, j, '\n'.join(T2), 'ケース%d 問%d' % (n, qn))
 FRONT_NOTE = '%s は、採点される 65 問と採点されない 10 問を 180 分で解きます。合格は 1,000 点中 750 点です。この資料が扱う分野%d は、採点の %d%% です。'
 n_of = lambda M: int(M['task'].split('.')[0])
 def svc_head(m, body):
