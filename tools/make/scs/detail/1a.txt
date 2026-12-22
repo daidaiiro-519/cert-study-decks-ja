@@ -1,0 +1,210 @@
+# SCS-C03 1.1 見直しの原稿：図（AWS 公式の書き方）と「詳しく」
+@図
+G cloud@1,0-5,2; region 東京リージョン@1,0-5,2; vpc 通販サイトの VPC@1,0-1,2; ext 社外@6,2-6,2 | u users お客様/通販サイトを利用 0,0; app alb ALB/通販サイト 1,0; st ec2 Amazon EC2/在庫 API 1,1; ec ec2 Amazon EC2/120 台のサーバー 1,2; api apigw API Gateway/会員 API 2,0; img s3 Amazon S3/会員の画像 2,1; cfg config AWS Config/設定の評価 2,2; gd guardduty GuardDuty/脅威の検出 3,0; mc macie Macie/機密データの検出 3,1; ct cloudtrail CloudTrail/API の記録 3,2; eb eventbridge EventBridge/重大度で選別 4,0; hub securityhub Security Hub CSPM/検出結果の集約 4,1; lk securitylake Security Lake/ログの一元化 4,2; sn sns Amazon SNS/担当者に通知 5,0; cw cwalarm CloudWatch/複合アラーム 5,1; fx ssmautomation SSM Automation/自動修復 5,2; us users セキュリティ担当/検出結果に対応 6,0; xs onprem 監視センター/ログを分析 6,2 | u>app app>api app>st api>img api>gd st>img ec>cfg img>mc mc>hub gd>eb eb>sn sn>us cw>sn hub>fx ct>lk lk>xs
+@1 GuardDuty・Macie・CloudTrail を脅威ごとに選ぶ
+L cloud@0,0-1,1; acct 本番アカウント@0,0-1,1 | w ec2 Amazon EC2/通販サイト 0,0; d s3 Amazon S3/会員の画像 0,1; s s3 Amazon S3/全部のログ 1,0!; u users セキュリティ担当/何を見るか未定 2,0! | w>s=ログ d>s=ログ s>u!
+R cloud@0,0-1,1; acct 本番アカウント@0,0-1,1 | w ec2 Amazon EC2/通販サイト 0,0; d s3 Amazon S3/会員の画像 0,1; g guardduty GuardDuty/不審な通信を検出 1,0; m macie Macie/個人情報を検出 1,1; u users セキュリティ担当/検出結果に対応 2,0 | w>g=通信 d>m=内容 g>u m>u
+MT 守る対象と脅威を先に決め、検出サービスを対応させる
+M cloud@0,0-3,2; acct 本番アカウント@0,0-1,2; acct セキュリティ用@3,0-3,2 | d s3 Amazon S3/会員の画像 0,0; w ec2 Amazon EC2/公開中の通販サイト 0,1; i iam AWS IAM/管理者のロール 0,2; m macie Macie/個人情報の場所 1,0; g guardduty GuardDuty/不審な通信と API 1,1; c cloudtrail CloudTrail/API の操作の記録 1,2; h securityhub Security Hub CSPM/検出結果を集約 3,1; u users セキュリティ担当/重大な順に対応 4,1 | d>m:1=内容 w>g:2=通信 i>c:3=操作 m>h:4 g>h h>u
+比|仕 要件は「守る対象」「想定する脅威」「検出するサービス」「通知先」の 4 つを 1 行にした表で決めます。|違 ログの保存は調査の材料です。検出サービスは、その材料から異常を見つけて知らせます。両方が必要です。|試 「何を監視すべきかを決める最初の手順」→ ワークロードの洗い出しと脅威の想定が正解です。|注 費用も要件の 1 つです。全ログを無期限に集める選択肢は、費用の点で誤答になります。
+図|仕 GuardDuty は CloudTrail の管理イベントも自分で分析しますが、記録を残す機能はありません。後の調査には CloudTrail の証跡が必要です。|違 CloudTrail は「記録」、GuardDuty は「脅威の検出」、Security Hub CSPM は「集約と基準での評価」が役割です。|試 選択肢に 3 つが並んだら、問題文の動詞が「記録する・検出する・集約する」のどれかを見ます。
+TT 検出したい内容で、GuardDuty・Macie・Inspector を選ぶ
+表|違 Inspector は攻撃される前の脆弱性、GuardDuty は攻撃が始まった後の兆候を見つけます。|試 「S3 の中に個人情報があるか」は Macie、「S3 への不審なアクセス」は GuardDuty の S3 Protection です。|注 どのサービスもリージョンごとに有効にします。使っていないリージョンでの不正な利用も検出の対象にします。
+問1|覚 「データの内容」という言葉が出たら、まず Macie を考えます。
+問2|覚 監視の設計は、守る対象、脅威、検出方法、通知先の順に決めます。
+@2 GuardDuty を有効にして、フローログなしで脅威を検出する
+L cloud@0,0-3,1; acct 本番アカウント@0,0-3,1; vpc@0,0-0,0 | v ec2 Amazon EC2/通信を発生 0,0; f flowlogs VPC フローログ/先に作成 1,0!; c cwlogs CloudWatch Logs/取り込み費用 2,0!; g guardduty GuardDuty/まだ無効 3,0! | v>f f>c c>g!
+R cloud@0,0-3,1; acct 本番アカウント@0,0-3,1; vpc@0,0-0,0 | v ec2 Amazon EC2/通信を発生 0,0; g guardduty GuardDuty/有効にするだけ 3,0; r resolver Route 53 Resolver/DNS のクエリ 1,1; t cloudtrail CloudTrail/管理イベント 2,1 | v>g=通信の記録 r>g t>g
+MT GuardDuty は、CloudTrail・VPC・DNS を独立した経路で分析する
+M cloud@0,0-4,2; acct 本番アカウント@0,0-4,2; region 東京リージョン@0,0-4,2 | ct cloudtrail CloudTrail/管理イベント 0,0; v flowlogs VPC フローログ/通信の記録 0,1; r resolver Route 53 Resolver/DNS クエリログ 0,2; g guardduty GuardDuty/脅威を分析 2,1; e eventbridge EventBridge/通知のルール 4,0; h securityhub Security Hub CSPM/検出結果を集約 4,2 | ct>g:1 v>g:2 r>g:3 g>e:4 g>h
+比|仕 GuardDuty は、有効にすると過去のデータではなく、有効にした時点からのデータを分析します。早く有効にするほど検出できる期間が増えます。|違 VPC フローログや Route 53 のクエリログを自分で作る作業は、GuardDuty の前提条件ではありません。|試 「最も少ない運用の手間で脅威を検出」→ エージェントもログの設定も不要な GuardDuty を選びます。|注 GuardDuty は検出だけを行います。通信の遮断や EC2 の隔離は、EventBridge などと組み合わせて作ります。
+図|仕 新しい検出結果は、ほぼリアルタイムで EventBridge に送信されます。同じ検出結果の再発は、既定で 6 時間ごとにまとめて送信されます。|違 S3 のデータイベントや EKS の監査ログは、基礎データソースに含まれず、保護プランを有効にすると分析の対象になります。|試 「CloudTrail の証跡がないと GuardDuty は動かないか」→ 証跡がなくても動きます。
+TT VPC フローログを自分で作る目的は、検出でなく調査
+表|仕 GuardDuty の検出結果は 90 日間保存されます。それより長く残すときは、S3 にエクスポートします。|違 フローログには許可と拒否の両方の通信が残るため、ネットワークの設定の調査にも使えます。GuardDuty の代わりにはなりません。|試 「DNS を使う検出だけが出ない」→ 独自の DNS サーバーや外部の DNS を使っていないかを確認します。
+問1|覚 GuardDuty は「有効にするだけ」です。ログの出力を前提にした選択肢は誤答です。
+問2|覚 GuardDuty が見える DNS は、VPC の Route 53 Resolver（.2 のアドレス）を通るクエリだけです。
+@3 Macie の機密データ自動検出で、調べるバケットを絞る
+L cloud@0,0-1,1; acct 本番アカウント@0,0-1,1 | b s3 Amazon S3/バケット 80 個 0,0; m macie Macie/毎週の全件ジョブ 1,0!; u users 担当者/結果が間に合わない 2,0! | b>m=300_万件! m>u!
+R cloud@0,0-1,1; acct 本番アカウント@0,0-1,1 | b s3 Amazon S3/バケット 80 個 0,0; m macie Macie/機密データ自動検出 1,0; j macie Macie/高いバケットのジョブ 1,1; u users 担当者/スコア順に確認 2,0 | b>m=抽出 m>u m>j=範囲
+MT Macie は、自動検出で全体を把握し、ジョブで範囲を詳しく調べる
+M cloud@1,0-4,2; acct 本番アカウント@1,0-1,2; acct セキュリティ用アカウント@3,0-4,2 | u users 担当者/検出結果を確認 0,2; b s3 Amazon S3/バケット 80 個 1,0; e eventbridge EventBridge/検出結果を転送 1,2; m macie Macie/機密データ自動検出 3,0; s - 機密度スコア/バケットごとに更新 4,0; j macie Macie/機密データ検出ジョブ 4,2 | b>m:1=毎日抽出 m>s:2 s>j:3 j>e:4 e>u
+比|仕 自動検出は、組織の Macie の管理者がまとめて有効にでき、対象から外すバケットも指定できます。|違 検出ジョブは、指定したオブジェクトを 1 回または定期的に全部調べます。監査のように「全件を調べた証拠」が必要なときに使います。|試 「継続的」「費用を抑えて」は自動検出、「特定のバケットを詳しく」は検出ジョブです。|注 Macie が調べるのは S3 だけです。RDS や EBS のデータは、S3 にエクスポートしてから調べます。
+図|仕 Macie は、KMS のカスタマーマネージドキーで暗号化したオブジェクトを読むために、キーの使用の許可が必要です。|試 「Macie がオブジェクトを分析できない」→ サービスにリンクされたロールへの KMS キーポリシーの許可を確認します。|注 顧客が用意したキー（SSE-C）やクライアント側で暗号化したオブジェクトの内容は、Macie では調べられません。
+TT Macie の自動検出は「把握」、検出ジョブは「詳しい調査」
+表|違 マネージドデータ識別子は、クレジットカード番号や認証情報などの一般的な形式を検出します。独自の形式はカスタムデータ識別子で追加します。|試 「社員番号など、組織に固有の形式」→ 正規表現のカスタムデータ識別子です。|注 90 日を超えて結果を残すには、検出結果の詳細を S3 に保存する設定が必要です。
+問1|覚 「継続的」「S3 全体」「費用を抑える」の 3 つがそろえば、機密データ自動検出です。
+問2|覚 組織に固有の形式はカスタムデータ識別子、除外したい文字列は許可リストで設定します。
+@4 Route 53 の文字列一致で、画面のエラーを検出する
+L cloud@1,0-2,1; vpc@2,0-2,1; pub@2,0-2,1 | u users お客様/エラー画面が出る 0,1!; r r53 Route 53/TCP 443 だけ確認 1,0!; a alb ALB/通販サイト 2,1; s - 判定は「正常」/通知されない 2,0! | r>s! u>a
+R cloud@1,0-2,1; vpc@2,0-2,1; pub@2,0-2,1 | u users 運用担当/すぐに対応 0,0; r r53 Route 53/HTTPS と文字列 1,0; w cwalarm CloudWatch アラーム/異常を通知 1,1; a alb ALB/通販サイトの /health 2,0 | r>a=OK_を検索 r>w=状態 w>u
+MT ヘルスチェックは、DB まで確認する /health の文字列で判定する
+M cloud@1,0-4,2; vpc@3,0-4,1; pub@3,0-3,1; priv@4,0-4,1 | u users 運用担当/復旧を始める 0,2; r r53 Route 53/世界のチェッカー 1,0; w cloudwatch CloudWatch/HealthCheckStatus 1,2; n sns Amazon SNS/メールで通知 2,2; a alb ALB/通販サイト 3,0; d rds Amazon RDS/注文の DB 4,0 | r>a:1=/health a>d:2=接続を確認 r>w:3 w>n:4 n>u
+比|仕 確認の間隔は 30 秒が標準で、追加料金で 10 秒を選べます。異常と判定するまでの連続失敗の回数も設定できます。|違 ALB のヘルスチェックは、異常なターゲットへの振り分けを止める機能です。Route 53 のヘルスチェックは、外から見たサイト全体を確認します。|試 「状態コードは 200 だが、内容が誤っている」→ 文字列一致です。|注 /health の応答に、DB の接続情報やバージョンを含めないようにします。誰でも読めるページだからです。
+図|仕 HealthCheckStatus のメトリクスは、バージニア北部リージョンに記録されます。アラームも同じリージョンで作成します。|違 フェイルオーバールーティングを使うと、同じヘルスチェックで、異常時に待機用のサイトへ DNS を切り替えられます。|試 「Route 53 のヘルスチェックのメトリクスが見つからない」→ リージョンをバージニア北部にします。
+TT ヘルスチェックは、確認したい内容で 5 種類から選ぶ
+表|違 計算済みヘルスチェックは、「3 つのうち 2 つが正常なら正常」のように、複数の結果を 1 つにまとめます。|試 「一部の停止では切り替えたくない」→ 計算済みヘルスチェックです。|注 証明書の期限は、ACM の期限のイベントや AWS Config の acm-certificate-expiration-check で監視します。
+問1|覚 状態コードでは分からない異常は、文字列一致で確認します。
+問2|覚 Route 53 の HTTPS ヘルスチェックは、証明書の有効性を確認しません。
+@5 Route 53 のヘルスチェックソースで、非公開の API を監視する
+L cloud@1,0-2,1; vpc@2,0-2,1; pub@2,0-2,1 | x internet インターネット/攻撃者も届く 0,1!; r r53 Route 53/公開のチェッカー 1,0; g ec2 Amazon EC2/在庫 API を公開 2,0! | r>g x>g!
+R cloud@0,0-2,1; vpc@1,0-2,1; priv@1,0-2,1 | r r53 Route 53/プライベートの確認 0,0; s eni ヘルスチェックソース/3 つの AZ 1,0; a ec2 Amazon EC2/在庫 API（非公開） 2,0; g sg セキュリティグループ/ソースだけを許可 2,1 | r>s s>a=443 g>a
+MT ヘルスチェックソースは、VPC の中から非公開の API に接続する
+M cloud@1,0-3,2; vpc@2,0-3,1; priv@2,0-3,1; dc 店舗@4,2-4,2 | u users 運用担当/通知を受ける 0,2; r r53 Route 53/ヘルスチェック 1,0; c cwalarm CloudWatch アラーム/状態を監視 1,2; s eni ヘルスチェックソース/3 つの AZ の ENI 2,0; a ec2 Amazon EC2/在庫 API 3,0; x dx Direct Connect/専用線 3,2; o onprem 店舗のサーバー/社内の IP 4,2 | r>s:1 s>a:2=443 s>x:3 x>o r>c c>u:4
+比|仕 ヘルスチェックソースは VPC の中に ENI を作り、そこから確認の通信を送ります。API の受信の許可は、ソースのセキュリティグループだけで済みます。|違 パブリックのヘルスチェッカーは、インターネットから届くエンドポイントだけを確認できます。|試 「プライベートサブネット」「公開しない」「Route 53 で監視」→ ヘルスチェックソース、または CloudWatch アラームをもとにしたヘルスチェックです。|注 監視のために 0.0.0.0/0 を許可する選択肢は、必ず誤答です。
+図|仕 ソースから社内のサーバーに届くには、VPC と社内の間の経路（Direct Connect、VPN）と、社内のファイアウォールの許可が必要です。|違 CloudWatch Synthetics の canary も VPC の中で動かせます。画面の操作の手順まで確認したいときに使います。|試 「オンプレミスのサーバーの状態で、DNS を切り替えたい」→ プライベートの確認とフェイルオーバールーティングを組み合わせます。
+TT 非公開の API の監視は、ソースとアラームの 2 つから選ぶ
+表|違 ソースは「実際に接続できるか」、アラーム型は「メトリクスが正常か」で判定します。接続の問題は、ソースの方が直接分かります。|試 「SetAlarmState で試したが、ヘルスチェックが変わらない」→ アラームの状態ではなく、元のデータを評価するためです。
+問1|覚 監視のために公開するのは誤りです。監視する側を VPC の中に置きます。
+問2|覚 アラーム型のヘルスチェックは、アラームの状態ではなくメトリクスのデータを見ます。
+@6 CloudWatch の欠落データを breaching にし、停止を検出する
+L cloud@0,0-2,1 | j lambda AWS Lambda/在庫の同期（停止） 0,0!; a cwalarm CloudWatch アラーム/INSUFFICIENT_DATA 1,0!; n sns Amazon SNS/送信されない 2,0; u users 運用担当/停止に気付かない 3,0! | j>a! a>n! n>u!
+R cloud@0,0-2,1 | j lambda AWS Lambda/在庫の同期（停止） 0,0; a cwalarm CloudWatch アラーム/breaching で ALARM 1,0; n sns Amazon SNS/ALARM を通知 2,0; u users 運用担当/停止に対応 3,0 | j>a a>n n>u
+MT 届くはずのメトリクスが途絶えたら、ALARM にして通知する
+M cloud@0,0-3,2; acct 本番アカウント@0,0-3,2 | e eventbridge EventBridge/5 分ごとに起動 0,0; j lambda AWS Lambda/在庫の同期 1,0; m cloudwatch CloudWatch/SyncSuccess の値 3,0; a cwalarm CloudWatch アラーム/3 回続けて評価 3,2; n sns Amazon SNS/運用のトピック 1,2; u users 運用担当/停止に対応 4,2 | e>j j>m:1=成功数 m>a:2=欠落も評価 a>n:3 n>u:4
+S 成功を送信する｜在庫の同期が終わるたびに、成功の件数をメトリクスとして送信します。
+S 欠落を評価する｜処理が停止すると、データが届きません。breaching を指定すると、欠落もしきい値の超過として扱います。
+S ALARM になる｜5 分ごとの評価が 3 回続けて超過すると、ALARM になります。
+S 通知する｜SNS で運用担当に通知し、エラーが出ない停止にも気付けます。
+比|仕 アラームの状態は、OK、ALARM、INSUFFICIENT_DATA の 3 つです。状態ごとに別の通知先を設定できます。|違 INSUFFICIENT_DATA に通知を付ける方法もありますが、作成した直後や一時的な遅れでも通知されます。breaching なら評価の回数で調整できます。|試 「処理が動いているかを監視」→ 失敗の数ではなく、成功の数と欠落データの扱いで判断します。|注 監査やバックアップの停止も同じ方法で検出できます。攻撃者が記録を止めたときにも役立ちます。
+図|仕 「M 個中 N 個」の設定では、直近 M 回の評価のうち N 回の超過で ALARM になります。連続していなくても判定できます。|試 「一時的な遅れでは通知したくない」→ 評価期間の数か、M 個中 N 個を大きくします。|注 監視の仕組みと同じ処理の中で通知すると、処理が止まったときに通知も止まります。通知は CloudWatch から送ります。
+CT treat-missing-data を breaching にすると、停止も超過になる
+コ|仕 statistic を Sum にして、5 分間の成功数の合計を調べます。period は 1 回の評価の秒数です。|違 しきい値の比較は LessThanThreshold です。成功数は「少ないと異常」のためです。|試 CLI の問題では、treat-missing-data の指定がない場合、既定の missing になることを確認します。
+TT 欠落データの扱いは、メトリクスが常に届くかどうかで選ぶ
+表|試 「エラーのときだけ届くメトリクス」は notBreaching、「常に届くメトリクス」は breaching と対で覚えます。|注 ignore は直前の状態を保つため、ALARM のままになることがあります。復旧の確認には向きません。
+問1|覚 「起動しなかったこと」はエラーを出しません。欠落を超過として扱います。
+問2|覚 データがないことが正常なメトリクスは、notBreaching です。
+@7 GuardDuty の委任管理者で、全アカウントを自動で有効化する
+L cloud@0,0-3,1; org@0,0-3,1; acct 管理@0,0-0,0; acct 本番@1,0-1,0; acct 分析@2,0-2,0; acct 開発 3 つ@3,0-3,0 | u users 各担当者/手動で有効化 0,1; o orgs Organizations/設定なし 0,0; a guardduty GuardDuty/有効 1,0; b guardduty GuardDuty/有効 2,0; c guardduty GuardDuty/有効化の漏れ 3,0! | u>o u>a u>b u>c!
+R cloud@0,0-3,1; org@0,0-3,1; acct 管理@0,0-0,0; acct セキュリティ用@1,0-1,0; acct 既存@2,0-2,0; acct 新規@3,0-3,0 | u users セキュリティ担当/1 か所で管理 1,1; o orgs Organizations/委任する 0,0; a guardduty GuardDuty/委任管理者 1,0; b guardduty GuardDuty/自動で有効 2,0; c guardduty GuardDuty/自動で有効 3,0 | o>a a>b a>c u>a
+MT 委任管理者は、組織の全アカウントで GuardDuty を自動で有効にする
+M cloud@0,0-3,2; org@0,0-3,2; acct 管理アカウント@0,0-0,0; acct セキュリティ用アカウント@1,0-1,2; acct 本番@3,0-3,0; acct 開発@3,1-3,1; acct 新規@3,2-3,2 | o orgs Organizations/委任を設定 0,0; d guardduty GuardDuty/委任管理者 1,1; p guardduty GuardDuty/メンバー 3,0; q guardduty GuardDuty/メンバー 3,1; n guardduty GuardDuty/参加と同時に有効 3,2; u users セキュリティ担当/検出結果を確認 0,2 | o>d:1=委任 d>p:2=自動有効化 d>q d>n:3 d>u:4
+比|仕 委任管理者は、保護プラン（S3、EKS、マルウェアなど）の自動有効化も、組織全体でまとめて設定できます。|違 招待でメンバーを追加する方法は、組織に入っていないアカウント向けです。新しいアカウントは自動で増えません。|試 「新しいアカウントも自動で」→ Organizations との統合と自動有効化が含まれる選択肢を選びます。|注 委任管理者はリージョンごとの設定です。使っていないリージョンでも有効にすると、不正な EC2 の起動を検出できます。
+図|仕 メンバーアカウントは、委任管理者が有効にした GuardDuty を、自分で停止できません。|違 管理アカウントで直接運用すると、担当者が管理アカウントに入る必要があります。委任すると、管理アカウントへのアクセスを減らせます。|試 Security Hub CSPM、Macie、Inspector、Detective も同じ委任管理者の考え方です。1 つのセキュリティ用アカウントにそろえます。
+TT 自動有効化は ALL と NEW の違いで選ぶ
+表|試 「既存のアカウントで有効にならない」→ NEW は新しく参加したアカウントだけが対象です。ALL に変えます。|注 委任管理者を変えるときは、先に今の委任管理者を外します。メンバーの関連付けは作り直しになります。
+問1|覚 組織全体の有効化は、委任管理者と自動有効化 ALL の組み合わせです。
+問2|覚 委任管理者の指定はリージョンごとに行い、すべて同じアカウントにします。
+@8 Security Hub CSPM で、全リージョンの検出結果を集約する
+L cloud@1,0-3,1; region 東京@1,0-1,1; region 大阪@2,0-2,1; region バージニア北部@3,0-3,1 | u users 担当者/9 つの画面を確認 0,1!; a guardduty GuardDuty/検出結果 1,0; b inspector Inspector/検出結果 2,0; c macie Macie/検出結果 3,0; x securityhub Security Hub CSPM/集約なし 1,1; y securityhub Security Hub CSPM/集約なし 2,1; z securityhub Security Hub CSPM/集約なし 3,1 | a>x b>y c>z u>x! x>y=切り替え! y>z=切り替え!
+R cloud@1,0-3,1; region 東京@1,0-1,1; region 大阪@2,0-2,1; region バージニア北部@3,0-3,1 | u users 担当者/1 つの画面を確認 0,1; a guardduty GuardDuty/検出結果 1,0; b inspector Inspector/検出結果 2,0; c macie Macie/検出結果 3,0; x securityhub Security Hub CSPM/ホームリージョン 1,1; y securityhub Security Hub CSPM/リンク 2,1; z securityhub Security Hub CSPM/リンク 3,1 | a>x b>y c>z u>x y>x=複製 z>x=複製
+比|仕 集約のデータの複製に、追加の料金はかかりません。取り込みと評価の料金は、元のリージョンで発生します。|違 GuardDuty の画面はリージョンごとです。リージョンをまたいで見るには、Security Hub CSPM などの集約が必要です。|試 「複数のアカウント」は委任管理者、「複数のリージョン」はホームリージョンの設定です。両方が必要な問題もあります。|注 ホームリージョンを変えるには、集約の設定をいったん削除してから作り直します。
+MT リンクされたリージョンの検出結果を、ホームリージョンに複製する
+M cloud@0,0-3,2; region 大阪リージョン（リンク）@0,0-1,2; region 東京リージョン（ホーム）@3,0-3,2 | g guardduty GuardDuty/脅威 0,0; i inspector Inspector/脆弱性 0,1; m macie Macie/機密データ 0,2; l securityhub Security Hub CSPM/ASFF で受信 1,1; h securityhub Security Hub CSPM/全リージョンを集約 3,1; u users 担当者/状態を更新 4,1 | g>l:1 i>l m>l l>h:2=複製 h>l:3=更新 u>h
+図|仕 新しく使い始めたリージョンも、将来のリージョンを自動でリンクする設定で対象にできます。|違 Security Lake の「ロールアップリージョン」は元のログの集約、Security Hub CSPM の「ホームリージョン」は検出結果の集約です。|試 「あるリージョンの結果だけが集約されない」→ そのリージョンで Security Hub CSPM が有効かを確認します。
+TT Security Hub CSPM は基準での評価、Security Hub は関連付け
+表|違 CSPM の検出結果の多くは、AWS Config のルールの評価で作られます。Config が記録していないリソースは評価されません。|試 「CIS や PCI DSS の基準で評価」→ Security Hub CSPM です。|注 古い教材の「Security Hub」は、今の Security Hub CSPM を指すことがほとんどです。
+問1|覚 リージョンの集約は、ホームリージョンを 1 つ決めて設定します。
+問2|覚 Security Hub CSPM のコントロールが動かないときは、最初に AWS Config の記録を確認します。
+@9 Security Lake で、AWS と社外のログを OCSF に統一する
+L cloud@0,0-1,1; acct セキュリティ用アカウント@0,0-1,1 | c cloudtrail CloudTrail/JSON 形式 0,0; v flowlogs VPC フローログ/テキスト形式 0,1; l lambda AWS Lambda/変換を 5 本自作 1,0!; x onprem 監視センター/形式が不統一 2,0! | c>l v>l l>x!
+R cloud@0,0-1,1; acct セキュリティ用アカウント@0,0-1,1 | c cloudtrail CloudTrail/管理イベント 0,0; v flowlogs VPC フローログ/通信の記録 0,1; l securitylake Security Lake/OCSF に自動変換 1,0; x onprem 監視センター/同じ形式で受信 2,0 | c>l v>l l>x
+MT Security Lake は OCSF でログを保存し、2 つの方法で提供する
+M cloud@1,0-4,2; acct ログ用アカウント@1,0-4,2 | t onprem 社外の製品/カスタムソース 0,2; x onprem 監視センター/S3 から直接読む 0,0; n cloudtrail CloudTrail/AWS のログ 1,1; s securitylake Security Lake/OCSF・Parquet 2,1; e sqs Amazon SQS/新着の通知 2,0; b s3 Amazon S3/ログの保存先 3,1; f lakeformation Lake Formation/表の権限 4,1; q athena Athena/SQL で検索 4,2 | n>s:1 t>s:2=OCSF s>b e>x:3 s>e b>f f>q:4
+S AWS のログ｜CloudTrail・VPC フローログ・Route 53・WAF・Security Hub CSPM などを、OCSF に自動で変換します。
+S 社外のログ｜カスタムソースは、OCSF の形式で書き込みます。
+S データアクセス｜サブスクライバーは、新しいオブジェクトの通知を受けて、S3 から直接読みます。
+S クエリアクセス｜サブスクライバーは、Lake Formation の表を Athena などで検索します。
+比|仕 OCSF は、セキュリティのログの項目名と値をそろえるための公開の規格です。Parquet は列ごとに保存するため、検索で読む量が減ります。|違 Security Hub CSPM は「検出結果」、Security Lake は「元のログ」を集めます。片方は、もう片方の代わりになりません。|試 「OCSF」「セキュリティデータレイク」「社外の SIEM と共有」のどれかが出たら、Security Lake です。|注 CloudTrail の管理イベントを取り込むには、管理イベントを記録する組織の証跡が必要です。
+図|仕 保存期間とストレージクラスの移行は、リージョンごとのライフサイクルとして Security Lake の設定で決めます。|違 データアクセスは大量のデータを自社の SIEM に取り込むとき、クエリアクセスは必要な範囲だけを検索するときに使います。|試 「社外にアクセスキーを渡さずに共有」→ サブスクライバーの IAM ロールと外部 ID を使います。
+TT Security Lake は、組織で 1 つの委任管理者が管理する
+表|違 GuardDuty の保護プランと同じ「自動有効化」という名前でも、Security Lake の自動有効化は新しいアカウントだけが対象です。|試 「変換の処理を保守したくない」→ Glue や Lambda の自作ではなく、Security Lake を選びます。
+問1|覚 OCSF という言葉が出たら、Security Lake を選びます。
+問2|覚 新着のファイルを自社のツールに取り込むのがデータアクセス、SQL で検索するのがクエリアクセスです。
+@10 メトリクスフィルターで、サインインの失敗を通知する
+L cloud@0,0-2,1; acct ログ用アカウント@0,0-2,1 | c cloudtrail CloudTrail/サインインを記録 0,0; s s3 Amazon S3/証跡の保存 1,0; a athena Athena/翌朝に検索 2,0!; u users セキュリティ担当/翌朝に気付く 3,0! | c>s s>a! a>u!
+R cloud@0,0-2,1; acct ログ用アカウント@0,0-2,1 | c cloudtrail CloudTrail/サインインを記録 0,0; s s3 Amazon S3/証跡の保存 1,0; l cwlogs CloudWatch Logs/失敗を数える 0,1; a cwalarm CloudWatch アラーム/5 分で 3 回以上 1,1; n sns Amazon SNS/メールで通知 2,1; u users セキュリティ担当/すぐに確認 3,1 | c>s c>l l>a a>n n>u
+MT 証跡 → ロググループ → メトリクスフィルター → アラームの順につなぐ
+M cloud@1,0-4,2; acct 本番アカウント@1,0-4,2 | x internet 攻撃者/サインインを試行 0,0; u users セキュリティ担当/送信元を調査 0,2; i console マネジメントコンソール/失敗を返す 1,0; c cloudtrail CloudTrail/ConsoleLogin 2,0; l cwlogs CloudWatch Logs/フィルターで一致 4,0; a cwalarm CloudWatch アラーム/5 分の合計 4,2; n sns Amazon SNS/セキュリティ通知 2,2 | x>i i>c:1=記録 c>l:2=送信 l>a:3=件数 a>n:4 n>u
+比|仕 証跡が CloudWatch Logs に送信するには、証跡に IAM ロールを設定します。S3 への保存とは別の設定です。|違 EventBridge のルールは 1 件ごとに反応します。「5 分で 3 回以上」のような回数の条件には、メトリクスとアラームを使います。|試 「特定の API が 1 回でも呼ばれたら」→ EventBridge、「しきい値を超えたら」→ メトリクスフィルターとアラームです。|注 メトリクスフィルターは、作成した後に届いたログだけを数えます。過去のログは対象になりません。
+図|仕 IAM Identity Center や IAM ユーザーのサインインは、選んだリージョンやエンドポイントによって記録されるリージョンが変わります。証跡は全リージョンを対象にします。|試 「アラームが鳴らない」→ 証跡の送信先、フィルターのパターン、メトリクスの名前空間の順に確認します。|注 一致するログがない間は、データが届きません。既定値を 0 にすると、アラームが OK に戻りやすくなります。
+CT フィルターパターンで、ConsoleLogin の失敗だけを数える
+コ|仕 JSON のログでは { $.eventName = "..." } の形で、項目の名前を指定して一致を調べます。|違 サブスクリプションフィルターは、一致したログそのものを Lambda や Kinesis に渡す機能です。件数は数えません。|試 パターンの問題では、&& と ||、項目名の $. の有無を確認します。
+TT 通知までの 5 つの設定は、どれが欠けても届かない
+表|違 CIS AWS Foundations Benchmark の CloudWatch のコントロールも、同じ「証跡・フィルター・アラーム・SNS」の組み合わせを求めています。|試 「ルートユーザーの使用を通知」→ 同じ構成で、パターンだけを変えます。|注 SNS のメールの確認リンクは、受信者が開くまで PendingConfirmation のままです。
+問1|覚 回数で通知するときは、ログをメトリクスに変えてからアラームを作ります。
+問2|覚 アラームが ALARM なのにメールが届かないときは、SNS のサブスクリプションの確認を先に見ます。
+@11 CloudWatch の異常検出で、時間帯で変わる利用を監視する
+L cloud@1,0-2,1 | m users 会員/夕方に利用が増える 0,0; x internet 攻撃者/深夜に 800 件 0,1!; a apigw API Gateway/会員 API 1,0; c cwalarm CloudWatch アラーム/1,000 件で固定 2,0!; u users 担当者/毎日の誤報 3,0! | m>a x>a! a>c c>u!
+R cloud@1,0-2,1 | m users 会員/夕方に利用が増える 0,0; x internet 攻撃者/深夜に 800 件 0,1; a apigw API Gateway/会員 API 1,0; c cwalarm CloudWatch 異常検出/時間帯ごとの帯 2,0; u users 担当者/深夜の異常に対応 3,0 | m>a x>a a>c c>u
+MT 異常検出は、過去のメトリクスから時間帯ごとの正常の範囲を作る
+M cloud@1,0-4,2; acct 本番アカウント@1,0-4,2 | m users 会員/通販アプリを利用 0,0; u users 担当者/送信元を確認 0,2; a apigw API Gateway/会員 API の回数 1,0; l cloudwatch CloudWatch/異常検出モデル 2,0; b - 正常の範囲（帯）/時間帯で変わる 4,0; c cwalarm CloudWatch アラーム/帯より上で ALARM 4,2; n sns Amazon SNS/担当者に通知 2,2 | m>a a>l:1=回数 l>b:2=学習 b>c:3=比較 c>n:4 n>u
+比|仕 帯の幅は、標準偏差の倍数で指定します。2 が目安で、大きくするほど通知は減ります。|違 固定のしきい値は、ディスクの使用率のように「超えてはいけない値」が決まっているものに向いています。|試 「時間帯」「曜日」「季節の変動」という言葉が出たら、異常検出です。|注 攻撃の間のデータも学習されます。異常だった期間は、学習から除外する設定にします。
+図|仕 帯より下だけを ALARM にすると、注文が急に減ったこと、つまりサイトの障害も検出できます。|違 GuardDuty は誰がどの API を呼んだかまで分析します。異常検出が見るのは、数値の変化だけです。|試 「ログの中の異常なパターンを見つけたい」→ CloudWatch Logs の異常検出です。メトリクスの異常検出とは別の機能です。
+TT しきい値は、正常な値が変わるかどうかで決め方を選ぶ
+表|違 メトリクス計算は「エラーの数 ÷ リクエストの数」のように、複数のメトリクスから 1 つの値を作ります。利用が増えても割合は変わりにくくなります。|試 「API の呼び出しの内容が不審」は GuardDuty、「呼び出しの数が不審」は異常検出です。
+問1|覚 周期のある値の異常は、固定のしきい値でなく異常検出で見つけます。
+問2|覚 誤報が多いときは帯を広げ、見逃しが多いときは帯を狭くします。
+@12 EventBridge で GuardDuty の重大度 7 以上だけを通知する
+L cloud@0,0-2,1 | g guardduty GuardDuty/1 日 200 件 0,0; e ebrule EventBridge ルール/条件なし 1,0!; s sns Amazon SNS/200 通を送信 2,0; u users 担当者/重大な 1 件を見逃す 3,0! | g>e e>s! s>u!
+R cloud@0,0-2,1 | g guardduty GuardDuty/1 日 200 件 0,0; e ebrule EventBridge ルール/severity 7 以上 1,0; s sns Amazon SNS/重大な結果だけ 2,0; u users 担当者/すぐに対応 3,0; h securityhub Security Hub CSPM/すべてを保管 1,1 | g>e e>s s>u g>h
+MT 重大な検出結果はすぐに通知し、残りは Security Hub CSPM で確認する
+M cloud@0,0-3,2; acct セキュリティ用アカウント@0,0-3,2 | g guardduty GuardDuty/検出結果 0,1; e ebrule EventBridge ルール/severity 7 以上 2,0; h securityhub Security Hub CSPM/すべての検出結果 2,2; s sns Amazon SNS/緊急の通知 3,0; o users 当番の担当者/すぐに対応 4,0; u users セキュリティ担当/毎日確認 4,2 | g>e:1 e>s:2 s>o g>h:3 h>u:4
+比|仕 イベントパターンでは、numeric の条件で「7 以上」のような数の範囲を指定できます。|違 GuardDuty の抑制ルールで Low を隠すと、連携先にも送信されなくなります。通知だけを絞るときは、EventBridge で条件を付けます。|試 「High 以上の検出結果だけを SNS に」→ EventBridge のルールが正解です。GuardDuty に直接 SNS へ通知する設定はありません。|注 SNS のメールは JSON のまま届きます。入力トランスフォーマーで読みやすい文にできます。
+図|仕 ルールのターゲットには、SNS のほか、Lambda、Step Functions、Systems Manager なども指定できます。通知と自動の対応を同時に始められます。|違 Security Hub CSPM の検出結果を起点にすると、GuardDuty 以外のサービスの結果も、同じルールで扱えます。|試 「組織の全アカウントの検出結果を通知」→ 委任管理者のアカウントに集まるため、ルールもそこで作ります。
+CT severity の numeric 条件で、7 以上の検出結果に一致させる
+コ|仕 source と detail-type は、大文字と小文字、空白まで一致する必要があります。1 文字違うとルールは動きません。|試 「ルールが動かない」→ イベントバス、パターン、ターゲットの権限（SNS のアクセスポリシー）の順に確認します。
+TT GuardDuty の重大度は、Critical から Low の 4 段階
+表|違 Security Hub CSPM の重大度は 0〜100 の値とラベルです。GuardDuty の 1.0〜10.0 とは範囲が違います。|試 「再発の通知を早く受け取る」→ 検出結果の更新の通知の間隔を 15 分にします。初回の通知の速さは変わりません。
+問1|覚 High は 7.0 から、Critical は 9.0 からです。「7 以上」で両方に一致します。
+問2|覚 変更できる間隔は 15 分、1 時間、6 時間です。
+@13 GuardDuty の抑制ルールで、承認済みのスキャンをアーカイブする
+L cloud@0,0-2,1; vpc@0,0-0,1 | s ec2 Amazon EC2/承認済みスキャナー 0,0; x ec2 Amazon EC2/侵害されたサーバー 0,1!; g guardduty GuardDuty/ポートスキャン検出 1,0; e ebrule EventBridge ルール/種類ごと除外 2,0!; u users 担当者/攻撃も届かない 3,0! | s>g x>g! g>e e>u!
+R cloud@0,0-2,1; vpc@0,0-0,1 | s ec2 Amazon EC2/承認済みスキャナー 0,0; x ec2 Amazon EC2/侵害されたサーバー 0,1; g guardduty GuardDuty/抑制ルールで判定 1,0; e ebrule EventBridge ルール/残りを通知 2,0; u users 担当者/攻撃だけを確認 3,0; a - アーカイブ/スキャナーの結果 2,1 | s>g x>g g>e e>u g>a
+MT 抑制ルールに一致した検出結果だけが、アーカイブされる
+M cloud@0,0-3,2; vpc@0,0-0,2 | s ec2 Amazon EC2/タグ：scanner 0,0; x ec2 Amazon EC2/タグなし 0,2; g guardduty GuardDuty/種類とタグで判定 2,1; a - アーカイブ/90 日間確認できる 3,0; e eventbridge EventBridge/通知と集約に送信 3,2; u users 担当者/攻撃に対応 4,2 | s>g:1=スキャン x>g:2=スキャン g>a:3=一致 g>e:4=不一致 e>u
+比|仕 抑制ルールは、フィルターの条件と「自動でアーカイブする」動作の組み合わせです。新しい検出結果にだけ働きます。|違 信頼できる IP リストは、その IP からの検出結果を作りません。後から確認できないため、社内の動作には抑制ルールが向いています。|試 「誤検知の通知を減らし、記録は残す」→ 抑制ルールです。|注 抑制した検出結果は Security Hub CSPM、Detective、S3 のエクスポートにも送信されません。条件は必要な範囲だけにします。
+図|仕 タグのほか、インスタンスのイメージ ID、アカウント ID、検出結果の種類などを AND で組み合わせられます。|試 「検出結果が Security Hub に届かない」→ 抑制ルールに一致していないかを確認します。|注 攻撃者がタグを付けられると、検出を避けられます。タグの変更を SCP や IAM ポリシーで制限します。
+TT 抑制ルールは「残して隠す」、信頼できる IP リストは「作らない」
+表|違 脅威 IP リストは、逆に、指定した悪意のある IP からの動作を検出結果にする設定です。|試 組織では、どちらの設定も管理者アカウントだけが変更できます。メンバーが変更できるという選択肢は誤答です。
+問1|覚 「通知から除く」と「後で確認できる」の両方を満たすのは、抑制ルールです。
+問2|覚 抑制した検出結果は、GuardDuty の外には送信されません。
+@14 CloudWatch 複合アラームで、12 通の通知を 1 通にまとめる
+L cloud@0,0-2,1 | b cwalarm CloudWatch/エラー率のアラーム 0,0!; c cwalarm CloudWatch/遅延のアラーム 0,1!; s sns Amazon SNS/別々に送信 2,0; u users 運用担当/12 通を受信 3,0! | b>s! c>s! s>u!
+R cloud@0,0-2,1 | b cwalarm CloudWatch/エラー率のアラーム 0,0; c cwalarm CloudWatch/遅延のアラーム 0,1; p cwalarm 複合アラーム/両方で ALARM 1,0; s sns Amazon SNS/1 通だけ送信 2,0; u users 運用担当/障害だけに対応 3,0 | b>p c>p p>s s>u
+MT 複合アラームは、子のアラームの状態を AND・OR で評価する
+M cloud@0,0-3,2; acct 本番アカウント@0,0-3,2 | a cwalarm CloudWatch アラーム/エラー率 0,0; b cwalarm CloudWatch アラーム/遅延 0,1; d cwalarm CloudWatch アラーム/デプロイ中 0,2; p cwalarm 複合アラーム/AND で評価 2,1; s sns Amazon SNS/1 通の通知 3,1; u users 運用担当/対応を開始 4,1 | a>p:1=ALARM b>p=ALARM d>p:2=抑止 p>s:3 s>u:4
+比|仕 複合アラームの子には、別の複合アラームも指定できます。サービス単位の状態を段階的にまとめられます。|違 SNS のフィルターポリシーは、メッセージの属性で配信先を絞る機能です。複数のアラームの組み合わせは判断できません。|試 「アラーム疲れ」「同時に起きたときだけ」→ 複合アラームです。|注 子のアラームと複合アラームは、同じアカウントと同じリージョンに作成します。
+図|仕 デプロイ中のアラームは、デプロイの開始と終了でカスタムメトリクスを送信して作ります。|試 「メンテナンス中の通知を止める」→ アラームの操作を手動で無効にする方法より、サプレッサーが安全です。戻し忘れが起きません。|注 サプレッサーが ALARM のままだと、本当の障害の通知も止まります。サプレッサーの状態も監視します。
+CT put-composite-alarm の alarm-rule に、AND の条件を書く
+コ|仕 actions-suppressor-extension-period は、サプレッサーが OK に戻った後も、通知を止め続ける秒数です。|違 put-metric-alarm はメトリクスを評価し、put-composite-alarm はほかのアラームの状態を評価します。
+TT 複合アラームは、メトリクスでなくアラームの状態を評価する
+表|違 複合アラームから、EC2 の停止や Auto Scaling の操作は実行できません。その操作はメトリクスアラームに設定します。|試 「子のアラームにも通知が残っていて、通知が減らない」→ 子の操作を外します。
+問1|覚 通知を設定するのは、複合アラームだけにします。
+問2|覚 サプレッサーは、操作だけを止めます。アラームの状態の評価は続きます。
+@15 Config のコンフォーマンスパックで、基準を組織に配布する
+L cloud@1,0-3,1; org@1,0-3,1; acct 本番@1,0-1,1; acct 分析@2,0-2,1; acct 開発@3,0-3,1 | u users 担当者/手動で作成 0,0; a config AWS Config/ルール 30 本 1,0; b config AWS Config/ルール 27 本 2,0!; c config AWS Config/ルール 22 本 3,0! | u>a u>b! u>c!
+R cloud@1,0-3,1; acct セキュリティ用@1,0-1,1; acct 本番@3,0-3,0; acct 開発@3,1-3,1 | u users 担当者/パックを管理 0,0; d config AWS Config/委任管理者 1,0; a config AWS Config/30 本 3,0; b config AWS Config/30 本 3,1 | u>d d>a=配布 d>b
+MT 委任管理者が、YAML のコンフォーマンスパックを組織に配布する
+M cloud@1,0-4,2; org@1,0-4,2; acct セキュリティ用アカウント@1,0-2,2; acct 本番@4,0-4,0; acct 開発@4,1-4,1; acct 新規@4,2-4,2 | u users セキュリティ担当/準拠を確認 0,1; t doc YAML テンプレート/ルールと修復 1,0; d config AWS Config/委任管理者 2,1; a config AWS Config/ルール 30 本 4,0; b config AWS Config/ルール 30 本 4,1; n config AWS Config/参加時に配布 4,2 | t>d:1 d>a:2=配布 d>b=配布 d>n:3=自動 d>u:4=結果
+比|仕 サンプルのテンプレートには、PCI DSS や CIS などの基準に合わせたものがあり、そのまま配布できます。|違 組織の Config ルールは 1 つのルールの配布、コンフォーマンスパックは複数のルールと修復をまとめた配布です。|試 「ルールと修復を 1 つの単位で」「メンバーに変更させない」→ 組織のコンフォーマンスパックです。|注 Config は評価するだけで、違反の作成は止めません。止めるには SCP やコントロールを使います。
+図|仕 結果は、委任管理者のアカウントで、パックごとの準拠のスコアとして確認できます。|違 CloudFormation StackSets でも Config ルールを配布できますが、メンバーがルールを変更できないようにする保護は別に必要です。|試 「配布に失敗するアカウントがある」→ そのアカウントで Config の記録が有効かを確認します。
+CT コンフォーマンスパックは、Config ルールを YAML にまとめて書く
+コ|仕 書き方は CloudFormation のテンプレートと同じ形ですが、使えるリソースは Config ルールと修復の設定だけです。|試 「修復アクションに必要な権限」→ Systems Manager Automation が使う IAM ロールを、各アカウントに用意します。
+TT コンフォーマンスパックは、リージョンごとに配布する
+表|違 Security Hub CSPM の標準も Config ルールで評価しますが、ルールの中身は変更できません。自社の基準には、コンフォーマンスパックを使います。|試 「IAM などのグローバルなリソースが重複して記録される」→ 1 つのリージョンだけで記録します。
+問1|覚 組織への配布とメンバーの変更の防止を、両方満たす機能を選びます。
+問2|覚 配布も評価もリージョン単位です。「片方のリージョンだけ」は配布の漏れを疑います。
+@16 Security Hub CSPM の自動化ルールで、重大度を自動で変える
+L cloud@0,0-1,1 | h securityhub Security Hub CSPM/1 日 500 件 0,0; l lambda AWS Lambda/修復の関数 1,1; u users 担当者/重大度を手で変更 2,0! | h>u! u>l=手動!
+R cloud@0,0-1,1 | h securityhub Security Hub CSPM/自動化ルールで更新 0,0; e ebrule EventBridge ルール/本番の重大を選択 1,0; l lambda AWS Lambda/修復の関数 1,1; u users 担当者/例外だけを判断 2,0 | h>e e>l e>u
+MT 自動化ルールで検出結果を更新した後に、EventBridge が修復を始める
+M cloud@1,0-4,2; acct セキュリティ用アカウント@1,0-3,2; acct 本番@4,0-4,2 | u users 担当者/判断が必要な結果 0,2; f config AWS Config/コントロール S3.8 1,0; r securityhub Security Hub CSPM/自動化ルール 2,0; c securityhub Security Hub CSPM/カスタムアクション 2,2; e eventbridge EventBridge/Findings - Imported 3,0; a ssmautomation SSM Automation/公開をブロック 4,0; s s3 Amazon S3/対象のバケット 4,2 | f>r:1=評価 r>e:2=更新後 e>a:3 a>s u>c:4=選択 c>e
+比|仕 自動化ルールで変更できるのは、重大度、ワークフローの状態、メモ、ユーザー定義の項目などの検出結果の項目です。|違 EventBridge は外の処理を起動し、自動化ルールは検出結果の内容を変えます。順番は自動化ルールが先です。|試 「コードを書かずに検出結果を更新・抑制」→ 自動化ルールです。|注 抑制した検出結果も削除はされません。ワークフローの状態が SUPPRESSED になります。
+図|仕 別のアカウントのリソースを直すには、修復の処理が対象のアカウントのロールを引き受けます。|違 AWS が公開している「AWS での自動化されたセキュリティ対応」のソリューションは、同じ構成の修復をまとめて用意します。|試 「担当者が選んだ結果だけを修復に渡す」→ カスタムアクションと EventBridge の組み合わせです。
+TT 検出結果の更新は自動化ルール、外部の処理は EventBridge
+表|違 インサイトは検出結果をまとめて表示する機能で、内容の変更や処理の実行はしません。|試 「EventBridge のルールを検出結果のタイトルで絞ったら動かなくなった」→ 変わらないコントロールの ID で絞ります。
+問1|覚 検出結果の項目を変えるだけなら、Lambda は不要です。
+問2|覚 カスタムアクションの detail-type は「Security Hub Findings - Custom Action」です。
+@17 State Manager で、全 EC2 にエージェントを入れて維持する
+L cloud@1,0-2,1; vpc@1,0-1,1; asg EC2 Auto Scaling@1,0-1,1 | u users 運用担当/手動でインストール 0,0; a ec2 Amazon EC2/102 台は監視あり 1,0; b ec2 Amazon EC2/増えた 18 台 1,1!; c cloudwatch CloudWatch/18 台のデータなし 2,0! | u>a a>c b>c!
+R cloud@1,0-2,1; vpc@1,0-1,1; asg EC2 Auto Scaling@1,0-1,1 | u users 運用担当/準拠の結果を確認 0,0; a ec2 Amazon EC2/既存の 102 台 1,0; b ec2 Amazon EC2/増えた 18 台 1,1; c cloudwatch CloudWatch/全台のデータ 2,0; s ssmstate State Manager/タグに適用 0,1 | u>s s>a s>b a>c b>c
+MT State Manager の関連付けは、タグの付いた EC2 に定期的に適用する
+M cloud@1,0-4,2; vpc@3,0-3,2; asg EC2 Auto Scaling@3,0-3,2 | u users 運用担当/非準拠を確認 0,2; s ssmstate State Manager/1 日ごとの関連付け 1,0; p ssmcompliance コンプライアンス/準拠・非準拠 1,2; e ec2 Amazon EC2/既存のサーバー 3,0; n ec2 Amazon EC2/増えたサーバー 3,2; c cloudwatch CloudWatch/メトリクスとログ 4,0 | s>e:1=適用 s>n:2=適用 e>c:3 n>c s>p:4 p>u
+比|仕 対象の EC2 には、SSM エージェントと、Systems Manager を使う権限（AmazonSSMManagedInstanceCore を含むロール）が必要です。|違 ユーザーデータは最初の起動のときだけ動きます。後から削除された状態は元に戻しません。|試 「状態を維持する」「外れたら元に戻す」→ State Manager です。「1 回だけ実行」は Run Command です。|注 サーバーが対象に出ないときは、マネージドノードとして登録されているかを最初に確認します。
+図|仕 エージェントの設定ファイルは、Parameter Store に置いて全台で共有できます。|違 強化した AMI にエージェントを含める方法もあります。起動は速くなりますが、起動した後の変更は元に戻せません。両方を組み合わせます。|試 「オンプレミスのサーバーにも適用」→ ハイブリッドアクティベーションで登録すると、同じ関連付けの対象にできます。
+CT create-association で、タグと実行の間隔を指定する
+コ|仕 AWS-ConfigureAWSPackage は、パッケージのインストールと削除を行うドキュメントです。エージェントの起動と設定には、別のドキュメントを使います。|試 rate や cron の間隔の指定がない関連付けは、作成したときと、対象が変わったときに実行されます。
+TT 状態の維持は State Manager、1 回の実行は Run Command
+表|違 Patch Manager はパッチベースラインで承認したパッチを管理し、State Manager はソフトウェアや設定の状態を管理します。|試 「承認された時間帯だけに再起動」→ Maintenance Windows です。
+問1|覚 タグで指定した関連付けは、後から増えたインスタンスにも適用されます。
+問2|覚 影響の大きい作業の時間を決めるのは、Maintenance Windows です。
