@@ -7,7 +7,7 @@
 - 並びは、扉 → 配点 → 全体のしくみ → 区切り → 完成図 → ケースの一覧 → この章のサービス → ケース（下の形 × 数） → 問題文のキーワード → まとめ図 → 振り返り → 対応表 → 出典 → 用語集。
 - 1 ケースの並びは、比較（よくある間違い／正しい設計） → 図（構成と流れ） → 実物（コード・設定） → 表（決まり） → 確認問題 2 問。
 - 物語・図・言葉の決まりは、これまでどおり `STANDARD.md`・`STORY-STANDARD.md`・`MECH-GUIDE.md`・`wording-rules.md`。
-- 新しいデッキは、内容だけを書いた Python から `tools/make/deckmaker.py` で組み立てる（見本：`tools/make/dea_4b.py`）。
+- 新しいデッキは、内容だけを書いた Python から `tools/make/deckmaker.py` で組み立てる（書き方：`tools/make/README.md`、見本：`tools/make/dea_4b.py`）。
 
 ## 2. 索引が読む目印（どのデッキにも必ず付ける）
 | 目印 | どこに | 例 |
@@ -46,6 +46,6 @@
 python3 tools/index/build_index.py        # デッキ → index/*.json
 python3 tools/index/patch_nav.py          # デッキに目印・目次と検索を入れる
 python3 tools/index/build_portal.py       # 索引のページ index.html と index/data.js
-python3 tools/check/check_deck.py decks/dea/dea-4b.html   # 表示・リンク・対応表の検査
+node tools/check/check_deck.js decks/dea/dea-4b.html   # 表示・リンク・対応表の検査
 ```
 公開ページに出すときは `tools/index/make_publish.py`。公開ページの URL は作者だけのものなので、公開リポジトリには入れない。

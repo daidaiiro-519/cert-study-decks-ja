@@ -1,0 +1,852 @@
+{
+"acm": [
+"AWS Certificate Manager（ACM）",
+"SSL/TLS 証明書をプロビジョニング・管理し、自動で更新するサービス",
+"https://aws.amazon.com/jp/certificate-manager/"
+],
+"agentcore": [
+"Amazon Bedrock AgentCore",
+"AI エージェントを安全に動かし、運用するためのサービス群",
+"https://aws.amazon.com/jp/bedrock/agentcore/"
+],
+"alb": [
+"Application Load Balancer（ALB）",
+"HTTP・HTTPS のリクエストを、パスやホスト名に基づいてターゲットにルーティングするロードバランサー",
+"https://aws.amazon.com/jp/elasticloadbalancing/application-load-balancer/"
+],
+"amazonq": [
+"Amazon Q",
+"仕事や開発を手伝う、生成 AI のアシスタント",
+"https://aws.amazon.com/q/"
+],
+"amplify": [
+"AWS Amplify",
+"ウェブアプリケーションとモバイルアプリケーションを構築、デプロイ、ホストするサービス",
+"https://aws.amazon.com/amplify/"
+],
+"apigw": [
+"Amazon API Gateway",
+"API のエンドポイントを作り、認証や流量の上限をまとめて受け持つ",
+"https://aws.amazon.com/jp/api-gateway/"
+],
+"apn": [
+"AWS Partner Network",
+"AWS のパートナー（ソフトの会社・構築の会社）の集まり",
+"https://aws.amazon.com/jp/partners/programs/"
+],
+"appconfig": [
+"AWS AppConfig",
+"アプリケーションの設定データと機能フラグを、検証しながら段階的にデプロイするサービス",
+"https://docs.aws.amazon.com/appconfig/latest/userguide/what-is-appconfig.html"
+],
+"appflow": [
+"Amazon AppFlow",
+"SaaS のアプリと AWS の間で、データを決まった時に移す",
+"https://aws.amazon.com/jp/appflow/"
+],
+"artifact": [
+"AWS Artifact",
+"AWS 側の監査レポート（SOC・PCI など）を入手する",
+"https://aws.amazon.com/jp/artifact/"
+],
+"asg": [
+"Amazon EC2 Auto Scaling",
+"需要に応じて EC2 インスタンスの数を自動で増減するサービス",
+"https://aws.amazon.com/jp/ec2/autoscaling/"
+],
+"athena": [
+"Amazon Athena",
+"S3 のデータに標準 SQL でクエリを実行するサーバーレスのサービス。スキャンしたデータ量で課金",
+"https://aws.amazon.com/jp/athena/"
+],
+"aurora": [
+"Amazon Aurora",
+"MySQL・PostgreSQL と互換性のある、クラウド向けのリレーショナルデータベース",
+"https://aws.amazon.com/jp/rds/aurora/"
+],
+"awsdocs": [
+"AWS ドキュメント",
+"AWS のサービスの公式ドキュメント",
+"https://docs.aws.amazon.com/ja_jp/"
+],
+"backup": [
+"AWS Backup",
+"EBS・RDS・DynamoDB などのバックアップを、バックアッププランで一元管理するサービス",
+"https://aws.amazon.com/jp/backup/"
+],
+"batch": [
+"AWS Batch",
+"たくさんのバッチ処理を、必要な台数で順に動かす",
+"https://aws.amazon.com/jp/batch/"
+],
+"beanstalk": [
+"AWS Elastic Beanstalk",
+"コードを置くだけで、ロードバランサーや台数の増減まで用意する",
+"https://aws.amazon.com/jp/elasticbeanstalk/"
+],
+"bedrock": [
+"Amazon Bedrock",
+"基盤モデルを API で呼び出し、生成 AI アプリケーションを構築するサービス",
+"https://aws.amazon.com/jp/bedrock/"
+],
+"budgets": [
+"AWS Budgets",
+"予算を決め、超えそうになったら知らせる",
+"https://aws.amazon.com/jp/aws-cost-management/aws-budgets/"
+],
+"capres": [
+"キャパシティーの予約",
+"特定の AZ で、インスタンスを起動できるキャパシティーを予約する",
+"https://docs.aws.amazon.com/ja_jp/AWSEC2/latest/UserGuide/ec2-capacity-reservations.html"
+],
+"cdk": [
+"AWS Cloud Development Kit（CDK）",
+"プログラミング言語でインフラストラクチャを定義し、CloudFormation でプロビジョニングするフレームワーク",
+"https://aws.amazon.com/jp/cdk/"
+],
+"cfn": [
+"AWS CloudFormation",
+"テンプレートに記述したリソースを、スタックとしてプロビジョニング・管理するサービス",
+"https://aws.amazon.com/jp/cloudformation/"
+],
+"cloudfront": [
+"Amazon CloudFront",
+"エッジロケーションにコンテンツをキャッシュし、低レイテンシーで配信する CDN サービス",
+"https://aws.amazon.com/jp/cloudfront/"
+],
+"cloudtrail": [
+"AWS CloudTrail",
+"AWS アカウントでの API コールを記録し、操作を監査するサービス",
+"https://aws.amazon.com/jp/cloudtrail/"
+],
+"cloudwatch": [
+"Amazon CloudWatch",
+"AWS のリソースとアプリケーションのメトリクス・ログ・アラームを扱う監視サービス",
+"https://aws.amazon.com/jp/cloudwatch/"
+],
+"codebuild": [
+"AWS CodeBuild",
+"ソースをビルドし、テストし、成果物を作る",
+"https://aws.amazon.com/codebuild/"
+],
+"codecommit": [
+"AWS CodeCommit",
+"プライベートな Git リポジトリをホストする、フルマネージドのソース管理サービス",
+"https://aws.amazon.com/codecommit/"
+],
+"codeconnections": [
+"AWS CodeConnections",
+"GitHub・GitLab・Bitbucket などの外部のリポジトリに、CodePipeline などから接続する",
+"https://docs.aws.amazon.com/ja_jp/dtconsole/latest/userguide/welcome-connections.html"
+],
+"codedeploy": [
+"AWS CodeDeploy",
+"EC2・オンプレミス・Lambda・ECS へのアプリケーションのデプロイを自動化するサービス",
+"https://aws.amazon.com/codedeploy/"
+],
+"codeguru": [
+"Amazon CodeGuru Profiler",
+"実行中のアプリケーションのプロファイルを収集し、負荷の高いコードを特定するサービス",
+"https://aws.amazon.com/jp/codeguru/"
+],
+"codepipeline": [
+"AWS CodePipeline",
+"ソース・ビルド・テスト・デプロイの各ステージを自動で実行する",
+"https://aws.amazon.com/codepipeline/"
+],
+"cognito": [
+"Amazon Cognito",
+"Web アプリケーションとモバイルアプリケーションのユーザーの認証・認可を提供するサービス",
+"https://aws.amazon.com/jp/cognito/"
+],
+"comprehend": [
+"Amazon Comprehend",
+"文章から感情やキーワードを読み取る",
+"https://aws.amazon.com/jp/comprehend/"
+],
+"computeoptimizer": [
+"AWS Compute Optimizer",
+"使用率のメトリクスを分析し、リソースの最適なタイプとサイズを推奨するサービス",
+"https://aws.amazon.com/jp/compute-optimizer/"
+],
+"config": [
+"AWS Config",
+"リソースの設定を記録し、Config ルールへの準拠状況を評価するサービス",
+"https://aws.amazon.com/jp/config/"
+],
+"connect": [
+"Amazon Connect Customer",
+"クラウドのコンタクトセンター（電話・チャットの窓口）",
+"https://aws.amazon.com/products/connect/customer/"
+],
+"costexplorer": [
+"AWS Cost Explorer",
+"費用の推移を見て予測し、割引の買い方を提案する",
+"https://aws.amazon.com/jp/aws-cost-management/aws-cost-explorer/"
+],
+"cur": [
+"AWS Cost and Usage Report（CUR）",
+"最も細かい利用の明細を S3 に出す",
+"https://aws.amazon.com/jp/aws-cost-management/aws-cost-and-usage-reporting/"
+],
+"cvpn": [
+"AWS Client VPN",
+"在宅の社員の PC から VPC へ、暗号化したトンネルで接続する",
+"https://aws.amazon.com/jp/vpn/client-vpn/"
+],
+"databrew": [
+"AWS Glue DataBrew",
+"コードを書かずにデータのクリーニングと正規化を行う視覚的なデータ準備ツール",
+"https://aws.amazon.com/jp/glue/features/databrew/"
+],
+"datasync": [
+"AWS DataSync",
+"オンプレミスのストレージと AWS のストレージサービスの間で、データ転送を自動化するサービス",
+"https://aws.amazon.com/jp/datasync/"
+],
+"datawrangler": [
+"Amazon SageMaker Data Wrangler",
+"ML 用のデータを取り込み、確かめ、変換する機能。SageMaker Canvas に統合された",
+"https://docs.aws.amazon.com/sagemaker/latest/dg/data-wrangler.html"
+],
+"dax": [
+"Amazon DynamoDB Accelerator（DAX）",
+"DynamoDB 用のマネージドのインメモリキャッシュ",
+"https://aws.amazon.com/jp/dynamodb/dax/"
+],
+"dedhost": [
+"専有ホスト",
+"物理サーバーを 1 台専有する。ソケット単位・コア単位のライセンスを持ち込める",
+"https://aws.amazon.com/jp/ec2/dedicated-hosts/"
+],
+"detective": [
+"Amazon Detective",
+"見つかった怪しい動きの原因と範囲を調べる",
+"https://aws.amazon.com/jp/detective/"
+],
+"devopsagent": [
+"AWS Ops Agent（旧 AWS DevOps Agent）",
+"インシデントの根本原因を調査し、緩和計画を示す AI エージェント（旧 AWS DevOps Agent）",
+"https://aws.amazon.com/ops-agent/"
+],
+"dms": [
+"AWS Database Migration Service（DMS）",
+"DB を止めずに移行し、変更を続けて反映する",
+"https://aws.amazon.com/jp/dms/"
+],
+"ds": [
+"AWS Directory Service",
+"マネージドの Microsoft Active Directory を使う",
+"https://aws.amazon.com/jp/directoryservice/"
+],
+"dtt": [
+"AWS Data Transfer Terminal",
+"施設に自分の機器を持ち込み、高速の回線でアップロードする（今は Enterprise Support の利用者向け）",
+"https://aws.amazon.com/jp/data-transfer-terminal/"
+],
+"dx": [
+"AWS Direct Connect",
+"自社と AWS を専用線で接続する。帯域が安定する",
+"https://aws.amazon.com/jp/directconnect/"
+],
+"dynamodb": [
+"Amazon DynamoDB",
+"キーと値で読み書きする、サーバーレスの NoSQL データベース",
+"https://aws.amazon.com/jp/dynamodb/"
+],
+"ebs": [
+"Amazon EBS",
+"EC2 インスタンスにアタッチするブロックストレージ",
+"https://aws.amazon.com/jp/ebs/"
+],
+"ec2": [
+"Amazon EC2",
+"サイズを変更できる仮想サーバー（インスタンス）を提供するサービス",
+"https://aws.amazon.com/jp/ec2/"
+],
+"ecr": [
+"Amazon ECR",
+"コンテナイメージを保存・管理するマネージドのコンテナレジストリ",
+"https://aws.amazon.com/jp/ecr/"
+],
+"ecs": [
+"Amazon ECS",
+"コンテナ化されたアプリケーションをデプロイ・管理するコンテナオーケストレーションサービス",
+"https://aws.amazon.com/jp/ecs/"
+],
+"efs": [
+"Amazon EFS",
+"複数の EC2 インスタンスから同時にアクセスできる、マネージドの共有ファイルシステム",
+"https://aws.amazon.com/jp/efs/"
+],
+"eks": [
+"Amazon EKS",
+"マネージドの Kubernetes コントロールプレーンでコンテナを実行するサービス",
+"https://aws.amazon.com/jp/eks/"
+],
+"elasticache": [
+"Amazon ElastiCache",
+"Valkey・Redis OSS・Memcached と互換性のある、インメモリのキャッシュサービス",
+"https://aws.amazon.com/jp/elasticache/"
+],
+"emr": [
+"Amazon EMR",
+"Spark などで大量のデータを並列に処理する",
+"https://aws.amazon.com/jp/emr/"
+],
+"emrserverless": [
+"Amazon EMR Serverless",
+"クラスターを持たずに、Spark や Hive のジョブを動かす EMR の形",
+"https://aws.amazon.com/jp/emr/serverless/"
+],
+"endpoint": [
+"VPC エンドポイント",
+"インターネットを経由せずに、VPC から AWS のサービスにプライベートに接続する機能",
+"https://docs.aws.amazon.com/ja_jp/vpc/latest/privatelink/gateway-endpoints.html"
+],
+"eventbridge": [
+"Amazon EventBridge",
+"イベントを受信し、ルールに一致したイベントをターゲットにルーティングするサーバーレスのイベントバス",
+"https://aws.amazon.com/jp/eventbridge/"
+],
+"fargate": [
+"AWS Fargate",
+"サーバーやクラスターを管理せずにコンテナを実行するサーバーレスのコンピューティングエンジン",
+"https://aws.amazon.com/jp/fargate/"
+],
+"firehose": [
+"Amazon Data Firehose",
+"流れてくるデータをまとめて、S3 などへ自動で届ける",
+"https://aws.amazon.com/jp/firehose/"
+],
+"flink": [
+"Amazon Managed Service for Apache Flink",
+"Apache Flink でストリーミングデータを処理・分析するマネージドサービス",
+"https://aws.amazon.com/jp/managed-service-apache-flink/"
+],
+"fsx": [
+"Amazon FSx",
+"Windows File Server・Lustre・NetApp ONTAP・OpenZFS のフルマネージドのファイルシステム",
+"https://aws.amazon.com/jp/fsx/"
+],
+"fwm": [
+"AWS Firewall Manager",
+"WAF などの守りの設定を、複数アカウントにまとめて配る",
+"https://aws.amazon.com/jp/firewall-manager/"
+],
+"ga": [
+"AWS Global Accelerator",
+"静的 IP アドレス（エニーキャスト）で受け、AWS のグローバルネットワーク経由で最適なエンドポイントにルーティングするサービス",
+"https://aws.amazon.com/jp/global-accelerator/"
+],
+"glacier": [
+"Amazon S3 Glacier ストレージクラス",
+"長く保管するデータを安く置く S3 のクラス",
+"https://aws.amazon.com/s3/storage-classes/glacier/"
+],
+"glue": [
+"AWS Glue",
+"データモデル式を変換し（ETL）、どこに何があるかを目録にする",
+"https://aws.amazon.com/jp/glue/"
+],
+"gluecatalog": [
+"AWS Glue Data Catalog",
+"データの場所とスキーマを保存するメタデータのカタログ",
+"https://docs.aws.amazon.com/ja_jp/glue/latest/dg/catalog-and-crawler.html"
+],
+"gluecrawler": [
+"AWS Glue クローラー",
+"データストアを読み取り、スキーマを推測して Data Catalog に登録する",
+"https://docs.aws.amazon.com/ja_jp/glue/latest/dg/add-crawler.html"
+],
+"gluedq": [
+"AWS Glue Data Quality",
+"ルールでデータの品質を測定・監視する Glue の機能",
+"https://docs.aws.amazon.com/ja_jp/glue/latest/dg/glue-data-quality.html"
+],
+"greengrass": [
+"AWS IoT Greengrass",
+"エッジのデバイスにソフトウェアとモデルをデプロイし、ローカルで実行する",
+"https://docs.aws.amazon.com/ja_jp/greengrass/v2/developerguide/what-is-iot-greengrass.html"
+],
+"groundtruth": [
+"Amazon SageMaker Ground Truth",
+"データのラベル付けのワークフローを作成し、ラベル付きデータセットを作る",
+"https://docs.aws.amazon.com/ja_jp/sagemaker/latest/dg/sms.html"
+],
+"guardduty": [
+"Amazon GuardDuty",
+"ログを分析して、脅威と不審なアクティビティを継続的に検出するサービス",
+"https://aws.amazon.com/jp/guardduty/"
+],
+"health": [
+"AWS Health Dashboard",
+"AWS の障害や予定の作業が、自分のリソースに関わるかを知らせる",
+"https://docs.aws.amazon.com/ja_jp/health/latest/ug/what-is-aws-health.html"
+],
+"iam": [
+"AWS Identity and Access Management（IAM）",
+"AWS のリソースへのアクセスを、ユーザー・ロール・ポリシーで制御するサービス",
+"https://aws.amazon.com/jp/iam/"
+],
+"idc": [
+"AWS IAM Identity Center",
+"複数の AWS アカウントとアプリケーションへのアクセスを一元管理し、シングルサインオンを提供するサービス",
+"https://aws.amazon.com/jp/iam/identity-center/"
+],
+"igw": [
+"インターネットゲートウェイ",
+"VPC とインターネットの間の通信を可能にする VPC のコンポーネント",
+"https://docs.aws.amazon.com/ja_jp/vpc/latest/userguide/VPC_Internet_Gateway.html"
+],
+"imagebuilder": [
+"EC2 Image Builder",
+"AMI とコンテナイメージの構築・テスト・配布を自動化するサービス",
+"https://aws.amazon.com/jp/image-builder/"
+],
+"inspector": [
+"Amazon Inspector",
+"EC2・コンテナイメージ・Lambda 関数のソフトウェアの脆弱性を継続的にスキャンするサービス",
+"https://aws.amazon.com/jp/inspector/"
+],
+"instancestore": [
+"インスタンスストア",
+"EC2 のホストに付いた一時的なディスク。停止すると消える",
+"https://docs.aws.amazon.com/ja_jp/AWSEC2/latest/UserGuide/InstanceStorage.html"
+],
+"iotcore": [
+"AWS IoT Core",
+"機器を AWS につなぎ、メッセージをやり取りする",
+"https://aws.amazon.com/iot-core/"
+],
+"kc": [
+"AWS Knowledge Center",
+"よくある質問に AWS が答えた記事。re:Post の中にある",
+"https://repost.aws/knowledge-center"
+],
+"kinesis": [
+"Amazon Kinesis Data Streams",
+"ストリーミングデータを受け、何度も読めるように保つ",
+"https://aws.amazon.com/jp/kinesis/data-streams/"
+],
+"kiro": [
+"Kiro",
+"仕様駆動開発を行う、AWS の AI 開発ツール（IDE と Kiro CLI）",
+"https://kiro.dev/"
+],
+"kms": [
+"AWS Key Management Service（KMS）",
+"暗号化キーを作成・管理し、キーポリシーで使用を制御するサービス",
+"https://aws.amazon.com/jp/kms/"
+],
+"lakeformation": [
+"AWS Lake Formation",
+"データレイクの表に、列と行の単位で権限を付ける",
+"https://aws.amazon.com/jp/lake-formation/"
+],
+"lambda": [
+"AWS Lambda",
+"サーバーを管理せずに、イベントに応じてコードを実行するサーバーレスのコンピューティングサービス",
+"https://aws.amazon.com/jp/lambda/"
+],
+"lex": [
+"Amazon Lex",
+"声や文字で話せるチャットボットを作る",
+"https://aws.amazon.com/jp/lex/"
+],
+"licensemanager": [
+"AWS License Manager",
+"商用ソフトのライセンスの数を管理し、使いすぎを防ぐ",
+"https://aws.amazon.com/jp/license-manager/"
+],
+"macie": [
+"Amazon Macie",
+"機械学習とパターンマッチングで、S3 の機密データを検出するサービス",
+"https://aws.amazon.com/jp/macie/"
+],
+"marketplace": [
+"AWS Marketplace",
+"パートナーのソフトやサービスを探して買い、AWS の請求で払う",
+"https://aws.amazon.com/jp/marketplace/features/"
+],
+"memorydb": [
+"Amazon MemoryDB",
+"耐久性のある、Valkey・Redis OSS 互換のインメモリ DB",
+"https://aws.amazon.com/jp/memorydb/"
+],
+"mgn": [
+"AWS Application Migration Service（MGN）",
+"サーバーをそのまま AWS へ移行する（リホスト）",
+"https://aws.amazon.com/jp/application-migration-service/"
+],
+"mq": [
+"Amazon MQ",
+"ActiveMQ・RabbitMQ をマネージドで動かすメッセージの仲介",
+"https://aws.amazon.com/jp/amazon-mq/"
+],
+"msk": [
+"Amazon MSK",
+"Apache Kafka を、AWS が管理して動かす",
+"https://aws.amazon.com/jp/msk/"
+],
+"mwaa": [
+"Amazon MWAA",
+"Apache Airflow を、AWS が管理して動かす",
+"https://aws.amazon.com/jp/managed-workflows-for-apache-airflow/"
+],
+"nacl": [
+"ネットワーク ACL",
+"サブネットのトラフィックを許可ルールと拒否ルールで制御する。ステートレスで、インバウンドとアウトバウンドを別に設定する",
+"https://docs.aws.amazon.com/ja_jp/vpc/latest/userguide/vpc-network-acls.html"
+],
+"nat": [
+"NAT ゲートウェイ",
+"プライベートサブネットのインスタンスからインターネットへのアウトバウンド通信を可能にするマネージドサービス。時間とデータ処理量で課金",
+"https://docs.aws.amazon.com/ja_jp/vpc/latest/userguide/vpc-nat-gateway.html"
+],
+"neptune": [
+"Amazon Neptune",
+"マネージドのグラフデータベース",
+"https://aws.amazon.com/jp/neptune/"
+],
+"nfw": [
+"AWS Network Firewall",
+"VPC のトラフィックを、ステートフルなルールやドメイン名でフィルタリングするマネージドのファイアウォール",
+"https://aws.amazon.com/jp/network-firewall/"
+],
+"nlb": [
+"Network Load Balancer（NLB）",
+"TCP・UDP・TLS のトラフィックを、静的 IP アドレスで低レイテンシーに分散するロードバランサー",
+"https://aws.amazon.com/jp/elasticloadbalancing/network-load-balancer/"
+],
+"opensearch": [
+"Amazon OpenSearch Service",
+"ログや文章を全文検索し、ダッシュボードで見る",
+"https://aws.amazon.com/jp/opensearch-service/"
+],
+"orgs": [
+"AWS Organizations",
+"複数の AWS アカウントを一元管理し、SCP でアクセス許可の上限を設定するサービス",
+"https://aws.amazon.com/jp/organizations/"
+],
+"pg": [
+"AWS Prescriptive Guidance",
+"移行やモダナイズのガイドとパターン",
+"https://aws.amazon.com/jp/prescriptive-guidance/"
+],
+"pricingcalc": [
+"AWS Pricing Calculator",
+"作る前に、構成の費用を見積もる。無料",
+"https://calculator.aws/"
+],
+"privatelink": [
+"AWS PrivateLink",
+"インターネットを経由せずに、VPC からサービスにプライベートに接続する技術",
+"https://aws.amazon.com/privatelink/"
+],
+"prometheus": [
+"Amazon Managed Service for Prometheus",
+"Prometheus と互換性のあるメトリクスを収集し、PromQL でクエリするサーバーレスの監視サービス",
+"https://aws.amazon.com/prometheus/"
+],
+"prosvc": [
+"AWS Professional Services",
+"AWS のコンサルティングの部門。移行や構築を一緒に進める",
+"https://aws.amazon.com/jp/professional-services/"
+],
+"quick": [
+"Amazon Quick Suite",
+"データを可視化し、AI に聞ける BI（旧 QuickSight）",
+"https://aws.amazon.com/quicksuite/"
+],
+"quicksight": [
+"AWS Quick Sight（旧 Amazon QuickSight）",
+"データを可視化する BI の機能。AWS Quick の一部",
+"https://aws.amazon.com/quick/quicksight/"
+],
+"r53": [
+"Amazon Route 53",
+"ドメイン名を IP アドレスに変換し、ヘルスチェックとルーティングポリシーを提供する DNS サービス",
+"https://aws.amazon.com/jp/route53/"
+],
+"ram": [
+"AWS Resource Access Manager（RAM）",
+"サブネットなどのリソースを、ほかの AWS アカウントや組織と共有するサービス",
+"https://aws.amazon.com/jp/ram/"
+],
+"rds": [
+"Amazon RDS",
+"MySQL・PostgreSQL などのリレーショナルデータベースを提供するマネージドサービス",
+"https://aws.amazon.com/jp/rds/"
+],
+"rdsproxy": [
+"Amazon RDS Proxy",
+"データベース接続をプールして共有し、接続数の上限への到達を防ぐマネージドのプロキシ",
+"https://aws.amazon.com/jp/rds/proxy/"
+],
+"redshift": [
+"Amazon Redshift",
+"大量のデータを集計する、列指向のデータウェアハウス",
+"https://aws.amazon.com/jp/redshift/"
+],
+"rekognition": [
+"Amazon Rekognition",
+"画像や動画から物や顔を見つける",
+"https://aws.amazon.com/jp/rekognition/"
+],
+"repost": [
+"AWS re:Post",
+"AWS が運営する Q&A のコミュニティ。Knowledge Center の記事もある",
+"https://repost.aws/"
+],
+"ri": [
+"リザーブドインスタンス",
+"1年か3年の利用を約束して割り引く買い方",
+"https://aws.amazon.com/jp/ec2/pricing/reserved-instances/"
+],
+"role": [
+"IAM ロール",
+"一時的な認証情報を使って引き受ける、権限のセット",
+"https://docs.aws.amazon.com/ja_jp/IAM/latest/UserGuide/id_roles.html"
+],
+"rsserverless": [
+"Amazon Redshift Serverless",
+"クラスターを持たずに、使った分だけ払う Redshift の形",
+"https://aws.amazon.com/jp/redshift/redshift-serverless/"
+],
+"s3": [
+"Amazon S3",
+"容量の上限なくデータを保存できる、オブジェクトストレージのサービス",
+"https://aws.amazon.com/jp/s3/"
+],
+"s3gda": [
+"S3 Glacier Deep Archive",
+"ほとんど読まないデータを長期保存する、最も安いアーカイブのストレージクラス",
+"https://docs.aws.amazon.com/ja_jp/AmazonS3/latest/userguide/storage-class-intro.html"
+],
+"s3gir": [
+"S3 Glacier Instant Retrieval",
+"めったに読まないが、ミリ秒で取得したいデータのストレージクラス",
+"https://docs.aws.amazon.com/ja_jp/AmazonS3/latest/userguide/storage-class-intro.html"
+],
+"s3ia": [
+"S3 Standard-IA",
+"月に 1 回程度読むデータのストレージクラス。取得料金がかかる",
+"https://docs.aws.amazon.com/ja_jp/AmazonS3/latest/userguide/storage-class-intro.html"
+],
+"s3vectors": [
+"Amazon S3 Vectors",
+"ベクトルバケットにベクトルを保存し、類似検索を行う S3 の機能",
+"https://docs.aws.amazon.com/ja_jp/AmazonS3/latest/userguide/s3-vectors.html"
+],
+"sa": [
+"AWS のソリューションアーキテクト",
+"構成の相談に乗る AWS の技術者。アカウントチームから頼む",
+"https://aws.amazon.com/blogs/training-and-certification/engaging-a-solutions-architect/"
+],
+"sagemaker": [
+"Amazon SageMaker AI",
+"機械学習モデルの構築・トレーニング・デプロイを行うマネージドサービス",
+"https://aws.amazon.com/jp/sagemaker/ai/"
+],
+"savingsplans": [
+"Savings Plans",
+"1時間あたりの利用額を1年か3年コミットして割り引く",
+"https://aws.amazon.com/jp/savingsplans/"
+],
+"sdk": [
+"AWS SDK",
+"プログラムから AWS の API を呼び出すためのライブラリ",
+"https://aws.amazon.com/jp/developer/tools/"
+],
+"secrets": [
+"AWS Secrets Manager",
+"データベースの認証情報などのシークレットを保存し、自動でローテーションするサービス",
+"https://aws.amazon.com/jp/secrets-manager/"
+],
+"securebrowser": [
+"Amazon WorkSpaces Secure Browser",
+"社内サイトや SaaS を、安全なブラウザーから使わせる",
+"https://aws.amazon.com/workspaces/secure-browser/"
+],
+"securityagent": [
+"AWS Security Agent（今は AWS Continuum の一部）",
+"設計とコードのセキュリティレビューと、ペネトレーションテストを行う AI エージェント（現在は AWS Continuum の一部）",
+"https://docs.aws.amazon.com/securityagent/latest/userguide/what-is.html"
+],
+"securityhub": [
+"AWS Security Hub",
+"セキュリティの検出結果を集約し、ベストプラクティスへの準拠状況をチェックするサービス",
+"https://aws.amazon.com/jp/security-hub/"
+],
+"ses": [
+"Amazon Simple Email Service（SES）",
+"自社のアドレスとドメインでメールを送る・受ける",
+"https://aws.amazon.com/ses/"
+],
+"sfn": [
+"AWS Step Functions",
+"複数の処理をステートマシンとして定義し、再試行や分岐を含めて実行するサービス",
+"https://aws.amazon.com/jp/step-functions/"
+],
+"sg": [
+"セキュリティグループ",
+"インスタンスのインバウンド・アウトバウンドのトラフィックを制御する仮想ファイアウォール。許可ルールのみで、ステートフル",
+"https://docs.aws.amazon.com/ja_jp/vpc/latest/userguide/vpc-security-groups.html"
+],
+"sgw": [
+"AWS Storage Gateway",
+"手元から、裏は S3 の保存場所を、ファイルストレージのように使う",
+"https://aws.amazon.com/jp/storagegateway/"
+],
+"shield": [
+"AWS Shield",
+"DDoS 攻撃からアプリケーションを保護するマネージドサービス",
+"https://aws.amazon.com/jp/shield/"
+],
+"smcanvas": [
+"Amazon SageMaker Canvas",
+"コードを書かずに ML モデルを構築し、予測を生成するワークスペース",
+"https://docs.aws.amazon.com/ja_jp/sagemaker/latest/dg/canvas.html"
+],
+"smcatalog": [
+"Amazon SageMaker Catalog",
+"データと AI の資産を業務の言葉で探し、公開と購読で共有する",
+"https://aws.amazon.com/sagemaker/catalog/"
+],
+"smmodel": [
+"SageMaker AI のモデル",
+"デプロイに使うモデルアーティファクトとコンテナの定義",
+"https://docs.aws.amazon.com/ja_jp/sagemaker/latest/dg/realtime-endpoints.html"
+],
+"smnotebook": [
+"SageMaker AI のノートブック",
+"Jupyter ノートブックでデータの探索とモデルの開発を行う環境",
+"https://docs.aws.amazon.com/ja_jp/sagemaker/latest/dg/nbi.html"
+],
+"smplan": [
+"SageMaker トレーニングプラン",
+"GPU などのインスタンスを、決まった期間と台数で予約して学習や推論に使う",
+"https://docs.aws.amazon.com/ja_jp/sagemaker/latest/dg/reserve-capacity-with-training-plans.html"
+],
+"smshadow": [
+"SageMaker AI のシャドウテスト",
+"本番環境のリクエストのコピーで新しいモデルを評価する機能",
+"https://docs.aws.amazon.com/ja_jp/sagemaker/latest/dg/shadow-tests.html"
+],
+"smtrain": [
+"SageMaker AI のトレーニングジョブ",
+"マネージドなインスタンスでモデルをトレーニングするジョブ",
+"https://docs.aws.amazon.com/ja_jp/sagemaker/latest/dg/how-it-works-training.html"
+],
+"smus": [
+"Amazon SageMaker Unified Studio",
+"データと分析と AI の道具をまとめた画面。Visual ETL で ETL を組める",
+"https://aws.amazon.com/jp/sagemaker/unified-studio/"
+],
+"sns": [
+"Amazon SNS",
+"トピックに発行したメッセージを、複数のサブスクライバーに配信する Pub/Sub のメッセージングサービス",
+"https://aws.amazon.com/jp/sns/"
+],
+"spot": [
+"スポットインスタンス",
+"空いている EC2 を、オンデマンドより大きく割り引いて使う。中断がある",
+"https://aws.amazon.com/jp/ec2/spot/"
+],
+"sqs": [
+"Amazon SQS",
+"メッセージをキューに保存し、送信側と受信側を疎結合にするメッセージキューイングサービス",
+"https://aws.amazon.com/jp/sqs/"
+],
+"ssm": [
+"AWS Systems Manager",
+"EC2 インスタンスなどのノードを管理し、パッチ適用・設定・自動化を行うサービス",
+"https://aws.amazon.com/jp/systems-manager/"
+],
+"sts": [
+"AWS STS",
+"IAM ロールを引き受けたときなどに、一時的なセキュリティ認証情報を発行するサービス",
+"https://docs.aws.amazon.com/ja_jp/STS/latest/APIReference/welcome.html"
+],
+"subnet": [
+"サブネット",
+"VPC の IP アドレスの範囲。1 つの AZ に作成する",
+"https://docs.aws.amazon.com/ja_jp/vpc/latest/userguide/configure-subnets.html"
+],
+"support": [
+"AWS Support",
+"AWS の技術サポート。プランで受けられる支援が変わる",
+"https://aws.amazon.com/premiumsupport/plans/"
+],
+"supportcenter": [
+"AWS Support Center",
+"問い合わせのケースを作り、やり取りする画面",
+"https://docs.aws.amazon.com/ja_jp/awssupport/latest/user/case-management.html"
+],
+"terraform": [
+"Terraform",
+"HashiCorp が提供する IaC ツール。状態ファイル（state）で管理対象のリソースを記録する",
+"https://developer.hashicorp.com/terraform"
+],
+"textract": [
+"Amazon Textract",
+"文書の画像から文字・表・フォームのデータを抽出する",
+"https://aws.amazon.com/jp/textract/"
+],
+"tgw": [
+"AWS Transit Gateway",
+"複数の VPC とオンプレミスのネットワークを、中央のハブで接続するサービス",
+"https://aws.amazon.com/jp/transit-gateway/"
+],
+"transcribe": [
+"Amazon Transcribe",
+"音声をテキストに変換する（文字起こし）",
+"https://aws.amazon.com/jp/transcribe/"
+],
+"transfer": [
+"AWS Transfer Family",
+"SFTP などでファイルを受け取り、S3 などに置く",
+"https://aws.amazon.com/jp/aws-transfer-family/"
+],
+"trustedadvisor": [
+"AWS Trusted Advisor",
+"AWS の環境をチェックし、コストの最適化やセキュリティなどの推奨事項を示すサービス",
+"https://aws.amazon.com/jp/premiumsupport/technology/trusted-advisor/"
+],
+"trustsafety": [
+"AWS Trust & Safety",
+"AWS のリソースの不正利用の報告を受けて調べるチーム",
+"https://repost.aws/knowledge-center/report-aws-abuse"
+],
+"vpcsvc": [
+"Amazon VPC",
+"AWS 上に論理的に分離したネットワークを作成するサービス",
+"https://aws.amazon.com/jp/vpc/"
+],
+"vpn": [
+"AWS Site-to-Site VPN",
+"オンプレミスのネットワークと VPC を、IPsec で暗号化して接続するサービス",
+"https://aws.amazon.com/jp/vpn/site-to-site-vpn/"
+],
+"waf": [
+"AWS WAF",
+"SQL インジェクションなどの Web の攻撃を、リクエストの内容に基づいてブロックする Web アプリケーションファイアウォール",
+"https://aws.amazon.com/jp/waf/"
+],
+"workspaces": [
+"Amazon WorkSpaces",
+"クラウドの仮想デスクトップ（Windows・Linux）",
+"https://aws.amazon.com/workspaces/"
+],
+"wsapps": [
+"Amazon WorkSpaces Applications（旧 AppStream 2.0）",
+"アプリを画面だけ届ける。データは端末に残らない",
+"https://aws.amazon.com/workspaces/applications/"
+],
+"xray": [
+"AWS X-Ray",
+"1つのリクエストを追い、どこで時間がかかるかを見る",
+"https://aws.amazon.com/jp/xray/"
+]
+}
