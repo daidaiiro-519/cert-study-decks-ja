@@ -420,9 +420,10 @@ D.now_title = 'EC2 とコンテナの中が、保護されていない'
 D.now_note = 'タスク3.2の始まりです。左は AMI やコンテナイメージを作る段階、中央は EC2、コンテナ、AI のツールが動く段階、右は弱点を調べて直す段階です。設定は手作業が多く、権限は広く、診断は年 1 回です。番号は、この問題を扱うケースの番号です。'
 D.goal_title = '構築・実行・更新を自動で保護する'
 D.goal_note = 'タスク3.2の完成図です。AMI とイメージは自動で強化して検査し、許可した物だけを使います。EC2 と ECS は、IMDSv2 と役割ごとのロールで動きます。Inspector が弱点を、GuardDuty が実行中の動作を調べ、Patch Manager が直します。操作は Session Manager で記録し、生成 AI はガードレール、最小の権限、人の確認で守ります。'
-D.end_note = 'タスク3.2では、コンピューティングの守りを学びました。AMI とコンテナイメージは自動で強化し、使える物を限定します。権限はインスタンスプロファイル、タスクロール、実行ロールに分けます。Inspector で弱点を、GuardDuty で実行中の動作を調べ、パッチポリシーで直して検証します。管理アクセスは Session Manager か EC2 Instance Connect Endpoint を使います。開発のパイプラインで弱点を止め、生成 AI は入出力と権限の両方を制限します。'
+D.end_note = 'タスク3.2では、コンピューティングの守りを学びました。AMI とコンテナイメージは自動で強化し、使える物を限定します。権限はインスタンスプロファイル、タスクロール、実行ロールに分けます。Inspector で弱点を、GuardDuty で実行中の動作を調べ、パッチポリシーで直して検証します。管理アクセスは Session Manager を使います。開発のパイプラインで弱点を止め、生成 AI は入出力と権限の両方を制限します。'
 D.svcs = [('imagebuilder','EC2 Image Builder','AMI とイメージの作成と検査を自動にする'),('ec2','Amazon EC2','IMDSv2 とロールで、認証情報を守る'),('ecr','Amazon ECR','タグの固定と署名で、イメージを守る'),('fargate','AWS Fargate','タスクごとに権限を分けて動かす'),('lambda','AWS Lambda','関数ごとの実行ロールで動かす'),('inspector','Amazon Inspector','既知の脆弱性を継続的に調べる'),
  ('guardduty','Amazon GuardDuty','実行中の不審な動作を検出する'),('ssm','AWS Systems Manager','パッチの適用と、管理アクセスを行う'),('codepipeline','AWS CodePipeline','脆弱性があれば、デプロイを止める'),('bedrock','Amazon Bedrock','ガードレールで、入力と出力を検査する'),('orgs','AWS Organizations','宣言型ポリシーで、設定を強制する'),('endpoint','VPC エンドポイント','閉じたサブネットから AWS に接続する')]
+D.end_size = 54
 D.closing = [('安全に作る','Image Builder・署名・スキャン'),('小さい権限で動かす','IMDSv2・ロール・Session Manager'),('続けて直す','Inspector・Patch Manager・ガードレール')]
 D.next = 'タスク 3.3 ネットワークの保護'
 D.terms = {}

@@ -1,0 +1,179 @@
+# SCS-C03 4.1 見直しの原稿：図（AWS 公式の書き方）と「詳しく」
+@図
+G cloud@2,0-5,2 | ad onprem 本店の Active Directory/信頼関係 0,0; id onprem 社内の IdP/SAML と SCIM 1,0; me users 会員/ログイン 0,1; mo mobile モバイルアプリ/AWS への接続 1,1; gh code GitHub Actions/デプロイ 1,2; so onprem 監視センター/社外からの操作 6,2; ic idc IAM Identity Center/社員の入口 2,0; mf mfa MFA/本人の確認 3,0; ps permissions アクセス許可セット/権限の割り当て 4,0; ro iam ルートユーザー/20 アカウント 5,0; co cognito Amazon Cognito/会員の認証 2,1; s3 s3 Amazon S3/領収書 3,1; st sts AWS STS/一時的な認証情報 4,2; ct cloudtrail CloudTrail/サインインの記録 4,1 | ad>id id>ic ic>mf mf>ps me>mo mo>co co>s3 gh>st so>st st>ct ps>ct ro>ct
+@1 IAM Identity Center で、社員の複数アカウントの入口を統一する
+L cloud@1,0-2,0; org@1,0-2,0 | u users 社員/パスワードが 6 個 0,0; i iam IAM ユーザー/340 個 1,0!; a account 20 アカウント/退職者のキーが残る 2,0! | u>i i>a!
+R cloud@1,0-2,1; org@1,0-2,1 | u users 社員/1 回のログイン 0,0; i idc IAM Identity Center/グループで割り当て 1,0; a account 20 アカウント/一時的な権限 2,0; p permissions 許可セット/役割ごと 1,1 | u>i i>a p>i
+MT グループ・許可セット・アカウントの組で権限を割り当てる
+M cloud@1,0-5,2; acct 委任管理者のアカウント@1,0-2,1; acct 各アカウント@4,0-5,2 | u users 社員/1 つの ID 0,0; i idc IAM Identity Center/グループに追加 1,0; p permissions アクセス許可セット/権限のひな形 2,0; r role AWSReservedSSO_…/自動で作られるロール 4,0; s sts AWS STS/1〜12 時間の認証情報 4,2; c cloudtrail CloudTrail/本人の名前を記録 5,1 | u>i:1 i>p:2 p>r:3 r>s:4 r>c
+比|仕 社員は 1 つのポータルにログインし、アカウントと権限を選びます。長期のアクセスキーは作りません。|違 IAM ユーザーはアカウントごとに作られ、退職のたびに全アカウントで削除が必要です。|試 「複数のアカウント」「社員」「一元管理」→ IAM Identity Center です。|注 人には一時的な認証情報を使わせるのが、AWS の推奨です。
+図|仕 許可セットには、AWS マネージドポリシー、カスタマー管理ポリシー、インラインポリシー、アクセス許可の境界を入れられます。|違 許可セットはひな形、IAM ロールは各アカウントに作られる実物です。変更するのは許可セットです。|試 「AWSReservedSSO_ のロールを変更できない」→ 許可セットを直します。
+TT 人・CLI・緊急・古いツールで、認証の方法を選ぶ
+表|違 組織インスタンスは複数のアカウントの権限を管理できます。アカウントインスタンスは、一部のアプリのログインだけに使います。|試 「管理アカウントを使わずに日常の管理」→ 委任管理者の登録です。|注 緊急用のアクセスは、使ったときにすぐ通知される設定にします。
+問1|覚 社員には Identity Center、アプリの会員には Cognito です。
+問2|覚 許可セットから作られたロールは、IAM の画面で変更できません。
+@2 外部 IdP の SCIM で、退職者を自動で IAM Identity Center に反映
+L cloud@2,0-2,0 | e onprem 社内の IdP/退職で停止 0,0; h users 担当者/手で登録・削除 1,0; i idc IAM Identity Center/11 日残る 2,0! | e>h h>i!
+R cloud@1,0-2,0; org@1,0-2,0 | e onprem 社内の IdP/1 か所で管理 0,0; i idc IAM Identity Center/SCIM で自動同期 1,0; a account 20 アカウント/権限を割り当て 2,0 | e>i=SCIM i>a
+MT SAML はログイン、SCIM は利用者とグループの同期に使う
+M cloud@3,0-5,2; org@3,0-5,2 | e onprem 社内の IdP/Entra ID など 0,1; m mfa MFA/IdP の側で確認 0,0; s saml SAML 2.0/本人の確認 1,0; c router SCIM/人とグループの同期 1,2; i idc IAM Identity Center/2 つを結び付ける 3,1; a account 20 アカウント/グループに割り当て 5,1 | m>e e>s:1 e>c:2 s>i c>i:3 i>a:4
+比|仕 SCIM は、利用者とグループの情報を、システムの間で自動的に同期する標準の仕組みです。|違 SAML だけでは、新しい社員の登録も、退職者の停止も自動では反映されません。|試 「IdP で停止したら AWS も自動で停止」→ SCIM の自動プロビジョニングです。
+図|仕 IdP のグループを AWS に同期し、グループに許可セットを割り当てます。異動は IdP の側だけで済みます。|違 IAM の SAML フェデレーションは、アカウントごとに設定します。Identity Center は、組織で 1 回の設定です。|試 「既存の Entra ID や Okta を使い続ける」→ 外部 IdP をソースにします。|注 IdP で止めても、使用中のセッションは期限まで残ります。急ぐときはセッションも終了します。
+TT 今ある ID の管理場所から、ID ソースを選ぶ
+表|違 Identity Center ディレクトリは、Identity Center の中に利用者を登録する方法です。社内の IdP がない場合に使います。|試 「Active Directory をそのまま使う」→ AD Connector か AWS Managed Microsoft AD です。|注 ID ソースを変えると、割り当てが削除されることがあります。変更の前に影響を確認します。
+問1|覚 ログインは SAML、登録と停止の同期は SCIM です。
+問2|覚 新しい社員だけが入れないときは、SCIM のトークンの期限を確認します。
+@3 パスキー（FIDO2）の MFA で、フィッシングによる侵入を防ぐ
+L cloud@2,0-2,0 | u users 経理担当/コードを入力 0,0; x internet 偽の画面/すぐに転送 1,0!; a idc IAM Identity Center/ログイン成功 2,0! | u>x! x>a!
+R cloud@2,0-2,0 | u users 経理担当/指紋で確認 0,0; k mfa パスキー/本物だけに応答 1,0; a idc IAM Identity Center/サイト名を確認 2,0; x internet 偽の画面/応答なし 0,1! | u>k k>a x>k!
+MT ブラウザがサイト名を確かめ、端末のキーで署名する
+M cloud@0,0-0,0; cloud@4,2-4,2 | s idc IAM Identity Center/毎回違う値を送る 0,0; b client ブラウザ/サイト名を確認 2,0; d mfa 端末のキー/プライベートキーで署名 4,0; v idc IAM Identity Center/公開キーで検証 4,2; o client ブラウザ/ログイン完了 2,2; f internet 偽のサイト/名前が違う 0,2 | s>b:1 b>d:2 d>v:3 v>o f>b:4
+比|仕 パスキーは、サイトごとに違うキーの組を作ります。プライベートキーは端末やパスワード管理のサービスに残り、サイトには送られません。|違 6 桁のコードは、偽の画面に入力すると、攻撃者がすぐに本物の画面で使えます。|試 「フィッシングに強い（phishing-resistant）」→ FIDO2 のパスキーかセキュリティキーです。
+図|仕 署名の対象に、サイトのドメインの名前が含まれます。名前が違うと、登録したキーが見つかりません。|違 端末に結び付くセキュリティキーは複製できません。同期型のパスキーは、複数の端末で使えます。|試 「物理的な機器が必要な高い保証」→ ハードウェアのセキュリティキーです。
+CT BoolIfExists で、MFA の情報がない場合も拒否する
+コ|仕 NotAction で MFA の登録の操作だけを除き、ほかを Deny します。初めての利用者も、自分で MFA を登録できます。|試 「アクセスキーの操作にも MFA を求める」→ BoolIfExists と、GetSessionToken で受け取る認証情報です。
+TT フィッシングへの強さで、MFA の種類を選ぶ
+表|違 Identity Center では、認証アプリと FIDO2 の MFA を使えます。外部の IdP を使う場合は、IdP の側の MFA です。|試 「MFA の機器をなくした」→ 予備の機器でログインします。だから 2 つ以上を登録します。|注 ルートユーザーの MFA は、最優先で設定します。
+問1|覚 サイト名を確かめて署名するため、偽のサイトではパスキーが動きません。
+問2|覚 長期のキーのリクエストには、MultiFactorAuthPresent のキーがありません。
+@4 ルートアクセスの一元管理で、メンバーのルート認証情報を削除
+L cloud@1,0-2,0; org@1,0-2,0 | f doc 共有の表/7 人が閲覧 0,0!; r iam ルートユーザー/20 個の長期の認証情報 1,0!; a account 20 アカウント/すべての権限 2,0! | f>r! r>a!
+R cloud@0,0-2,1; org@0,0-2,1 | m users セキュリティ担当/委任管理者 0,0; s sts AssumeRoot/決めた作業だけ 1,0; a account 19 アカウント/ルートの認証情報なし 2,0; c cloudtrail CloudTrail/使用を通知 1,1 | m>s s>a s>c
+MT 認証情報を削除し、必要なときだけ AssumeRoot を使う
+M cloud@0,0-4,2; org@0,0-4,2; acct 管理アカウント@0,0-0,2; acct メンバーアカウント@4,0-4,2 | o orgs AWS Organizations/信頼されたアクセス 0,0; d iam 委任管理者/担当を分ける 2,0; x iam ルートユーザー/認証情報を削除 4,0; t sts AssumeRoot/15 分のセッション 4,2; j s3 Amazon S3/バケットポリシーの修復 2,2; w ebrule EventBridge/使用を通知 0,2 | o>d:1 d>x:2 x>t:3 t>j:4 j>w
+比|仕 ルートユーザーは、そのアカウントのすべての操作ができます。メンバーでは、認証情報を持たない状態が最も安全です。|違 管理アカウントのルートは削除の対象になりません。強い MFA で守ります。|試 「多数のメンバーのルートのパスワードと MFA の管理をやめる」→ ルートアクセスの一元管理です。
+図|仕 できる作業は、認証情報の監査、削除、再作成の許可と、S3・SQS のポリシーの削除です。作業ごとに AWS のポリシーがあります。|違 AssumeRole はロールの権限を、AssumeRoot は決めた作業だけのルートの権限を受け取ります。|試 「S3 のポリシーで全員が締め出された」→ 特権のセッションで、ポリシーを削除します。
+CT assume-root で、対象のアカウントと作業を指定する
+コ|仕 --task-policy-arn で、できる作業を 1 つに決めます。セッションの長さは最大 900 秒です。|試 「メンバーのルートを使わずに修復」→ sts:AssumeRoot です。|注 リージョンの STS のエンドポイントを使わないと失敗します。
+TT 管理アカウントとメンバーで、ルートの守り方が違う
+表|違 SCP でメンバーのルートの操作を拒否すると予防になります。一元管理では、認証情報そのものをなくします。|試 「ルートの使用をすぐに知る」→ CloudTrail の userIdentity.type が Root のイベントを、EventBridge で通知します。|注 管理アカウントには SCP が効きません。
+問1|覚 メンバーのルートの認証情報は、まとめて削除できます。
+問2|覚 S3 と SQS のポリシーの修復は、特権のセッションでできます。
+@5 Amazon Cognito ユーザープールで、会員の登録と認証を任せる
+L cloud@1,0-2,0; vpc@1,0-2,0 | u users 会員/パスワード 0,0; a ec2 Amazon EC2/自作のログイン 1,0; d rds Amazon RDS/古い保存の方法 2,0! | u>a a>d!
+R cloud@1,0-2,0 | u users 会員/パスキー 0,0; s internet Google など/外部の IdP 0,1; c cognito ユーザープール/認証とトークン 1,0; a apigw Amazon API Gateway/トークンを検証 2,0 | u>c c>a s>c
+MT ユーザープールの JWT を、API Gateway で検証する
+M cloud@1,0-4,2 | u users 会員/ログイン 0,0; c cognito ユーザープール/本人の確認 2,0; t tempcred JWT/ID・アクセス・更新 4,0; g apigw Amazon API Gateway/JWT を検証 4,2; l lambda AWS Lambda/会員の番号で限定 2,2; d dynamodb DynamoDB/本人の注文だけ 1,2 | u>c:1 c>t:2 t>g:3 g>l:4 l>d
+比|仕 ユーザープールは、アプリの利用者の登録、ログイン、パスワードの再設定、外部の IdP との連携を行います。|違 Identity Center は社員が AWS と業務アプリを使うため、Cognito は会員が自社のアプリを使うための入口です。|試 「モバイルや Web のアプリ」「SNS のログイン」→ Cognito ユーザープールです。
+図|仕 JWT は署名の付いたトークンです。公開キー（JWKS）で、改ざんされていないかを確かめられます。|違 認証は「誰か」、認可は「何をしてよいか」です。トークンが正しくても、注文の所有者の確認は別に必要です。|試 「API Gateway で Cognito のトークンを検証」→ HTTP API の JWT オーソライザーか、REST API の Cognito オーソライザーです。
+TT ID・アクセス・更新のトークンは、使う場所が違う
+表|違 ID トークンはアプリが利用者を知るため、アクセストークンは API の許可を確認するために使います。|試 「API のスコープを確認」→ アクセストークンです。|注 更新トークンは期限が長いため、漏えいすると長く使われます。ローテーションを有効にします。
+問1|覚 会員の登録と認証、JWT の発行は、ユーザープールです。
+問2|覚 他人のデータが見える問題は、sub と所有者の照合で直します。
+@6 Cognito の脅威保護で、漏えいしたパスワードを止める
+L cloud@1,0-1,0 | x internet 攻撃者/漏れた組み合わせ 0,0!; c cognito ユーザープール/正しいので許可 1,0!; m users 会員 62 人/知らない注文 2,0! | x>c! c>m!
+R cloud@1,0-2,1 | x internet 攻撃者/別の国の端末 0,0; w waf AWS WAF/大量の試行を制限 1,0; c cognito ユーザープール/危険度を判断 2,0; s cwlogs CloudWatch Logs/危険度を保存 2,1; m users 会員/MFA で守る 3,0 | x>w w>c c>m c>s
+MT 漏えいの確認と、危険度に応じた MFA を組み合わせる
+M cloud@1,0-5,2 | l users ログイン/場所・端末 0,1; u cognito ユーザープール/Plus プラン 1,1; k cognito 漏えいした認証情報/知られた組み合わせ 3,0; r cognito アダプティブ認証/危険度 低・中・高 3,2; b cognito ブロック/パスワードの変更を求める 5,0; m mfa MFA/追加の確認 5,1; n ses Amazon SES/本人に通知 5,2 | l>u u>k:1 k>b:2 u>r r>m:3 r>n:4
+比|仕 ほかのサイトから漏れた組み合わせを試す攻撃を、クレデンシャルスタッフィングと呼びます。パスワードが正しいため、長さの条件では防げません。|違 WAF の ATP はログインのリクエストを、Cognito の脅威保護は認証の処理の中で調べます。|試 「漏えいした認証情報」「危険度に合わせて MFA」→ Cognito の脅威保護です。
+図|仕 アダプティブ認証では、危険度の低・中・高ごとに、許可、MFA、ブロックを選べます。|違 MFA を全員に求める方法もあります。アダプティブ認証は、危険なときだけ求めるので、普段のログインが簡単です。|試 「お客様の負担を増やさず、不審なログインだけ」→ アダプティブ認証です。|注 脅威保護は、Plus プランで使えます。
+TT 会員への攻撃の種類ごとに、守る機能が違う
+表|違 監査だけのモードは記録し、フル機能のモードは自動で対応します。|試 「メールアドレスの変更の前に、もう一度確認」→ ステップアップ認証です。|注 いつも許可する IP と、いつも拒否する IP の一覧も作れます。
+問1|覚 漏えいの確認とアダプティブ認証は、Plus プランの脅威保護です。
+問2|覚 SRP ではパスワードがサーバーに届かないため、漏えいを確認できません。
+@7 GitHub Actions を OIDC で認証し、長期のキーをなくす
+L cloud@1,0-2,0 | g code GitHub Actions/キーを保存 0,0!; k user IAM ユーザー/3 年間同じキー 1,0!; a account 本番アカウント/管理者の権限 2,0! | g>k! k>a!
+R cloud@1,0-2,1 | g code GitHub Actions/署名付きトークン 0,0; s sts AWS STS/リポジトリを確認 1,0; r role デプロイのロール/1 時間だけ 2,0; o iam OIDC プロバイダー/発行元を信頼 1,1 | g>s s>r o>s
+MT OIDC トークンを、AssumeRoleWithWebIdentity で交換する
+M cloud@2,0-5,2 | j code GitHub Actions/main ブランチのジョブ 0,0; t tempcred OIDC トークン/sub にリポジトリ名 1,0; s sts AWS STS/信頼ポリシーと照合 3,0; r role デプロイのロール/1 時間の認証情報 5,0; d cfn CloudFormation/必要な権限だけ 5,2; l cloudtrail CloudTrail/ジョブの名前 3,2 | j>t:1 t>s:2 s>r:3 r>d:4 d>l
+比|仕 OIDC の連携では、GitHub が発行したトークンを、AWS が信頼します。GitHub にシークレットを保存しません。|違 アクセスキーを定期的に変えても、漏えいすると次の変更まで使われます。一時的な認証情報は、短い時間で使えなくなります。|試 「CI/CD」「長期の認証情報を保存しない」→ OIDC とロールです。
+図|仕 sub には「repo:組織名/リポジトリ名:ref:refs/heads/main」のような値が入ります。ジョブの種類で形が変わります。|違 AWS の中の CodeBuild や CodePipeline は、サービスロールを使います。OIDC の設定は不要です。|試 「特定のブランチだけにデプロイを許可」→ 信頼ポリシーの sub の条件です。
+CT 信頼ポリシーで、aud と sub の両方を条件にする
+コ|仕 aud は宛先、sub はジョブの出所です。sub を StringEquals で書くと、1 つのブランチに限定できます。|試 「sub の条件がない」→ ほかの人のリポジトリからも引き受けられます。|注 pull_request のジョブでは、sub の値がブランチの形になりません。
+TT 動く場所から、長期のキーをなくす方法を選ぶ
+表|違 IAM Roles Anywhere は証明書、OIDC はトークン、SAML は IdP の応答で本人を確かめます。|試 「オンプレミスのサーバー」「既存の PKI」→ IAM Roles Anywhere です。|注 条件にワイルドカードを使うときは、範囲が広すぎないか確認します。
+問1|覚 IdP の登録と、sub を限定したロールの 2 つを設定します。
+問2|覚 aud だけの条件は、GitHub のすべてのリポジトリに開いた状態です。
+@8 外部 ID 付きのクロスアカウントロールを、社外の会社に渡す
+L cloud@1,0-2,0; acct みなと商店のアカウント@1,0-2,0 | m onprem 監視センター/キーを共有 0,0!; k longcred アクセスキー/期限なし 1,0!; a s3 AWS のリソース/誰の操作か不明 2,0! | m>k! k>a!
+R cloud@0,0-2,1; acct 監視センター@0,0-0,1; acct みなと商店のアカウント@1,0-2,1 | m role 監視センターのロール/自社のロール 0,0; r role 読み取りのロール/外部 ID を確認 1,0; a s3 AWS のリソース/1 時間だけ 2,0; c cloudtrail CloudTrail/本人の名前 1,1 | m>r r>a r>c
+MT 信頼ポリシーで相手・外部 ID・本人の名前を確認する
+M cloud@0,0-4,2; acct 監視センター@0,0-0,2; acct みなと商店のアカウント@2,0-4,2 | m role 監視センターのロール/引き受ける側 0,0; i users 本人の情報/SourceIdentity 0,2; s sts AWS STS/AssumeRole 2,0; p permissions 信頼ポリシー/相手と外部 ID 2,2; r role 読み取りのロール/15 分〜12 時間 4,0; n role 次のロール/連鎖は最大 1 時間 4,2 | m>s:1 p>s s>r:2 i>p:3 r>n:4
+S 相手を決める｜信頼ポリシーに、相手のロールと、相手が決めた外部 ID を書きます。
+S 時間を決める｜DurationSeconds は、ロールの最大のセッション時間までです。
+S 本人を残す｜SourceIdentity は、次のロールに移っても変わらずに記録されます。
+S 連鎖に注意する｜ロールから別のロールに移ると、時間は最大 1 時間です。
+比|仕 クロスアカウントロールでは、相手が自分の認証情報で、こちらのロールを引き受けます。キーを渡しません。|違 アクセスキーは誰が使っても同じに見えます。ロールなら、引き受けた人と時刻が記録に残ります。|試 「サードパーティーに、自社のアカウントへのアクセスを許可」→ ロールと外部 ID です。
+図|仕 混乱した代理とは、権限を持つサービスが、別の顧客にだまされて操作してしまう問題です。外部 ID で、顧客を見分けます。|違 外部 ID は第三者の会社に、aws:SourceArn と aws:SourceAccount は AWS のサービスに使います。|試 「AWS のサービスが別のアカウントのために操作するのを防ぐ」→ aws:SourceArn です。
+CT Principal・sts:ExternalId・sts:SourceIdentity を条件にする
+コ|仕 SourceIdentity を求めるときは、sts:SetSourceIdentity も Action に入れます。|試 「外部 ID は誰が決めるか」→ 外部の会社が、顧客ごとに違う値を作ります。
+TT 持っている ID の種類から、STS の操作を選ぶ
+表|違 GetSessionToken は同じ IAM ユーザーの権限のまま、AssumeRole は別のロールの権限になります。|試 「連鎖で 4 時間のセッション」→ できません。連鎖は最大 1 時間です。|注 リソース側と、引き受ける側の両方のアカウントで許可が必要です。
+問1|覚 第三者には、長期のキーではなく、外部 ID を条件にしたロールを使います。
+問2|覚 ロールの連鎖は、最大の設定に関係なく 1 時間までです。
+@9 S3 の署名付き URL で、本人の領収書だけを一時的に渡す
+L cloud@1,0-1,0 | u users 会員/番号を変える 0,0; s s3 Amazon S3/全員の領収書を公開 1,0!; x internet 他人/誰でも読める 2,0! | u>s! x>s!
+R cloud@1,0-2,0 | u users 会員/ログイン済み 0,0; a lambda AWS Lambda/本人を確認し URL を発行 1,0; s s3 Amazon S3/非公開・5 分だけ 2,0 | u>a a>s
+MT Lambda が所有者を確認し、実行ロールの権限で署名する
+M cloud@1,0-4,2 | u users 会員/領収書を選ぶ 0,0; a lambda AWS Lambda/所有者を確認 2,0; r role 実行ロール/領収書の読み取りだけ 4,0; g tempcred 署名付き URL/期限は 5 分 4,2; s s3 Amazon S3/署名と権限を確認 2,2; l cloudtrail CloudTrail/データイベント 1,1 | u>a:1 a>r:2 r>g:3 g>s:4 s>l
+比|仕 署名付き URL は、署名した人の権限を、1 つの操作とオブジェクトだけに期限付きで貸す仕組みです。|違 バケットを公開すると、すべての人がいつでも読めます。署名付き URL なら、バケットは非公開のままです。|試 「AWS の認証情報がない人に、一時的に 1 つのファイル」→ 署名付き URL です。
+図|仕 S3 は、使われた時点で署名した人の権限を確認します。ロールの権限を外すと、発行済みの URL も使えません。|違 CloudFront の署名付き URL は、キャッシュした内容を配信できます。S3 の署名付き URL は、S3 に直接つながります。|試 「発行した URL をすぐに無効にする」→ 署名したロールの権限かセッションを取り消します。|注 所有者の確認は、アプリの側で必ず行います。
+CT s3:signatureAge で、署名からの時間を制限する
+コ|仕 s3:signatureAge は、署名してからの時間をミリ秒で表す条件キーです。長い期限の URL も拒否できます。|試 「署名付き URL の期限をバケットの側で強制」→ s3:signatureAge です。
+TT 渡す相手とファイルの数で、方法を選ぶ
+表|違 S3 Access Grants は、IAM や社内の IdP の利用者とグループに、プレフィックスごとの権限を渡します。|試 「社内の IdP のグループごとに、S3 の場所を分ける」→ S3 Access Grants です。|注 IAM ロールの認証情報で署名した URL は、ロールのセッションが切れると使えません。
+問1|覚 URL の期限と、署名した認証情報の期限の、早い方で使えなくなります。
+問2|覚 アップロードは、PUT 用の署名付き URL で S3 に直接送らせます。
+@10 Cognito ID プールで、アプリに一時的な AWS の権限を渡す
+L cloud@2,0-2,0 | p mobile モバイルアプリ/キーを内蔵 0,0!; k longcred アクセスキー/全員が同じ 1,0!; s s3 Amazon S3/すべての写真 2,0! | p>k! k>s!
+R cloud@1,0-2,1 | p mobile モバイルアプリ/ログイン 0,0; i cognito ID プール/トークンを交換 1,0; s s3 Amazon S3/自分のフォルダだけ 2,0; r role IAM ロール/変数で限定 1,1 | p>i i>s r>i
+MT ユーザープールで認証し、ID プールで認証情報に交換する
+M cloud@2,0-5,2 | a mobile モバイルアプリ/店長がログイン 0,0; u cognito ユーザープール/誰かを確かめる 2,0; t tempcred ID トークン/本人の情報 4,0; i cognito ID プール/認証情報に交換 5,1; r role IAM ロール/1 時間の権限 4,2; s s3 Amazon S3/自分の場所だけ 2,2 | a>u:1 u>t:2 t>i:3 i>r:4 r>s
+比|仕 アプリに入れたキーは、アプリを分解すると取り出せます。暗号化して入れても、使うときに復号されるため防げません。|違 ユーザープールは認証とトークン、ID プールは AWS の一時的な認証情報を渡します。|試 「アプリから S3 や DynamoDB を直接使う」→ ID プールです。
+図|仕 ID プールは、ユーザープールのほか、Google、SAML、OIDC のトークンも受け取れます。|違 API Gateway だけを使うアプリなら、ユーザープールのトークンで足ります。ID プールは不要です。|試 「ログインしていない利用者にも最小限の AWS の権限」→ ID プールの認証されていない ID です。
+CT cognito-identity の sub の変数で、本人の場所に限定する
+コ|仕 ${cognito-identity.amazonaws.com:sub} は、ID プールの ID です。ユーザープールの sub とは違う値です。|試 「利用者が増えてもポリシーは 1 つ」→ ポリシー変数です。|注 フォルダの名前にも、ID プールの ID を使います。
+TT ユーザープールは認証、ID プールは AWS の権限
+表|違 ルールによるマッピングでは、トークンの属性で、違うロールを割り当てられます。|試 「会員の種類ごとに権限を変える」→ グループか、ルールによるロールの割り当てです。|注 認証されていない ID は、既定では無効です。必要がなければ有効にしません。
+問1|覚 AWS の一時的な認証情報は、ID プールが渡します。
+問2|覚 ログインが必要なアプリでは、認証されていない ID を無効にします。
+@11 CloudTrail で、IAM Identity Center のサインイン失敗を調べる
+L cloud@2,0-2,0 | u users 社員 14 人/入れない 0,0; h users 担当者/再設定だけ 1,0; i idc IAM Identity Center/9 人は失敗のまま 2,0! | u>h h>i!
+R cloud@0,0-2,1 | i idc IAM Identity Center/サインイン 0,0; c cloudtrail CloudTrail/3 種類のイベント 1,0; q athena Athena/ID で結ぶ 2,0; e eventbridge EventBridge/失敗の急増を通知 1,1 | i>c c>q c>e
+MT 求めた認証・結果・完了・アカウントの順に記録を見る
+M cloud@0,0-4,2 | c idc CredentialChallenge/何を求めたか 0,0; v idc CredentialVerification/成功か失敗か 2,0; a idc UserAuthentication/ログイン完了 4,0; f role Federate/アカウントに入る 4,2; r cloudtrail CloudTrail/アカウントの操作 2,2; w athena AuthWorkflowID/すべてを結ぶ 0,2 | c>v:1 v>a:2 a>f:3 f>r:4 w>c
+比|仕 失敗の原因は、パスワード、MFA、割り当て、権限のどこかにあります。記録を見ると、最初に失敗した段階が分かります。|違 パスワードの再設定で直るのは、パスワードの間違いだけです。MFA や割り当ての問題は残ります。|試 「誰のログインが、どの段階で失敗したか」→ CloudTrail です。
+図|仕 サインインのイベントの additionalEventData に、認証の種類と AuthWorkflowID が入ります。|違 外部の IdP を使う場合、パスワードと MFA の失敗は IdP の側の記録に残ります。CloudTrail には結果だけが残ります。|試 「CredentialType が EXTERNAL_IDP」→ 失敗の詳しい理由は、社内の IdP のログで調べます。
+CT CredentialType と結果から、失敗した認証の種類を読む
+コ|仕 serviceEventDetails の CredentialVerification が、Success か Failure を示します。|試 「TOTP の Failure が続く」→ 端末の時計のずれか、別の機器の登録です。
+TT 認証・割り当て・権限の、どの段階の問題かを分ける
+表|違 認証の失敗は本人の確認の問題、AccessDenied は権限の問題です。調べる場所が違います。|試 「失敗したログインの急増を通知」→ CloudWatch Logs のメトリクスフィルターか EventBridge です。|注 ルートユーザーのログインは、us-east-1 に記録されることがあります。すべてのリージョンの証跡を使います。
+問1|覚 PASSWORD が成功し TOTP が失敗なら、MFA の機器を確認します。
+問2|覚 UserAuthentication があればログインは成功です。次は割り当てを見ます。
+@12 SAML アサーションの署名・NameID・宛先・ロールを検証する
+L cloud@1,0-1,0 | e onprem 社内の IdP/新しい証明書 0,0; i idc IAM Identity Center/古い証明書のまま 1,0!; u users 社員/全員がログイン失敗 2,0! | e>i! i>u!
+R cloud@1,0-1,1 | e onprem 社内の IdP/新しい証明書 0,0; i idc IAM Identity Center/証明書を追加 1,0; u users 社員/全員がログイン成功 2,0; a cwalarm CloudWatch/期限の 60 日前に通知 1,1 | e>i i>u a>i
+MT 署名・名前・宛先・ロールの 4 つが、すべて一致する必要がある
+M cloud@2,0-5,2 | r onprem 社内の IdP/SAML の応答を発行 0,1; g idc サインインの確認/応答を受け取る 2,1; s tls 署名/証明書と一致 3,0; n user NameID/ユーザー名と一致 3,2; a client 宛先/ACS URL・Audience 5,0; o role ロールの属性/ロールと IdP の組 5,2; v account AWS アカウント/ログイン成功 5,1 | r>g g>s:1 g>n:2 s>a:3 n>o:4 a>v o>v
+比|仕 SAML の応答には、IdP のプライベートキーの署名が付きます。AWS は、登録した証明書で確かめます。|違 作り直すと、割り当ても失われることがあります。証明書だけを追加すれば、すぐに直ります。|試 「証明書の更新の後に全員が失敗」→ メタデータか証明書の更新です。|注 Identity Center には、新旧の証明書を同時に登録できます。切り替えの前に追加します。
+図|仕 IAM の SAML では、属性 Role に「ロールの ARN,プロバイダーの ARN」の組を入れます。RoleSessionName も必須です。|違 Identity Center では、ロールではなく NameID と登録済みの利用者を結び付けます。|試 「1 人だけ失敗」→ NameID。「全員が失敗」→ 証明書か宛先です。
+TT エラーの文から、直す場所を特定する
+表|違 InvalidIdentityToken は応答や証明書の問題、AccessDenied は信頼ポリシーの問題です。|試 「DurationSeconds が上限を超えた」→ ロールの最大セッション時間を延ばすか、IdP の属性を短くします。|注 IdP とサーバーの時計がずれると、期限切れと判断されます。
+問1|覚 Response signature invalid は、IdP の証明書の変更が原因です。
+問2|覚 セッションタグを渡すと、信頼ポリシーに sts:TagSession が必要です。
+@13 許可セットの割り当て・反映・SCP を、順番に確認する
+L cloud@0,0-2,0 | g idc 新しいグループ/同じ名前 0,0; p permissions 許可セット/管理者を追加 1,0!; a account 在庫アカウント/まだ使えない 2,0! | g>p p>a!
+R cloud@0,0-2,1 | g idc 新しいグループ/新しい ID 0,0; s idc 割り当て/作り直す 1,0; a account 在庫アカウント/使える 2,0; p permissions 許可セット/最小の権限 1,1 | g>s s>a p>s
+MT 割り当て、反映、参照先のポリシー、上限の順に調べる
+M cloud@0,0-4,2; acct 委任管理者のアカウント@0,0-2,0; acct 在庫アカウント@4,0-4,2 | u idc グループ/利用者が所属 0,0; s idc 割り当て/ID が一致 2,0; p role AWSReservedSSO_…/変更を反映 4,0; m permissions カスタマー管理ポリシー/同じ名前で存在 4,2; c permissions SCP/上限で拒否 2,2; r cloudtrail CloudTrail/エラーの文 0,2 | u>s:1 s>p:2 p>m:3 m>c:4 c>r
+比|仕 割り当ては、グループの名前ではなく内部の ID を参照します。同じ名前で作り直しても、別のグループです。|違 使えない原因が割り当てなら、許可セットに権限を足しても直りません。不要な権限だけが残ります。|試 「割り当て済みに見えるのに使えない」→ グループの ID と、割り当ての作り直しです。
+図|仕 再プロビジョニングは、許可セットの変更を各アカウントのロールに反映する操作です。|違 許可セットは与える権限、SCP は上限です。両方で許可されないと使えません。|試 「with an explicit deny in a service control policy」→ SCP です。|注 権限を変えた後は、新しいセッションで確かめます。
+TT 表示・権限・失敗の症状から、直す場所を選ぶ
+表|違 セッション時間には 2 種類あります。ポータルのログインの時間と、許可セットのロールの時間です。|試 「カスタマー管理ポリシーの割り当てが、一部のアカウントで失敗」→ そのアカウントにポリシーを作ります。|注 許可セットは名前でポリシーを参照します。名前の間違いも確認します。
+問1|覚 グループを作り直したら、割り当ても作り直します。
+問2|覚 カスタマー管理ポリシーは、割り当てるすべてのアカウントに必要です。
+@14 AWS Managed Microsoft AD と双方向の信頼を結ぶ
+L cloud@1,0-2,0; vpc@1,0-1,0 | o onprem 本店の AD/社員 45 人 0,0; m managedad AWS Managed Microsoft AD/一方向の信頼 1,0!; i idc IAM Identity Center/利用者が見つからない 2,0! | o>m! m>i!
+R cloud@1,0-2,1; vpc@1,0-1,1 | o onprem 本店の AD/社員 45 人 0,0; m managedad AWS Managed Microsoft AD/双方向の信頼 1,0; i idc IAM Identity Center/同期とログイン 2,0; w ec2 Amazon EC2/ドメインに参加 1,1 | o>m m>i m>w
+MT 接続・ポート・DNS・信頼・権限の順に確認する
+M cloud@2,0-5,2; vpc@2,0-4,2 | o onprem 本店の AD/社員の登録 0,1; v vpn Site-to-Site VPN/本店との接続 1,1; p sg セキュリティグループ/53・88・389・445 2,1; d resolver Route 53 Resolver/条件付き転送 4,0; t managedad AWS Managed Microsoft AD/双方向の信頼 4,1; s user サービスアカウント/読み取りの権限 4,2; g idc IAM Identity Center/グループを同期 5,1 | o>v v>p:1 p>t:3 d>t:2 s>t:4 t>g
+S 通信を確かめる｜AD は、DNS、Kerberos、LDAP などの複数のポートを使います。
+S 名前を確かめる｜両方の DNS で、相手のドメインを解決できるようにします。
+S 信頼を確かめる｜Identity Center では、双方向の信頼関係が必要です。
+S 権限を確かめる｜AD Connector では、サービスアカウントの期限切れにも注意します。
+比|仕 信頼関係は、別のドメインの利用者を認証できるようにする設定です。向きがあり、信頼される側の利用者が使えます。|違 EC2 のログインだけなら一方向でも使えます。Identity Center は、利用者の情報も読むため、双方向が必要です。|試 「本店の AD の利用者で Identity Center」→ 双方向の信頼か、AD Connector です。
+図|仕 AWS Managed Microsoft AD は、2 つの AZ に本物の Active Directory のドメインコントローラーを作ります。|違 AD Connector は、本店の AD への中継だけです。利用者の情報を AWS に置きません。|試 「AWS に利用者の情報を保存せず、本店の AD を使う」→ AD Connector です。
+TT 本物の AD が必要か、中継だけでよいかで選ぶ
+表|違 RDS for SQL Server の Windows 認証や、FSx for Windows には、AWS Managed Microsoft AD を使えます。|試 「VPN が切れても AWS の側でログインを続ける」→ AWS Managed Microsoft AD です。|注 Simple AD は、新しいお客様の受付を終了しています。信頼関係と MFA にも対応していません。
+問1|覚 Identity Center には、双方向の信頼が必要です。
+問2|覚 AD Connector が急に止まったら、サービスアカウントのパスワードを確認します。

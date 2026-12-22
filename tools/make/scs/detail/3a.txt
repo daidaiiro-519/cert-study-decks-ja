@@ -1,0 +1,171 @@
+# SCS-C03 3.1 見直しの原稿：図（AWS 公式の書き方）と「詳しく」
+@図
+G cloud@2,0-5,2; vpc@4,0-5,0 | me users 会員・海外のお客様/配信の範囲 0,0; us users ブラウザ/別ドメインの読み取り 1,0; se iotsensor 温度センサー/60 台 1,1; at internet 攻撃者/脅威の整理 0,2; bo internet ボット/買い占め 1,2; cf cloudfront Amazon CloudFront/応答のヘッダー 2,0; io iotcore AWS IoT Core/機器の接続 2,1; sh shield AWS Shield/DDoS 対策 2,2; wa waf AWS WAF/攻撃の検査 3,0; ra waf AWS WAF/ログインの制限 3,2; al alb ALB/オリジンの入口 4,0; ap ec2 Amazon EC2/アプリケーション 5,0; fm fwm Firewall Manager/組織への適用 4,2; sl securitylake Security Lake/ログの集約 4,1 | me>us us>cf cf>wa wa>al al>ap se>io wa>sl at>bo bo>sh sh>ra ra>fm
+@1 CloudFront・Shield・WAF で、OSI の層ごとに多層防御を作る
+L cloud@1,0-2,0; vpc@2,0-2,0 | x internet 攻撃者/DDoS・不正な入力 0,0!; w waf AWS WAF/これだけに頼る 1,0!; a alb ALB/直接届く攻撃 2,0! | x>w! w>a!
+R cloud@1,0-2,1; vpc@2,0-2,0 | x internet 攻撃者/種類ごとに整理 0,0; c cloudfront CloudFront/WAF と Shield 1,0; a alb ALB/直接は届かない 2,0; r r53 Route 53/DNS を守る 1,1 | x>c c>a x>r
+MT エッジで L3 から L7 の攻撃を防ぎ、オリジンを隠す
+M cloud@1,0-5,2; vpc@4,0-5,0 | x internet 攻撃者と利用者/すべての通信 0,0; d shield AWS Shield/L3・L4 の攻撃 1,0; c cloudfront CloudFront/入口・TLS 2,0; w waf AWS WAF/L7 の検査 3,0; o alb ALB/CloudFront だけ許可 4,0; a ec2 Amazon EC2/入力の確認 5,0; l cloudwatch CloudWatch/攻撃の量を監視 3,2 | x>d:1 d>c:2 c>w:3 w>o:4 o>a w>l
+S 大量の通信｜Shield Standard が、ネットワーク層の一般的な攻撃を防ぎます。
+S 入口をまとめる｜CloudFront が HTTP のリクエストだけを受け付け、世界の拠点で分散します。
+S 内容を確かめる｜WAF が、リクエストの内容、送信元、頻度を評価します。
+S 直接の接続を防ぐ｜オリジンは CloudFront からの接続だけを受け付けます。
+比|仕 Shield Standard は、すべての AWS アカウントで自動的に有効です。追加の料金はかかりません。|違 WAF は HTTP の内容を調べます。SYN フラッドのような L3・L4 の攻撃は、Shield が受け持ちます。|試 「最初に行うこと」と聞かれたら、守る資産と脅威の整理（脅威モデリング）です。|注 1 つの層だけでは、そこを避ける攻撃を防げません。
+図|仕 図では流れが分かるように並べています。実際の WAF は、CloudFront に関連付けて、エッジロケーションで評価します。|違 セキュリティグループは IP とポートで、WAF は HTTP の内容で判断します。|試 「お客様に近い場所で防ぐ」→ CloudFront・WAF・Route 53 のエッジのサービスです。
+TT 脅威の種類から、エッジの対策を選ぶ
+表|違 DNSSEC は DNS の応答の改ざんを防ぎます。通信の暗号化や DDoS 対策ではありません。|試 「削除した S3 や CloudFront を指す CNAME が残っている」→ サブドメインの乗っ取りです。|注 使わなくなったリソースは、DNS レコードを先に消してから削除します。
+問1|覚 L7 は WAF、L3・L4 は Shield、入口の統一は CloudFront です。
+問2|覚 サービスを選ぶ前に、資産と脅威を整理します。
+@2 CloudFront の VPC オリジンと OAC で、オリジンを直接公開しない
+L cloud@1,0-2,1; vpc@2,0-2,0; pub@2,0-2,0 | x internet 攻撃者/ALB の名前を発見 0,0!; c cloudfront CloudFront/WAF あり 1,1; a alb 公開の ALB/WAF を通らない 2,0! | x>a! c>a
+R cloud@1,0-2,0; vpc@2,0-2,0; priv@2,0-2,0 | x internet 利用者と攻撃者/入口は 1 つ 0,0; c cloudfront CloudFront/WAF あり 1,0; a alb 内部の ALB/公開の IP なし 2,0 | x>c c>a
+MT オリジンの種類ごとに、CloudFront だけを許可する
+M cloud@1,0-4,2; vpc@3,0-4,1; priv@4,0-4,0; pub@4,1-4,1 | u users 利用者/HTTPS 0,1; c cloudfront CloudFront/1 つの入口 1,1; v vpce VPC オリジン/内部の接続 3,0; p alb 内部の ALB/公開の IP なし 4,0; h alb 公開の ALB/ヘッダーを確認 4,1; s s3 Amazon S3/バケットポリシー 4,2; o permissions OAC/署名を付ける 3,2 | u>c c>v:1 v>p c>h:2 c>o:4 o>s
+比|仕 VPC オリジンを使うと、CloudFront がプライベートサブネットの ALB、NLB、EC2 に接続できます。|違 OAC は S3 や Lambda 関数 URL に使います。ALB には使えません。|試 「シークレットを管理せずに ALB を守る」→ VPC オリジンです。|注 ALB の DNS 名を隠すだけでは、IP の走査で見つかります。
+図|仕 公開の ALB では、カスタムヘッダーの値を ALB のリスナールールで確認し、CloudFront の IP のプレフィックスリストでも絞ります。|違 OAI は古い方式です。SSE-KMS や新しいリージョンに対応する OAC を選びます。|試 「S3 を CloudFront からだけ読ませる」→ OAC とバケットポリシーです。
+CT AWS:SourceArn で、自社のディストリビューションだけを許可
+コ|仕 Principal は cloudfront.amazonaws.com です。どのディストリビューションかは、条件の ARN で決まります。|試 「KMS で暗号化したバケットで 403」→ キーポリシーでも、CloudFront に復号を許可します。
+TT オリジンの種類から、迂回を防ぐ方法を選ぶ
+表|違 カスタムヘッダーは値の管理と交換が必要です。VPC オリジンと OAC には、保管するシークレットがありません。|試 「オンプレミスのオリジン」→ カスタムヘッダーか相互 TLS です。|注 S3 の静的ウェブサイトエンドポイントには、OAC を使えません。REST API のエンドポイントを使います。
+問1|覚 内部の ALB は、VPC オリジンで CloudFront につなぎます。
+問2|覚 プレフィックスリストは「CloudFront から」を確かめるだけで、「自社の」は確かめません。
+@3 AWS WAF のマネージドルールで、SQLi と XSS を防ぐ
+L cloud@1,0-2,0; vpc@2,0-2,0 | x internet 攻撃者/SeLeCt と記号 0,0!; w waf AWS WAF/自作の 3 種類 1,0!; a ec2 Amazon EC2/攻撃が届く 2,0! | x>w! w>a!
+R cloud@1,0-2,1; vpc@2,0-2,0 | x internet 攻撃者/書き方を変える 0,0; w waf AWS WAF/AWS がルールを更新 1,0; a ec2 Amazon EC2/正常な要求だけ 2,0; c cloudwatch CloudWatch/先に影響を確認 1,1 | x>w w>a w>c
+MT Web ACL は、優先度の数字が小さいルールから評価する
+M cloud@1,0-5,2; vpc@5,0-5,2 | u internet リクエスト/HTTP 0,0; i wafrule 優先度 1/IP 評価リスト 1,0; r wafrule 優先度 2/レート制限 2,0; c wafmanaged 優先度 3/共通ルール 3,0; s wafmanaged 優先度 4/SQL のルール 3,2; b wafrule 優先度 5/自社のルール 4,2; d alb ALB/既定は許可 5,2 | u>i:1 i>r:2 r>c c>s:3 s>b:4 b>d
+比|仕 マネージドルールグループは、AWS が攻撃のパターンを更新します。WAF に追加するだけで使えます。|違 自作のルールは業務の条件に使います。一般的な攻撃のパターンを自分で書くと、更新が追いつきません。|試 「OWASP Top 10」「運用の負担を最小限に」→ マネージドルールです。|注 有効にする前に Count で影響を確かめます。
+図|仕 Allow か Block に一致すると、評価はそこで終わります。Count は記録するだけで、次のルールに進みます。|違 セキュリティグループはすべてのルールを合わせて判断します。WAF とネットワーク ACL は、順番に評価します。|試 「許可した IP がブロックされる」→ 許可のルールの優先度です。
+TT 防ぎたい攻撃から、マネージドルールを選ぶ
+表|違 IP 評価リストは悪い活動の記録がある IP、匿名 IP リストは VPN や Tor など身元を隠す IP です。|試 「Log4j の攻撃を止める」→ 既知の悪い入力のルールグループです。|注 使っていない技術のルールは追加しません。WCU を消費し、誤検知も増えます。
+問1|覚 SQL インジェクションは SQL データベース、XSS は共通ルールセットです。
+問2|覚 許可に一致すると残りは評価されません。例外は、条件を狭くして先に置きます。
+@4 AWS WAF のルールを Count で検証し、誤検知を調整する
+L cloud@1,0-2,0; vpc@2,0-2,0 | u users お客様/写真を投稿 0,0; w waf AWS WAF/403 を返す 1,0!; a ec2 Amazon EC2/届かない 2,0! | u>w w>a!
+R cloud@1,0-2,1; vpc@2,0-2,0 | u users お客様/写真を投稿 0,0; w waf AWS WAF/投稿のパスを例外 1,0; a ec2 Amazon EC2/届く 2,0; l cwlogs CloudWatch Logs/原因のルール 1,1 | u>w w>a w>l
+MT Count で記録し、原因のルールだけに例外を作る
+M cloud@1,0-4,2 | u users お客様/正常なリクエスト 0,0; c wafrule AWS WAF/Count で開始 1,0; l cwlogs WAF のログ/一致したルール 2,0; o wafrule 原因のルール/Count のまま 4,0; b wafrule ラベルのルール/投稿以外を拒否 4,2; r wafmanaged 残りのルール/Block に変更 2,2; m cwalarm CloudWatch アラーム/403 の増加 1,2 | u>c c>l:1 l>o:2 o>b:3 b>r:4 r>m
+比|仕 Count は、一致したリクエストを止めずに記録します。ログとメトリクスで、誤検知を先に見つけられます。|違 WAF を外すと、すべての保護がなくなります。原因のルールだけを Count にすれば、残りは働き続けます。|試 「影響を与えずにルールを試す」→ Count です。
+図|仕 ルールグループの中の 1 つだけを、ルールアクションの上書きで Count に変えられます。一致すると、ラベルは付きます。|違 スコープダウンステートメントは、ルールグループ全体の評価の対象を絞ります。1 つのルールだけの例外には、ラベルを使います。|試 「一部のパスだけで誤検知」→ ラベルとパスの条件の組み合わせです。
+CT ラベルと NOT の条件で、投稿のパスだけを例外にする
+コ|仕 ラベルに一致し、かつ投稿のパスではないリクエストをブロックします。ラベルのルールは、ルールグループより後に評価させます。|試 「ルールグループの後に独自の条件で判断」→ ラベルの一致ステートメントです。
+TT 403 や一致しない原因を、ログの項目から探す
+表|違 ALB の 403 には、WAF、ALB の認証、アプリのどれかが返した場合があります。WAF のログに BLOCK があるかで見分けます。|試 「WAF のログの保存先」→ CloudWatch Logs、S3、Firehose です。|注 保存先の名前は aws-waf-logs- で始める必要があります。
+問1|覚 新しいルールグループは、最初に Count で動かします。
+問2|覚 例外は、1 つのルールと 1 つのパスに限定します。
+@5 CloudFront のレスポンスヘッダーポリシーで HSTS と CSP を追加
+L cloud@1,0-2,0; vpc@2,0-2,0 | u users ブラウザ/保護がない 0,0!; c cloudfront CloudFront/そのまま転送 1,0; a ec2 Amazon EC2/5 種類を個別に修正 2,0! | c>u! a>c!
+R cloud@1,0-2,1; vpc@2,0-2,0 | u users ブラウザ/保護が有効 0,0; c cloudfront CloudFront/ヘッダーを追加 1,0; a ec2 Amazon EC2/変更なし 2,0; p permissions レスポンスヘッダーポリシー/1 か所で管理 1,1 | a>c c>u p>c
+MT オリジンの応答に、4 つのセキュリティヘッダーを付ける
+M cloud@0,0-2,2; vpc@0,1-0,1 | a ec2 Amazon EC2/ヘッダーなし 0,1; c cloudfront CloudFront/ヘッダーを追加 2,1; h - HSTS/HTTPS だけを使う 4,0; s - CSP/読み込み元を限定 4,1; f - X-Frame-Options/枠の中の表示を禁止 4,2; n permissions レスポンスヘッダーポリシー/nosniff も設定 2,0 | a>c n>c:4 c>h:1 c>s:2 c>f:3
+比|仕 レスポンスヘッダーポリシーは、キャッシュ動作に関連付けます。キャッシュから返す応答にもヘッダーが付きます。|違 WAF はリクエストを調べて止めます。ブラウザの動作を決めるヘッダーは、CloudFront で追加します。|試 「コードを変えずに」「HSTS」→ レスポンスヘッダーポリシーです。
+図|仕 HSTS の Strict-Transport-Security は、max-age の期間、ブラウザに HTTPS だけを使わせます。|違 HTTP から HTTPS へのリダイレクトは、最初の HTTP の通信が残ります。HSTS は、2 回目からその通信もなくします。|試 「SecurityHeadersPolicy」→ AWS が用意した、よく使うヘッダーのマネージドポリシーです。
+TT 処理の内容で、ポリシーと関数を使い分ける
+表|違 CloudFront Functions は 1 ミリ秒未満の短い処理用です。Lambda@Edge は、外部への通信や本文の処理ができます。|試 「固定のヘッダー」→ ポリシー、「条件で値を変える」→ 関数です。|注 HSTS の max-age を長くすると、HTTPS に問題が出ても HTTP に戻せません。
+問1|覚 決まったヘッダーの追加に、コードは要りません。
+問2|覚 クリックジャッキングは、X-Frame-Options か CSP の frame-ancestors です。
+@6 S3 の CORS で、会員サイトのドメインだけを許可する
+L cloud@1,0-1,0 | b users ブラウザ/会員サイト 0,0; s s3 Amazon S3/公開・すべて許可 1,0!; x internet 第三者/誰でも読める 2,0! | b>s x>s!
+R cloud@1,0-2,0 | b users ブラウザ/会員サイト 0,0; c cloudfront CloudFront/Origin を転送 1,0; s s3 Amazon S3/1 つのドメインだけ 2,0 | b>c c>s
+MT プリフライトで CORS を確認し、権限は別に確認する
+M cloud@2,0-4,2 | b users ブラウザ/スクリプトが送信 0,0; p cloudfront CloudFront/OPTIONS を転送 2,0; c s3 Amazon S3/CORS のルール 4,0; i permissions バケットポリシー/アクセスの許可 4,2; r cloudfront CloudFront/許可のヘッダー 2,2; d users ブラウザ/応答を読めるか判断 0,2 | b>p:1 p>c:2 c>i:3 i>r r>d:4
+比|仕 CORS は、別のドメインの応答をスクリプトに読ませるかを、ブラウザに伝える仕組みです。|違 CORS のエラーを消すためにバケットを公開しても、CORS のヘッダーは返りません。原因と対策が違います。|試 「No 'Access-Control-Allow-Origin' header」→ CORS の設定です。|注 AllowedOrigins を * にすると、どのサイトのスクリプトからも読めます。
+図|仕 GET だけの単純なリクエストでは、プリフライトは送られません。PUT や独自のヘッダーで送られます。|違 CloudFront のレスポンスヘッダーポリシーでも、CORS のヘッダーを追加できます。S3 に設定がなくても応答できます。|試 「S3 の直接は成功、CloudFront 経由は失敗」→ Origin ヘッダーの転送です。
+CT AllowedOrigins に会員サイトだけを書く
+コ|仕 AllowedOrigins はスキーム、ドメイン、ポートを照合します。https と http は別のものとして扱われます。|試 「JavaScript が ETag を読めない」→ ExposeHeaders に ETag を追加します。
+TT CORS のエラーは、ヘッダー・転送・キャッシュの順に調べる
+表|違 403 AccessDenied は権限の不足です。CORS だけの問題なら、curl では内容を取得できます。|試 「設定を直しても変わらない」→ CloudFront のキャッシュを無効化します。|注 S3 の CORS が一致しないときも、ブラウザの画面には CORS のエラーとしか出ません。ネットワークの記録で状態コードを見ます。
+問1|覚 CloudFront では、オリジンリクエストポリシーで Origin を転送します。
+問2|覚 CORS はブラウザの決まりです。データの保護には、バケットポリシーと OAC を使います。
+@7 AWS IoT Core のポリシー変数で、機器ごとに権限を分ける
+L cloud@1,0-1,0 | d iotsensor 温度センサー/60 台で同じ証明書 0,0!; i iotcore AWS IoT Core/すべて許可 1,0!; x users 攻撃者/1 台から全店を操作 2,0! | d>i x>i!
+R cloud@1,0-2,1 | d iotsensor 温度センサー/個別の証明書 0,0; i iotcore AWS IoT Core/自分のトピック 1,0; l lambda AWS Lambda/温度の処理 2,0; r iotcert X.509 証明書/盗難の 1 枚を無効化 1,1 | d>i i>l r>i
+MT 証明書・モノ・ポリシー変数で、トピックを限定する
+M cloud@1,0-5,2 | d iotsensor 温度センサー/sensor-07 0,0; c iotcert X.509 証明書/1 台に 1 枚 1,0; t iotcert モノ（Thing）/名前を登録 3,0; p iotpolicy AWS IoT ポリシー/モノの名前で限定 5,0; s iotcert トピック/自分の場所だけ 5,2; a iotpolicy Device Defender/設定の監査 3,2; r iotcert X.509 証明書/盗難の機器を無効化 1,2 | d>c c>t:1 t>p:2 p>s:3 s>a a>r:4
+比|仕 AWS IoT Core は、X.509 証明書を使う相互 TLS で機器を認証します。機器ごとに 1 枚を発行します。|違 IAM ユーザーのアクセスキーを機器に入れると、分解されたときに漏えいします。|試 「1 台が盗まれた」→ その証明書を INACTIVE にします。ほかの機器は動き続けます。|注 IoT ポリシーは IAM ポリシーとは別のものです。
+図|仕 ポリシー変数 iot:Connection.Thing.ThingName は、接続中の機器のモノの名前に置き換わります。|違 機器ごとにポリシーを作ると、増えるたびに管理が必要です。変数なら 1 つで済みます。|試 「機器が増えてもポリシーは 1 つ」→ ポリシー変数です。|注 モノの名前の変数は、証明書がモノに関連付けられていないと使えません。
+CT iot:Connect・iot:Publish を、モノの名前で限定する
+コ|仕 接続は client、送信は topic、購読は topicfilter の ARN で許可します。受信には iot:Receive が別に必要です。|試 「購読できない」→ iot:Subscribe のリソースに topicfilter を使っているか確認します。
+TT 機器の認証・権限・登録・監査で、使う機能が違う
+表|違 認証情報プロバイダーは、機器の証明書を一時的な AWS の認証情報に交換します。長期のキーを機器に置きません。|試 「共通の証明書で出荷し、最初の接続で個別の証明書に替える」→ フリートプロビジョニングです。|注 Device Defender の異常検出（Detect）は、新規の受付を終了しています。設定の監査（Audit）と区別します。
+問1|覚 個別の証明書、モノ、ポリシー変数の 3 つを組み合わせます。
+問2|覚 同じクライアント ID で新しく接続すると、前の接続が切断されます。
+@8 Shield Advanced と WAF で、HTTP フラッドを自動で緩和する
+L cloud@1,0-2,0; vpc@2,0-2,0 | x internet 数千の IP/正常に見える要求 0,0!; s shield Shield Standard/L3・L4 だけ 1,0!; d rds Amazon RDS/停止 2,0! | x>s! s>d!
+R cloud@1,0-2,1; vpc@2,0-2,0 | x internet 数千の IP/疑わしい要求 0,0; w waf AWS WAF/普段の量と比較 1,0; d rds Amazon RDS/動き続ける 2,0; c shieldadv Shield Advanced/L7 を自動で緩和 1,1 | x>w w>d c>w
+MT 普段の量との差を検出し、チャレンジとブロックで緩和する
+M cloud@1,0-4,2; vpc@1,2-1,2 | u internet リクエスト/正常と攻撃 0,0; b waf AWS WAF/普段の量を学習 1,0; e wafmanaged Anti-DDoS ルール/急な増加を検出 2,0; l wafrule ラベル/疑わしさ 高・中・低 4,0; c wafrule チャレンジ/ブラウザを確認 4,2; k wafrule ブロック/疑いの高い要求 2,2; o alb ALB/正常な要求だけ 1,2 | u>b b>e:1 e>l:2 l>c:3 c>k:4 k>o
+比|仕 HTTP フラッドの 1 つずつのリクエストは、正常な形をしています。量の変化から攻撃と判断します。|違 レートベースルールは、送信元ごとの数で制限します。多数の IP に分散した攻撃では、1 つごとの数が上限に届きません。|試 「数千の IP から」「1 IP の数は少ない」→ Anti-DDoS のルールか、Shield Advanced の自動緩和です。
+図|仕 チャレンジは、ブラウザに画面を見せずに計算をさせます。答えられないプログラムを見分けられます。|違 CAPTCHA は人に問題を解かせます。チャレンジは人の操作が不要で、お客様への影響が小さくなります。|試 「お客様の操作なしで、ブラウザか確認」→ チャレンジです。|注 API を使うプログラムは、チャレンジに答えられません。API のパスは対象から外します。
+TT 攻撃の層・支援・費用の保護で、サービスを選ぶ
+表|違 Shield Standard と Advanced の違いは、L7 の自動緩和、専門家の支援（SRT）、費用の保護、詳しい可視化です。|試 「攻撃で増えた料金の返金」→ Shield Advanced の費用の保護です。|注 SRT の支援を受けるには、ビジネスかエンタープライズのサポートプランも必要です。
+問1|覚 分散した HTTP フラッドは、普段との差で検出するルールで止めます。
+問2|覚 「費用の保護」「専門家の支援」は Shield Advanced です。
+@9 AWS WAF の地理的一致で、パスごとに国を制限する
+L cloud@1,0-2,0; vpc@2,0-2,0 | t users 台湾のお客様/購入したい 0,0; g cloudfront CloudFront/日本だけを許可 1,0!; s ec2 Amazon EC2/403 で届かない 2,0! | t>g g>s!
+R cloud@1,0-2,0; vpc@2,0-2,0 | t users 3 か国のお客様/商品のページ 0,0; a users 社内の担当者/管理画面 0,1; w waf AWS WAF/パスと国の条件 1,0; s ec2 Amazon EC2/購入できる 2,0 | t>w w>s a>w
+MT パス・国・IP セットの条件を、1 つの Web ACL に組み合わせる
+M cloud@1,0-4,2; vpc@4,0-4,1 | r internet リクエスト/送信元の IP 0,1; g waf AWS WAF/国を判定 2,1; p alb 商品のページ/3 か国を許可 4,0; m alb 管理画面/日本かつ社内の IP 4,1; o cloudfront カスタム応答/403 と案内 4,2; l wafrule 地域のラベル/県や州の単位 2,2 | r>g:1 g>p:2 g>m:3 g>o g>l:4
+比|仕 CloudFront の地理的制限は、ディストリビューション全体に効きます。WAF の地理的一致は、パスなどの条件と組み合わせられます。|違 Route 53 の位置情報ルーティングは案内先を変えるだけです。アクセスは制限しません。|試 「全体を国で制限」→ CloudFront、「パスごとに」→ WAF です。
+図|仕 地域のラベルは、awswaf:clientip:geo:region:JP-13 のように、国と地域のコードで付きます。|違 IP セットは、決めた IP の一覧と照合します。地理的一致は、AWS が管理する IP と国の対応を使います。|試 「東京都だけ」のような条件 → 地域のラベルを使うルールです。
+TT 制限の範囲と目的で、国の機能を使い分ける
+表|違 地理的近接性ルーティングは、距離とバイアスで案内先を決めます。国の法律に合わせた案内には、位置情報ルーティングを使います。|試 「国ごとに表示を変える」→ CloudFront-Viewer-Country ヘッダーです。|注 CDN の後ろの ALB では、X-Forwarded-For の IP を使う設定にします。
+問1|覚 パスごとの国の制限は WAF です。CloudFront の地理的制限は全体に効きます。
+問2|覚 プロキシの後ろでは、転送されたヘッダーの IP を使います。
+@10 AWS WAF のレートベースルールで、ログインの総当たりを防ぐ
+L cloud@1,0-2,0; vpc@2,0-2,0 | c users 会社のお客様/同じ IP に 200 人 0,0; w waf AWS WAF/IP ごとに一律 1,0!; s ec2 Amazon EC2/正常な人も止まる 2,0! | c>w w>s!
+R cloud@1,0-2,0; vpc@2,0-2,0 | c users 会社のお客様/商品を閲覧 0,0; x internet 攻撃者/ログインを連打 0,1!; w waf AWS WAF/ログインだけ制限 1,0; s ec2 Amazon EC2/届く 2,0 | c>w w>s x>w!
+MT 対象のパス・集計のキー・期間・動作の順に決める
+M cloud@1,0-4,2 | u internet リクエスト/POST_/login 0,0; s wafrule スコープダウン/対象のパス 1,0; k wafrule 集計のキー/IP と Cookie 2,0; e wafrule 評価の期間/60〜600 秒 4,0; a wafrule 動作/CAPTCHA・ブロック 4,2; r wafrule 解除/量が減ると自動 2,2; m cloudwatch CloudWatch/上限を調整 1,2 | u>s:1 s>k:2 k>e e>a:3 a>r:4 r>m
+比|仕 レートベースルールは、評価の期間の中のリクエストを数えます。上限を超えた送信元だけに、動作を適用します。|違 マネージドルールはリクエストの内容で、レートベースルールは数で判断します。|試 「同じ IP を使う会社のお客様に影響を与えない」→ カスタムキーです。|注 上限は、普段の最大の量を測ってから決めます。
+図|仕 評価の期間は 60、120、300、600 秒から選びます。スコープダウンに一致したリクエストだけを数えます。|違 API Gateway の使用量プランは API キーごとの制限です。CloudFront や ALB の前では WAF を使います。|試 「ログインのパスだけを数える」→ スコープダウンステートメントです。
+CT CUSTOM_KEYS で、IP と Cookie の組み合わせごとに数える
+コ|仕 AggregateKeyType に CUSTOM_KEYS を指定し、CustomKeys に最大 5 つの項目を書きます。|試 「IP だけで集計」→ AggregateKeyType は IP、「転送された IP」→ FORWARDED_IP です。
+TT 誰を 1 人と数えるかで、集計のキーを選ぶ
+表|違 JA4 は TLS の接続の特徴です。IP を変えても変わりにくいため、分散した攻撃の集計に使えます。|試 「CDN の後ろですべて同じ IP に見える」→ ヘッダーの IP で集計します。|注 X-Forwarded-For は偽装できます。信頼できるプロキシの後ろでだけ使います。
+問1|覚 API キーごとの制限は、ヘッダーをカスタムキーに使います。
+問2|覚 キーの項目がないリクエストは数えられません。IP だけのルールも用意します。
+@11 AWS WAF の Bot Control と JA4 で、ボットを識別する
+L cloud@1,0-2,0; vpc@2,0-2,0 | b internet ボット/ブラウザを名乗る 0,0!; w waf AWS WAF/User-Agent で判断 1,0!; s ec2 Amazon EC2/3 秒で完売 2,0! | b>w! w>s!
+R cloud@1,0-2,0; vpc@2,0-2,0 | u users お客様/ブラウザ 0,0; b internet ボット/ブロックされる 0,1!; w wafbot Bot Control/JA4・行動・トークン 1,0; s ec2 Amazon EC2/人が購入 2,0 | u>w w>s b>w!
+MT TLS の特徴・トークン・行動の 3 つで見分ける
+M cloud@1,0-4,2; vpc@4,0-4,0 | r internet リクエスト/TLS の接続 0,1; w waf AWS WAF/Web ACL 1,1; j wafrule JA4/TLS の特徴 2,0; t wafrule WAF のトークン/ブラウザの確認 2,1; b wafbot Bot Control/速さと順番 2,2; g alb ALB/お客様と良いボット 4,0; c wafrule CAPTCHA/人か確認 4,1; k wafrule ブロック/自動の購入 4,2 | r>w w>j:1 w>t:2 w>b:3 j>g t>c:4 b>k
+比|仕 User-Agent は、送る側が自由に書けます。Bot Control は、行動、トークン、TLS の特徴を組み合わせて見分けます。|違 共通レベルは自分から名乗るボット、ターゲットレベルは人をまねるボットに使います。|試 「IP と User-Agent を変え続ける」→ JA4 か、ターゲットレベルの Bot Control です。
+図|仕 WAF のトークンは、チャレンジか CAPTCHA に成功したブラウザに発行されます。aws-waf-token の Cookie に保存されます。|違 JA3 は拡張の順番が変わると値も変わります。JA4 は並べ替えてから計算するため、安定しています。|試 「検索エンジンは許可」→ 検証済みのボットのラベルを使います。
+TT ボットの目的から、Bot Control・ATP・ACFP を選ぶ
+表|違 ATP はログインのページ、ACFP は会員の登録のページを守ります。Bot Control はサイト全体に使います。|試 「漏えいした ID とパスワードの組み合わせ」→ ATP です。|注 どれも追加の料金がかかります。スコープダウンで、必要なパスに絞ります。
+問1|覚 IP と User-Agent を変える同じクライアントは、JA4 で集計します。
+問2|覚 ログインは ATP、登録は ACFP です。
+@12 CloudFront の署名付き Cookie で、会員だけに動画を配信する
+L cloud@1,0-1,0 | m users 会員/URL を SNS に貼る 0,0; c cloudfront CloudFront/誰でも見られる 1,0!; x internet 会員でない人/動画を表示 2,0! | m>c x>c!
+R cloud@1,0-2,1 | m users 会員/ログイン済み 0,0; c cloudfront CloudFront/署名と期限を確認 1,0; s s3 Amazon S3/OAC だけ許可 2,0; a ec2 Amazon EC2/Cookie を発行 1,1 | m>c c>s m>a
+MT アプリが署名し、CloudFront が公開キーで確認する
+M cloud@1,0-4,2; vpc@2,0-2,0 | u users 会員/ログイン 0,0; a ec2 Amazon EC2/Cookie に署名 2,0; k secrets Secrets Manager/プライベートキー 2,2; c cloudfront CloudFront/公開キーで確認 4,0; s s3 Amazon S3/OAC の動画 4,2 | u>a:1 k>a:4 a>c:2 c>s:3
+比|仕 署名付き Cookie は、見られる範囲と期限を 1 回で決められます。URL は変わりません。|違 署名付き URL は 1 つのファイルごとに発行します。Cookie は、分割された動画のような多数のファイルに向きます。|試 「URL を変えない」「複数のファイル」→ 署名付き Cookie です。|注 推測しにくい URL は、アクセス制御にはなりません。
+図|仕 公開キーを CloudFront のキーグループに登録し、キャッシュ動作で信頼されたキーグループに指定します。|違 S3 の署名付き URL は IAM の認証情報で署名します。CloudFront の署名には、自分で作ったキーペアを使います。|試 「署名のキーを交換する」→ 新しい公開キーをキーグループに追加し、切り替えた後に古いキーを外します。
+TT ファイルの数と配信の経路で、署名の方法を選ぶ
+表|違 既定ポリシーは期限だけを指定します。カスタムポリシーは、開始の時刻、IP、ワイルドカードの範囲も指定できます。|試 「利用者の IP に限定」→ カスタムポリシーです。|注 S3 の署名付き URL の期限は最長 7 日です。一時的な認証情報で署名すると、その認証情報の期限で切れます。
+問1|覚 多数のファイルは Cookie、1 つのファイルは URL です。
+問2|覚 署名付き Cookie と OAC は、必ず組み合わせます。
+@13 Security Lake のカスタムソースで、社外製品のログも集約する
+L cloud@0,0-0,0 | w waf AWS WAF/clientIp 0,0; f firewall 店舗の機器/src 0,1; r users 分析担当/項目名が合わない 1,0! | w>r! f>r!
+R cloud@1,0-2,1 | f firewall 店舗の機器/独自の形式 0,1; w waf AWS WAF/標準のソース 1,0; g glue AWS Glue/OCSF に変換 1,1; l securitylake Security Lake/同じ項目名 2,0; r users 分析担当/1 回で検索 3,0 | w>l f>g g>l l>r
+MT 標準のソースは自動で、社外のログは OCSF に変換して取り込む
+M cloud@1,0-4,2; acct ログ用アカウント@2,0-4,2 | w waf AWS WAF/標準のソース 1,0; f firewall 店舗の機器/独自の形式 0,2; t lambda AWS Lambda/OCSF・Parquet 2,2; l securitylake Security Lake/日付などで分割 3,0; q athena Athena/同じ SQL で検索 4,1; s users 監視センター/サブスクライバー 5,0 | w>l:1 f>t:2 t>l:3 l>q l>s:4
+比|仕 OCSF は、セキュリティのログの項目名をそろえる公開の規格です。製品が違っても、同じ項目で検索できます。|違 CloudWatch Logs に集めても、項目名は製品ごとのままです。|試 「サードパーティーのログ」「OCSF」「正規化」→ Security Lake のカスタムソースです。
+図|仕 サブスクライバーの権限は 2 種類です。データアクセスは S3 のファイル、クエリアクセスは Athena などの検索を許可します。|違 CloudTrail、VPC フローログ、Route 53、WAF、EKS の監査ログ、Security Hub の検出結果は標準のソースで、変換は不要です。|試 「外部の SIEM に新しいログを渡す」→ データアクセスのサブスクライバーです。
+TT カスタムソースは、形式・分割・権限の条件を守る
+表|違 Parquet は列ごとに保存する形式です。必要な列だけを読むため、JSON より検索が速く、安くなります。|試 「取り込んだのに検索できない」→ OCSF のクラスとパーティションの場所を確認します。|注 カスタムソースの変換は、自分か製品の側の責任です。Security Lake は変換しません。
+問1|覚 社外のログは、OCSF の Parquet に変換してカスタムソースに置きます。
+問2|覚 1 つのソース、1 つのファイルには、1 種類のイベントクラスだけです。
+@14 AWS Firewall Manager で、WAF のルールを組織全体に適用する
+L cloud@0,0-2,0; acct アカウント A@0,0-0,0; acct アカウント B@1,0-1,0; acct 新しい店@2,0-2,0 | a waf AWS WAF/手で設定 0,0; b alb ALB/WAF なし 1,0!; c alb ALB/設定を忘れる 2,0! | a>b! b>c!
+R cloud@0,0-2,1; acct セキュリティ用@0,0-1,1; acct 全アカウント@2,0-2,1 | m wafmanaged Marketplace/専門の会社のルール 0,0; f fwm Firewall Manager/1 つのポリシー 1,0; a waf AWS WAF/自動で関連付け 2,0; b alb ALB/新しい物も対象 2,1 | m>f f>a a>b
+MT 共通のルールで、各チームのルールを挟んで評価する
+M cloud@0,0-4,2; acct セキュリティ用@0,0-0,2; acct 各アカウント@1,0-4,2 | v wafmanaged Marketplace/バージョンを固定 0,0; f fwm Firewall Manager/委任された管理者 0,2; p wafrule 先頭のルール/組織で共通 1,0; o wafrule 間のルール/各チームが追加 2,0; q wafrule 末尾のルール/組織で共通 4,0; n alb 新しい ALB/自動で関連付け 4,2 | v>f:4 f>p p>o:1 o>q:2 q>n:3
+比|仕 Firewall Manager は、組織のアカウントに同じ保護を適用します。新しいリソースも自動で対象になります。|違 AWS Config は、WAF がないことを見つけます。Firewall Manager は、見つけた物に自動で適用できます。|試 「すべてのアカウント」「新しいリソースにも自動」→ Firewall Manager です。
+図|仕 先頭と末尾のルールは、各アカウントでは変更できません。間のルールだけを、チームが追加できます。|違 WAF のルールグループを AWS RAM で共有することはできません。組織への配布は Firewall Manager で行います。|試 「共通のルールを強制し、各チームの追加も許す」→ 先頭と末尾のルールグループです。
+TT 更新する人と費用で、ルールの入手先を選ぶ
+表|違 Firewall Manager は、WAF のほか、Shield Advanced、セキュリティグループ、Network Firewall、DNS Firewall も管理できます。|試 「Firewall Manager の前提」→ Organizations、管理者アカウントの指定、AWS Config です。|注 ポリシーごと、リージョンごとに月額の料金がかかります。
+問1|覚 組織全体の WAF の適用と、新しいリソースへの自動適用は、Firewall Manager です。
+問2|覚 外部のルールはバージョンを固定し、新しい物を Count で試します。
