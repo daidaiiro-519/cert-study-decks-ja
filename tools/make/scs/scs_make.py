@@ -266,7 +266,7 @@ def build(D):
     for i, L in enumerate(ch, 1):
         B.add(f'    <h2>{t} のまとめ：<span class="accent">よくある間違いと正しい設計</span>{pg(i, len(ch))}</h2>\n    <table class="kw recap"><thead><tr><th>よくある間違い</th><th>正しい設計</th></tr></thead><tbody>' + ''.join(f'<tr><td>{CIRC[c.n-1]} {c.wrong}</td><td class="used">{c.right}</td></tr>' for c in L) + '</tbody></table>', '左の間違いを見て、右の正しい設計と、その理由を言えるかを確認します。', f'タスク {t} ・ 振り返り', case=cp('まとめ'))
     # 対応表
-    n1 = len(B.out) + 1; ch = chunks(D.items, 4); nc = len(ch); allq = sum(len(v) for v in qno.values()); assert {c for i in D.items for c in i[3]} == {c.n for c in C}, '項目に入っていないケースがある'
+    n1 = len(B.out) + 1; ch = chunks(D.items, 3 if sum(len(en) + 2 * len(ja) for _i, en, ja, _c in D.items[:4]) > 1100 else 4); nc = len(ch); allq = sum(len(v) for v in qno.values()); assert {c for i in D.items for c in i[3]} == {c.n for c in C}, '項目に入っていないケースがある'
     B.add(f'    <h2>試験ガイドの<span class="accent">{len(D.items)}項目</span>すべてに、説明と確認問題がある</h2>\n    <table class="vs covtbl covsum"><thead><tr><th>タスク（試験ガイドの原文）</th><th>項目</th><th>確認問題</th><th>対応表</th></tr></thead><tbody><tr><th style="white-space:normal">Task {t}: {D.task_en}.<span class="ja">{D.task_ja}</span></th><td>{len(D.items)}/{len(D.items)}</td><td>{allq} 問</td><td>{"・".join(str(n1 + k) for k in range(1, nc + 1))}</td></tr></tbody></table>\n    <p class="caption">抜け 0件 ／ 全{len(D.items)}項目 ／ 確認問題 {allq}問（出典：SCS-C03 試験ガイド）</p>',
           f'試験ガイドのタスク{t}の{len(D.items)}項目のどれにも、説明のスライドと確認問題があることを確認した表です。次のスライドから、項目の原文と、スライド・確認問題の番号を載せます。', 'シラバス対応表', 'まとめ', slug='cov')
     for i, L in enumerate(ch, 1):
