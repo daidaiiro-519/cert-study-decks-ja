@@ -1,0 +1,175 @@
+# SCS-C03 1.3 見直しの原稿：図（AWS 公式の書き方）と「詳しく」
+@図
+G cloud@0,0-5,2; region 東京リージョン@1,0-5,2; vpc 決済用の VPC@1,2-1,2 | hc r53 Route 53/ヘルスチェック 0,0; cf cloudfront CloudFront/アクセスログ 0,1; ag apigw API Gateway/会員 API 1,0; ct cloudtrail CloudTrail/API の記録 1,1; ec ec2 Amazon EC2/決済のサーバー 1,2; la lambda AWS Lambda/会員の関数 2,0; s3 s3 Amazon S3/ログアーカイブ 2,1; vp flowlogs VPC フローログ/新しい VPC 2,2; cw cwlogs CloudWatch Logs/暗号化したログ 3,0; cg config AWS Config/設定の記録 3,1; al cwalarm CloudWatch/アラーム 4,1; ds kinesis Kinesis/ログ用アカウント 4,0; eb eventbridge EventBridge/SNS に通知 5,1; us users セキュリティ担当/通知を受けて対応 6,1 | hc>cf cf>s3 ct>s3 ag>la la>cw vp>cw cw>ds cg>al al>eb eb>us ec>vp
+@1 Lambda のログがないときは、実行ロールの権限を確認する
+L cloud@1,0-2,0 | d users 開発担当/コードを修正 0,0; l lambda AWS Lambda/処理は成功 1,0; c cwlogs CloudWatch Logs/ログがない 2,0! | d>l l>c!
+R cloud@1,0-2,1 | d users 開発担当/権限を修正 0,0; r role 実行ロール/logs の書き込みを許可 1,1; l lambda AWS Lambda/会員の関数 1,0; c cwlogs CloudWatch Logs/ログが届く 2,0 | d>r r>l l>c
+MT 関数の実行ロールに、logs の 3 つの操作を許可する
+M cloud@0,0-4,2; acct 本番アカウント@0,0-4,2 | m cwmetrics CloudWatch/Invocations 0,0; l lambda AWS Lambda/会員の関数 2,0; r role 実行ロール/logs の 3 つの操作 2,2; g cwlogs CloudWatch Logs/ロググループ 4,0; k kms AWS KMS/キーポリシー 4,2 | l>m:1=実行の回数 r>l:2=許可 l>g:3=ログ k>g:4=暗号化
+比|仕 Lambda は、標準出力と標準エラーを自動で CloudWatch Logs に送信します。書き込みには、実行ロールの権限を使います。|違 リソースベースのポリシーは、誰が関数を呼び出せるかを決めます。ログの書き込みには関係しません。|試 「関数は成功するが、ログがない」→ 実行ロール。「関数が呼び出されない」→ 呼び出し元の設定です。
+図|仕 ロググループを事前に作成しておけば、CreateLogGroup の権限は不要です。残りの 2 つは必要です。|試 「実行されたかどうかを、ログなしで知る」→ Invocations と Errors のメトリクスです。|注 VPC の中の関数でも、ログは Lambda のサービスが送信します。logs の VPC エンドポイントは不要です。
+CT 実行ロールに、ロググループの作成と書き込みを許可する
+コ|仕 PutLogEvents の Resource は、末尾を :* にして、ロググループの中のすべてのログストリームを含めます。|試 「ロググループは作成されるが空のまま」→ CreateLogStream か PutLogEvents の権限を確認します。
+TT ログがないときは、実行・権限・宛先の順に確認する
+表|違 Invocations が増えていれば、実行はされています。呼び出し元を調べる選択肢は外れます。|試 「AWS 管理ポリシーを独自のポリシーに変えた後」→ 抜けた権限を探します。|注 別の名前のロググループを指定できるため、既定の /aws/lambda/関数名 だけを探さないようにします。
+問1|覚 Invocations が増えてロググループがないときは、実行ロールの logs の権限です。
+問2|覚 AWSLambdaBasicExecutionRole は、CloudWatch Logs への書き込みだけを許可するポリシーです。
+@2 API Gateway のログ用ロールを、リージョンごとに設定する
+L cloud@1,0-2,0; region 大阪リージョン@1,0-2,0 | u users 運用担当/ログを有効化 0,0; g apigw API Gateway/ロールが未設定 1,0!; c cwlogs CloudWatch Logs/届かない 2,0! | u>g! g>c!
+R cloud@1,0-2,1; region 大阪リージョン@1,0-2,1 | u users 運用担当/ロールの ARN を設定 0,0; g apigw API Gateway/アカウント設定 1,0; r role IAM ロール/API Gateway を信頼 1,1; c cwlogs CloudWatch Logs/2 種類のログ 2,0 | u>g r>g g>c
+MT アカウント設定のロールで、2 種類のログを書き込む
+M cloud@0,0-4,2; region 大阪リージョン@0,0-4,2 | r role IAM ロール/ログの書き込みを許可 0,0; a apigw API Gateway/アカウント設定 2,0; s apigw API Gateway/ステージ prod 2,2; e cwlogs CloudWatch Logs/実行ログ 4,0; x cwlogs CloudWatch Logs/アクセスログ 4,2 | r>a:1=ロール_ARN a>s:2 s>e:3 s>x:4
+比|仕 アカウント設定のロールは、そのリージョンのすべての REST API と WebSocket API が共有します。|違 Lambda は関数ごとの実行ロール、API Gateway はリージョンごとに 1 つのロールでログを書き込みます。|試 「CloudWatch Logs role ARN must be set in account settings」→ アカウント設定にロールの ARN を登録します。
+図|仕 ロールには、AWS 管理ポリシー AmazonAPIGatewayPushToCloudWatchLogs を付けます。|違 ステージの設定は、どのログを出すかを決めます。書き込みの権限は、アカウント設定のロールが持ちます。|試 「別のリージョンだけ失敗する」→ リージョンごとの設定の漏れです。
+TT 実行ログはエラーの調査、アクセスログは監査に使う
+表|違 CloudTrail が記録するのは、API の作成や変更です。お客様からの API の呼び出しは、アクセスログに残ります。|試 「決めた項目だけを、1 リクエスト 1 行で」→ アクセスログです。|注 アクセスログの項目に、認証トークンや個人情報を含めないようにします。
+問1|覚 1 つのリージョンだけで起きるエラーは、リージョンごとの設定を確認します。
+問2|覚 「形式を自分で決める」のは、アクセスログです。
+@3 Route 53 のヘルスチェッカーの IP 範囲を許可する
+L cloud@0,0-2,1; vpc@2,0-2,1 | h r53 Route 53/ヘルスチェッカー 0,0; f cloudfront CloudFront/許可 0,1; s sg セキュリティグループ/CloudFront だけ許可 2,0!; a alb ALB/動作中 2,1 | h>s=拒否! f>a
+R cloud@0,0-2,1; vpc@2,0-2,1 | h r53 Route 53/ヘルスチェッカー 0,0; p vpcsvc プレフィックスリスト/AWS が更新 0,1; s sg セキュリティグループ/両方を許可 2,0; a alb ALB/正常 2,1 | h>s=許可 p>s s>a
+MT 接続・応答・本文の順に、失敗した段階を見つける
+M cloud@0,0-4,2; vpc@2,0-4,1 | r r53 Route 53/ヘルスチェッカー 0,0; s sg セキュリティグループ/IP 範囲を許可 2,0; a alb ALB/TLS と応答 3,0; w ec2 Amazon EC2/health のページ 4,1; c cloudwatch CloudWatch/失敗の理由 0,2; u users 運用担当/理由を確認 5,2 | r>s:1=接続 s>a:2=応答 a>w:3=本文 r>c c>u:4
+比|仕 Route 53 のヘルスチェッカーは、インターネットから直接エンドポイントに接続します。CloudFront は通りません。|違 ALB のターゲットのヘルスチェックは、ALB が VPC の中から EC2 を確認する別の機能です。|試 「セキュリティグループを変えた後、サイトは見えるのに異常」→ ヘルスチェッカーの IP 範囲の許可です。|注 0.0.0.0/0 を許可すると正常になりますが、送信元を限定した意味がなくなります。
+図|仕 ヘルスチェックの状態は、CloudWatch の HealthCheckStatus（米国東部（バージニア北部）リージョン）にも記録されます。|違 HTTPS のヘルスチェックは、証明書の有効期限を確認しません。証明書の期限切れでは異常になりません。|試 「HTTPS だけ失敗する」→ SNI と TLS のバージョンを確認します。
+TT 状態コードと理由から、直す場所を決める
+表|違 タイムアウトはネットワークで拒否された状態、403 はアプリケーションの層で拒否された状態です。|試 「WAF を追加した後に 403」→ WAF のルールで、ヘルスチェッカーを許可します。|注 リダイレクトは正常と判定されます。転送先が停止していても気付けません。
+問1|覚 変更した直後のタイムアウトは、セキュリティグループとネットワーク ACL を確認します。
+問2|覚 ヘルスチェッカーは世界の複数のリージョンから接続します。国ごとの制限と相性がよくありません。
+@4 CloudFront の標準ログ v2 で、ACL なしの S3 に配信する
+L cloud@0,0-1,0 | c cloudfront CloudFront/従来の標準ログ 0,0; b s3 Amazon S3/ACL が無効 1,0!; u users 担当者/ログがない 2,0! | c>b=配信できない! b>u!
+R cloud@0,0-2,1 | c cloudfront CloudFront/標準ログ v2 0,0; b s3 Amazon S3/ACL は無効のまま 1,0; p permissions バケットポリシー/delivery.logs を許可 1,1; a athena Athena/日付で検索 2,0; u users 担当者/攻撃を調査 3,0 | c>b p>b b>a a>u
+MT 配信元・配信先・配信を作り、バケットポリシーで許可する
+M cloud@0,0-4,2; region バージニア北部@1,0-3,0 | d cloudfront CloudFront/ディストリビューション 0,0; s cwlogs CloudWatch Logs/配信元 1,0; t cwlogs CloudWatch Logs/配信先 3,0; b s3 Amazon S3/ログアーカイブ 4,2; p permissions バケットポリシー/delivery.logs を許可 2,2; k kms AWS KMS/キーポリシー 0,2 | d>s:1 s>t:2 t>b:3 p>b k>p:4
+比|仕 従来の標準ログは、バケットの ACL で書き込みの許可を付けます。2023 年 4 月以降に作成したバケットは、ACL が既定で無効です。|違 ACL を有効にすれば従来の形式も使えますが、AWS は ACL を無効のまま使うことを推奨しています。|試 「ACL を使わずに」→ 標準ログ v2。「数秒で」→ リアルタイムログです。
+図|仕 v2 では、形式を JSON や Parquet から選べます。パスに日付を入れると、Athena で読む量が減ります。|違 リアルタイムログは、Kinesis Data Streams に送信します。S3 に直接は配信しません。|試 「設定は有効なのに届かない」→ バケットポリシーの Resource と、キーポリシーです。
+TT 標準ログ v2 は、ACL なしで 3 種類の配信先を選べる
+表|違 AWS WAF のログは、Web ACL が評価したリクエストだけです。CloudFront のログは、配信のすべてが対象です。|試 「CloudFront のログを CloudWatch Logs に」→ 標準ログ v2 です。|注 ログに Cookie を含める設定では、セッションの情報が残ることに注意します。
+問1|覚 「バケット所有者の強制」は、ACL が無効という意味です。
+問2|覚 設定が有効で届かないときは、直前に変えたパスとポリシーの不一致を疑います。
+@5 CloudTrail のバケットポリシーを直し、再試行で受け取る
+L cloud@0,0-1,0; acct ログ用アカウント@1,0-1,0 | t cloudtrail CloudTrail/プレフィックス org 0,0; s s3 Amazon S3/古いパスだけ許可 1,0!; u users 担当者/証跡を削除 2,0! | t>s=拒否! u>s!
+R cloud@0,0-1,1; acct ログ用アカウント@1,0-1,1 | t cloudtrail CloudTrail/最大 30 日再試行 0,0; s s3 Amazon S3/ログアーカイブ 1,0; p permissions バケットポリシー/org のパスを許可 1,1; u users 担当者/失われずに受信 2,0 | t>s=再試行 p>s s>u
+MT バケットポリシーとキーポリシーの、2 つの許可を確認する
+M cloud@0,0-4,2; acct 管理アカウント@0,0-0,2; acct ログ用アカウント@2,0-4,2 | t cloudtrail CloudTrail/組織の証跡 0,0; a cwalarm CloudWatch/配信の失敗を通知 0,2; b permissions バケットポリシー/パスと条件 2,0; k kms AWS KMS/キーポリシー 4,0; o s3 Amazon S3/ログアーカイブ 4,2 | t>b:1 b>k:2 k>o:3=再試行 t>a:4
+比|仕 CloudTrail は証跡を作るときに書き込みを試しますが、後からポリシーを変えたときの失敗は、証跡の状態にだけ表示されます。|違 証跡を削除して作り直すと、再試行を待っているログも失われます。原因を直して待つのが正解です。|試 「IsLogging は true、でも S3 に新しいログがない」→ バケットポリシーです。|注 CloudTrail の再試行の配信にも、通常の料金がかかります。
+図|仕 バケットとキーは、ログ用のアカウントにあります。証跡のアカウントとは別の担当者が直すことがあります。|違 S3 の AccessDenied はバケットポリシー、KMS のエラーはキーポリシーです。エラーの種類で見る場所が変わります。|試 「配信の失敗に自動で気付く」→ get-trail-status を定期的に実行し、アラームで通知します。
+CT get-trail-status の LatestDeliveryError を確認する
+コ|仕 IsLogging は記録が有効かどうか、LatestDeliveryError は最後の配信の結果です。両方を確認します。|試 「LatestDeliveryTime が 2 日前」→ その時刻の前後に行われた、バケットやキーの変更を探します。
+TT プレフィックス・SourceArn・KMS の 3 つを照合する
+表|違 ブロックパブリックアクセスは、サービスプリンシパルの書き込みを止めません。無効にする選択肢は誤りです。|試 「プレフィックスを追加した後に止まった」→ Resource のパスです。|注 組織の証跡では、管理アカウントのパスと、組織 ID のパスの両方を許可します。
+問1|覚 AccessDenied と S3 の組み合わせは、バケットポリシーのパスと条件です。
+問2|覚 CloudTrail の配信の再試行は、最大 30 日です。証跡を残したまま直します。
+@6 VPC フローログの配信エラーから、原因を特定する
+L cloud@0,0-2,0 | v vpcsvc Amazon VPC/新しい VPC 0,0; f flowlogs VPC フローログ/4 回作り直す 1,0!; c cwlogs CloudWatch Logs/記録がない 2,0! | v>f f>c!
+R cloud@0,0-2,1 | v vpcsvc Amazon VPC/新しい VPC 0,0; f flowlogs VPC フローログ/Access error を確認 1,0; r role IAM ロール/信頼ポリシーを修正 1,1; c cwlogs CloudWatch Logs/届く 2,0 | v>f f>c r>f
+MT エラーの種類で、権限・上限・待つ、を切り分ける
+M cloud@0,0-4,2; acct 本番アカウント@0,0-4,2 | f flowlogs VPC フローログ/状態を確認 0,1; r role IAM ロール/Access error 2,0; q cwlogs CloudWatch Logs/Rate limited 2,1; n eni ENI/エラーなし・通信なし 2,2; c cwlogs CloudWatch Logs/届く 4,0; s s3 Amazon S3/量の多い VPC 向け 4,1; w - 通信を待つ/ロググループが作成 4,2 | f>r:1 r>c f>q:2 q>s:3=変更 f>n n>w:4
+比|仕 フローログの状態は、コンソールか describe-flow-logs で確認できます。作り直しても、原因が残っていれば同じ結果です。|違 CloudWatch Logs への出力は IAM ロール、S3 への出力はバケットポリシーで許可します。|試 「Access error」→ ロールの権限と信頼ポリシーの両方です。|注 フローログの作成後、記録が見えるまでに 10 分ほどかかることがあります。
+図|仕 Rate limited は、CloudWatch Logs の取り込みの上限を超えた状態です。上限の引き上げか、出力先の変更で直します。|違 SKIPDATA は、フローログの内部の制限で記録できなかった行です。設定の誤りではありません。|試 「リソースのない VPC にロググループがない」→ 正常です。通信が発生すると作成されます。
+CT 信頼ポリシーで、vpc-flow-logs サービスを許可する
+コ|仕 aws:SourceAccount と aws:SourceArn の条件で、ほかのアカウントのフローログからの利用を防ぎます。混乱した代理の問題への対策です。|試 「権限はあるのに Access error」→ Principal が vpc-flow-logs.amazonaws.com になっているかを確認します。
+TT Access error は許可の誤り、Rate limited は量の超過
+表|違 LogDestinationNotFoundException は宛先が見つからないエラーで、ロールの権限とは別です。|試 「多数のフローログを 1 つのバケットに出力し、ポリシーのサイズを超えた」→ Resource をまとめます。|注 SSE-KMS のバケットに出力するときは、キーポリシーで delivery.logs.amazonaws.com を許可します。
+問1|覚 権限のポリシーが正しいときは、信頼ポリシーを確認します。
+問2|覚 通信がなければ、ロググループは作成されません。
+@7 ALB のアクセスログは、SSE-S3 のバケットに保存する
+L cloud@0,0-1,0 | a alb ALB/アクセスログ 0,0; b s3 Amazon S3/SSE-KMS で暗号化 1,0!; u users 担当者/攻撃を調べられない 2,0! | a>b=拒否! b>u!
+R cloud@0,0-2,1 | a alb ALB/アクセスログ 0,0; b s3 Amazon S3/SSE-S3 で暗号化 1,0; p permissions バケットポリシー/logdelivery を許可 1,1; t athena Athena/送信元を検索 2,0; u users 担当者/攻撃を調査 3,0 | a>b p>b b>t t>u
+MT ALB のログと、SSE-KMS を使うログのバケットを分ける
+M cloud@0,0-4,2; region 東京リージョン@0,0-4,2 | a alb ALB/アクセスログ 0,0; b s3 Amazon S3/SSE-S3 のバケット 2,0; t athena Athena/まとめて検索 4,0; c cloudtrail CloudTrail/証跡 0,2; k s3 Amazon S3/SSE-KMS のバケット 2,2; y kms AWS KMS/キーポリシー 4,2 | a>b:1 b>t:2 c>k:3 y>k:4
+比|仕 SSE-S3 は、S3 が管理するキーでの暗号化です。保管時の暗号化の要件は、SSE-S3 でも満たせます。|違 SSE-KMS は、キーポリシーで復号できる人を分けられます。ただし、ALB のアクセスログは対応していません。|試 「既定の暗号化を変えた後、ALB のログが届かない」→ SSE-S3 に戻します。|注 ALB とバケットは、同じリージョンに置く必要があります。
+図|仕 ALB のログは 5 分ごとに、圧縮したファイルで S3 に保存されます。|違 接続ログは、TLS のハンドシェイクなどの接続の情報を記録します。アクセスログとは別に有効にします。|試 「証跡を自社のキーで暗号化」→ CloudTrail は SSE-KMS に対応しています。
+CT logdelivery のサービスに、アカウントのパスだけを許可する
+コ|仕 新しいポリシーでは、リージョンごとのアカウント ID でなく、サービスプリンシパルを書きます。すべてのリージョンで同じ書き方です。|試 「有効にすると Access Denied」→ プレフィックスとアカウント ID のパスを確認します。
+TT ALB と S3 サーバーアクセスログは、SSE-S3 だけに対応する
+表|違 NLB のアクセスログは、SSE-S3 と、カスタマーマネージドキーの SSE-KMS に対応します。ALB と混同しないようにします。|試 「AWS 管理のキー aws/s3 で配信が失敗」→ カスタマーマネージドキーに変えます。|注 1 つのバケットにすべてのログを集めるときは、最も制限の厳しいログの条件に合わせます。
+問1|覚 ALB のアクセスログと SSE-KMS の組み合わせは、届かない原因の定番です。
+問2|覚 サービスにキーの使用を許可するには、キーポリシーを変更できるカスタマーマネージドキーが必要です。
+@8 CloudWatch エージェントの状態と設定を、順に確認する
+L cloud@1,0-2,0; vpc@1,0-1,0 | u users 運用担当/何度も再インストール 0,0!; e ec2 Amazon EC2/古い設定で動作 1,0!; c cwlogs CloudWatch Logs/新しいログがない 2,0! | u>e! e>c!
+R cloud@0,0-2,1; vpc@1,0-1,1 | p ssmparam Parameter Store/設定を修正 0,0; r ssmrun Run Command/全台に実行 0,1; e ec2 Amazon EC2/fetch-config で反映 1,0; c cwlogs CloudWatch Logs/届く 2,0 | p>e r>e e>c
+MT 設定・ファイル・権限・送信先の順に、止まった所を探す
+M cloud@0,0-4,2; vpc@0,0-2,2; region 東京リージョン@0,0-4,2 | s ec2 Amazon EC2/エージェントの状態 0,0; f doc 設定ファイル/validation.log で検証 2,0; p doc アプリのログ/読み取りの権限 2,2; r role インスタンスロール/ServerPolicy 4,0; c cwlogs CloudWatch Logs/ロググループ名を確認 4,2 | s>f:1 s>p:2 r>f:3=権限 p>c:4=送信
+比|仕 fetch-config は、設定の取得と検証を行います。-s を付けると、続けてエージェントを再起動します。|違 再インストールしても、設定の誤りと権限の不足は直りません。|試 「以前のログは届くが、追加したログが届かない」→ 設定の読み込み直しです。
+図|仕 エージェント自身のログは amazon-cloudwatch-agent.log です。送信の失敗と、その理由が残ります。|違 AccessDeniedException は IAM ロール、タイムアウトはネットワークの問題です。|試 「多数の EC2 でまとめて設定を反映」→ Run Command で fetch-config を実行します。
+CT ctl の status で確認し、fetch-config で読み込み直す
+コ|仕 -m ec2 は EC2 で動かす指定です。オンプレミスのサーバーでは onPremise を指定します。|試 「Parameter Store から設定を取得できない」→ ロールの ssm:GetParameter の権限を確認します。
+TT 症状から、設定・権限・場所のどれかを見分ける
+表|違 CPUUtilization は AWS/EC2 の名前空間、エージェントのメトリクスは CWAgent の名前空間です。|試 「コンテナの中のエージェントが認証情報を取れない」→ IMDSv2 のホップ数の上限です。|注 ホップ数を増やすと、コンテナからインスタンスロールを使えるようになります。必要なインスタンスだけに設定します。
+問1|覚 設定ファイルを書き換えただけでは反映されません。fetch-config と再起動が必要です。
+問2|覚 not authorized の後の操作名と、ロールのポリシーを比べます。
+@9 logs と monitoring の VPC エンドポイントで、ログを送信する
+L cloud@0,0-2,0; vpc@0,0-1,0 | e ec2 Amazon EC2/決済のサーバー 0,0; n nat NAT ゲートウェイ/外への経路 1,0!; c cwlogs CloudWatch Logs/届くが要件に違反 2,0! | e>n! n>c!
+R cloud@0,0-2,1; vpc@0,0-1,1 | e ec2 Amazon EC2/決済のサーバー 0,0; v vpce VPC エンドポイント/プライベート DNS 1,0; s sg セキュリティグループ/443 を許可 1,1; c cwlogs CloudWatch Logs/届く 2,0 | e>v s>v v>c
+MT 名前解決・443・エンドポイントポリシーの順に確認する
+M cloud@0,0-4,2; vpc@0,0-2,2; priv@0,0-2,2 | d resolver VPC の DNS/プライベート IP を返す 0,0; e ec2 Amazon EC2/エージェント 0,1; g sg セキュリティグループ/443 の受信 2,0; l vpce logs/エンドポイントポリシー 2,1; m vpce monitoring/メトリクス用 2,2; c cwlogs CloudWatch Logs/ログ 4,1; w cwmetrics CloudWatch/メトリクス 4,2 | e>d:1 g>l:2 e>l:3 l>c e>m:4 m>w
+比|仕 インターフェイスエンドポイントは、サブネットに ENI を作ります。プライベート DNS を使うと、エージェントの設定は変えずに済みます。|違 S3 と DynamoDB のゲートウェイエンドポイントは、ルートテーブルで経路を決めます。セキュリティグループは付きません。|試 「インターネットに出ずに CloudWatch Logs へ」→ logs のインターフェイスエンドポイントです。
+図|仕 VPC の DNS サポートと DNS ホスト名の両方を有効にすると、プライベート DNS が使えます。|違 タイムアウトはセキュリティグループか経路、AccessDenied はエンドポイントポリシーか IAM です。|試 「名前がパブリック IP に解決される」→ プライベート DNS を有効にします。
+TT ログは logs、メトリクスは monitoring のエンドポイント
+表|違 名前は似ていますが、logs と monitoring は別のサービスです。片方だけでは、もう片方は届きません。|試 「Session Manager をプライベートサブネットで使う」→ ssm と ssmmessages です。|注 エンドポイントは、1 つの AZ ごとに時間の料金がかかります。必要なものだけを作成します。
+問1|覚 名前が正しくプライベート IP に解決されていれば、次は 443 の受信の許可です。
+問2|覚 ログは届くがメトリクスが届かないときは、monitoring が不足しています。
+@10 KMS のキーポリシーで、CloudWatch Logs を許可する
+L cloud@1,0-2,0 | u users 担当者/キーを関連付け 0,0; k kms AWS KMS/ログの許可なし 1,0!; c cwlogs CloudWatch Logs/失敗・読めない 2,0! | u>k! k>c!
+R cloud@1,0-2,1 | u users 担当者/キーを関連付け 0,0; k kms AWS KMS/logs を許可 1,0; o kms AWS KMS/古いキーも有効 1,1; c cwlogs CloudWatch Logs/暗号化 2,0 | u>k k>c o>c=過去のログ
+MT 新しいログは新しいキー、過去のログは古いキーで復号する
+M cloud@0,0-4,2; region 東京リージョン@0,0-4,2 | p permissions キーポリシー/logs のサービスを許可 0,0; k kms AWS KMS/新しいキー 2,0; g cwlogs CloudWatch Logs/新しいログ 4,0; o kms AWS KMS/古いキーは無効にしない 2,2; h cwlogs CloudWatch Logs/過去のログ 4,2; u users 担当者/5 分ほど待って検索 5,1 | p>k:1 k>g:2=暗号化 o>h:3=復号 g>u:4 h>u
+比|仕 CloudWatch Logs は、キーを指定しなくてもログを暗号化しています。自社のキーを使うのは、復号できる人を自分で管理するためです。|違 S3 の SSE-KMS は利用者の権限で復号しますが、ロググループでは、サービスにもキーの使用を許可します。|試 「キーを関連付けられない」→ キーポリシーの logs.リージョン名.amazonaws.com です。
+図|仕 キーの自動ローテーションでは、キー ID は変わらず、過去のキーマテリアルも残ります。古いログもそのまま読めます。|違 別のキーに変える操作は、ローテーションとは違います。古いキーを自分で残す必要があります。|試 「先月のログだけ読めない」→ 古いキーが無効になっています。
+CT kms:EncryptionContext で、使えるロググループを限定する
+コ|仕 暗号化コンテキスト aws:logs:arn には、ロググループの ARN が入ります。ArnLike の条件で一致させます。|試 「ほかのロググループにはキーを使わせない」→ 暗号化コンテキストの条件です。
+TT ロググループで使えるのは、対称の KMS キーだけ
+表|違 非対称のキーは、署名や、AWS の外での暗号化に使います。ロググループには関連付けられません。|試 「担当者がログを検索できない」→ logs の権限に加えて、kms:Decrypt の権限を確認します。|注 キーを削除すると、暗号化したログは二度と読めません。削除の予約には 7〜30 日の待機期間があります。
+問1|覚 サービスがキーを使えないエラーは、IAM ポリシーではなく、キーポリシーを直します。
+問2|覚 過去のログは、書き込んだ時点のキーで暗号化されたままです。
+@11 サブスクリプションの送信先を、組織 ID で許可する
+L cloud@0,0-2,0; acct 新規アカウント@0,0-0,0; acct ログ用アカウント@1,0-2,0 | n cwlogs CloudWatch Logs/フィルターを作成 0,0; d cwlogs 送信先/許可の一覧にない 1,0!; k kinesis Kinesis/届かない 2,0! | n>d=拒否! d>k!
+R cloud@0,0-2,1; acct 新規アカウント@0,0-0,1; acct ログ用アカウント@1,0-2,1 | n cwlogs CloudWatch Logs/フィルターを作成 0,0; d cwlogs 送信先/組織 ID で許可 1,0; r role IAM ロール/書き込みを許可 1,1; k kinesis Kinesis/届く 2,0 | n>d r>d d>k
+MT 送信先のアクセスポリシーと、書き込みのロールを分けて確認する
+M cloud@0,0-3,2; acct 注文アカウント@0,0-0,0; acct 新規アカウント@0,2-0,2; acct ログ用アカウント@2,0-3,2 | a cwlogs CloudWatch Logs/フィルター 0,0; n cwlogs CloudWatch Logs/フィルター 0,2; o permissions アクセスポリシー/組織 ID で許可 2,0; d cwlogs 送信先/フィルターの宛先 2,1; r role IAM ロール/kinesis:PutRecord 2,2; k kinesis Kinesis/データストリーム 3,1; x onprem 監視センター/SIEM 4,1 | a>d:1 n>d o>d:2 r>d:3 d>k:4 k>x
+比|仕 送信先は、別のアカウントの Kinesis や Firehose を、サブスクリプションの宛先として見せるためのリソースです。|違 送信側の IAM ポリシーで許可しても、送信先のアクセスポリシーが許可しなければ、登録は拒否されます。|試 「新しいアカウントが増えても変更しない」→ aws:PrincipalOrgID の条件です。
+図|仕 アクセスポリシーは「誰が登録できるか」、ロールは「CloudWatch Logs が書き込めるか」を決めます。|違 登録の失敗はアクセスポリシー、登録できるのに届かない失敗はロールです。|試 「届いたデータが文字化けする」→ gzip で圧縮されています。
+CT aws:PrincipalOrgID で、組織のアカウントだけを許可する
+コ|仕 Principal を * にしても、PrincipalOrgID の条件で、組織の外からの登録は拒否されます。|注 条件を付け忘れると、どのアカウントからも登録できてしまいます。IAM Access Analyzer でも確認します。
+TT 作成の拒否はポリシー、届かないのはロールを確認する
+表|違 DeliveryErrors は宛先のエラー、DeliveryThrottling は宛先の処理が追い付かない状態です。|試 「転送が無限に続き、費用が急増した」→ 転送先の関数が、同じロググループに出力しています。|注 1 つのロググループに付けられるサブスクリプションフィルターの数には、上限があります。
+問1|覚 アカウントを 1 つずつ追加する選択肢より、組織 ID の条件を選びます。
+問2|覚 作成できて 1 件も届かないときは、書き込みのロールの権限と信頼ポリシーです。
+@12 SNS と KMS のポリシーで、EventBridge からの通知を許可する
+L cloud@0,0-2,0 | g guardduty GuardDuty/検出結果 0,0; e eventbridge EventBridge/一致している 1,0; s sns Amazon SNS/暗号化したトピック 2,0!; u users 担当者/届かない 3,0! | g>e e>s=拒否! s>u!
+R cloud@0,0-2,1 | g guardduty GuardDuty/検出結果 0,0; e eventbridge EventBridge/一致している 1,0; q sqs Amazon SQS/失敗を保存 1,1; s sns Amazon SNS/暗号化したトピック 2,0; k kms AWS KMS/events を許可 2,1; u users 担当者/届く 3,0 | g>e e>s e>q k>s s>u
+MT 一致・トピック・キーの順に、止まった所を見つける
+M cloud@0,0-4,2; region 東京リージョン@0,0-4,2 | g guardduty GuardDuty/検出結果 0,0; r ebrule EventBridge ルール/TriggeredRules 2,0; t sns Amazon SNS/トピックポリシー 4,0; k kms AWS KMS/キーポリシー 4,2; d sqs Amazon SQS/デッドレターキュー 2,2; u users 担当者/通知を受信 5,0 | g>r:1=一致 r>t:2 k>t:3 r>d:4=失敗 t>u
+比|仕 EventBridge は、ターゲットごとに必要な許可が違います。SNS、SQS、Lambda はリソースベースのポリシーで許可します。|違 Kinesis や Step Functions をターゲットにするときは、EventBridge が引き受ける IAM ロールを使います。|試 「暗号化を有効にした後に届かない」→ KMS のキーポリシーです。
+図|仕 デッドレターキューには、エラーの理由がメッセージの属性として残ります。|違 TriggeredRules は一致した回数、FailedInvocations は渡せなかった回数です。|試 「TriggeredRules が増えない」→ イベントパターン。「FailedInvocations が増える」→ 許可の不足です。
+CT events.amazonaws.com に、復号とデータキーの生成を許可する
+コ|仕 aws:SourceArn の条件を加えると、特定のルールからの利用だけに限定できます。|試 「CloudWatch アラームから暗号化したトピックへ」→ Principal を cloudwatch.amazonaws.com にします。
+TT 一致・呼び出し・受信の順に、メトリクスで切り分ける
+表|違 サブスクリプションの確認が済んでいないときは、トピックまでは届き、メールだけが届きません。|試 「一部の人だけ受け取れない」→ サブスクリプションのフィルターポリシーです。|注 デッドレターキューにも、EventBridge からの送信を許可するポリシーが必要です。
+問1|覚 AWS 管理のキー aws/sns は、サービスを許可できません。カスタマーマネージドキーを使います。
+問2|覚 一致した数と失敗した数が同じなら、ターゲットの許可の不足です。
+@13 CloudWatch アラームのディメンションを、メトリクスに合わせる
+L cloud@0,0-1,0 | m cwmetrics CloudWatch/グループ別の値 0,0; a cwalarm CloudWatch/終了した EC2 の ID 1,0!; u users 担当者/しきい値を下げる 2,0! | m>a! u>a!
+R cloud@0,0-2,0 | m cwmetrics CloudWatch/グループ別の値 0,0; a cwalarm CloudWatch/同じディメンション 1,0; s sns Amazon SNS/通知 2,0; u users 担当者/受信を確認 3,0 | m>a=一致 a>s s>u
+MT 名前空間・ディメンション・期間を、実際の値と照合する
+M cloud@0,0-4,2; region 東京リージョン@0,0-4,2 | f cwlogs CloudWatch Logs/メトリクスフィルター 0,0; n cwmetrics CloudWatch/名前空間と名前 2,0; d - ディメンション/組み合わせも同じ 4,0; p - 期間と統計/60 秒・合計 4,2; a cwalarm CloudWatch/アラーム 2,2; u users 担当者/SetAlarmState で試す 0,2 | f>n:1 n>d:2 d>p:3 p>a u>a:4
+比|仕 INSUFFICIENT_DATA は、評価するデータが足りない状態です。しきい値の問題ではありません。|違 Auto Scaling の EC2 は入れ替わります。InstanceId でなく、AutoScalingGroupName で監視します。|試 「作成してから一度も OK にも ALARM にもならない」→ 名前空間とディメンションです。
+図|仕 SetAlarmState の変更は一時的で、次の評価で元の状態に戻ります。通知の経路を試す用途に使います。|違 メトリクスフィルターの既定値を 0 にすると、一致するログがないときも 0 が送信され、状態が OK になります。|試 「本番の障害を起こさずに通知を試す」→ SetAlarmState です。
+TT 状態の動き方から、原因の場所を絞る
+表|違 統計を平均にすると、短い急増が薄まります。失敗の件数には合計を使います。|試 「ALARM なのに通知がない」→ アクションとトピックの許可を確認します。|注 メトリクスフィルターは、作成した後に届いたログだけを数えます。過去のログでは試せません。
+問1|覚 同じ名前のメトリクスでも、ディメンションが違えば別のメトリクスです。
+問2|覚 フィルターパターンの文字列は、実際のログと完全に一致させます。
+@14 AWS Config の記録の停止を、EventBridge で検出する
+L cloud@0,0-1,0 | c config AWS Config/記録が停止 0,0!; h securityhub Security Hub CSPM/結果が古い 1,0!; u users 担当者/正常だと判断 2,0! | c>h! h>u!
+R cloud@0,0-2,1 | o orgs SCP/停止を禁止 0,1; c cloudtrail CloudTrail/停止の操作を記録 0,0; e eventbridge EventBridge/停止を検出 1,0; f ssmautomation SSM Automation/記録を再開 2,1; s sns Amazon SNS/すぐに通知 2,0; u users 担当者/原因を確認 3,0 | o>c c>e e>s e>f s>u
+MT SCP で停止を防ぎ、EventBridge で検出して再開する
+M cloud@0,0-4,2; acct 管理アカウント@0,0-0,0; acct 本番アカウント@2,0-4,2 | o orgs SCP/停止と削除を拒否 0,0; c config AWS Config/設定の記録 2,0; t cloudtrail CloudTrail/停止の API を記録 2,2; e eventbridge EventBridge/イベントに一致 3,2; a ssmautomation SSM Automation/記録を再開 3,0; s sns Amazon SNS/担当者に通知 4,2; u users 担当者/原因を確認 5,2 | o>c:1=拒否 c>t t>e:2 e>s:3 e>a:4 a>c s>u
+比|仕 SCP は防止、EventBridge は検出、Automation は復旧を受け持ちます。どれか 1 つでは足りません。|違 Security Hub CSPM の多くのコントロールは、Config の評価を使います。記録が止まると、結果が更新されません。|試 「無効化を防ぐ」→ SCP。「無効化に気付く」→ CloudTrail と EventBridge です。|注 SCP は管理アカウントには適用されません。管理アカウントでは作業しないようにします。
+図|仕 SCP の条件に aws:PrincipalArn を使うと、決めた管理用のロールだけを例外にできます。|違 IAM ポリシーの拒否は、アカウントの管理者が外せます。SCP は、メンバーの管理者では変更できません。|試 「メンバーのルートユーザーにも効く」→ SCP です。
+CT 停止と削除の API の名前を、eventName に並べる
+コ|仕 eventSource で対象のサービスを絞り、eventName で操作を絞ります。|試 「管理イベントを EventBridge で受け取る」→ CloudTrail の証跡が有効である必要があります。
+TT 「結果がない」は、正常ではなく停止かもしれない
+表|違 GuardDuty はリージョンごとに有効にします。使わないリージョンでも有効にすると、不正な利用に気付けます。|試 「コントロールがデータなし」→ Config の記録と、記録するリソースの種類です。|注 GuardDuty のサンプル検出結果は、通知の経路を試すための物で、実際の脅威ではありません。
+問1|覚 組織全体での禁止は、SCP です。例外にするロールも決めます。
+問2|覚 1 つのアカウントだけ「データなし」なら、そのアカウントの Config の記録を確認します。
