@@ -10,7 +10,7 @@ AWS 認定資格の試験対策として作った、1ファイルで開ける HT
 
 ## まとめてダウンロード
 
-すべてのデッキを1つにまとめた zip があります：[dist/cert-study-decks-ja.zip](dist/cert-study-decks-ja.zip)（111本）。開いたページの「Download raw file」（↓のボタン）で保存し、展開して `index.html` を開いてください。
+すべてのデッキを1つにまとめた zip があります：[dist/cert-study-decks-ja.zip](dist/cert-study-decks-ja.zip)（131本）。開いたページの「Download raw file」（↓のボタン）で保存し、展開して `index.html` を開いてください。
 
 ## デッキの一覧
 
@@ -167,6 +167,31 @@ AWS 認定資格の試験対策として作った、1ファイルで開ける HT
 | [decks/dop/dop-6b.html](decks/dop/dop-6b.html) | 分野6 その2・セキュリティ制御の自動化（物語つき網羅版） |
 | [decks/dop/dop-6c.html](decks/dop/dop-6c.html) | 分野6 その3・監視と監査（物語つき網羅版） |
 
+### AWS Certified Generative AI Developer – Professional（AIP-C01）（20本）
+
+| ファイル | 内容 |
+|---|---|
+| [decks/aip/aip-1a.html](decks/aip/aip-1a.html) | 分野1 その1・要件と設計（物語つき網羅版） |
+| [decks/aip/aip-1b.html](decks/aip/aip-1b.html) | 分野1 その2・モデルの選択と設定（物語つき網羅版） |
+| [decks/aip/aip-1c.html](decks/aip/aip-1c.html) | 分野1 その3・データの検証と処理（物語つき網羅版） |
+| [decks/aip/aip-1d.html](decks/aip/aip-1d.html) | 分野1 その4・ベクトルストアの設計（物語つき網羅版） |
+| [decks/aip/aip-1e.html](decks/aip/aip-1e.html) | 分野1 その5・検索の設計（物語つき網羅版） |
+| [decks/aip/aip-1f.html](decks/aip/aip-1f.html) | 分野1 その6・プロンプトの設計と管理（物語つき網羅版） |
+| [decks/aip/aip-2a.html](decks/aip/aip-2a.html) | 分野2 その1・エージェントと道具（物語つき網羅版） |
+| [decks/aip/aip-2b.html](decks/aip/aip-2b.html) | 分野2 その2・モデルのデプロイ（物語つき網羅版） |
+| [decks/aip/aip-2c.html](decks/aip/aip-2c.html) | 分野2 その3・企業のシステムとの統合（物語つき網羅版） |
+| [decks/aip/aip-2d.html](decks/aip/aip-2d.html) | 分野2 その4・モデルの API の統合（物語つき網羅版） |
+| [decks/aip/aip-2e.html](decks/aip/aip-2e.html) | 分野2 その5・アプリケーションの統合と開発の道具（物語つき網羅版） |
+| [decks/aip/aip-3a.html](decks/aip/aip-3a.html) | 分野3 その1・入力と出力の安全（物語つき網羅版） |
+| [decks/aip/aip-3b.html](decks/aip/aip-3b.html) | 分野3 その2・データの保護とプライバシー（物語つき網羅版） |
+| [decks/aip/aip-3c.html](decks/aip/aip-3c.html) | 分野3 その3・ガバナンスとコンプライアンス（物語つき網羅版） |
+| [decks/aip/aip-3d.html](decks/aip/aip-3d.html) | 分野3 その4・責任ある AI（物語つき網羅版） |
+| [decks/aip/aip-4a.html](decks/aip/aip-4a.html) | 分野4 その1・費用の最適化（物語つき網羅版） |
+| [decks/aip/aip-4b.html](decks/aip/aip-4b.html) | 分野4 その2・性能の最適化（物語つき網羅版） |
+| [decks/aip/aip-4c.html](decks/aip/aip-4c.html) | 分野4 その3・監視のしくみ（物語つき網羅版） |
+| [decks/aip/aip-5a.html](decks/aip/aip-5a.html) | 分野5 その1・評価のしくみ（物語つき網羅版） |
+| [decks/aip/aip-5b.html](decks/aip/aip-5b.html) | 分野5 その2・トラブルシューティング（物語つき網羅版） |
+
 公式の試験ガイド：
 [CLF-C02](https://docs.aws.amazon.com/pdfs/aws-certification/latest/cloud-practitioner-02/cloud-practitioner-02.pdf)・
 [SAA-C03](https://docs.aws.amazon.com/pdfs/aws-certification/latest/solutions-architect-associate-03/solutions-architect-associate-03.pdf)・
@@ -175,7 +200,8 @@ AWS 認定資格の試験対策として作った、1ファイルで開ける HT
 [DEA-C01](https://docs.aws.amazon.com/pdfs/aws-certification/latest/data-engineer-associate-01/data-engineer-associate-01.pdf)・
 [MLA-C02](https://docs.aws.amazon.com/pdfs/aws-certification/latest/machine-learning-engineer-associate-02/machine-learning-engineer-associate-02.pdf)・
 [SAP-C03](https://docs.aws.amazon.com/pdfs/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03.pdf)・
-[DOP-C02](https://docs.aws.amazon.com/pdfs/aws-certification/latest/devops-engineer-professional-02/devops-engineer-professional-02.pdf)
+[DOP-C02](https://docs.aws.amazon.com/pdfs/aws-certification/latest/devops-engineer-professional-02/devops-engineer-professional-02.pdf)・
+[AIP-C01](https://docs.aws.amazon.com/pdfs/aws-certification/latest/ai-professional-01/ai-professional-01.pdf)
 
 ## フォルダの構成
 
