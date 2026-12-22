@@ -1,0 +1,195 @@
+# SCS-C03 4.2 見直しの原稿：図（AWS 公式の書き方）と「詳しく」
+@図
+G cloud@1,0-5,2 | de users 開発担当/ロールの受け渡し 0,0; op users 運用担当/エラーの調査 0,1; sv onprem 本店のサーバー/AWS への接続 0,2; bo permissions アクセス許可の境界/ロールの上限 1,0; ro role IAM ロール/古いロールの整理 2,0; si accessanalyzer Policy Simulator/変更の確認 3,0; aa accessanalyzer IAM Access Analyzer/共有の確認 5,0; ab iam AWS IAM/タグによる許可 1,1; ec ec2 Amazon EC2/120 台 2,1; ap lambda 会員アプリ/アプリの中の認可 3,1; or lambda 注文 API/関数の権限 4,1; st sts AWS STS/一時的な認証情報 1,2; pa sfn AWS Step Functions/取引先への送付 2,2; s3 s3 Amazon S3/売上データ 5,2 | de>bo bo>ro si>ro op>ab ab>ec ap>or or>s3 sv>st st>pa pa>s3 aa>s3
+@1 IAM とリソースベースのポリシーで、別アカウントの S3 を読む
+L cloud@0,0-2,0; acct 分析アカウント@0,0-0,0; acct 売上アカウント@1,0-2,0 | r role 分析のロール/読み取りを許可 0,0; b s3 Amazon S3/相手の許可なし 1,0!; k kms AWS KMS/相手の許可なし 2,0! | r>b! b>k!
+R cloud@0,0-2,0; acct 分析アカウント@0,0-0,0; acct 売上アカウント@1,0-2,0 | r role 分析のロール/読み取りを許可 0,0; b s3 Amazon S3/ポリシーで許可 1,0; k kms AWS KMS/復号を許可 2,0 | r>b b>k
+MT 別アカウントでは、送る側と受ける側の両方の許可が必要
+M cloud@0,0-4,2; org@0,0-4,2; acct 分析アカウント@0,0-2,1; acct 売上アカウント@4,0-4,2 | r role 分析のロール/リクエストを送る 0,0; i permissions アイデンティティベース/自分の側の許可 2,0; b s3 Amazon S3/バケットポリシー 4,0; k kms AWS KMS/キーポリシー 4,2; s orgs SCP・RCP/組織の上限 2,2 | r>i:1 i>b:2 b>k:3 s>k:4
+比|仕 同じアカウントでは、IAM かリソースのどちらかの許可で足ります。別のアカウントでは、両方が必要です。|違 アイデンティティベースはロールやユーザーに、リソースベースはバケットやキーに付けます。リソース側には Principal を書きます。|試 「別のアカウントのロールに読み取りを許可」→ 両側のポリシーです。|注 KMS で暗号化されていると、キーの許可も両側で必要です。
+図|仕 SCP は送る側のアカウントのロールの上限、RCP は受ける側のアカウントのリソースの上限です。|違 AWS マネージドキーのキーポリシーは変更できません。別のアカウントに読ませるには、カスタマーマネージドキーを使います。|試 「バケットポリシーは正しいのに AccessDenied」→ KMS のキーポリシーです。
+CT Principal をロールに、条件を組織の ID に限定する
+コ|仕 オブジェクトの操作には、バケットの ARN の後ろに /* を付けます。ListBucket はバケットの ARN に許可します。|試 「組織の中のアカウントだけ」→ aws:PrincipalOrgID です。
+TT 元の権限を残すなら、リソースベースのポリシー
+表|違 AWS RAM は、サブネットや Transit Gateway などを、ほかのアカウントでそのまま使わせる機能です。|試 「2 つのアカウントのバケットの間でコピー」→ リソースベースのポリシーです。|注 IAM のロールとユーザーに付けたポリシーは、別のアカウントの人には許可を与えられません。
+問1|覚 カスタマーマネージドキーのクロスアカウントの利用では、キーポリシーと IAM の両方を確認します。
+問2|覚 同じアカウントでは、リソースのポリシーがロールを直接許可すれば使えます。
+@2 Amazon Verified Permissions で、アプリの中の認可を管理する
+L cloud@1,0-2,0 | u users 店長/本店の担当 0,0; a lambda AWS Lambda/if 文が 40 か所 1,0!; d dynamodb DynamoDB/駅前店の値引きを変更 2,0! | u>a a>d!
+R cloud@1,0-2,1 | u users 店長/本店の担当 0,0; a lambda AWS Lambda/判断を任せる 1,0; d dynamodb DynamoDB/自分の店だけ変更 2,0; v avp Verified Permissions/Cedar のポリシー 1,1 | u>a a>d v>a
+MT アプリが IsAuthorized で問い合わせ、結果に従う
+M cloud@1,0-4,2 | u users 店長/値引きを変更 0,0; t cognito Amazon Cognito/トークンを発行 1,0; a lambda AWS Lambda/処理を行う場所 2,0; v avp Verified Permissions/判断する場所 4,0; p permissions ポリシーストア/Cedar とスキーマ 4,2; r dynamodb DynamoDB/許可のときだけ変更 2,2; l cloudtrail CloudTrail/判断を記録 1,2 | u>t t>a:1 a>v:2 v>p:3 p>r:4 r>l
+S 本人を受け取る｜Cognito などのトークンで、利用者とグループを確かめます。
+S 問い合わせる｜IsAuthorized で、利用者、操作、対象、状況を送ります。
+S ポリシーで判断する｜許可がなければ拒否し、forbid が permit より優先されます。
+S 結果に従う｜アプリは、許可された場合だけ処理を行います。
+比|仕 認可の決まりをポリシーストアに集めると、アプリを変えずに、決まりの変更と確認ができます。|違 IAM は AWS の API の操作を、Verified Permissions は「値引きを変更する」のようなアプリの中の操作を判断します。|試 「アプリの細かい認可」「Cedar」→ Verified Permissions です。
+図|仕 PEP（実行する場所）はアプリ、PDP（判断する場所）は Verified Permissions です。|違 Cognito のグループだけでは、「自分の店の値引きだけ」のような、対象の属性による判断はできません。|試 「トークンをそのまま使って判断」→ IsAuthorizedWithToken です。
+CT permit で条件を許可し、forbid で例外を禁止する
+コ|仕 principal、action、resource の 3 つと、when の条件を書きます。どの permit にも一致しなければ拒否です。|試 「どの許可よりも優先して禁止」→ forbid です。
+TT 認証・API の入口・アプリの中の認可を分ける
+表|違 認証は Cognito、AWS の操作の認可は IAM、アプリの操作の認可は Verified Permissions です。|試 「データレイクの行や列ごとの権限」→ Lake Formation です。|注 判断の結果をキャッシュすると、権限の取り消しがすぐには反映されません。
+問1|覚 役割（RBAC）と属性（ABAC）の両方で判断できるのが、Cedar のポリシーです。
+問2|覚 forbid は permit より優先されます。IAM の明示的な拒否と同じ考え方です。
+@3 IAM Roles Anywhere で、本店のサーバーのキーをなくす
+L cloud@1,0-2,0 | s server 本店のサーバー/8 台が同じキー 0,0!; k longcred アクセスキー/期限なし 1,0!; b s3 Amazon S3/誰の操作か不明 2,0! | s>k! k>b!
+R cloud@1,0-2,0 | s server 本店のサーバー/台ごとの証明書 0,0; c tls 社内の認証局/証明書を発行 0,1; r rolesanywhere IAM Roles Anywhere/証明書を確認 1,0; b s3 Amazon S3/1 時間の権限 2,0 | s>r r>b c>s
+MT 証明書・トラストアンカー・プロファイル・ロールで確認する
+M cloud@2,0-4,2 | c tls 社内の認証局/または AWS Private CA 0,0; s server 本店のサーバー/証明書とプライベートキー 0,2; t rolesanywhere トラストアンカー/信頼する認証局 2,2; p rolesanywhere プロファイル/使えるロール 4,2; r role IAM ロール/証明書の名前を確認 4,0; b s3 Amazon S3/バックアップ 2,0 | c>s:1 s>t:2 t>p:3 p>r:4 r>b
+比|仕 サーバーは、自分のプライベートキーで署名して本人を示します。受け取る認証情報は、既定で 1 時間です。|違 Systems Manager のハイブリッドアクティベーションは、台の管理のためです。自由な AWS の操作には Roles Anywhere を使います。|試 「AWS の外のサーバー」「X.509 証明書」「長期のキーなし」→ IAM Roles Anywhere です。
+図|仕 サーバーの上の認証情報ヘルパー（aws_signing_helper）を、SDK の credential_process に設定します。アプリの変更は不要です。|違 トラストアンカーは信頼する認証局、プロファイルは使えるロールとセッションの上限を決めます。|試 「プロファイルで権限を狭める」→ セッションポリシーを設定できます。
+CT 証明書の CN とトラストアンカーを、条件にする
+コ|仕 Principal は rolesanywhere.amazonaws.com です。sts:AssumeRole、sts:TagSession、sts:SetSourceIdentity を許可します。|試 「特定の 1 台だけ」→ aws:PrincipalTag/x509Subject/CN の条件です。
+TT 証明書の形式と、失効の反映の方法に注意する
+表|違 失効とは、期限の前に証明書を無効にすることです。認証局で失効させても、CRL が渡らないと Roles Anywhere は知りません。|試 「盗まれたサーバーをすぐに止める」→ 信頼ポリシーで、その証明書を拒否します。|注 発行済みの一時的な認証情報は、期限まで残ります。ロールのセッションの取り消しも行います。
+問1|覚 既存の PKI があり AWS の外で動くなら、IAM Roles Anywhere です。
+問2|覚 失効を反映するには、CRL の登録か自動の確認が必要です。
+@4 iam:PassRole をパスで限定し、渡せるロールを決める
+L cloud@1,0-2,0 | d users 開発担当/PassRole が全部 0,0; l lambda AWS Lambda/管理者のロール 1,0!; a account AWS アカウント/すべての操作 2,0! | d>l! l>a!
+R cloud@1,0-2,1 | d users 開発担当/パスで限定 0,0; l lambda AWS Lambda/アプリのロール 1,0; a dynamodb DynamoDB/必要な操作だけ 2,0; x role 管理者のロール/渡せない 1,1! | d>l l>a d>x!
+MT ロールのパスと渡す先のサービスの両方を限定する
+M cloud@1,0-4,2 | d users 開発担当/関数を作成 0,0; p permissions iam:PassRole/role/app/*_だけ 1,0; r role order-api/パスは_/app/ 3,0; x role admin/パスは_/admin/ 3,2; l lambda AWS Lambda/渡す先はここだけ 4,1; t permissions 信頼ポリシー/Lambda を信頼 4,0 | d>p:1 p>r:2 p>x! r>l:3 t>l:4
+S パスを決める｜ロールを作るときに、用途ごとのパスを付けます。後で変更はできません。
+S まとめて指定する｜ポリシーで role/app/* と書き、今後のロールも対象にします。
+S 相手を限定する｜iam:PassedToService で、渡すサービスも決めます。
+S 両方を確かめる｜渡されるロールの信頼ポリシーも、そのサービスを許可します。
+比|仕 PassRole は、自分ではなくサービスにロールを使わせる権限です。広いと、自分より強いロールを間接的に使えます。|違 AssumeRole は自分がロールになること、PassRole はサービスにロールを付けることです。|試 「開発者が管理者のロールを付けた関数で権限を昇格した」→ PassRole の制限です。
+図|仕 新しいアプリのロールも /app/ のパスに作れば、ポリシーを変えずに渡せます。|違 ロールの名前の接頭辞（app-*）でも限定できます。パスは、作成できる場所も iam:CreateRole で一緒に制限できます。|試 「今後増えるロールにも対応」→ パスとワイルドカードです。|注 パスを変えるには、ロールを作り直します。
+CT Resource にパス、条件に iam:PassedToService を書く
+コ|仕 iam:PassedToService には lambda.amazonaws.com のような、サービスのプリンシパル名を書きます。|試 「CloudTrail に PassRole が見つからない」→ 関数の作成などの記録に、渡したロールの ARN が残ります。
+TT 権限の昇格につながる IAM の操作を限定する
+表|違 境界はロールの最大の権限を、PassRole の制限は渡せるロールを決めます。両方を組み合わせます。|試 「自分のポリシーを書き換えて権限を広げた」→ CreatePolicyVersion や AttachRolePolicy の制限です。|注 信頼ポリシーを変えられると、誰でも引き受けられるようになります。
+問1|覚 管理者のロールは別のパスに分け、PassRole の対象から外します。
+問2|覚 エラーに出たロールの ARN のパスと、許可した範囲を比べます。
+@5 ABAC で、タグが一致したリソースだけ操作を許可する
+L cloud@1,0-2,0 | p users 5 つのプロジェクト/担当が別 0,0; r role IAM ロール/62 個を毎回変更 1,0!; e ec2 Amazon EC2/新しい台は使えない 2,0! | p>r! r>e!
+R cloud@1,0-2,1 | p users 担当者/project=himono 0,0; r role 開発のロール/1 つだけ 1,0; e ec2 Amazon EC2/同じタグは操作できる 2,0; x ec2 Amazon EC2/違うタグは拒否 2,1! | p>r r>e r>x!
+MT IdP の属性をセッションタグにして、リソースのタグと比べる
+M cloud@1,0-5,2 | i onprem 社内の IdP/部署と担当の属性 0,1; c idc IAM Identity Center/属性を渡す 1,1; s sts AWS STS/project=himono 2,1; n users 担当の変更/属性だけ変える 0,2; p permissions 1 つのポリシー/タグを比べる 4,1; a ec2 Amazon EC2/同じタグ・許可 5,0; b ec2 Amazon EC2/違うタグ・拒否 5,2 | i>c c>s:1 s>p:2 p>a:3 p>b! n>c:4
+比|仕 ABAC は、本人の属性とリソースの属性を比べて判断します。プロジェクトが増えても、ポリシーは変わりません。|違 RBAC は、役割ごとにロールとポリシーを作ります。役割が少なく、変化が少ない場合に向きます。|試 「プロジェクトの追加のたびにポリシーを変えたくない」→ ABAC です。
+図|仕 Identity Center の「アクセス制御の属性」を使うと、IdP の属性がセッションタグとして渡ります。|違 ロールに直接付けたタグは全員に同じ値です。セッションタグは、ログインした人ごとに変わります。|試 「社員の部署に合わせて権限を変える」→ 属性をセッションタグとして渡します。
+CT ec2:ResourceTag と、本人のタグの変数を比べる
+コ|仕 ${aws:PrincipalTag/project} は、本人のタグの値に置き換わります。|試 「1 つのポリシーで、すべてのプロジェクトに対応」→ ポリシー変数です。|注 本人にタグがないと、一致しないため拒否されます。
+TT 役割が増えないなら RBAC、対象が増えるなら ABAC
+表|違 RBAC は「誰がどの役割か」、ABAC は「属性が一致するか」で決めます。組み合わせて使えます。|試 「S3 のバケットのタグで許可したい」→ 汎用バケットの ABAC を有効にします。|注 タグに対応しているかは、サービス認可リファレンスで操作ごとに確認します。
+問1|覚 aws:ResourceTag と aws:PrincipalTag の一致で許可します。
+問2|覚 タグの値は、大文字と小文字を区別します。タグポリシーで書き方をそろえます。
+@6 aws:RequestTag と SCP で、権限に使うタグを保護する
+L cloud@1,0-2,0 | u users 担当者/CreateTags が全部 0,0; e ec2 Amazon EC2/別の台のタグを書き換え 1,0!; s ec2 Amazon EC2/停止できた 2,0! | u>e! e>s!
+R cloud@1,0-2,1; org@1,0-2,1 | u users 担当者/自分の値だけ 0,0; c ec2 新しい EC2/作成時だけタグ付け 1,0; o orgs SCP/後の変更を拒否 2,1; e ec2 別の EC2/変更できない 1,1! | u>c u>e! o>e!
+MT 作成時は自分の値を必須にし、後の変更は SCP で拒否する
+M cloud@1,0-5,2; org@1,0-5,2 | u users 担当者/RunInstances 0,0; r permissions aws:RequestTag/自分の値が必須 1,0; k permissions ec2:CreateAction/作成時だけ 3,0; e ec2 Amazon EC2/project のタグ 5,0; s orgs SCP/変更と削除を拒否 5,2; a role タグの管理者/変更できる役割 3,2; c config AWS Config/タグのない物を発見 1,2 | u>r:1 r>k:2 k>e s>e:3 a>s:4 c>a
+比|仕 タグで権限を決めると、タグを変えられる人は権限も変えられます。タグの変更を、権限の変更と同じように守ります。|違 停止の権限を絞っても、CreateTags が自由だと、対象のタグを変えて条件に一致させられます。|試 「タグを書き換えて別のプロジェクトを操作した」→ タグ付けの操作の制限です。
+図|仕 ec2:CreateAction は、作成の API の名前です。RunInstances と同時のタグ付けだけを許可できます。|違 タグポリシーは、タグの書き方をそろえる機能です。誰が変更できるかは決めません。|試 「決めたタグを必ず付けさせる」→ aws:RequestTag の条件か、Null の条件を使う拒否です。
+CT aws:TagKeys で、project を含む変更を拒否する
+コ|仕 ForAnyValue:StringEquals は、リクエストのタグのキーに 1 つでも project があれば一致します。|試 「複数の値を持つ条件キー」→ ForAnyValue と ForAllValues の使い分けです。|注 ForAllValues は、キーがないときも一致します。
+TT 付いているタグ・付けるタグ・本人のタグを区別する
+表|違 ResourceTag は操作する対象、RequestTag は今付ける値、PrincipalTag は本人のタグです。|試 「タグの付け忘れを見つける」→ AWS Config の required-tags です。|注 プリンシパルの側のタグも保護しないと、同じ抜け道が残ります。
+問1|覚 作成のときに付けるタグは、aws:RequestTag で確認します。
+問2|覚 iam:TagRole と iam:TagUser も制限します。
+@7 IAM Access Analyzer で、最小権限のポリシーを生成する
+L cloud@0,0-2,0 | l lambda 注文 API/広いロール 0,0; r role IAM ロール/s3:* と dynamodb:* 1,0!; d s3 Amazon S3/給与のデータも読める 2,0! | l>r! r>d!
+R cloud@0,0-2,1 | l lambda 注文 API/狭いロール 0,0; r role IAM ロール/4 つの操作だけ 1,0; d dynamodb DynamoDB/注文の表だけ 2,0; a accessanalyzer IAM Access Analyzer/記録から生成 1,1 | l>r r>d a>r
+MT CloudTrail の利用から案を作り、人が補って検証する
+M cloud@0,0-4,2 | c cloudtrail CloudTrail/最大 90 日の利用 0,0; g accessanalyzer IAM Access Analyzer/ポリシーの生成 2,0; e users 担当者/月末の処理を追加 5,0; v accessanalyzer IAM Access Analyzer/ポリシーの検証 4,2; t codepipeline テスト環境/動作を確認 2,2; p role 本番のロール/戻せるように変更 0,2 | c>g:1 g>e:2 e>v:3 v>t:4 t>p
+比|仕 ポリシーの生成は、CloudTrail の記録から、ロールが実際に使った操作を調べて案を作ります。|違 未使用のアクセスの検出は「使っていない権限」を見つけ、ポリシーの生成は「使った権限」から新しく作ります。|試 「実際の利用に基づく」「最小権限」→ ポリシーの生成です。
+図|仕 ポリシーの検証は、セキュリティの警告、エラー、一般的な警告、提案の 4 種類の結果を返します。|違 最終アクセス情報はサービスと操作の最後の利用日です。対象のリソースの名前までは分かりません。|試 「長い間使っていないサービスの許可を見つける」→ 最終アクセス情報です。|注 適用の後は、AccessDenied の増加を監視します。
+CT Action は使う操作だけ、Resource は対象の ARN だけ
+コ|仕 生成されたポリシーの Resource には、置き換える場所の印が入ることがあります。実際の ARN を人が書きます。|試 「読み取り専用」「1 つの表だけ」→ 操作とリソースの両方を限定します。
+TT 作る・検証する・見つけるの、どの段階かで選ぶ
+表|違 ValidatePolicy は AWS の基準で、カスタムポリシーチェックは自社の基準で調べます。|試 「IAM のベストプラクティスに沿うかを確認」→ ポリシーの検証です。|注 ポリシーの生成には、証跡と、それを読むサービスロールが必要です。
+問1|覚 CloudTrail の利用から案を作るのは、Access Analyzer のポリシーの生成です。
+問2|覚 期間の中で使われなかった操作は入りません。周期の長い処理は人が足します。
+@8 アクセス許可の境界で、開発者が作るロールの上限を決める
+L cloud@1,0-2,0 | d users 開発担当/iam:* を許可 0,0; r role 新しいロール/AdministratorAccess 1,0!; a account AWS アカウント/すべての操作 2,0! | d>r! r>a!
+R cloud@1,0-2,1 | d users 開発担当/境界が必須 0,0; r role 新しいロール/境界付き 1,0; a dynamodb DynamoDB/重なる操作だけ 2,0; b permissions アクセス許可の境界/変更できない 1,1 | d>r r>a b>r
+MT 許可と境界の両方にある操作だけが、有効な権限になる
+M cloud@1,0-5,2 | p permissions アイデンティティベース/s3・iam・dynamodb 1,0; e role 有効な権限/s3・dynamodb だけ 3,1; b permissions アクセス許可の境界/s3・dynamodb・sqs 5,0; d users 開発担当/境界を付けて作成 0,2; c permissions 作成の条件/境界が必須 1,2; l orgs SCP/アカウントの上限 5,2 | p>e:1 b>e:2 d>c:3 c>e l>e:4
+比|仕 境界は、ロールやユーザーの権限の最大の範囲です。境界に書いただけでは、何も許可されません。|違 SCP はアカウント全体の上限、境界は 1 つのロールやユーザーの上限です。|試 「ロールの作成を開発者に任せる」「昇格を防ぐ」→ アクセス許可の境界です。
+図|仕 iam:PermissionsBoundary の条件で、決めた境界が付いていないロールの作成を拒否します。|違 境界を付けるだけでなく、境界を外す操作とポリシーの変更も拒否します。片方だけでは抜け道が残ります。|試 「ポリシーで許可したのに使えない」→ 境界に、その操作がありません。
+CT iam:PermissionsBoundary の条件で、境界を必須にする
+コ|仕 CreateRole、AttachRolePolicy、PutRolePolicy に同じ条件を付けます。境界の削除は Deny で防ぎます。|試 「境界のポリシー自体を書き換えて昇格」→ CreatePolicyVersion の拒否です。
+TT ロール・セッション・アカウント・リソースの上限を区別
+表|違 セッションポリシーは引き受けるたびに渡し、境界はロールに付けたままにします。|試 「組織の外から自社のリソースへのアクセスをまとめて制限」→ RCP です。|注 上限を決める 4 つは、どれも権限を与えません。別に許可が必要です。
+問1|覚 決めた境界を付けた場合だけ、CreateRole を許可します。
+問2|覚 有効な権限は、ポリシーと境界の両方にある操作です。
+@9 STS のセッションポリシーで、1 回の処理の権限を絞る
+L cloud@0,0-2,0 | j lambda AWS Lambda/A 社への送付 0,0; r role 共通のロール/180 社を読める 1,0!; b s3 Amazon S3/B 社の価格表も読める 2,0! | j>r! r>b!
+R cloud@0,0-2,1 | j lambda AWS Lambda/A 社への送付 0,0; s sts AWS STS/ポリシーを渡す 1,0; a s3 Amazon S3/A 社の場所を 15 分 2,0; b s3 Amazon S3/B 社は読めない 2,1! | j>s s>a s>b!
+MT AssumeRole で渡すポリシーと、ロールの重なる部分だけ使う
+M cloud@0,0-4,2 | h lambda AWS Lambda/A 社への送付 0,0; p permissions セッションポリシー/A 社の場所だけ 2,0; s sts AWS STS/AssumeRole・15 分 4,0; r role 共通のロール/180 社を読める 4,2; e tempcred 一時的な認証情報/重なる部分だけ 2,2; b s3 Amazon S3/A 社の場所 0,2 | h>p:2 p>s r>s:1 s>e:3 e>b:4
+比|仕 セッションポリシーは、ロールを引き受けるときに引数で渡します。そのセッションだけの権限が小さくなります。|違 会社ごとにロールを作ると 180 個の管理が必要です。セッションポリシーなら、ロールは 1 つです。|試 「ロールを増やさず、テナントごとに分ける」→ セッションポリシーか、セッションタグです。
+図|仕 AWS Transfer Family や IAM Roles Anywhere でも、セッションポリシーを使って利用者ごとに権限を絞れます。|違 セッションタグは値だけを渡し、ロールのポリシーで判断します。セッションポリシーは、権限の内容そのものを渡します。|試 「SFTP の利用者を自分のフォルダに限定」→ セッションポリシーか論理ディレクトリです。
+CT --policy に、今回の会社の場所だけを書いて渡す
+コ|仕 --role-session-name に会社の番号を入れると、CloudTrail で処理を見分けられます。|試 「最短のセッション」→ --duration-seconds は 900 秒からです。
+TT 絞る単位（処理・人・ロール）で、方法を選ぶ
+表|違 セッションの取り消しは、漏れた認証情報を止める対応です。事前に狭めるのがセッションポリシーです。|試 「直接書くポリシーが長くて入らない」→ マネージドポリシーの ARN を渡します。|注 圧縮した後の大きさにも上限があり、セッションタグと合わせて計算されます。
+問1|覚 1 回の処理を 1 社に限定するのは、セッションポリシーです。
+問2|覚 ロールとセッションポリシーの両方にある操作だけが使えます。
+@10 AccessDenied のエラー文から、拒否したポリシーを特定する
+L cloud@1,0-2,0; org@1,0-2,0 | u users 運用担当/AccessDenied 0,0; r role IAM ロール/許可を 5 回追加 1,0!; s orgs SCP/拒否のまま 2,0! | u>r r>s!
+R cloud@1,0-2,0; org@1,0-2,0 | u users 運用担当/エラー文を読む 0,0; m cloudtrail CloudTrail/SCP の明示的な拒否 1,0; s orgs SCP/例外が必要か検討 2,0 | u>m m>s
+MT 拒否・組織・リソース・ロール・境界の順に評価を確認する
+M cloud@0,0-4,2 | d permissions 明示的な拒否/1 つで必ず拒否 0,0; r orgs RCP と SCP/組織の上限 2,0; b s3 リソースベース/相手の許可 4,0; i role アイデンティティベース/自分の許可 4,2; p permissions アクセス許可の境界/ロールの上限 2,2; s sts セッションポリシー/今回の上限 0,2 | d>r:1 r>b:2 b>i:3 i>p:4 p>s
+比|仕 明示的な拒否は、ポリシーに Deny がある状態です。暗黙的な拒否は、どこにも許可がない状態です。|違 明示的な拒否は Deny の記述を直し、暗黙的な拒否は許可を追加して直します。|試 「explicit deny」→ Deny を探す。「no … allows」→ 許可を足す場所を探す、です。
+図|仕 図の順番は、原因を探すときの順番です。すべてのポリシーを満たして、初めて許可されます。|違 SCP はロールやユーザーの側、RCP はリソースの側に効きます。どちらも管理アカウントには効きません。|試 「管理者のロールでも操作できない」→ SCP か、リソースのポリシーの明示的な拒否です。
+CT no … allows の「…」に、足りないポリシーの種類が出る
+コ|仕 エラー文は「誰が、どの操作を、どのリソースに、なぜ」の順に書かれています。|試 「because no permissions boundary allows」→ ロールのポリシーではなく、境界を直します。|注 別のアカウントのリソースでは、詳しい理由が表示されないことがあります。
+TT エラー文の種類から、直すポリシーを決める
+表|違 VPC エンドポイントポリシーは、そのエンドポイントを通るリクエストだけに効きます。|試 「Encoded authorization failure message」→ DecodeAuthorizationMessage で読みます。|注 原因が分からないまま管理者の権限を付けても、明示的な拒否は消えません。
+問1|覚 SCP の明示的な拒否は、ロールに許可を足しても直りません。
+問2|覚 エンドポイントポリシーを変えた後は、必要なバケットだけに絞ります。
+@11 IAM Policy Simulator で、実行せずに許可の結果を確かめる
+L cloud@1,0-2,0 | u users 担当者/確認のつもり 0,0; d permissions DeleteTable/許可されていた 1,0!; x dynamodb DynamoDB/本番の表が消えた 2,0! | u>d! d>x!
+R cloud@1,0-2,0 | u users 担当者/操作を選ぶ 0,0; s iam IAM Policy Simulator/計算だけ行う 1,0; r permissions 結果/一致した記述も表示 2,0 | u>s s>r
+MT 対象・操作・条件の値を入れ、許可か拒否かを計算する
+M cloud@0,0-4,2 | p role IAM ロール/調べるポリシー 0,0; a dynamodb DeleteTable/操作と表の ARN 2,0; c permissions 条件の値/IP・MFA・タグ 4,0; s iam IAM Policy Simulator/実行せずに計算 4,2; r permissions 結果/許可か拒否 2,2; v codepipeline テスト環境/実際に確認 0,2 | p>a:1 a>c:2 c>s:3 s>r:4 r>v
+比|仕 Policy Simulator は、AWS にリクエストを送りません。本番のリソースには影響がありません。|違 EC2 の --dry-run は、権限だけを実際の API で確かめる方法です。対応する操作は限られます。|試 「まだ付けていないポリシーの影響を確かめる」→ Policy Simulator です。
+図|仕 条件キーの値は自動では入りません。aws:SourceIp などの値を入力しないと、本番と違う結果になります。|違 CloudTrail は実行した後の結果、シミュレーターは実行する前の予想です。|試 「どの記述が原因で拒否されたか」→ 結果に一致した記述が表示されます。
+CT simulate-principal-policy で、ロールと操作を指定する
+コ|仕 --context-entries で条件キーの値を、--resource-arns で対象を渡せます。|試 「API や CLI から許可の結果を確認」→ SimulatePrincipalPolicy。付ける前のポリシーなら SimulateCustomPolicy です。
+TT 計算に入るポリシーと、入らないポリシーがある
+表|違 Policy Simulator は 1 つずつの操作を、CheckNoNewAccess はポリシーの全体の変化を調べます。|試 「シミュレーターは許可、本番は拒否」→ RCP、エンドポイントポリシー、条件の値の違いです。|注 重要な変更は、テスト環境でも確かめます。
+問1|覚 付ける前のポリシーも、本番に影響を与えずに計算できます。
+問2|覚 本番の結果の理由は、エラー文と CloudTrail で確認します。
+@12 Access Analyzer のカスタムチェックを、CI/CD に組み込む
+L cloud@2,0-2,0 | g code Git リポジトリ/300 行の差分 0,0; h users レビューの担当/「*」を見落とし 1,0!; p role 本番のロール/給与の表も読める 2,0! | g>h h>p!
+R cloud@1,0-2,0 | g code Git リポジトリ/300 行の差分 0,0; c accessanalyzer IAM Access Analyzer/新しい許可を発見 1,0; p role 本番のロール/適用しない 2,0; h users レビューの担当/理由を判断 0,1 | g>c c>p c>h
+MT 検証・差分・禁止の操作・公開の 4 つをパイプラインで調べる
+M cloud@1,0-5,2 | g code Git リポジトリ/プルリクエスト 0,1; b codebuild AWS CodeBuild/検査を実行 1,1; v accessanalyzer ValidatePolicy/エラーと警告 3,0; n accessanalyzer CheckNoNewAccess/前のバージョンと比較 3,2; c accessanalyzer CheckAccessNotGranted/禁止の操作 5,0; o accessanalyzer CheckNoPublicAccess/公開の有無 5,2; r codepipeline CodePipeline/失敗なら承認へ 5,1 | g>b b>v:1 b>n:2 v>c:3 n>o:4 c>r o>r
+比|仕 カスタムポリシーチェックは、自動推論を使い、ポリシーで可能なアクセスを数学的に調べます。|違 人のレビューは理由の判断に向き、自動のチェックは見落としの防止に向きます。両方を使います。|試 「許可が増える変更を、デプロイの前に自動で見つける」→ CheckNoNewAccess です。
+図|仕 CloudFormation のテンプレートなら、IAM Policy Validator のツールで、中のポリシーをまとめて調べられます。|違 外部アクセスの検出は、デプロイした後のリソースを調べます。カスタムポリシーチェックは、デプロイの前に使えます。|試 「重要な操作を許可するポリシーを止める」→ CheckAccessNotGranted です。
+CT check-no-new-access で、今と変更後のポリシーを比べる
+コ|仕 結果は PASS か FAIL です。FAIL には、増えた許可がどの記述かの理由が付きます。|試 「ロールの信頼ポリシーを比べる」→ --policy-type を RESOURCE_POLICY にします。
+TT 調べたい内容から、チェックの API を選ぶ
+表|違 ValidatePolicy は追加料金なし、カスタムポリシーチェックは呼び出しの数で料金がかかります。|試 「バケットポリシーが公開にならないことを、適用の前に保証」→ CheckNoPublicAccess です。|注 失敗したら自動で拒否せず、必要な追加かを人が判断します。
+問1|覚 今より許可が増えるかは、CheckNoNewAccess で調べます。
+問2|覚 ワイルドカード 1 文字で、対象のリソースが増えます。
+@13 IAM Access Analyzer で、組織の外との共有を見つける
+L cloud@1,0-2,0; acct みなと商店のアカウント@1,0-2,0 | c onprem 契約の終わった会社/別のアカウント 0,0; q sqs Amazon SQS/許可が残る 1,0!; k kms AWS KMS/復号できる 2,0! | c>q! q>k!
+R cloud@0,0-2,1; org@0,0-2,1 | a accessanalyzer IAM Access Analyzer/信頼ゾーンは組織 0,0; f securityhub Security Hub CSPM/外部との共有 1,0; r orgs RCP/組織の外を拒否 2,1; q sqs Amazon SQS/許可を削除 2,0 | a>f f>q r>q
+MT 信頼ゾーンの外から使えるリソースを、ポリシーから計算する
+M cloud@0,0-4,2; org 信頼ゾーン（組織）@0,0-4,2 | p s3 S3・KMS・SQS・IAM/リソースのポリシー 0,0; z accessanalyzer IAM Access Analyzer/信頼ゾーンは組織 2,0; f securityhub 検出結果/外部の相手と条件 4,0; j users リソースの所有者/意図した共有か判断 5,1; x sqs Amazon SQS/許可を削除 4,2; k ebrule EventBridge/新しい共有を通知 2,2 | z>p:1 p>z:2 z>f f>j:3 j>x:4 f>k
+S 範囲を決める｜組織を「信頼ゾーン」にすると、その外との共有だけが見つかります。
+S ポリシーを計算する｜アクセスの記録ではなく、ポリシーで可能な共有を調べます。
+S 意図を確かめる｜担当者が、必要な共有かどうかを判断します。
+S 直すか、残す｜不要なら許可を削除し、必要ならアーカイブルールで整理します。
+比|仕 外部アクセスの検出は、公開だけでなく、特定の別のアカウントとの共有も見つけます。|違 S3 のブロックパブリックアクセスは公開を防ぎます。特定のアカウントへの共有は、対象になりません。|試 「組織の外のアカウントと共有しているリソース」→ 外部アクセスのアナライザーです。
+図|仕 許可を削除すると、再分析の後に、検出結果は自動で「解決済み」になります。|違 アーカイブは意図した共有を一覧から外すこと、解決済みは共有がなくなったことです。|試 「今後の共有も組織で防ぐ」→ RCP で、組織の外からのアクセスを拒否します。|注 実際に使われたかは、CloudTrail で調べます。
+TT 外部・内部・未使用の、どのアクセスを調べるか
+表|違 外部アクセスは追加料金なし、内部アクセスと未使用のアクセスは有料です。|試 「重要なバケットを読める、組織の中のロールの一覧」→ 内部アクセスのアナライザーです。|注 外部アクセスのアナライザーは、使っているすべてのリージョンに作ります。
+問1|覚 信頼ゾーンを組織にすると、組織の中の共有は検出されません。
+問2|覚 アーカイブルールの条件は狭くし、新しい共有が隠れないようにします。
+@14 未使用のアクセスを Access Analyzer で見つけ、削除する
+L cloud@0,0-1,0 | r role IAM ロール/210 個が残る 0,0!; a permissions 管理者の権限/使っていない 1,0!; x internet 攻撃者/悪用に気付かない 2,0! | r>a! x>a!
+R cloud@0,0-2,1 | u accessanalyzer IAM Access Analyzer/90 日を基準に検出 0,0; o ebrule EventBridge/担当者に通知 1,0; r role IAM ロール/停止してから削除 2,0; s securityhub Security Hub CSPM/残りの数を確認 0,1 | u>o o>r u>s
+MT 検出・通知・停止・待機・削除の順に進める
+M cloud@0,0-4,2; org@0,0-4,2 | u accessanalyzer IAM Access Analyzer/未使用のアクセス 0,0; e ebrule EventBridge/担当者を決める 2,0; q users リソースの担当者/必要性を確認 5,0; d role IAM ロール/拒否して停止 4,2; w cloudwatch CloudWatch/影響を確認 2,2; x role IAM ロール/削除・権限を縮小 0,2 | u>e:1 e>q:2 q>d:3 d>w:4 w>x
+比|仕 使っていない権限は、攻撃者に使われても、普段との違いに気付きにくい権限です。|違 認証情報レポートは、1 つのアカウントの IAM ユーザーの一覧です。ロールと権限は、未使用のアクセスの検出で調べます。|試 「組織全体で、未使用のロール・キー・権限」→ 未使用のアクセスのアナライザーです。
+図|仕 ロールは無効化の機能がないため、すべてを拒否するポリシーを付けるか、信頼ポリシーを変えて止めます。|違 削除したロールは戻せません。同じ名前で作り直しても、内部の ID が違うため、参照していたポリシーは動きません。|試 「影響を最小にして削除」→ 無効化し、待ってから削除です。
+CT ORGANIZATION_UNUSED_ACCESS と、90 日を指定する
+コ|仕 UnusedAccessAge は、使っていないと判断する日数です。Type で、組織かアカウントかを選びます。|試 「組織の全アカウントを対象」→ 委任管理者のアカウントに作成します。
+TT 外部から使える物、強い権限の物から先に止める
+表|違 使っていないロールは削除、使っているロールの余分な権限は縮小します。対応が違います。|試 「使っていない操作を除いたポリシーが欲しい」→ 検出結果の推奨のポリシーです。|注 災害対策用のロールは、普段は使いません。理由を記録して残します。
+問1|覚 組織全体の未使用を継続して見つけるのは、IAM Access Analyzer です。
+問2|覚 使い道が分からないキーは、削除の前に無効化します。

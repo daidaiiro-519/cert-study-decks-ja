@@ -5,7 +5,7 @@ G cloud@2,0-5,2 | ad onprem 本店の Active Directory/信頼関係 0,0; id onpr
 L cloud@1,0-2,0; org@1,0-2,0 | u users 社員/パスワードが 6 個 0,0; i iam IAM ユーザー/340 個 1,0!; a account 20 アカウント/退職者のキーが残る 2,0! | u>i i>a!
 R cloud@1,0-2,1; org@1,0-2,1 | u users 社員/1 回のログイン 0,0; i idc IAM Identity Center/グループで割り当て 1,0; a account 20 アカウント/一時的な権限 2,0; p permissions 許可セット/役割ごと 1,1 | u>i i>a p>i
 MT グループ・許可セット・アカウントの組で権限を割り当てる
-M cloud@1,0-5,2; acct 委任管理者のアカウント@1,0-2,1; acct 各アカウント@4,0-5,2 | u users 社員/1 つの ID 0,0; i idc IAM Identity Center/グループに追加 1,0; p permissions アクセス許可セット/権限のひな形 2,0; r role AWSReservedSSO_…/自動で作られるロール 4,0; s sts AWS STS/1〜12 時間の認証情報 4,2; c cloudtrail CloudTrail/本人の名前を記録 5,1 | u>i:1 i>p:2 p>r:3 r>s:4 r>c
+M cloud@1,0-5,2; acct 委任管理者のアカウント@1,0-2,1; acct 各アカウント@4,0-5,2 | u users 社員/1 つの ID 0,0; i idc IAM Identity Center/グループに追加 1,0; p permissions アクセス許可セット/権限のひな形 2,0; r role IAM ロール/許可セットから自動作成 4,0; s sts AWS STS/1〜12 時間の認証情報 4,2; c cloudtrail CloudTrail/本人の名前を記録 5,1 | u>i:1 i>p:2 p>r:3 r>s:4 r>c
 比|仕 社員は 1 つのポータルにログインし、アカウントと権限を選びます。長期のアクセスキーは作りません。|違 IAM ユーザーはアカウントごとに作られ、退職のたびに全アカウントで削除が必要です。|試 「複数のアカウント」「社員」「一元管理」→ IAM Identity Center です。|注 人には一時的な認証情報を使わせるのが、AWS の推奨です。
 図|仕 許可セットには、AWS マネージドポリシー、カスタマー管理ポリシー、インラインポリシー、アクセス許可の境界を入れられます。|違 許可セットはひな形、IAM ロールは各アカウントに作られる実物です。変更するのは許可セットです。|試 「AWSReservedSSO_ のロールを変更できない」→ 許可セットを直します。
 TT 人・CLI・緊急・古いツールで、認証の方法を選ぶ
@@ -155,7 +155,7 @@ TT エラーの文から、直す場所を特定する
 L cloud@0,0-2,0 | g idc 新しいグループ/同じ名前 0,0; p permissions 許可セット/管理者を追加 1,0!; a account 在庫アカウント/まだ使えない 2,0! | g>p p>a!
 R cloud@0,0-2,1 | g idc 新しいグループ/新しい ID 0,0; s idc 割り当て/作り直す 1,0; a account 在庫アカウント/使える 2,0; p permissions 許可セット/最小の権限 1,1 | g>s s>a p>s
 MT 割り当て、反映、参照先のポリシー、上限の順に調べる
-M cloud@0,0-4,2; acct 委任管理者のアカウント@0,0-2,0; acct 在庫アカウント@4,0-4,2 | u idc グループ/利用者が所属 0,0; s idc 割り当て/ID が一致 2,0; p role AWSReservedSSO_…/変更を反映 4,0; m permissions カスタマー管理ポリシー/同じ名前で存在 4,2; c permissions SCP/上限で拒否 2,2; r cloudtrail CloudTrail/エラーの文 0,2 | u>s:1 s>p:2 p>m:3 m>c:4 c>r
+M cloud@0,0-4,2; acct 委任管理者のアカウント@0,0-2,0; acct 在庫アカウント@4,0-4,2 | u idc グループ/利用者が所属 0,0; s idc 割り当て/ID が一致 2,0; p role IAM ロール/変更を反映 4,0; m permissions カスタマー管理ポリシー/同じ名前で存在 4,2; c permissions SCP/上限で拒否 2,2; r cloudtrail CloudTrail/エラーの文 0,2 | u>s:1 s>p:2 p>m:3 m>c:4 c>r
 比|仕 割り当ては、グループの名前ではなく内部の ID を参照します。同じ名前で作り直しても、別のグループです。|違 使えない原因が割り当てなら、許可セットに権限を足しても直りません。不要な権限だけが残ります。|試 「割り当て済みに見えるのに使えない」→ グループの ID と、割り当ての作り直しです。
 図|仕 再プロビジョニングは、許可セットの変更を各アカウントのロールに反映する操作です。|違 許可セットは与える権限、SCP は上限です。両方で許可されないと使えません。|試 「with an explicit deny in a service control policy」→ SCP です。|注 権限を変えた後は、新しいセッションで確かめます。
 TT 表示・権限・失敗の症状から、直す場所を選ぶ
