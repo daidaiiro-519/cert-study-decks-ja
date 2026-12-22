@@ -112,13 +112,20 @@ AWS 認定資格の試験対策として作った、1ファイルで開ける HT
 | [decks/mla/mla-4b.html](decks/mla/mla-4b.html) | 分野4 その2・コストとパフォーマンス（物語つき網羅版） |
 | [decks/mla/mla-4c.html](decks/mla/mla-4c.html) | 分野4 その3・セキュリティ（物語つき網羅版） |
 
+### AWS Certified Security – Specialty（SCS-C03）（1本）
+
+| ファイル | 内容 |
+|---|---|
+| [decks/scs/scs-1a.html](decks/scs/scs-1a.html) | 分野1 その1・モニタリングとアラート（物語つき網羅版） |
+
 公式の試験ガイド：
 [CLF-C02](https://docs.aws.amazon.com/pdfs/aws-certification/latest/cloud-practitioner-02/cloud-practitioner-02.pdf)・
 [SAA-C03](https://docs.aws.amazon.com/pdfs/aws-certification/latest/solutions-architect-associate-03/solutions-architect-associate-03.pdf)・
 [DVA-C03](https://docs.aws.amazon.com/pdfs/aws-certification/latest/developer-associate-03/developer-associate-03.pdf)・
 [SOA-C03](https://docs.aws.amazon.com/pdfs/aws-certification/latest/sysops-administrator-associate-03/sysops-administrator-associate-03.pdf)・
 [DEA-C01](https://docs.aws.amazon.com/pdfs/aws-certification/latest/data-engineer-associate-01/data-engineer-associate-01.pdf)・
-[MLA-C02](https://docs.aws.amazon.com/pdfs/aws-certification/latest/machine-learning-engineer-associate-02/machine-learning-engineer-associate-02.pdf)
+[MLA-C02](https://docs.aws.amazon.com/pdfs/aws-certification/latest/machine-learning-engineer-associate-02/machine-learning-engineer-associate-02.pdf)・
+[SCS-C03](https://docs.aws.amazon.com/pdfs/aws-certification/latest/security-specialty-03/security-specialty-03.pdf)
 
 ## フォルダの構成
 
