@@ -10,7 +10,7 @@ AWS 認定資格の試験対策として作った、1ファイルで開ける HT
 
 ## まとめてダウンロード
 
-すべてのデッキを1つにまとめた zip があります：[dist/cert-study-decks-ja.zip](dist/cert-study-decks-ja.zip)（70本）。開いたページの「Download raw file」（↓のボタン）で保存し、展開して `index.html` を開いてください。
+すべてのデッキを1つにまとめた zip があります：[dist/cert-study-decks-ja.zip](dist/cert-study-decks-ja.zip)（92本）。開いたページの「Download raw file」（↓のボタン）で保存し、展開して `index.html` を開いてください。
 
 ## デッキの一覧
 
@@ -116,13 +116,41 @@ AWS 認定資格の試験対策として作った、1ファイルで開ける HT
 | [decks/mla/mla-4b.html](decks/mla/mla-4b.html) | 分野4 その2・コストとパフォーマンス（物語つき網羅版） |
 | [decks/mla/mla-4c.html](decks/mla/mla-4c.html) | 分野4 その3・セキュリティ（物語つき網羅版） |
 
+### AWS Certified Solutions Architect – Professional（SAP-C03）（22本）
+
+| ファイル | 内容 |
+|---|---|
+| [decks/sap/sap-1a.html](decks/sap/sap-1a.html) | 分野1 その1・イベントと状態の設計（物語つき網羅版） |
+| [decks/sap/sap-1b.html](decks/sap/sap-1b.html) | 分野1 その2・コンテナとエッジの設計（物語つき網羅版） |
+| [decks/sap/sap-1c.html](decks/sap/sap-1c.html) | 分野1 その3・生成 AI と推論の設計（物語つき網羅版） |
+| [decks/sap/sap-1d.html](decks/sap/sap-1d.html) | 分野1 その4・ハイブリッド接続の設計（物語つき網羅版） |
+| [decks/sap/sap-1e.html](decks/sap/sap-1e.html) | 分野1 その5・ネットワークの設計（物語つき網羅版） |
+| [decks/sap/sap-1f.html](decks/sap/sap-1f.html) | 分野1 その6・データとデータベースの設計（物語つき網羅版） |
+| [decks/sap/sap-2a.html](decks/sap/sap-2a.html) | 分野2 その1・ID と権限の設計（物語つき網羅版） |
+| [decks/sap/sap-2b.html](decks/sap/sap-2b.html) | 分野2 その2・暗号化とキーの管理（物語つき網羅版） |
+| [decks/sap/sap-2c.html](decks/sap/sap-2c.html) | 分野2 その3・複数アカウントの統制（物語つき網羅版） |
+| [decks/sap/sap-2d.html](decks/sap/sap-2d.html) | 分野2 その4・規制とデータの保護（物語つき網羅版） |
+| [decks/sap/sap-2e.html](decks/sap/sap-2e.html) | 分野2 その5・生成 AI のガバナンス（物語つき網羅版） |
+| [decks/sap/sap-3a.html](decks/sap/sap-3a.html) | 分野3 その1・計算の費用の設計（物語つき網羅版） |
+| [decks/sap/sap-3b.html](decks/sap/sap-3b.html) | 分野3 その2・通信の費用の設計（物語つき網羅版） |
+| [decks/sap/sap-3c.html](decks/sap/sap-3c.html) | 分野3 その3・費用の配分と監視（物語つき網羅版） |
+| [decks/sap/sap-3d.html](decks/sap/sap-3d.html) | 分野3 その4・保管とデータの費用（物語つき網羅版） |
+| [decks/sap/sap-4a.html](decks/sap/sap-4a.html) | 分野4 その1・移行とモダナイズ（物語つき網羅版） |
+| [decks/sap/sap-4b.html](decks/sap/sap-4b.html) | 分野4 その2・災害対策（物語つき網羅版） |
+| [decks/sap/sap-4c.html](decks/sap/sap-4c.html) | 分野4 その3・データの保護と障害の試験（物語つき網羅版） |
+| [decks/sap/sap-5a.html](decks/sap/sap-5a.html) | 分野5 その1・デプロイの基盤（物語つき網羅版） |
+| [decks/sap/sap-5b.html](decks/sap/sap-5b.html) | 分野5 その2・CI/CD とデプロイ（物語つき網羅版） |
+| [decks/sap/sap-5c.html](decks/sap/sap-5c.html) | 分野5 その3・オブザーバビリティ（物語つき網羅版） |
+| [decks/sap/sap-5d.html](decks/sap/sap-5d.html) | 分野5 その4・運用の自動化（物語つき網羅版） |
+
 公式の試験ガイド：
 [CLF-C02](https://docs.aws.amazon.com/pdfs/aws-certification/latest/cloud-practitioner-02/cloud-practitioner-02.pdf)・
 [SAA-C03](https://docs.aws.amazon.com/pdfs/aws-certification/latest/solutions-architect-associate-03/solutions-architect-associate-03.pdf)・
 [DVA-C03](https://docs.aws.amazon.com/pdfs/aws-certification/latest/developer-associate-03/developer-associate-03.pdf)・
 [SOA-C03](https://docs.aws.amazon.com/pdfs/aws-certification/latest/sysops-administrator-associate-03/sysops-administrator-associate-03.pdf)・
 [DEA-C01](https://docs.aws.amazon.com/pdfs/aws-certification/latest/data-engineer-associate-01/data-engineer-associate-01.pdf)・
-[MLA-C02](https://docs.aws.amazon.com/pdfs/aws-certification/latest/machine-learning-engineer-associate-02/machine-learning-engineer-associate-02.pdf)
+[MLA-C02](https://docs.aws.amazon.com/pdfs/aws-certification/latest/machine-learning-engineer-associate-02/machine-learning-engineer-associate-02.pdf)・
+[SAP-C03](https://docs.aws.amazon.com/pdfs/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03.pdf)
 
 ## フォルダの構成
 
