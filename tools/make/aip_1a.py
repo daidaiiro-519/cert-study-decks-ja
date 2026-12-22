@@ -428,7 +428,7 @@ dict(skill='1.1.3', t='|CDK コンストラクトと Generative AI Lens|で標�
  fig=dict(title='|共通のコンストラクト|で、7 つのアプリの構成をそろえる', g='''
  t=users:7 つのチーム | x=cdk:共通のコンストラクト | f=lambda:生成 AI のアプリ | m=bedrock:承認済みのモデル
  a=users:共通基盤のチーム | . | p=ssm:Parameter Store／モデル ID | g=bedrock:ガードレール／有害な内容の検出
- . | w=wellarchitected:Generative AI Lens | l=logs:呼び出しのログ | h=health:モデルの提供終了の通知
+ . | w=wellarchitected:Generative AI Lens | l=logs:呼び出しのログ | h=lambda:モデルの状態を毎日確認
  [region] *
  t>x 1 npm で追加; x>f 2 デプロイ; f>p 3 モデル ID を取得; f>m 4; m>g; f>l; a>w 5 設計をレビュー; w>x 6 改善を反映; h>p dash''',
   steps=['各チームは、共通のコンストラクトを自分のアプリに追加します。', 'デプロイすると、ガードレール・ログ・タグ・IAM ポリシーが同じ設定で作られます。', 'モデル ID は Parameter Store から読みます。モデルを替えるときに、コードを変更しません。', '承認済みのモデルだけを、ガードレール付きで呼び出せます。', '3 か月ごとに、Generative AI Lens の質問に答えて、設計をレビューします。', '見つかった改善をコンストラクトに入れると、7 つのアプリに反映されます。'],

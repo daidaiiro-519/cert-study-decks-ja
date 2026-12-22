@@ -3,7 +3,8 @@
 使い方： python3 tools/make/rewrite.py aip_1b 直し.py    → tools/make/aip_1b.py を書き換える
 直しのファイル： META=dict(…)、CASES=[dict(…)]（同じ順番。書いた項目だけが変わる）、SERVICES、SOURCES（書けば全部入れ替え）、W=[(前, 後)]（コード以外の文の置き換え）
  code と table は、書いた項目だけが変わる。code の rep=[(前, 後)] はコードの中の置き換え。quiz は書けば全部入れ替え、quizd=[覚えること ×2] だけを足すこともできる"""
-import importlib.util, os, re, sys
+import importlib.util, os, re, subprocess, sys, tempfile
+BASE = 'fb5aa52'   # 見直しを始める前のコミット
 HERE = os.path.dirname(os.path.abspath(__file__))
 def load(p): s = importlib.util.spec_from_file_location('m' + str(abs(hash(p))), p); m = importlib.util.module_from_spec(s); s.loader.exec_module(m); return m
 def walk(v, f, skip=()): return {k: x if k in skip else walk(x, f, skip) for k, x in v.items()} if isinstance(v, dict) else type(v)(walk(x, f, skip) for x in v) if isinstance(v, (list, tuple)) else f(v) if isinstance(v, str) else v
@@ -15,7 +16,9 @@ def lit(v):
     if isinstance(v, list): return '[' + ', '.join(map(lit, v)) + ']'
     return repr(v)
 def main(name, patch):
-    old = HERE + '/%s.py' % name; doc = re.search(r'"""(.*?)"""', open(old, encoding='utf-8').read(), re.S)[1]; a, b = load(old), load(patch); f = lambda t: t
+    old = HERE + '/%s.py' % name; src0 = subprocess.run(['git', 'show', '%s:tools/make/%s.py' % (BASE, name)], cwd=HERE, capture_output=True, text=True, check=True).stdout   # 何度でも、見直しの前の原稿から作り直す
+    tmp = tempfile.mkdtemp() + '/%s.py' % name; open(tmp, 'w', encoding='utf-8').write(src0)
+    doc = re.search(r'"""(.*?)"""', src0, re.S)[1]; a, b = load(tmp), load(patch); f = lambda t: t
     if hasattr(b, 'W'):
         def f(t):
             for x, y in b.W: t = t.replace(x, y)
