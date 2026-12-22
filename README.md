@@ -150,7 +150,7 @@ AWS、Amazon Web Services と各サービスの名前は、Amazon.com, Inc. ま�
 デッキは作者の作業場で直したあとに公開し直しています。このリポジトリを最新に合わせるときは、次の順で行います。
 
 1. 作業場で公開し直したデッキの最新の HTML を取り出す（作業場の `public-repo/manifest.json` に、デッキの ID と公開ページの対応がある）。
-2. `decks/<試験>/<ID>.html` に上書きする。ファイル名は変えない。新しいデッキは同じ決まり（例：`dea-4b.html`）で足し、README と `index.html` の一覧にも足す。
+2. `decks/<試験>/<ID>.html` に上書きする（公開中のデッキは開くのを軽くする直しが入った版。自分でビルドし直した HTML なら、その直しを通してから入れる）。ファイル名は変えない。新しいデッキは同じ決まり（例：`dea-4b.html`）で足し、README と `index.html` の一覧にも足す。
 3. 上書きした HTML に、メールアドレス・鍵・非公開ページへのリンクが入っていないかを確かめる（`python3 tools/check/scan_public.py decks` で検査できる）。
 4. `tools/make_zip.sh` で `dist/cert-study-decks-ja.zip` を作り直す。
 5. 変わったデッキの名前を書いてコミットし、`main` に push する。
