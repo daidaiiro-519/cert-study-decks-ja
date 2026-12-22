@@ -22,7 +22,7 @@ D.terms({
  'OpenSearch Service': 'Amazon OpenSearch Service。全文検索と、ログの可視化をするサービス',
  'OpenSearch Dashboards': 'OpenSearch のデータを、検索やグラフで見る画面',
  'ユーザーアクティビティログ': 'Redshift の監査ログの 1 つ。実行された SQL を残す',
- 'S3DistCp': 'Amazon EMR で、S3 の大量のファイルを並列にコピーし、まとめる道具',
+ 'S3DistCp': 'Amazon EMR で、S3 の大量のファイルを並列にコピーし、まとめる機能',
  'ドメイン': 'OpenSearch Service で、検索のためのサーバーをまとめた単位', 'エージェント': 'ここでは、サーバーに入れておき、ログを送り続けるプログラム', 'スキャン': 'ここでは、Athena が S3 からデータを読むこと。料金はこの量で決まる',
  'TB': 'テラバイト。データの大きさの単位', 'パラメータグループ': 'データベースの設定をまとめたもの。Redshift ではクラスターに付ける', '同時実行数': 'Lambda の関数が、同時に動いている数', '整合性': 'ここでは、ログが届いたときのまま変わっていないこと',
  'ログアーカイブのアカウント': 'ログだけを集めて置く、専用の AWS アカウント',
@@ -34,7 +34,7 @@ D.front('CloudTrail・CloudTrail Lake・CloudWatch Logs・Logs Insights・Athena
  [('1. 残す', 'blue', 'cloudtrail:CloudTrail|AWS の操作 -- cloudwatch:CloudWatch Logs|プログラムの記録', ['AWS への操作は CloudTrail が、プログラムのログは CloudWatch Logs が受け持ちます。', 'S3 の中身の読み書きと、Redshift の SQL は、設定しないと残りません。']),
   ('2. 守る', 'purple', 'cloudtrail:証跡|全アカウント -> s3:専用のアカウント|消せない', ['ログは、専用のアカウントに集めます。', '変えられていないことを、確かめられる形で残します。', 'ログの中の個人情報も隠します。']),
   ('3. 調べる', 'green', 's3:ログ|数年分 -> athena:Athena|SQL', ['すぐに調べるなら、Logs Insights です。', '数年分を SQL で調べるなら、Athena です。', '言葉で検索し、画面で見続けるなら、OpenSearch Service です。'])],
- '監査のログは、残す・守る・調べる、の 3 つに分けて考えます。問題文が「残っていない」「信用できない」「調べられない」のどれで困っているかを読み取ると、使う道具が決まります。')
+ '監査のログは、残す・守る・調べる、の 3 つに分けて考えます。問題文が「残っていない」「信用できない」「調べられない」のどれで困っているかを読み取ると、使う機能が決まります。')
 
 D.task('4.4', '監査のためのログ', 'タスク 4.4。操作と処理の記録を残し、守り、後から調べられるようにする',
  'タスク 4.4 は、監査のためにログを準備する、です。みなと商店では、前のデッキで許可と暗号化を整えました。ここからは、「本当にそのとおりに使われているか」を、後から確かめられるようにしていきます。')
@@ -47,10 +47,10 @@ D.items([
 D.goal('後から確かめられる構成', [
  ('記録するもの', 'blue', 1, ['①cloudtrail:証跡|全アカウント・全リージョン', '②s3:データイベント|S3 の読み書きも残す', '⑤glue:Glue のジョブ|ログをすぐに送る', '⑪redshift:Redshift|実行した SQL を残す']),
  ('ためる所', 'purple', 1.05, ['③s3:ログ専用のアカウント|変えられない・消せない', '④cloudtrail:CloudTrail Lake|SQL でまとめて調べる', '⑥cloudwatch:CloudWatch Logs|保持期間を決める', '⑦cloudwatch:データ保護|個人情報を隠す']),
- ('調べる道具', 'green', 1.05, ['⑨athena:Athena|数年分を SQL で', '⑫emr:EMR|大量のログをまとめる', '⑧cloudwatch:Logs Insights|今日の失敗をすぐに', '⑩opensearch:OpenSearch|言葉で検索・画面'])],
+ ('調べる機能', 'green', 1.05, ['⑨athena:Athena|数年分を SQL で', '⑫emr:EMR|大量のログをまとめる', '⑧cloudwatch:Logs Insights|今日の失敗をすぐに', '⑩opensearch:OpenSearch|言葉で検索・画面'])],
  ['a>e', 'a>f', 'b>e', 'c>g', 'd>g', 'e>i', 'e>j', 'g>k', 'h>l'],
- 'みなと商店の完成図です。番号はケースの番号と同じです。左で記録が生まれ、中央にためられ、右の道具で調べます。AWS への操作は上の CloudTrail の流れ、プログラムとデータベースのログは下の CloudWatch Logs の流れです。',
- back_title='12 の間違いを直した構成', back_note='12 のケースを直した後の構成です。問題文の困りごとが、左の「残っていない」、中央の「消える・信用できない」、右の「調べられない」のどれかを決めてから、足りない番号を探します。')
+ 'みなと商店の完成図です。番号はケースの番号と同じです。左で記録が生まれ、中央にためられ、右の機能で調べます。AWS への操作は上の CloudTrail の流れ、プログラムとデータベースのログは下の CloudWatch Logs の流れです。',
+ back_title='12 の間違いを直した構成', back_note='12 のケースを直した後の構成です。問題文の課題が、左の「残っていない」、中央の「消える・信用できない」、右の「調べられない」のどれかを決めてから、足りない番号を探します。')
 D.services([
  ('cloudtrail', 'AWS CloudTrail', '誰が、いつ、どの API を呼んだかを記録する。証跡で S3 に届け続ける'),
  ('cloudtrail', 'CloudTrail Lake', 'CloudTrail の記録をイベントデータストアにため、SQL で調べる'),
@@ -60,7 +60,7 @@ D.services([
  ('opensearch', 'Amazon OpenSearch Service', 'ログを全文検索し、ダッシュボードで見続ける'),
  ('firehose', 'Amazon Data Firehose', 'ログを、S3 や OpenSearch Service へ自動で届ける'),
  ('redshift', 'Amazon Redshift の監査ログ', '接続・ユーザーの変更・実行した SQL を、CloudWatch Logs か S3 に残す'),
- ('emr', 'Amazon EMR', '大量のログを、Spark などで並列に整える')], '監査のログの道具')
+ ('emr', 'Amazon EMR', '大量のログを、Spark などで並列に整える')], '監査のログの機能')
 
 # ---------- ケース 1
 D.case('イベント履歴だけに頼る', '証跡を S3 に残す', '1 年前の操作も、全アカウント分を調べられるようにしたい',
@@ -99,7 +99,7 @@ D.case('証跡があれば全部残る', 'データイベントも有効に', '�
   src='aws cloudtrail put-event-selectors \\\n  --trail-name minato-org-trail \\\n  --advanced-event-selectors \'[\n  {"Name": "management",\n   "FieldSelectors": [\n    {"Field":"eventCategory","Equals":["Management"]}]}, ①\n  {"Name": "payroll-objects",\n   "FieldSelectors": [\n    {"Field":"eventCategory","Equals":["Data"]}, ②\n    {"Field":"resources.type",\n     "Equals":["AWS::S3::Object"]},\n    {"Field":"resources.ARN", ③\n     "StartsWith":["arn:aws:s3:::minato-payroll/"]}]}\n]\'',
   notes=[('管理イベントも書く', '新しい指定は、前の指定を置き換えます。書き忘れると、管理イベントが残らなくなります。'), ('データイベント', 'S3 のオブジェクトへの操作を対象にします。'), ('バケットを絞る', '給与のバケットだけにして、料金を抑えます。')]),
  quiz=[dict(q='CloudTrail の証跡で、S3 のバケットポリシーの変更は記録されていますが、オブジェクトのダウンロードは見つかりません。どうしますか。', a='証跡で、そのバケットの S3 のデータイベントを有効にする',
-   w=[('証跡を、全リージョンの証跡に変える', 'リージョンの問題なら、ポリシーの変更も見つかりません。'), ('イベント履歴の画面で、GetObject を探す', 'データイベントは、イベント履歴に出ません。'), ('S3 のバージョニングを有効にする', '古い版が残るだけで、読んだ人は分かりません。')], why='オブジェクトの読み書きは、データイベントです。証跡の既定では記録されません。'),
+   w=[('証跡を、全リージョンの証跡に変える', 'リージョンの問題なら、ポリシーの変更も見つかりません。'), ('イベント履歴の画面で、GetObject を探す', 'データイベントは、イベント履歴に出ません。'), ('S3 のバージョニングを有効にする', '古いバージョンが残るだけで、読んだ人は分かりません。')], why='オブジェクトの読み書きは、データイベントです。証跡の既定では記録されません。'),
   dict(q='データイベントを有効にしたら、CloudTrail の料金が大きく増えました。監査で必要なのは、給与のバケットの読み取りだけです。どうしますか。', a='高度なイベントセレクターで、給与のバケットの読み取りだけに絞る',
    w=[('証跡を止めて、必要なときだけ動かす', '止めている間の記録が残りません。'), ('ログのバケットの暗号化をやめる', '料金の原因は、イベントの数です。'), ('データイベントを、すべてやめる', '給与のファイルを読んだ人が分からなくなります。')], why='高度なイベントセレクターを使うと、バケット・プレフィックス・読み取りか書き込みかで絞れます。')],
  skills=['S1'], kw=('S3 のファイルを誰が読んだか', 'CloudTrail のデータイベント', '残す'),
@@ -190,16 +190,16 @@ D.case('ログを永遠に残す', '保持期間を決める', 'ログの費用�
  src=[('CloudWatch Logs とは', U + 'AmazonCloudWatch/latest/logs/WhatIsCloudWatchLogs.html'), ('S3 へのログのエクスポート', U + 'AmazonCloudWatch/latest/logs/S3Export.html'), ('サブスクリプションフィルター', U + 'AmazonCloudWatch/latest/logs/SubscriptionFilters.html')])
 # ---------- ケース 7
 D.case('ログに個人情報が残る', '届いた時に見つけて隠す', 'ログを読む人に、カード番号やメールを見せたくない',
- bad=dict(spec='lambda:注文の処理|要求を丸ごと書く -> !cloudwatch:ロググループ|メールが残る -> !users:運用の全員|そのまま読める', chip_items=['コードを直しても、また誰かが書く', 'データは暗号化したのに、ログで漏れる']),
+ bad=dict(spec='lambda:注文の処理|リクエストを丸ごと書く -> !cloudwatch:ロググループ|メールが残る -> !users:運用の全員|そのまま読める', chip_items=['コードを直しても、また誰かが書く', 'データは暗号化したのに、ログで漏れる']),
  good=dict(spec='lambda:注文の処理|そのまま -> *cloudwatch:⑦データ保護|見つけて隠す -> *users:運用の全員|***** と見える', chip_items=['見てよい人だけに logs:Unmask', '見つけた件数を、アラームにできる']),
  problem='データの側を暗号化しても、プログラムがログに書いた値はそのまま残ります。ログは多くの人が読むので、そこから漏れます',
  key='「ログの中の機密データ」「自動で見つけて隠す」→ CloudWatch Logs のデータ保護ポリシー',
- story='ケース6 で、ログの費用は落ち着きました。監査の担当者が注文の処理のログを開くと、お客様のメールアドレスとカード番号が並んでいます。失敗したときに調べやすいようにと、要求を丸ごと書いていました。',
+ story='ケース6 で、ログの費用は落ち着きました。監査の担当者が注文の処理のログを開くと、お客様のメールアドレスとカード番号が並んでいます。失敗したときに調べやすいようにと、リクエストを丸ごと書いていました。',
  mech=dict(title='**見る人の許可**で、同じログが変わる', rows=[
    F('データ保護ポリシーを付けたロググループ', Flow('lambda:注文の処理|ログを書く -[①]-> *cloudwatch:データ保護ポリシー|見つけて印を付ける -[②]-> users:運用の担当者|***** と見える'), color='blue'),
    [F('③隠れる所', Chips('Logs Insights の検索の結果', 'サブスクリプションフィルターで送る先', 'メトリクスフィルター'), color='purple'),
     F('④気をつけること', Cards(('前からあるログ', '隠れない。設定した後に届いた分だけ'), ('logs:Unmask', '元の値を見られる許可'), cols=1), color='amber')]],
-  steps=['ロググループにポリシーを付け、見つけたいデータの種類（メールアドレス、カード番号など）を選びます。', '届いたログの中で当てはまる所が、見るときに隠されます。', '検索の結果だけでなく、ほかのサービスへ送る先でも隠れます。', '設定する前に届いたログは隠れません。元の値を見る必要がある人だけに、logs:Unmask を許可します。いちばんよいのは、そもそもログに書かないことです。']),
+  steps=['ロググループにポリシーを付け、見つけたいデータの種類（メールアドレス、カード番号など）を選びます。', '届いたログの中で当てはまる所が、見るときに隠されます。', '検索の結果だけでなく、ほかのサービスへ送る先でも隠れます。', '設定する前に届いたログは隠れません。元の値を見る必要がある人だけに、logs:Unmask を許可します。最もよいのは、そもそもログに書かないことです。']),
  code=dict(title='**見つける**文と、**隠す**文の 2 つを書く', sec='Amazon CloudWatch Logs ・ データ保護ポリシー', cap='ロググループに付ける、メールアドレスとカード番号を隠すデータ保護ポリシー',
   src='{ "Name": "mask-customer-data",\n  "Version": "2021-06-01",\n  "Statement": [\n   {"Sid": "audit",\n    "DataIdentifier": [ ①\n     "arn:aws:dataprotection::aws:data-identifier/EmailAddress",\n     "arn:aws:dataprotection::aws:data-identifier/CreditCardNumber"],\n    "Operation": {"Audit": {"FindingsDestination": {}}}}, ②\n   {"Sid": "redact",\n    "DataIdentifier": [\n     "arn:aws:dataprotection::aws:data-identifier/EmailAddress",\n     "arn:aws:dataprotection::aws:data-identifier/CreditCardNumber"],\n    "Operation": {"Deidentify": {"MaskConfig": {}}}} ③\n  ] }',
   notes=[('見つける種類', 'AWS が用意した種類から選びます。自分で決めた形も足せます。'), ('見つけたことを残す', '結果の届け先は、空でもかまいません。'), ('隠す', '見つけた値を * にします。2 つの文に、同じ種類を書きます。')]),
@@ -224,8 +224,8 @@ D.case('ログを取り出して探す', 'その場で検索する', '昨夜か�
  code=dict(title='ジョブごとの失敗を、**5 分ごと**に数える', sec='CloudWatch Logs Insights ・ クエリ', cap='画面で、12 個のロググループと昨夜の期間を選んで実行するクエリ',
   src='fields @timestamp, @message, @log\n| filter @message like /ERROR/ ①\n| parse @message "job=* status=*" as job, status ②\n| stats count(*) as errors by bin(5m), job ③\n| sort errors desc\n| limit 20',
   notes=[('行を絞る', 'ERROR を含む行だけにします。先に絞ると、後の処理が楽になります。'), ('列を取り出す', '* の所が、job と status という列になります。'), ('まとめて数える', 'bin(5m) が、時刻を 5 分ごとに区切ります。')]),
- quiz=[dict(q='次のクエリで分かることは、どれですか。', code='filter @type = "REPORT"\n| stats max(@duration) as longest by bin(1h)', a='1 時間ごとの、いちばん長かった実行の時間',
-   w=[('1 時間ごとの、実行の回数', '回数なら count(*) を使います。'), ('1 時間より長くかかった実行の一覧', 'bin(1h) は、時刻を区切る単位です。'), ('すべての期間で、いちばん長かった 1 回の時間', 'by bin(1h) があるので、1 時間ごとに出ます。')], why='stats で最大を求め、by bin(1h) で 1 時間ごとにまとめています。'),
+ quiz=[dict(q='次のクエリで分かることは、どれですか。', code='filter @type = "REPORT"\n| stats max(@duration) as longest by bin(1h)', a='1 時間ごとの、最も長かった実行の時間',
+   w=[('1 時間ごとの、実行の回数', '回数なら count(*) を使います。'), ('1 時間より長くかかった実行の一覧', 'bin(1h) は、時刻を区切る単位です。'), ('すべての期間で、最も長かった 1 回の時間', 'by bin(1h) があるので、1 時間ごとに出ます。')], why='stats で最大を求め、by bin(1h) で 1 時間ごとにまとめています。'),
   dict(q='CloudWatch Logs にある 10 個のロググループから、直近 1 時間の失敗を、すぐに検索して数えます。サーバーも表の定義も用意したくありません。どれを使いますか。', a='CloudWatch Logs Insights',
    w=[('S3 にエクスポートして、Athena で調べる', '届くまで時間がかかり、表の定義も要ります。'), ('OpenSearch Service のドメインを作る', 'ドメインの用意と、送る設定が要ります。'), ('EMR のクラスターで、Spark を動かす', '直近 1 時間の検索には、大がかりすぎます。')], why='Logs Insights は、CloudWatch Logs のログを、用意なしでその場で検索できます。')],
  skills=['S4'], kw=('CloudWatch Logs を、すぐに検索・集計', 'CloudWatch Logs Insights', '調べる'),
@@ -254,12 +254,12 @@ D.case('ログ全部を毎回読む', '日付で分けて SQL で調べる', '3 
  src=[('パーティション射影での CloudTrail の表', U + 'athena/latest/ug/create-cloudtrail-table-partition-projection.html')])
 
 # ---------- ケース 10
-D.case('毎回 SQL を書いて見張る', '検索と画面に流し込む', '失敗の文を言葉で検索し、画面でいつも見ていたい',
+D.case('毎回 SQL を書いて監視する', '検索と画面に流し込む', '失敗の文を言葉で検索し、画面でいつも見ていたい',
  bad=dict(spec='users:運用の 20 人|SQL を書けない -> !athena:Athena|1 回ずつ実行 -> !s3:S3 のログ|数分前まで', chip_items=['「timeout に似た文」を探しにくい', '見続けると、検索の料金がかさむ']),
  good=dict(spec='cloudwatch:CloudWatch Logs|届いたらすぐ -> *opensearch:⑩OpenSearch|索引を作る -> *users:運用の 20 人|検索と画面', chip_items=['言葉で、すべてのログを検索', '画面は、数秒ごとに新しくなる']),
  problem='Athena は、ときどき集計するのに向いています。大勢が 1 日中、言葉で検索したり、画面を見続けたりする使い方には合いません',
  key='「全文検索」「ほぼリアルタイムのダッシュボード」「ログ分析」→ Amazon OpenSearch Service',
- story='ケース9 で、監査の担当者の検索は安くなりました。一方、運用の 20 人は「エラーの文の一部で探したい」「失敗の数を画面で見張りたい」と言います。SQL を書かずに、です。',
+ story='ケース9 で、監査の担当者の検索は安くなりました。一方、運用の 20 人は「エラーの文の一部で探したい」「失敗の数を画面で監視したい」と言います。SQL を書かずに、です。',
  mech=dict(title='ログを**流し込み**、索引で検索する', rows=[
    F('ほぼリアルタイムの流れ', Flow('cloudwatch:ロググループ|フィルター -[①]-> firehose:Firehose|まとめて届ける -[②]-> *opensearch:OpenSearch|索引を作る -[③]-> users:Dashboards|検索・グラフ'), color='blue'),
    [F('④古いログは安い層へ', Flow('opensearch:ホット|直近 7 日 -> opensearch:UltraWarm|検索できる -> s3:コールド|必要なら戻す'), color='green', w=1.3),
@@ -302,7 +302,7 @@ D.case('小さなログを 1 つずつ処理', 'EMR でまとめて整える', '
  story='ケース11 で、必要な記録はすべて残るようになりました。その結果、アクセスログも合わせて 1 日 5 TB、300 万ファイルになりました。夜の変換が、朝の会議に間に合いません。',
  mech=dict(title='**結合**してから、**変換**する', rows=[
    F('夜に動くクラスター', Flow('s3:生のログ|300 万ファイル -[①S3DistCp]-> emr:HDFS|大きなファイル -[②Spark]-> *s3:整えたログ|日付ごとの Parquet -[③]-> athena:Athena|SQL で調べる'), color='blue'),
-   F('④ログの量と、使う道具', Tbl(('量や使い方', '道具'), ('届いたら、少しだけ形を変える', 'Firehose と Lambda'), ('毎日の変換。サーバーは持ちたくない', 'Glue の ETL ジョブ'), ('数 TB 以上を、Spark などで細かく調整して処理', 'EMR。EC2 のスポットで安く'), hi=(2,), w0=[1.6, 1.4]), color='purple')],
+   F('④ログの量と、使う機能', Tbl(('量や使い方', '機能'), ('届いたら、少しだけ形を変える', 'Firehose と Lambda'), ('毎日の変換。サーバーは持ちたくない', 'Glue の ETL ジョブ'), ('数 TB 以上を、Spark などで細かく調整して処理', 'EMR。EC2 のスポットで安く'), hi=(2,), w0=[1.6, 1.4]), color='purple')],
   steps=['S3DistCp が、小さなファイルを並列にコピーしながら、大きなファイルに結合します。', 'Spark で、必要な列だけを取り出し、日付ごとに分けた Parquet で S3 に書きます。', '調べるのは、整えた後のログです。Athena が読むデータの量が大きく減ります。', '終わったらクラスターが自動で消えるようにすると、費用は動いた時間だけです。量が少ないうちは、Firehose や Glue のほうが手間がかかりません。']),
  code=dict(title='小さなログを、**1 時間ごと**のファイルに結合', sec='Amazon EMR ・ S3DistCp', cap='EMR のクラスターにステップとして足す、S3DistCp の設定（JSON）',
   src='aws emr add-steps --cluster-id j-EXAMPLE \\\n  --steps file://combine.json\n\n# combine.json\n[{\n  "Name": "combine-access-logs",\n  "Type": "CUSTOM_JAR",\n  "Jar": "command-runner.jar", ①\n  "ActionOnFailure": "CONTINUE",\n  "Args": [\n    "s3-dist-cp",\n    "--src=s3://minato-raw-logs/2026/12/22/",\n    "--dest=hdfs:///logs/",\n    "--groupBy=.*access-([0-9]{10}).*", ②\n    "--targetSize=256", ③\n    "--outputCodec=gz" ]\n}]',

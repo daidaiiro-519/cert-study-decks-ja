@@ -26,6 +26,7 @@ const JS = async () => {
       T.forEach((a, x) => {
         for (const b of T.slice(x + 1)) if (hit(a.b, b.b, m * 1.6)) say(i, '文字の重なり', a.t.slice(0, 16) + ' × ' + b.t.slice(0, 16));
         if (a.b.left < V.left - 1 || a.b.right > V.right + 1 || a.b.bottom > V.bottom + 1) say(i, '図の外の文字', a.t);
+        if (v.matches('.arch,.cmp2,.mech') || v.querySelector('marker')) return;                       // 構成図（arch.py）は、作るときに位置を調べている
         const cx = (a.b.left + a.b.right) / 2, cy = (a.b.top + a.b.bottom) / 2;
         const box = C.filter(r => r.b.left <= cx && r.b.right >= cx && r.b.top <= cy && r.b.bottom >= cy).sort((p, q) => p.b.width * p.b.height - q.b.width * q.b.height)[0];
         if (!box) say(i, '札に載っていない文字', a.t); else if (a.b.left < box.b.left - 1 || a.b.right > box.b.right + 1) say(i, '札からはみ出す文字', a.t);
