@@ -23,6 +23,15 @@ def sents(t):
     return [x for x in out if len(x) > 3]
 
 
+def points(n):
+    """「【見出し】説明 【見出し】説明 ふつうの文…」を、要点の一覧と、残りの文に分ける"""
+    q = re.split(r'【([^】]+)】', n)
+    if len(q) < 3: return [], n
+    last = re.match(r'(.*?[^\x00-\x7f]) (?=[^\x00-\x7f]|[A-Z0-9][^ ]*[ぁ-ん])(.*)$', q[-1].strip(), re.S); rest = q[0]
+    if last and '。' in last[2]: q[-1] = last[1]; rest = (rest + last[2]).strip()
+    return ['%s：%s' % (a, b.strip()) for a, b in zip(q[1::2], q[2::2])], rest
+
+
 def note(b):
     m = re.search(r'<aside class="notes">(.*?)</aside>', b, re.S)
     return text(m[1]) if m else ''
@@ -70,7 +79,8 @@ def page(i, a, b, d, by, data, sec_cases):
     if 'layout-section' in cls:
         return [('この章で学ぶこと', ['ケース%d：%s' % (z['n'], z['title']) for z in sec_cases(i)]), ('読み方', sents(n))]
     if re.search('試験で(?:使う|の)|対応表|用語集|出典|配点|ケースの一覧|キーワード|振り返り', sec + head) or 'covitem' in b: return [('このページの使い方', sents(n))]
-    return [('このページの使い方' if i == 1 else '読み方', sents(n))]
+    P, n = points(n)
+    return [('このページの使い方' if i == 1 else '読み方', sents(n)), ('要点', P)]
 
 
 def clean(items):

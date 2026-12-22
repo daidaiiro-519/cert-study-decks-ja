@@ -8,6 +8,7 @@
     @ 14 伸縮性は**需要に合わせて増減する**性質          ← 14 枚目の題
     | u=users:お客様 | s=s3:…   ← 比較の図を描き直すとき。1 行ごとに | を付け、make/arch.py の書き方で書く
     ! よくある間違いの題／? 求められていること／b 問題点       ← 図を描き直すときの文（書かなければ今の文）
+    g 5 みなと商店の注文処理                              ← 5 枚目の完成図を描き直す。次の行から | で図を書く
     ~ 直す前 => 直した後                                  ← 本文の語の直し（デッキの全部）"""
 import glob, html, json, os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(os.path.dirname(HERE))
@@ -37,6 +38,20 @@ def redraw(b, c, f, right, accent, i, used):
     if not f.get('?'): v = v.replace('height="540" viewBox="0 0 1664 540"', 'height="474" viewBox="0 68 1664 474"', 1); v = re.sub(r'(<g font-family="[^"]*">).*?(<rect x="0(?:\.0)?" y="70)', r'\1\2', v, count=1, flags=re.S)
     used.update(arch.icons_of(v)); t = lambda x: html.escape(x, quote=False)
     return b[:m.start()] + '<div class="ep">' + v + '<div class="eptext"><p class="bad"><b>⚠ 問題点</b>%s</p><p class="key"%s><b>見分け方（問題文のキーワード）</b>%s</p></div>' % (t(bad), ' style="font-size:%dpx"' % (23 if width(c['key']) > 100 else 25) if width(c['key']) > 78 else '', t(c['key'])) + m[3] + b[m.end():]
+def goal(b, f, accent, i, n, used):
+    sys.path.insert(0, ROOT + '/tools/make'); import arch
+    try: v = arch.fig('\n'.join(f['fig']), f['t'].replace('**', ''), 'goal', accent)
+    except Exception as e: print(i, n, '完成図：', e); return b
+    used.update(arch.icons_of(v)); return re.sub(r'(<div class="ep">).*?(</div>\s*<div class="(?:explain|notes|tip|detail))', lambda m: m[1] + v + m[2], b, count=1, flags=re.S)
+BAR = re.compile(r'<rect x="0" y="[\d.]+" width="1664" height="44"[^>]*/><text[^>]*>この章で直すこと（番号＝図の番号＝ケースの番号）</text>')
+def common(s):
+    """全部のデッキに同じ直しをする。くり返しても結果は同じ"""
+    s = re.sub(r'ケースの順に(<span class="accent">)?みなと商店が育つ(</span>)?', lambda m: '%sみなと商店の成長%sとケースの対応' % (m[1] or '', m[2] or ''), s)
+    def one(m):
+        if not BAR.search(m[0]): return m[0]
+        h = float(re.search(r'viewBox="0 0 1664 ([\d.]+)"', m[0])[1]) - 56
+        return re.sub(r'(<svg class="carded[^"]*" width="1664" height=")[\d.]+(" viewBox="0 0 1664 )[\d.]+', lambda k: '%s%g%s%g' % (k[1], h, k[2], h), BAR.sub('', m[0]), count=1)
+    return SEC.sub(one, s)
 def build(i):
     data, titles, pages, subs, cur, figs = {}, {}, {}, [], None, {}
     for l in open('%s/src/%s.txt' % (HERE, i), encoding='utf-8'):
@@ -44,6 +59,7 @@ def build(i):
         if not l.strip(): continue
         if k == '#': cur, _, t = v.partition(' '); data[cur] = {}; titles[cur] = t.strip()
         elif k == '@': n, _, t = v.partition(' '); pages[int(n)] = t
+        elif k == 'g': n, _, t = v.partition(' '); cur = 'g' + n; figs[cur] = {'t': t}
         elif k == '|': figs.setdefault(cur, {}).setdefault('fig', []).append(v)
         elif k in '!?b' and len(k) == 1: figs.setdefault(cur, {})[k] = v
         elif k == '~': subs.append(v.split(' => '))
@@ -55,7 +71,7 @@ def build(i):
     for a, b in subs:
         if a not in s and b not in s: print(i, '語が見つからない', a)
         s = s.replace(a, b)
-    open(p, 'w', encoding='utf-8').write(s); d = detail.deck(p); ids = {c['id']: c for c in d['cases']}; at = {c['slide']: c for c in d['cases']}
+    s = common(s); open(p, 'w', encoding='utf-8').write(s); d = detail.deck(p); ids = {c['id']: c for c in d['cases']}; at = {c['slide']: c for c in d['cases']}
     for x in data:
         if x not in ids: print(i, 'ケースが無い', x)
     for x in ids:
@@ -66,6 +82,7 @@ def build(i):
         n[0] += 1; c = at.get(n[0]); b = m[2]
         if c and titles.get(c['id']): t = titles[c['id']]; b = head(b, 'ケース%s：<span class="accent">%s</span>' % (c['id'].split('-')[-1], html.escape(t, quote=False)), 'ケース00：' + t)
         if c and figs.get(c['id'], {}).get('fig'): b = redraw(b, c, figs[c['id']], titles[c['id']] or c['title'], accent, i, used)
+        if figs.get('g%d' % n[0]): b = goal(b, figs['g%d' % n[0]], accent, i, n[0], used)
         if n[0] in pages and not c: t = html.escape(pages[n[0]], quote=False); b = head(b, re.sub(r'\*\*(.+?)\*\*', r'<span class="accent">\1</span>', t), t.replace('**', ''))
         a = m[1]
         if 'class="carded cmp2"' in b and 'eptext' in b and 'episode' in a and 'cmpslide' not in a and 'cmpnew' not in a: a = a.replace('slide episode', 'slide episode cmpnew', 1)
@@ -78,4 +95,7 @@ def build(i):
     open(p, 'w', encoding='utf-8').write(s)
     print(i, 'ケース', len(data), '題', sum(1 for t in titles.values() if t), 'ページ', len(pages))
 if __name__ == '__main__':
-    for i in sys.argv[1:]: build(i)
+    if sys.argv[1] == '--common':
+        for p in sys.argv[2:]: s = open(p, encoding='utf-8').read(); open(p, 'w', encoding='utf-8').write(common(s))
+    else:
+        for i in sys.argv[1:]: build(i)
