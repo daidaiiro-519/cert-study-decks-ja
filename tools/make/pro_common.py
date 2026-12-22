@@ -4,9 +4,9 @@
 
 原稿の形（見本は sap_1a.py）：
  META     id・task・title（章の名前）・part_title・hero・hero_sub・task_ja・how=[(題, 色, 流れ, [文…]) ×3]・how_title・how_note・intro・goal・zones・links・terms・closing・rules・next
- ITEMS    [(スキル番号, 原文, 日本語, [ケース番号])]
+ ITEMS    [(スキル番号, 原文, 日本語, [ケース番号])]。書かなければ items_sap.py などから取り、ケースの skill と結び付ける
  CASES    [dict(wrong, right, need, L, Lc, R, Rc, prob, key, story, fig, code, table, quiz)]。強調は |…|。quiz は正解を先頭に書く（並びは deckmaker が混ぜる）
- KEYWORDS [(問題文の言葉, 答え, ケース番号, 覚え方)]
+ KEYWORDS [(問題文の言葉, 答え, ケース番号, 覚え方)]。または、各ケースに kw=(言葉, 答え, 覚え方)
  SERVICES [(アイコン, 名前, 説明)]／SOURCES ['URL|題']"""
 import importlib, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -55,8 +55,15 @@ def fix_shell(path):
     if a in h: h = h.replace(a, "if(LIM-bottom(s)<36||over(s)||[...s.querySelectorAll('.codebox pre')].some(p=>p.scrollWidth>p.clientWidth+10)){box")
     h = h.replace('</head>', '<style>pre,code{font-variant-ligatures:none}table.kw:not(.recap) td{padding-top:12px !important;padding-bottom:12px !important}</style></head>', 1); open(path, 'w', encoding='utf-8').write(h)
 
+def items(task, cases):
+    """items_<試験>.py から、そのタスクの項目を取り出し、ケースの skill（'1.2.1'、複数なら '1.2.1 1.2.2'）と結び付ける"""
+    ex = cases[0]['ex']; rows = [r.split('|') for r in importlib.import_module('items_' + ex).ITEMS.strip().split('\n')]
+    return [(a, b, c, [i for i, k in enumerate(cases, 1) if a in k['skill'].split()]) for a, b, c in rows if a.rsplit('.', 1)[0] == task]
+
 def make(name):
-    m = importlib.import_module(name); M = m.META; ex = M['id'].split('-')[0]; E = EXAMS[ex]; n = int(M['task'].split('.')[0])
+    m = importlib.import_module(name)
+    if not hasattr(m, 'ITEMS'): [c.update(ex=m.META['id'].split('-')[0]) for c in m.CASES]; m.ITEMS = items(m.META['task'], m.CASES)
+    M = m.META; ex = M['id'].split('-')[0]; E = EXAMS[ex]; n = int(M['task'].split('.')[0])
     d = Deck(M['id'], E['code'], E['cert'], '%s 対策 %s・%s（物語つき網羅版）' % (E['code'], M['part_title'], M['title']), M['part_title'], M['hero'], E['weights'], n, accent=E['accent'],
              guide='%s (%s) Exam Guide' % (E['cert'], E['code']), date='2026-12-22', facts=[('65 + 10', '採点＋採点外の問題'), ('750', '合格ライン／1,000'), ('%d 項目' % len(m.ITEMS), 'このデッキのスキル'), ('補償型', '全体の点で合否')])
     d.guide_url = G + '%s/%s.pdf' % (E['guide'], E['guide'])
@@ -68,7 +75,7 @@ def make(name):
     d.items([('%s-S%s' % (M['task'], i[0].split('.')[-1]), i[1], i[2]) for i in m.ITEMS])
     d.goal(M['goal'], M['zones'], M['links'], M['goal_note'], M.get('back'), M.get('back_note'), frame=M.get('frame', 'みなと商店グループの AWS Organizations'))
     d.services(m.SERVICES, M.get('svc_name', '役割の一覧'))
-    kw = {k[2]: (k[0], k[1], k[3]) for k in m.KEYWORDS}
+    kw = {k[2]: (k[0], k[1], k[3]) for k in getattr(m, 'KEYWORDS', ())} or {i: c['kw'] for i, c in enumerate(m.CASES, 1)}
     for i, c in enumerate(m.CASES, 1):
         k = c.get('code'); code = None
         if k:
