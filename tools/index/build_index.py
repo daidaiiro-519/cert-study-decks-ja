@@ -109,7 +109,8 @@ def deck(path):
             for r in re.findall(r'<tr>(.*?)</tr>', tb, re.S):
                 td = re.findall(r'<t[hd][^>]*>(.*?)</t[hd]>', r, re.S)
                 if len(td) < 4 or text(td[0]) == '項目': continue
-                en = re.search(r'class="en">(.*?)</span>', td[1], re.S); ja = re.search(r'class="ja">(.*?)</span>', td[1], re.S)
+                # 用語の説明（span.tip）が中に入るので、</span> の最初の 1 つでは切らない
+                en = re.search(r'class="en">(.*?)</span>\s*(?=<span class="ja">|$)', td[1], re.S); ja = re.search(r'class="ja">(.*)</span>', td[1], re.S)
                 items.append(dict(id=text(td[0]), en=text(en[1]) if en else text(td[1]), ja=text(ja[1]) if ja else '',
                                   slides=ranges(text(td[2])), quiz=re.sub(r'問', '', text(td[3]))))
     parts = [p for p in dict.fromkeys(attr(a, 'data-part') for a, b in secs) if p and p not in ('概要', 'まとめ')]
