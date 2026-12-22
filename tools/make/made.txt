@@ -1,5 +1,3 @@
-702e7f9eb926d0dc05a20b3877052905e40cbfca
-HEAD
 dea-4b
 sap-1a
 sap-1b
