@@ -1,13 +1,24 @@
 """SAP-C03 分野1 その1（タスク 1.1 前半：イベント・状態・ワークフロー・マルチテナント）の原稿。内容だけを書く。"""
 META = dict(
- id='sap-1a', exam='sap', task='1.1', part='1.1 イベントと状態', name='分野1 その1・イベント駆動と状態の設計',
+ id='sap-1a', task='1.1', title='イベントと状態の設計', part_title='分野1 その1', task_ja='クラウド向けに構築するアーキテクチャを設計する（前半：イベント・状態・ワークフロー・マルチテナント）',
  hero=('同期の連鎖をやめ、', 'イベントでつなぐ'), hero_sub='EventBridge・SQS FIFO・Kinesis・DynamoDB・Step Functions・Lambda durable functions・WebSocket API・テナント分離',
- task_ja='クラウド向けに構築するアーキテクチャを設計する（前半）',
- pillars=[('イベントでつなぐ', '順序・重複・配信の保証を選ぶ', ['eventbridge', 'sqs', 'kinesis'], '①〜④ と ⑨〜⑩'),
-          ('状態を外に置く', '処理するサーバーを、いつでも入れ替えられる', ['dynamodb', 'elasticache', 'sfn'], '⑤〜⑧'),
-          ('利用者へ届け、分ける', '即時の通知と、テナントごとの分離', ['apigw', 'cognito', 'kms'], '⑪〜⑬')],
  intro='みなと商店グループは、通販サイト、実店舗 30 店、加盟店向けの受発注サービスを、40 の AWS アカウントで運用しています。注文の処理は同期呼び出しの連鎖で、1 つのサービスの停止が全体の停止になっていました。このデッキでは、イベントで疎結合にする、状態をサーバーの外に置く、利用者へ即時に届けてテナントを分離する、の 3 つを扱います。',
- goal='イベントでつなぎ、状態を外に置く')
+ how_title='3 つの設計で、|止まらず広げられる|構成にする',
+ how=[('1. イベントでつなぐ', 'blue', 'eventbridge:EventBridge|振り分け -> sqs:SQS|保存して渡す', ['発行する側は、宛先を知りません。宛先の停止も追加も、受付に影響しません。', '順序が要るときは FIFO キュー、複数の処理が読むときは Kinesis です。', '再配信は起きる前提で、処理する側をべき等にします。']),
+      ('2. 状態を外に置く', 'purple', 'ec2:サーバー|状態を持たない -> dynamodb:DynamoDB|カート・記録', ['セッションとカートを外に保存すると、サーバーをいつでも入れ替えられます。', '複数ステップの進み具合は、Step Functions か durable functions が保存します。', '失敗したときの取り消し（補償）も、ワークフローに書きます。']),
+      ('3. 利用者へ届け、分ける', 'green', 'cognito:Cognito|テナント ID -> kms:KMS|専用のキー', ['画面への即時の通知は、WebSocket API でサーバーから送信します。', 'テナントの分離は、コードの条件だけでなく、認証情報と行の単位で強制します。', '規制の厳しいテナントは、キーやアカウントを専用にします。'])],
+ how_note='プロフェッショナルの問題は、1 つのサービスの機能ではなく、複数の要件を同時に満たす組み合わせを問います。順序、重複、保存の期間、読む側の数、アカウントの境界のうち、どれが要件に書かれているかを先に読み取ります。',
+ goal='イベントでつなぎ、状態を外に置く', back='13 の間違いを直した構成',
+ zones=[('受付', 'blue', 1, ['⑪apigw:WebSocket API|加盟店の画面へ即時に送信', '⑫cognito:Cognito ＋ STS|テナントのタグ付き認証情報', '⑤elasticache:ElastiCache|セッションを外に保存']),
+        ('イベント', 'purple', 1, ['①eventbridge:イベントバス|宛先ごとに振り分け', '⑩eventbridge:エンドポイント|東京から大阪へ切り替え', '④kinesis:Kinesis|注文番号で分割']),
+        ('処理', 'green', 1, ['②sqs:FIFO キュー|商品ごとに順番どおり', '③lambda:決済の関数|べき等に処理', '⑦sfn:Step Functions|承認と補償', '⑧lambda:durable function|長い処理をコードで']),
+        ('集約と保存', 'amber', 1, ['⑨eventbridge:中央のバス|40 アカウントから集約', '⑥athena:Firehose → Athena|数分前までを SQL で分析', '⑬kms:テナントごとのキー|解約時に復号を止める'])],
+ links=['a>d', 'd>g', 'd>h', 'd>i', 'i>k', 'f>j'],
+ goal_note='みなと商店グループの完成図です。左から、受付、イベント、処理、集約と保存です。番号は、このあとのケースの番号と同じです。注文はイベントとして発行され、宛先ごとのキューとワークフローで処理されます。',
+ closing=('順序・重複・状態を読み取り、', '置き場所を決める'),
+ rules=[('結合を弱くする', '同期の連鎖をやめ、イベントとキューで受ける'), ('再配信を前提にする', 'べき等キーと条件付き書き込みで、結果を 1 回にする'), ('分離は認証情報で強制する', 'コードの条件だけに任せず、IAM と RLS で制限する')],
+ next='次は「分野1 その2・接続とコンテナの選び方」（タスク 1.1 の後半）',
+ terms={'補償': '後のステップが失敗したときに、済んだ処理を取り消す処理', 'べき等キー': '同じ要求かどうかを見分ける番号。同じ番号の 2 回目は処理しない'})
 
 ITEMS = [
  ('1.1.1', 'Design event-driven architectures that use appropriate messaging patterns such as idempotency, ordering, and delivery guarantees (for example, by using Amazon EventBridge, Amazon SQS FIFO queues and standard queues, Amazon SNS, Amazon Kinesis with partition keys).', 'べき等性・順序・配信保証などのメッセージングパターンを使い、イベント駆動アーキテクチャを設計する', [1, 2, 3, 4]),
@@ -62,7 +73,7 @@ dict(skill='1.1.1', wrong='標準キューで在庫を更新', right='FIFO キ�
   steps=['店舗は、MessageGroupId に商品 ID を付けて送信します。', '商品 A のグループは、送信された順に 1 つずつ処理されます。処理中は、同じグループの次のメッセージが出てきません。', '商品 B は別のグループなので、商品 A を待たずに並列で処理されます。', '順序の単位を小さくするほど、並列に処理できる数が増えます。']),
  code=dict(title='送信のときに、|グループと重複排除の ID| を付ける', sec='Amazon SQS ・ FIFO キューへの送信', cap='AWS CLI で、商品 A の入荷を FIFO キューに送信するもの', lang='bash',
   src='''aws sqs send-message \\
-  --queue-url https://sqs.ap-northeast-1.amazonaws.com/111122223333/stock.fifo \\
+  --queue-url "$STOCK_QUEUE_URL" \\
   --message-body '{"sku":"A-001","type":"in","qty":50}' \\
   --message-group-id A-001 \\
   --message-deduplication-id yokohama-20261220-0001''', marks=[(4, '--message-group-id', '順序を守る単位です。全体を 1 つの ID にすると、並列に処理できません。'), (5, '--message-deduplication-id', '同じ ID を 5 分以内に送り直しても、キューには 1 つしか入りません。')]),
@@ -169,7 +180,7 @@ dict(skill='1.1.3', wrong='夜間に EC2 で CSV を集計', right='サーバー
  story='サイトの EC2 は入れ替え自由になりました。売上の集計は、まだ EC2 の夜間バッチが S3 の CSV を全件読んで作っており、店長が見られるのは翌朝でした。',
  fig=dict(title='ストリームを、|列指向のファイル|で保存する',
   groups=[('acct', 'データアカウント', 0, 0, 4, 2)],
-  nodes=dict(k=('kinesis', 'Kinesis', 'POS の明細', 0, 1), f=('firehose', 'Firehose', 'Parquet に変換', 1, 1), l=('lambda', '変換の関数', '会員番号を除く', 1, 0), g=('gluecatalog', 'Glue カタログ', '表の定義', 2, 0), s=('s3', 'S3', '日付・店舗で分割', 2, 1), a=('athena', 'Athena', 'SQL', 3, 1), q=('quick', 'Amazon Quick', 'ダッシュボード', 4, 1)),
+  nodes=dict(k=('kinesis', 'Kinesis', 'POS の明細', 0, 1), f=('firehose', 'Firehose', 'Parquet に変換', 1, 1), l=('lambda', '変換の関数', '会員番号を除く', 1, 0), g=('gluecatalog', 'Glue カタログ', '表の定義', 2, 0), s=('s3', 'S3', '日付・店舗で分割', 2, 1), a=('athena', 'Athena', 'SQL', 3, 1), q=('quick', 'Quick', 'ダッシュボード', 4, 1)),
   edges=[('k', 'f', 1, ''), ('l', 'f', 2, ''), ('g', 's', None, ''), ('f', 's', 3, ''), ('s', 'a', 4, ''), ('a', 'q', 5, '')],
   steps=['Firehose がストリームを読み、数分ごとにまとめて S3 に書き込みます。', '途中で Lambda を呼び出し、会員番号などの不要な項目を除きます。', 'Glue データカタログの表の定義を使い、JSON を Parquet に変換して、日付と店舗のパーティションに保存します。', 'Athena は、必要なパーティションと列だけを読みます。', '店長は、ダッシュボードで数分前までの売上を確認します。']),
  code=dict(title='パーティションで、|読む範囲|を絞る', sec='Amazon Athena ・ パーティションを使う SQL', cap='Athena で、昨日の店舗ごとの売上を集計する SQL', lang='sql',
@@ -223,7 +234,7 @@ dict(skill='1.1.4', wrong='長い処理を関数で刻む', right='durable funct
  key='「Lambda のコードで完結」「チェックポイント」「15 分を超える」→ Lambda durable functions',
  story='注文の流れは Step Functions で見通せるようになりました。加盟店への見積もりの作成は、生成 AI の下書き、担当者の確認、清書が 1 つのプログラムに組まれていて、15 分の上限に合わせて再開のしくみを自作していました。',
  fig=dict(title='中断しても、|完了したステップの次|から再開する',
-  groups=[('sf', '1 つの durable execution（最長 1 年）', 0, 0, 4, 1), ('n', '再開のとき', 0, 2, 4, 2)],
+  groups=[('sf', 'durable execution（最長 1 年）', 0, 0, 4, 1), ('n', '再開のとき', 0, 2, 4, 2)],
   nodes=dict(s1=('lambda', 'ステップ1', '明細を取得', 0, 0), s2=('bedrock', 'ステップ2', '下書きを作成', 1, 0), w=('users', '担当者', '確認を待つ', 2, 0), s3=('lambda', 'ステップ3', '清書', 3, 0), o=('s3', '見積書', 'PDF', 4, 0), cp=('dynamodb', 'チェックポイント', 'Lambda が管理', 1, 1), r=('lambda', '先頭から再生', '', 0, 2), sk=('ci-check', '記録を使う', 'ステップ1・2', 2, 2), g=('lambda', '続きを実行', 'ステップ3 から', 4, 2)),
   edges=[('s1', 's2', 1, ''), ('s2', 'w', None, ''), ('w', 's3', 3, ''), ('s3', 'o', None, ''), ('s2', 'cp', 2, ''), ('r', 'sk', 4, ''), ('sk', 'g', 5, '')],
   steps=['ステップごとに、処理を context.step で囲みます。', '完了したステップの結果は、チェックポイントとして保存されます。', '待機の間は関数が終了し、計算の料金がかかりません。', '再開すると、関数は先頭から再び実行されます（再生）。', '完了済みのステップは保存した結果を返すだけなので、AI の呼び出しは繰り返されません。']),
@@ -241,7 +252,7 @@ def lambda_handler(event, context: DurableContext):
     text = context.step(draft(event["quoteId"]))
     context.wait(Duration.from_seconds(86400))
     return context.step(finalize(text))''', marks=[(11, 'context.step', '結果が保存されます。再開のときは、実行せずに保存した結果を返します。'), (12, 'context.wait', '待つ間は関数が終了しています。15 分の上限には数えません。')], note='import 文を省略した抜粋です。'),
- table=dict(title='durable functions と、|Step Functions| の使い分け', cols=['項目', 'Lambda durable functions', 'Step Functions'], rows=[('書き方', '通常のプログラミング言語', '視覚的な定義（ASL）'), ('向く処理', '業務ロジックと一体の長い処理', '多くの AWS のサービスをまたぐ流れ'), ('連携', 'コードから SDK で呼ぶ', '220 以上のサービスと直接連携'), ('最長の実行時間', '1 年', '1 年（標準）'), ('進み具合の確認', '実行の記録', '図で確認できる')], hi=1),
+ table=dict(title='|Step Functions| との使い分け', cols=['項目', 'Lambda durable functions', 'Step Functions'], rows=[('書き方', '通常のプログラミング言語', '視覚的な定義（ASL）'), ('向く処理', '業務ロジックと一体の長い処理', '多くの AWS のサービスをまたぐ流れ'), ('連携', 'コードから SDK で呼ぶ', '220 以上のサービスと直接連携'), ('最長の実行時間', '1 年', '1 年（標準）'), ('進み具合の確認', '実行の記録', '図で確認できる')], hi=1),
  quiz=[('見積もりの作成は、生成 AI の呼び出し、担当者の確認（最長 5 日）、PDF の作成を 1 つの Python のプログラムで行う。開発チームは、業務ロジックを Lambda のコードの中に保ちたい。最も適切な方法はどれか。',
   [('Lambda durable functions で、各処理をステップとして実行する', '通常のコードのまま、最長 1 年の実行と再開ができます。'), ('Lambda 関数のタイムアウトを 5 日に設定する', '通常の関数の 1 回の呼び出しは、最長 15 分です。'), ('Step Functions の Express ワークフローに移す', '最長 5 分のため、確認の 5 日間を待てません。'), ('EC2 で常に動くプログラムに書き換える', 'サーバーの運用が増え、停止したときの再開も自作になります。')]),
   ('durable function を再開したところ、ステップの外に書いた「現在時刻の取得」の値が、前回と変わって処理が分岐した。原因はどれか。',
@@ -269,7 +280,7 @@ dict(skill='1.1.5', wrong='アカウントごとに直接呼ぶ', right='中央�
     "Effect": "Allow",
     "Principal": "*",
     "Action": "events:PutEvents",
-    "Resource": "arn:aws:events:ap-northeast-1:111122223333:event-bus/central",
+    "Resource": "arn:aws:events:*:111122223333:event-bus/central",
     "Condition": {
       "StringEquals": { "aws:PrincipalOrgID": "o-minato1234" }
     }
@@ -325,7 +336,7 @@ dict(skill='1.1.12', wrong='5 秒ごとに問い合わせ', right='WebSocket で
  code=dict(title='接続 ID を指定して、|画面に送信|する', sec='Amazon API Gateway ・ @connections', cap='通知の関数が、接続中の画面に在庫の変化を送信する Python のコード', lang='python',
   src='''api = boto3.client(
     "apigatewaymanagementapi",
-    endpoint_url="https://abc123.execute-api.ap-northeast-1.amazonaws.com/prod")
+    endpoint_url=os.environ["WS_ENDPOINT"])
 
 for conn_id in connections_of(store_ids):
     try:
@@ -403,7 +414,7 @@ dict(skill='1.1.13', wrong='全店を 1 つのキーで暗号化', right='テナ
   [('復号の要求に、暗号化のときと同じ暗号化コンテキストを渡しているか', '渡していないと条件に合わず、拒否されます。値が違う場合も復号できません。'), ('キーの自動ローテーションが有効か', 'ローテーションの後も、古いデータは同じキー ID で復号できます。'), ('データが 4 KB を超えているか', '大きさの上限を超えると検証のエラーになり、AccessDenied にはなりません。'), ('CloudTrail の証跡が有効か', '記録の有無は、復号の許可に影響しません。')])]),
 ]
 
-KEYWORDS = [('疎結合・後から宛先を追加', 'EventBridge ＋ SQS', 1), ('同じ◯◯の中で順番どおり', 'SQS FIFO（MessageGroupId）', 2), ('二重処理を防ぐ', 'べき等キー ＋ 条件付き書き込み', 3), ('複数の処理が同じデータを読む・再生', 'Kinesis Data Streams', 4), ('スケールインでセッションが消える', 'ElastiCache・DynamoDB', 5), ('S3 のデータに SQL、サーバー管理なし', 'Firehose ＋ Glue ＋ Athena', 6), ('人の承認を待つ・失敗時に取り消す', 'Step Functions 標準', 7), ('Lambda のコードで 15 分を超える', 'Lambda durable functions', 8), ('組織のアカウントからイベントを集約', '中央のバス ＋ aws:PrincipalOrgID', 9), ('イベントの発行先を自動で切り替え', 'グローバルエンドポイント', 10), ('サーバーから画面へ即時に送信', 'WebSocket API', 11), ('共有テーブルでテナントを分離', 'セッションタグ ＋ LeadingKeys・RLS', 12), ('テナントごとに復号を止める', 'テナントごとの KMS キー', 13)]
+KEYWORDS = [('疎結合・後から宛先を追加', 'EventBridge ＋ SQS', 1, '発行する側は宛先を知らない'), ('同じ◯◯の中で順番どおり', 'SQS FIFO（MessageGroupId）', 2, 'グループの中だけ順番を守る'), ('二重処理を防ぐ', 'べき等キー ＋ 条件付き書き込み', 3, '再配信は起きる前提'), ('複数の処理が同じデータを読む・再生', 'Kinesis Data Streams', 4, '読んでもデータは消えない'), ('スケールインでセッションが消える', 'ElastiCache・DynamoDB', 5, 'サーバーは状態を持たない'), ('S3 のデータに SQL、サーバー管理なし', 'Firehose ＋ Glue ＋ Athena', 6, '保存はファイル、分析は SQL'), ('人の承認を待つ・失敗時に取り消す', 'Step Functions 標準', 7, '待つ間の状態を保存する'), ('Lambda のコードで 15 分を超える', 'Lambda durable functions', 8, 'チェックポイントから再開'), ('組織のアカウントからイベントを集約', '中央のバス ＋ aws:PrincipalOrgID', 9, '組織 ID で許可する'), ('イベントの発行先を自動で切り替え', 'グローバルエンドポイント', 10, 'ヘルスチェックで切り替え'), ('サーバーから画面へ即時に送信', 'WebSocket API', 11, '接続 ID を保存しておく'), ('共有テーブルでテナントを分離', 'セッションタグ ＋ LeadingKeys・RLS', 12, 'コードの条件に任せない'), ('テナントごとに復号を止める', 'テナントごとの KMS キー', 13, 'キーを無効にすれば読めない')]
 
 SERVICES = [('eventbridge', 'Amazon EventBridge', 'イベントを内容で振り分け、アカウントやリージョンをまたいで転送する'), ('sqs', 'Amazon SQS', 'メッセージをキューに保存し、処理する側の速さに合わせて渡す'), ('kinesis', 'Amazon Kinesis Data Streams', 'ストリームを保存し、複数の処理が同じデータを読む'), ('dynamodb', 'Amazon DynamoDB', 'カート・べき等性の記録・接続 ID などの状態を保存する'), ('elasticache', 'Amazon ElastiCache', 'セッションをメモリに置き、ミリ秒未満で読み書きする'), ('firehose', 'Amazon Data Firehose', 'ストリームを Parquet に変換し、S3 に配信する'), ('athena', 'Amazon Athena', 'S3 のデータを SQL で分析する'), ('sfn', 'AWS Step Functions', '複数のステップの進み具合・再試行・補償を管理する'), ('lambda', 'AWS Lambda', '関数を実行する。durable functions は最長 1 年の処理を続けられる'), ('apigw', 'Amazon API Gateway', 'WebSocket API で、画面と双方向に通信する'), ('cognito', 'Amazon Cognito', 'サインインを受け付け、テナント ID をトークンに入れる'), ('sts', 'AWS STS', 'テナント ID のタグを付けた、一時的な認証情報を発行する'), ('kms', 'AWS KMS', 'テナントごとのキーと暗号化コンテキストで、復号を制限する')]
 

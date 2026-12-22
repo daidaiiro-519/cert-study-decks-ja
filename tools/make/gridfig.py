@@ -2,14 +2,16 @@
 flow_svg(fig, aria)：左に構成図（最大 5 列 × 3 段）、右に番号つきの説明。fig の形は sap_1a.py を見本にする。
 線は、アイコンと札を避ける道を自動で選ぶ。避けられないときは WARN に残す（座標を変えて直す）。"""
 import html, re, sys, unicodedata
+import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import figs
 ACC, BAD, INK, MUTE = '#6D28D9', '#B42318', '#1F2328', '#57606A'
 WARN = []
 KIND = {  # 面, 縁, 札, 破線
  'acct': ('#E6F4F4', '#00838A', '#00757B', ''), 'acct2': ('#EEF2FA', '#4A6A94', '#46648C', ''), 'n': ('#F1F1EE', '#8C959F', '#57606A', ''),
  'region': ('#E6F4F4', '#00A4A6', '#00757B', '8 6'), 'region2': ('#EEF2FA', '#4A6A94', '#46648C', '8 6'), 'vpc': ('#F5F0FA', '#8C4FFF', '#6B3FC2', '6 5'), 'sf': ('#FBF4E6', '#B7791F', '#975A16', ''),
  'sec': ('#FCEEF0', '#C2334D', '#A62840', ''), 'bad': ('#FDECEA', '#B42318', '#B42318', '6 4'), 'onprem': ('#F1F1EE', '#6E7781', '#4B535B', '6 4')}
-DEFS = '<defs>' + ''.join(f'<marker id="{i}" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="{c}"/></marker>' for i, c in (('dmN', '#57606A'), ('dmA', ACC), ('dmB', BAD), ('dmM', '#8C959F'))) + '</defs>'
-def tw(s, fs): return sum((1.0 if unicodedata.east_asian_width(c) in 'WFA' else .82 if c in 'mwMW@%' else .72 if c.isupper() else .36 if c in "ijl.,:;'| " else .62) for c in s) * fs
+DEFS = lambda: '<defs>' + ''.join(f'<marker id="{i}" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="{c}"/></marker>' for i, c in (('dmN', '#57606A'), ('dmA', ACC), ('dmB', BAD), ('dmM', '#8C959F'))) + '</defs>'
+def tw(s, fs): return figs.tw(s, fs)
 def rect(x, y, w, h, rx, fill, stroke, sw, extra=''): return f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" rx="{rx}" fill="{fill}" stroke="{stroke}" stroke-width="{sw}"{extra}/>'
 def text(x, y, s, fs, fill=INK, b=False, a='middle', extra=''): return f'<text x="{x:.1f}" y="{y:.1f}" font-size="{fs}" font-weight="{700 if b else 400}" fill="{fill}" text-anchor="{a}"{extra}>{html.escape(s)}</text>'
 def num(cx, cy, n, r=15): return rect(cx - r, cy - r, 2 * r, 2 * r, r, ACC, '#FFFFFF', 2) + text(cx, cy + 6.5, str(n), 18, '#FFFFFF', True, extra=' data-num="1"')
@@ -104,7 +106,7 @@ def flow(fig, W=1120, H=700, top=48, ic=68):
     o += [num(x, y, n) for n, (x, y) in used.items()]
     return ''.join(o)
 def flow_svg(fig, aria):
-    return f'<svg class="mech" width="1664" height="700" viewBox="0 0 1664 700" role="img" aria-label="{html.escape(aria)}">{DEFS}<g font-family="BIZ UDPGothic, sans-serif">{flow(fig)}{steps(1144, 700, fig["steps"])}</g></svg>'
+    return f'<svg class="mech" width="1664" height="700" viewBox="0 0 1664 700" role="img" aria-label="{html.escape(aria)}">{DEFS()}<g font-family="BIZ UDPGothic, sans-serif">{flow(fig)}{steps(1144, 700, fig["steps"])}</g></svg>'
 def icons(cases): return sorted({n[0] for c in cases for n in list(c['fig']['nodes'].values()) + c['L'] + c['R']})
 if __name__ == '__main__':  # 図だけの一覧を作って見る： python3 gridfig.py sap_1a out.html
     import glob, importlib, os
