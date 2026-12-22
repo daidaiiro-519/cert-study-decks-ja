@@ -317,7 +317,7 @@ Logs Insights の parse｜検索するときだけ項目を取り出す''', 1, '
   {"result": "Ok", "data": "eyJ1c2VyX2lkIjoiNDIi..."}
 ]}'''))])
 
-D.case(13, '', wrong='ログを別々に検索する', right='OpenSearch の Security Analytics',
+D.case(13, '', wrong='ログを別々に検索する', right='OpenSearch で関連付ける',
  when='夜間の攻撃を 3 つのログで調査',
  need='複数のログにまたがる攻撃の流れを、続けて検出したい',
  prob='WAF、OS、CloudTrail のログを別々に検索し、同じ攻撃だと分かるまで 1 日かかる',

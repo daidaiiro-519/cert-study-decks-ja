@@ -1,0 +1,208 @@
+# SCS-C03 1.2 見直しの原稿：図（AWS 公式の書き方）と「詳しく」
+@図
+G cloud@0,0-5,2; region 東京リージョン@0,0-5,2; vpc 通販サイトの VPC@0,0-0,1 | ec ec2 Amazon EC2/アプリのサーバー 0,0; ap ecs Amazon ECS/自社アプリ 0,1; ct cloudtrail CloudTrail/API の記録 0,2; cw cwlogs CloudWatch Logs/ログの保存 1,0; vp tgw Transit Gateway/VPC と店舗の通信 1,1; ar s3 Amazon S3/ログアーカイブ 1,2; mo cwoam CloudWatch/監視アカウント 2,0; rs resolver Route 53 Resolver/DNS の応答 2,1; at athena Athena/S3 のログの検索 2,2; in cwlogs Logs Insights/対話的な検索 3,0; sl securitylake Security Lake/OCSF のログ 3,1; hb securityhub Security Hub CSPM/検出結果の集計 3,2; gr grafana Managed Grafana/ダッシュボード 4,0; os opensearch OpenSearch Service/脅威の検出 4,1; xs onprem 監視センター/社外で 24 時間監視 6,1; us users セキュリティ担当/検出結果に対応 6,0 | ec>cw ap>cw cw>mo mo>in in>gr gr>us ct>ar ar>at vp>rs rs>sl sl>os os>xs hb>us
+@1 CloudWatch Logs と S3 を、ログの用途で使い分ける
+L cloud@0,0-1,1; acct 本番アカウント@0,0-1,1 | a ec2 Amazon EC2/エラーログ 0,0; b flowlogs VPC フローログ/量の多い通信ログ 0,1; c cwlogs CloudWatch Logs/6 TB を取り込み 1,0!; u users 運用担当/1 % だけ検索 2,0 | a>c b>c! c>u
+R cloud@0,0-1,1; acct 本番アカウント@0,0-1,1 | a ec2 Amazon EC2/エラーログ 0,0; b flowlogs VPC フローログ/量の多い通信ログ 0,1; c cwlogs CloudWatch Logs/すぐに検索・通知 1,0; s s3 Amazon S3/長期の保存 1,1; u users 運用担当/数分で対応 2,0; t users 監査担当/Athena で検索 2,1 | a>c b>s c>u s>t
+MT 通知するログは CloudWatch Logs、長期保存は S3 に出力する
+M cloud@0,0-3,2; acct 本番アカウント@0,0-0,2; acct ログ用アカウント@2,0-3,2 | a ec2 Amazon EC2/エラー・認証のログ 0,0; v flowlogs VPC フローログ/量の多い通信ログ 0,1; t cloudtrail CloudTrail/API の記録 0,2; c cwlogs CloudWatch Logs/検索・アラーム 2,0; s s3 Amazon S3/長期・大量の保存 2,1; q athena Athena/SQL で検索 3,1; l securitylake Security Lake/OCSF に統一 2,2; w users 運用担当/数分以内に対応 4,0; x onprem 監視センター/ログを関連付け 4,2 | a>c:1 c>w v>s:2 s>q t>l:3 l>x:4
+比|仕 CloudWatch Logs の費用は、保存より取り込みの割合が大きくなります。量の多いログの出力先を変えると効果が出ます。|違 CloudWatch Logs に取り込んだ後で S3 にエクスポートしても、取り込みの料金は減りません。最初から S3 に出力します。|試 「数分以内に通知」→ CloudWatch Logs。「7 年保存・まれに検索」→ S3 と Athena です。|注 S3 に直接出力できるかは、サービスごとに違います。出力先の一覧は 2 ページ先の表で覚えます。
+図|仕 S3 のログは、ライフサイクルで S3 Glacier のストレージクラスに移行し、保存の費用をさらに下げられます。|違 Security Lake は、複数の製品で同じログを使うときの選択肢です。1 つのチームが検索するだけなら、S3 と Athena で足ります。|注 S3 Glacier Flexible Retrieval のオブジェクトは、復元するまで Athena で検索できません。
+TT ログの出力先は、CloudWatch Logs・S3・Firehose から選ぶ
+表|違 ELB のアクセスログは S3 に出力します。CloudWatch Logs に直接送る選択肢は、まず疑います。|試 「ほぼリアルタイムで SIEM に送る」→ Firehose を出力先に選べるログかを確認します。|注 AWS WAF のログの出力先は、名前を aws-waf-logs- で始める必要があります。
+問1|覚 「長期・まれに検索・最小の費用」は、S3、ライフサイクル、Athena の組み合わせです。
+問2|覚 「しきい値を超えたら通知」は、メトリクスフィルターを使える CloudWatch Logs です。
+@2 CloudWatch Logs の保持期間とログクラスで、費用を抑える
+L cloud@0,0-1,0 | l lambda AWS Lambda/関数 150 個 0,0; c cwlogs CloudWatch Logs/失効しない 1,0!; u users 運用担当/費用が毎月増加 2,0! | l>c=作成 c>u!
+R cloud@0,0-3,1 | l lambda AWS Lambda/関数 150 個 0,0; c cwlogs CloudWatch Logs/30 日で失効 3,0; e eventbridge EventBridge/作成を検出 0,1; f lambda AWS Lambda/保持期間を設定 3,1 | l>c=作成 l>e e>f f>c
+MT EventBridge と Lambda で、保持期間を自動で設定する
+M cloud@0,0-4,2; acct 本番アカウント@0,0-4,2 | l lambda AWS Lambda/新しい関数 0,0; g cwlogs CloudWatch Logs/新しいロググループ 2,0; t cloudtrail CloudTrail/CreateLogGroup を記録 4,0; e eventbridge EventBridge/API の呼び出しに一致 4,2; f lambda AWS Lambda/PutRetentionPolicy 2,2; s s3 Amazon S3/長期の保存先 0,2 | l>g:1 g>t:2=作成 t>e e>f f>g:3=日数 g>s:4=出力
+比|仕 保持期間はロググループごとの設定です。期間を短くすると、過ぎたログは通常 72 時間以内に削除されます。|違 S3 へのエクスポートは 1 回ごとの処理で、元のログは消えません。増え続ける費用を止めるのは保持期間です。|試 「最も手間が少ない」→ 保持期間を設定するだけです。自動化は「新しいロググループにも適用」のときに選びます。|注 個人情報を含むログを無期限に残すと、削除の規定に違反するおそれもあります。
+図|仕 関数の IAM ロールには、logs:PutRetentionPolicy の権限だけを許可します。|違 AWS Config のマネージドルールでも、保持期間の短いロググループを検出できます。見つけてから直す方法です。|試 「作成と同時に設定する」→ EventBridge で CreateLogGroup に一致させます。
+TT 低頻度アクセスは、メトリクスフィルターと転送を使えない
+表|違 どちらのクラスでも Logs Insights で検索できます。違いは、通知と転送の機能です。|試 「アラームの対象のログ」に低頻度アクセスを選ぶ選択肢は誤りです。|注 クラスは作成後に変更できません。先に、そのログを通知に使うかを決めます。
+問1|覚 期間が決まっていて、ほかの用途がないログは、保持期間の設定だけで解決します。
+問2|覚 サブスクリプションフィルターは Standard クラスの機能です。
+@3 CloudTrail の組織の証跡で、全アカウントの API を記録する
+L cloud@0,0-2,0; acct 本番@0,0-0,0; acct 開発@1,0-1,0; acct 新規@2,0-2,0 | a cloudtrail CloudTrail/証跡あり 0,0; b cloudtrail CloudTrail/証跡を停止 1,0!; c cloudtrail CloudTrail/証跡なし 2,0!; u users 監査担当/記録が 2 週間ない 3,0! | a>u b>u! c>u!
+R cloud@0,0-2,1; acct セキュリティ用@0,0-0,1; acct ログ用@2,0-2,1; acct メンバー@1,0-1,1 | t cloudtrail CloudTrail/組織の証跡 0,0; m cloudtrail CloudTrail/停止できない 1,0; s s3 Amazon S3/ログを集約 2,0; u users 監査担当/全アカウントを確認 3,0 | t>m m>s s>u
+MT 委任管理者が、組織の証跡を 1 つ作成する
+M cloud@0,0-4,2; org@0,0-4,2; acct 管理アカウント@0,0-0,0; acct セキュリティ用@0,2-0,2; acct 本番@2,0-2,0; acct 新規@2,2-2,2; acct ログ用アカウント@4,0-4,2 | m orgs Organizations/委任管理者を登録 0,0; t cloudtrail CloudTrail/組織の証跡 0,2; a cloudtrail CloudTrail/自動で作成 2,0; n cloudtrail CloudTrail/参加と同時に作成 2,2; s s3 Amazon S3/証跡のバケット 4,0; k kms AWS KMS/ログを暗号化 4,2 | m>t:1=委任 t>a:2 t>n:3 a>s:4=記録 n>s s>k
+比|仕 組織の証跡は、メンバーのアカウントにも同じ名前で表示されますが、変更と停止はできません。|違 アカウントごとの証跡に SCP を付けて停止を防ぐ方法でも、新しいアカウントでの作成漏れは残ります。|試 「新しいアカウントも自動で」「メンバーが無効にできない」→ 組織の証跡です。|注 組織の証跡と同じ内容の証跡を各アカウントに残すと、2 つ目以降の管理イベントに料金がかかります。
+図|仕 組織の証跡を使うには、AWS Organizations で CloudTrail の信頼されたアクセスを有効にします。|違 イベント履歴は、証跡を作らなくても過去 90 日の管理イベントを表示しますが、アカウントとリージョンごとです。|試 「管理アカウントを日常の作業に使わない」→ CloudTrail の委任管理者を登録します。|注 委任管理者が作成しても、組織の証跡の所有者は管理アカウントです。
+CT バケットポリシーで、組織の証跡だけに書き込みを許可する
+コ|仕 KMS キーで暗号化するときは、キーポリシーでも CloudTrail に kms:GenerateDataKey* を許可します。|試 「証跡は作成したが、S3 にログが届かない」→ バケットポリシーとキーポリシーの順に確認します。
+TT 組織の証跡は、メンバーから見えるが変更できない
+表|違 CloudTrail Lake は、イベントを SQL で検索するための保存先です。証跡は、S3 にファイルとして残す機能です。|試 「メンバーが自分のログを読みたい」→ 既定では読めません。バケットポリシーで、自分のアカウントのパスだけを許可します。|注 バケットは、本番とは別のログ用のアカウントに置きます。侵害されても、記録が残ります。
+問1|覚 「全アカウント」と「停止できない」の両方を満たすのは、組織の証跡です。
+問2|覚 サービスを許可するポリシーには、aws:SourceArn で呼び出し元を限定する条件を付けます。
+@4 CloudTrail のデータイベントで、S3 の読み取りを記録する
+L cloud@1,0-2,0 | u users 不明な利用者/画像を取得 0,0; s s3 Amazon S3/会員の画像 1,0; t cloudtrail CloudTrail/管理イベントだけ 2,0! | u>s=GetObject s>t=記録なし!
+R cloud@1,0-3,1 | u users 利用者/画像を取得 0,0; s s3 Amazon S3/会員の画像 1,0; o s3 Amazon S3/ほかのバケット 1,1; t cloudtrail CloudTrail/データイベント 2,0; a athena Athena/読み取りを検索 3,0 | u>s u>o s>t t>a
+MT 高度なイベントセレクターで、読み取りの記録を絞る
+M cloud@1,0-4,2; acct 本番アカウント@1,0-4,2 | g users 会員/画像を表示 0,0; p users 開発担当/設定を変更 0,2; s s3 Amazon S3/会員の画像のバケット 2,0; b s3 Amazon S3/バケットの設定 2,2; t cloudtrail CloudTrail/組織の証跡 4,1 | g>s:1=GetObject s>t:2=データイベント p>b:3=PutBucketPolicy b>t=管理イベント
+比|仕 データイベントは、リソースに対する操作の記録です。件数が多いため既定では記録されず、件数に応じた料金がかかります。|違 S3 サーバーアクセスログも読み取りを記録しますが、配信はベストエフォートで、抜けることがあります。|試 「誰が、どのオブジェクトを取得したか」→ データイベント。「誰がバケットの設定を変えたか」→ 管理イベントです。|注 全バケットを対象にすると、費用が大きく増えます。守るデータのバケットに絞ります。
+図|仕 記録には、IAM の利用者かロール、送信元の IP アドレス、オブジェクトのキーが含まれます。|違 GuardDuty の S3 Protection は、データイベントを独立した経路で分析します。証跡で有効にしなくても検出できますが、記録は残りません。|試 「流出した後に、読み取られたオブジェクトを特定する」→ 事前にデータイベントを有効にしておく必要があります。
+CT readOnly と resources.ARN で、対象を絞る
+コ|仕 1 つのセレクターの中の条件は、すべて満たしたときに一致します。複数のセレクターは、どれかに一致すれば記録されます。|試 「特定のプレフィックスだけを記録する」→ resources.ARN に StartsWith でパスまで書きます。
+TT 既定で記録されるのは、管理イベントだけ
+表|違 Insights イベントは、管理イベントの呼び出しの数とエラーの率の異常を検出します。個々の読み取りは記録しません。|試 「Lambda 関数を誰が呼び出したか」→ Invoke のデータイベントです。|注 高度なイベントセレクターを設定すると、同じ証跡の基本のイベントセレクターは上書きされます。
+問1|覚 費用を抑えるときは、バケット、読み取りか書き込みか、イベント名の 3 つで絞ります。
+問2|覚 セレクターの問題は、条件を 1 つずつ操作に当てはめて、すべて満たすかを確かめます。
+@5 CloudWatch のクロスアカウント監視で、ログを横断検索する
+L cloud@1,0-3,0; acct 注文@1,0-1,0; acct 在庫@2,0-2,0; acct 決済@3,0-3,0 | u users 運用担当/順にサインイン 0,0!; a cwlogs CloudWatch/注文のログ 1,0; b cwlogs CloudWatch/在庫のログ 2,0; c cwlogs CloudWatch/決済のログ 3,0 | u>a! u>b! u>c!
+R cloud@0,0-2,1; acct 注文@0,0-0,0; acct 在庫@0,1-0,1; acct 監視アカウント@2,0-2,1 | a cwlogs CloudWatch/リンク 0,0; b cwlogs CloudWatch/リンク 0,1; m cwoam CloudWatch/シンク 2,0; u users 運用担当/1 か所で検索 3,0 | a>m=共有 b>m m>u
+MT ソースアカウントのリンクを、監視アカウントのシンクにつなぐ
+M cloud@0,0-3,2; acct 注文アカウント@0,0-0,0; acct 在庫アカウント@0,1-0,1; acct 新規アカウント@0,2-0,2; acct 監視アカウント@2,0-3,2 | a cwlogs CloudWatch/リンク 0,0; b cwlogs CloudWatch/リンク 0,1; n cwlogs CloudWatch/自動でリンク 0,2; m cwoam CloudWatch/シンク 2,1; g cwlogs CloudWatch Logs/複製を保存 3,2; u users 運用担当/横断で検索 4,1 | a>m:1=共有 b>m n>m:2 m>u:3 n>g:4=集約
+比|仕 監視アカウントは、共有されたログ、メトリクス、トレースを、自分のアカウントのデータと同じ画面で検索できます。|違 サブスクリプションフィルターで転送する方法は、ログを複製するため、取り込みと保存の料金が別にかかります。|試 「複製しない」「横断で検索」→ クロスアカウントオブザーバビリティ。「別のリージョンに残す」→ 集約です。|注 リンクは同じリージョンの中だけです。リージョンごとにシンクを作ります。
+図|仕 シンクのポリシーに組織 ID を書くと、組織のアカウントだけがリンクを作成できます。|違 複製の線は、監視とは別の機能です。CloudWatch Logs の集約のルールで設定します。|試 「新しいアカウントも自動で共有」→ CloudFormation StackSets で、リンクを組織に配布します。
+TT 横断検索は複製せず、集約は別の場所に複製する
+表|違 S3 に集めて Athena で検索する方法は、長期の調査向きです。障害の対応中に見るログには、共有が向きます。|試 「ソース側で削除されても残す」→ 共有では残りません。集約を選びます。|注 監視アカウントの担当者には、読み取りの権限だけを付けます。
+問1|覚 「複製せずに」が、クロスアカウントオブザーバビリティを選ぶ言葉です。
+問2|覚 「別のリージョンのアカウントに複製」が、集約を選ぶ言葉です。
+@6 CloudWatch エージェントで、EC2 の中のログを送信する
+L cloud@1,0-2,0; vpc@1,0-2,0; asg EC2 Auto Scaling@2,0-2,0 | u users 運用担当/SSH で接続 0,0!; b ec2 踏み台/ポート 22 1,0; e ec2 Amazon EC2/終了でログも消える 2,0! | u>b b>e!
+R cloud@0,0-2,1; vpc@1,0-1,1 | p ssmparam Parameter Store/エージェントの設定 0,0; r role IAM ロール/送信を許可 0,1; e ec2 Amazon EC2/CloudWatch エージェント 1,0; c cwlogs CloudWatch Logs/終了後も残る 2,0; u users 運用担当/接続せずに検索 3,0 | p>e e>c r>e c>u
+MT Systems Manager で、エージェントと設定を全台に配布する
+M cloud@0,0-4,2; region 東京リージョン@0,0-4,2; vpc@2,0-3,2 | p ssmparam Parameter Store/エージェントの設定 0,0; s ssmstate State Manager/インストールと起動 0,1; r role IAM ロール/送信の権限 0,2; e ec2 Amazon EC2/120 台のサーバー 2,1; v vpce VPC エンドポイント/プライベートに接続 3,1; c cwlogs CloudWatch Logs/認証のログ 4,1 | p>e:1 s>e:2 r>e:3 e>v:4 v>c
+比|仕 CloudWatch エージェントは、ログとメトリクスの両方を送信します。オンプレミスのサーバーにも導入できます。|違 EC2 の標準のメトリクスは、ハイパーバイザーから見える値です。OS の中のメモリとログは、エージェントで集めます。|試 「終了したインスタンスのログ」「メモリの使用率」→ CloudWatch エージェントです。|注 ログを CloudWatch Logs に送信しておけば、調査のためにポート 22 を開ける必要もありません。
+図|仕 エージェントは、Parameter Store の設定を起動時に読み込みます。設定を変えたときは、読み込み直すコマンドを実行します。|違 ユーザーデータでのインストールは起動時の 1 回だけです。State Manager は、定期的に状態を確認して直します。|試 「インターネットに出られないサブネットから送信」→ logs のインターフェイス VPC エンドポイントを作成します。
+CT エージェントの JSON に、集めるファイルと保持期間を書く
+コ|仕 {instance_id} は、送信するときに実際のインスタンス ID に置き換わります。|試 「ログは届くが、保持期間が設定されない」→ インスタンスロールの logs:PutRetentionPolicy の権限を確認します。
+TT メモリ・ディスク・OS のログは、エージェントで集める
+表|違 SSM Agent は、Systems Manager の操作を受け取るソフトウェアです。ログは送信しません。CloudWatch エージェントとは別の物です。|試 「CPU の使用率」は標準のメトリクスにあります。エージェントを入れる選択肢は不要な手間です。|注 CloudWatchAgentServerPolicy は送信に必要な権限です。Session Manager の接続には、別のポリシーを使います。
+問1|覚 多数のサーバーで設定をそろえるときは、Parameter Store に 1 つだけ置きます。
+問2|覚 標準のメトリクスにない値は、メモリとディスクの使用率です。
+@7 S3 Object Lock で、管理者も消せないログにする
+L cloud@0,0-1,0; acct ログ用アカウント@0,0-1,0 | t cloudtrail CloudTrail/組織の証跡 0,0; s s3 Amazon S3/上書きできる 1,0!; a users 管理者/ログを削除 2,0! | t>s a>s!
+R cloud@0,0-1,1; acct ログ用アカウント@0,0-1,1 | t cloudtrail CloudTrail/ログファイルの検証 0,0; k kms AWS KMS/暗号化のキー 0,1; s s3 Amazon S3/Object Lock 1,0; a users 管理者/削除は拒否される 2,0; v users 監査人/変更を検証 2,1 | t>s k>s a>s=拒否! s>v
+MT Object Lock で削除を防ぎ、ダイジェストで変更を検出する
+M cloud@0,0-3,2; acct ログ用アカウント@0,0-3,2 | t cloudtrail CloudTrail/ログファイルの検証 0,1; l objectlock Amazon S3/1 年間ロックしたログ 3,0; d s3 Amazon S3/1 時間ごとの署名 3,2; a users 管理者/DeleteObject 4,0; v users 監査人/validate-logs 4,2 | t>l:1=ログ t>d:2=ダイジェスト a>l:3=拒否! v>d:4=検証
+比|仕 Object Lock はオブジェクトのバージョンを保護します。バージョンを指定しない削除は、削除マーカーを付けるだけで、元は残ります。|違 バケットポリシーの拒否は、バケットの管理者が変更できます。コンプライアンスモードの保持期間は、誰も短くできません。|試 「ルートユーザーも」「規制のため」→ コンプライアンスモード。「特別な権限なら解除」→ ガバナンスモードです。|注 保持期間を長く設定しすぎると、費用がかかっても消せません。先に短い期間で試します。
+図|仕 ダイジェストのファイルには、各ログのハッシュ値と、1 つ前のダイジェストの署名が入ります。欠落も分かります。|違 暗号化は、読まれることを防ぐ機能です。削除を防ぐのは Object Lock で、役割が違います。|試 「改ざんされていないことを証明する」→ ログファイルの検証と validate-logs です。
+TT コンプライアンスモードは、ルートユーザーも解除できない
+表|違 S3 Glacier Vault Lock はボールトのポリシーをロックします。S3 バケットのログには Object Lock を使います。|試 「訴訟が終わるまで、期間を決めずに保存する」→ リーガルホールドです。|注 Object Lock には、バケットのバージョニングが必要です。既存のバケットでも有効にできます。
+問1|覚 「ルートユーザーも含めて」があれば、ガバナンスモードは誤りです。
+問2|覚 検証を有効にしただけでは、変更に気付けません。CLI で検証を実行します。
+@8 Security Lake のサブスクライバーで、SIEM にログを渡す
+L cloud@0,0-1,1; acct ログ用アカウント@0,0-1,1 | b s3 Amazon S3/すべてのログ 1,0; k user IAM ユーザー/長期のキー 1,1!; x onprem 監視センター/SIEM 2,1! | k>b! k>x=キーを渡す!
+R cloud@0,0-1,1; acct ログ用アカウント@0,0-1,1 | b securitylake Security Lake/OCSF のログ 0,0; s role IAM ロール/外部 ID で限定 1,0; q sqs Amazon SQS/新着を通知 1,1; x onprem 監視センター/SIEM 2,0 | b>s b>q s>x q>x
+MT サブスクライバーごとに、ソースとロールを限定する
+M cloud@1,0-3,2; acct ログ用アカウント@1,0-3,2 | c cloudtrail CloudTrail/AWS のソース 1,0; v flowlogs VPC フローログ/AWS のソース 1,1; p firewall 社外の製品/カスタムソース 0,2; l securitylake Security Lake/OCSF・Parquet 2,1; r role IAM ロール/外部 ID つき 3,0; q sqs Amazon SQS/新着の通知 3,2; x onprem 監視センター/SIEM 4,1 | c>l:1 v>l p>l:2 l>r:3 r>x l>q:4 q>x
+比|仕 データアクセスは S3 のファイルを直接読む方法、クエリアクセスは Lake Formation で共有した表を検索する方法です。|違 アクセスキーは期限がなく、漏れると使われ続けます。ロールなら、一時的な認証情報が自動で失効します。|試 「第三者のアカウントに読ませる」→ IAM ロールと外部 ID です。混乱した代理の問題も防げます。|注 外部 ID は秘密の値ではありません。サブスクライバーごとに別の値を使うことに意味があります。
+図|仕 Security Lake のデータは、自分のアカウントの S3 バケットに保存されます。保持期間もリージョンごとに設定できます。|違 Security Hub CSPM は検出結果を集めるサービス、Security Lake は元のログを集めるサービスです。|試 「社外の製品のログも、同じ形式で分析」→ カスタムソースです。
+TT SIEM への渡し方は、取り込む側の方法に合わせて選ぶ
+表|違 Security Lake は S3 のファイルを渡します。HTTP のエンドポイントに送り続けるなら、Firehose を使います。|試 「Splunk にほぼリアルタイムで送信・サーバーなし」→ サブスクリプションフィルターと Firehose です。|注 Firehose で配信に失敗したデータは、S3 のバックアップ用のバケットに残す設定にします。
+問1|覚 サブスクライバーの設定では、ソース、アクセスの種類、外部 ID の 3 つを確認します。
+問2|覚 「HTTPS のエンドポイントに、ほぼリアルタイムで」は Firehose の配信先です。
+@9 CloudWatch Logs Insights で、認証の失敗を集計する
+L cloud@0,0-1,0 | a apigw API Gateway/4,000 件のエラー 0,0; c cwlogs CloudWatch Logs/ストリーム 60 本 1,0; u users 担当者/目で確認し半日 2,0! | a>c c>u!
+R cloud@0,0-1,1 | a apigw API Gateway/4,000 件のエラー 0,0; c cwlogs Logs Insights/送信元ごとに集計 1,0; w waf AWS WAF/送信元をブロック 1,1; u users 担当者/上位を数分で確認 2,0 | a>c c>u u>w
+MT filter で絞り、stats で集計し、多い順に並べる
+M cloud@0,0-3,2; region 東京リージョン@0,0-3,2 | g cwlogs CloudWatch Logs/会員 API のログ 0,0; i cwlogs Logs Insights/クエリを実行 1,0; f - filter/状態コード 401 だけ 3,0; s - stats/送信元 IP ごとの件数 3,2; w waf AWS WAF/上位の IP をブロック 1,2; u users 担当者/上位 10 件を確認 4,2 | g>i:1 i>f:2 f>s:3 s>u:4 u>w
+比|仕 1 つのクエリで、複数のロググループをまとめて検索できます。結果はダッシュボードにも追加できます。|違 メトリクスフィルターは、設定した後に届いたログだけを数えます。過去のログの調査には Logs Insights を使います。|試 「CloudWatch Logs にあるログを、すぐに対話的に」→ Logs Insights。「S3 にあるログ」→ Athena です。|注 料金は読み取ったデータの量で決まります。時間の範囲を狭くしてから実行します。
+図|仕 クエリはパイプ（|）でつなぎ、上から順に処理されます。先に filter で減らすと、後の集計が速くなります。|試 「送信元ごとの件数」→ stats count(*) by の形です。|注 送信元の IP だけでブロックすると、同じ IP を使うほかのお客様も止まることがあります。レートベースのルールも検討します。
+CT stats count(*) by ip で、送信元ごとに数える
+コ|仕 JSON のログでは、項目名をそのまま使えます。入れ子の項目は、ドットでつなぎます。|違 fields は表示する項目を選ぶだけです。行を減らすのは filter、件数を数えるのは stats です。|試 「結果の件数を絞る」→ limit です。sort と組み合わせて上位を出します。
+TT 対話的な検索は Logs Insights、継続する通知はフィルター
+表|違 ライブテールは、いま届くログを表示するだけで、過去のログは検索しません。|試 「条件に合う行が出たら毎回通知」→ Logs Insights ではなく、メトリクスフィルターとアラームです。|注 @timestamp と @message は、すべてのログにある項目です。
+問1|覚 「上位 10 件」「すぐに」「ログは CloudWatch Logs」がそろえば、Logs Insights です。
+問2|覚 クエリの問題は、filter、stats、sort、limit の順に、行がどう変わるかを追います。
+@10 Athena のパーティション射影で、必要な日だけを検索する
+L cloud@0,0-1,0; acct ログ用アカウント@0,0-1,0 | s s3 Amazon S3/3 年分 12 TB 0,0; a athena Athena/全件を読み取り 1,0!; u users 担当者/1 回 60 ドル 2,0! | s>a=12_TB! a>u!
+R cloud@0,0-1,1; acct ログ用アカウント@0,0-1,1 | s s3 Amazon S3/日付ごとのパス 0,0; g gluecatalog Glue Data Catalog/射影の設定 1,1; a athena Athena/1 日分だけ 1,0; u users 担当者/数秒で結果 2,0 | s>a=1_日分 g>a a>u
+MT WHERE の日付から S3 のパスを計算し、その日だけを読む
+M cloud@0,0-3,2; acct ログ用アカウント@0,0-3,2 | t cloudtrail CloudTrail/組織の証跡 0,0; s s3 Amazon S3/年・月・日のパス 1,0; g gluecatalog Glue Data Catalog/日付の範囲とパスの形 1,2; a athena Athena/1 日分だけ読み取り 3,0; u users 担当者/WHERE に日付 4,0 | t>s:1=毎日 g>a:2=射影 u>a:3=SQL a>s:4=一致する日
+比|仕 パーティションは、フォルダーの分け方を表に教える設定です。WHERE で指定した日のファイルだけを読みます。|違 Glue クローラーでもパーティションを追加できますが、定期的な実行が必要です。射影なら追加の作業がありません。|試 「新しいパーティションの管理をなくす」→ パーティション射影です。|注 WHERE にパーティションの列がないと、全期間を読み取り、費用は減りません。
+図|仕 射影を使うと、パーティションの場所は表のプロパティから計算されます。Data Catalog への問い合わせも減ります。|違 S3 Select は、新規の利用が終了しています。S3 のファイルを SQL で集計するのは Athena です。|試 「S3 の証跡を、サーバーを使わずに SQL で」→ Athena です。
+CT TBLPROPERTIES に、日付の範囲とパスの形を書く
+コ|仕 projection.timestamp.range に NOW を書くと、今日までの日付が自動で対象になります。|違 PARTITIONED BY は列を決めるだけです。射影の設定がなければ、ALTER TABLE でパーティションを追加する必要があります。|試 「検索結果が 0 件になる」→ storage.location.template のパスと、実際の S3 のパスを比べます。
+TT Athena の料金は、読み取ったデータの量で決まる
+表|違 パーティションは読む行を、列形式は読む列を減らします。両方を使うと効果が大きくなります。|試 「担当者のクエリで費用が増えすぎるのを防ぐ」→ ワークグループの上限です。|注 検索の結果にもログの内容が含まれます。結果のバケットも暗号化し、アクセスを制限します。
+問1|覚 「日付で絞る」と「追加の作業をなくす」の両方を満たすのが、射影です。
+問2|覚 射影を設定しても、WHERE にパーティションの列がなければ全件を読みます。
+@11 Security Hub CSPM のインサイトで、対応の順番を決める
+L cloud@0,0-0,0 | h securityhub Security Hub CSPM/検出結果 3,000 件 0,0; u users 担当者/新しい順に開く 2,0! | h>u!
+R cloud@0,0-2,1 | h securityhub Security Hub CSPM/リソース別に集計 0,0; e ec2 Amazon EC2/40 件が集中 2,0; d detective Detective/関係を調査 0,1; u users 担当者/最初に対応 3,0 | h>e h>d e>u
+MT インサイトで集中するリソースを見つけ、Detective で調べる
+M cloud@0,0-4,2; acct セキュリティ用アカウント@0,0-3,2; acct 本番@4,0-4,2 | g guardduty GuardDuty/脅威 0,0; n inspector Amazon Inspector/脆弱性 0,1; c config AWS Config/設定の評価 0,2; h securityhub Security Hub CSPM/インサイト 2,1; d detective Detective/時系列の関係 3,2; e ec2 Amazon EC2/40 件が集中 4,0 | g>h:1 n>h c>h h>e:2=集中 h>d:3=調査 d>e:4=対応
+比|仕 インサイトは、検出結果をリソース ID やアカウント ID などの 1 つの項目でまとめ、件数の多い順に並べます。|違 重大度で並べるだけでは、同じリソースに問題が重なっていることは分かりません。|試 「検出結果が最も多いリソースを表示」→ インサイトです。|注 インサイトは件数を示すだけで、原因は示しません。原因の調査には Detective を使います。
+図|仕 EC2 に脆弱性と不審な通信が同時に見つかったときは、悪用された可能性があるため、最初に対応します。|違 Detective は、検出結果を作るサービスではありません。ほかのサービスの検出結果の原因を調べます。|試 「検出結果の根本原因と影響の範囲」→ Amazon Detective です。
+TT 集中を探すのはインサイト、原因を調べるのは Detective
+表|違 Security Hub CSPM は設定の評価と検出結果の集約、Security Hub は検出結果を関連付けて優先順位を示すサービスです。|試 「API の呼び出しの急増に気付く」→ CloudTrail Insights です。名前の似た Logs Insights と区別します。|注 Detective で調べられるのは、有効にした後に集めたデータです。事前に有効にしておきます。
+問1|覚 「いつでも一覧で」「項目ごとに集計」は、カスタムインサイトです。
+問2|覚 「前後の関係を時系列で」は、Amazon Detective です。
+@12 Data Firehose の変換で、保存の前にログを正規化する
+L cloud@0,0-1,1 | a ecs Amazon ECS/注文：user 0,0; b ecs Amazon ECS/会員：uid 0,1; s s3 Amazon S3/項目名がばらばら 1,0!; u users 担当者/横断で検索できない 2,0! | a>s b>s s>u!
+R cloud@0,0-2,1 | a ecs Amazon ECS/注文：user 0,0; b ecs Amazon ECS/会員：uid 0,1; f firehose Data Firehose/変換を呼び出す 1,0; l lambda AWS Lambda/項目名とマスク 1,1; s s3 Amazon S3/user_id に統一 2,0; u users 担当者/横断で検索 3,0 | a>f b>f f>l f>s s>u
+MT Firehose が Lambda 関数で変換してから、S3 に配信する
+M cloud@0,0-4,2; region 東京リージョン@0,0-4,2 | c cwlogs CloudWatch Logs/サブスクリプション 0,0; f firehose Data Firehose/バッファにためる 2,0; l lambda AWS Lambda/変換とマスク 2,2; s s3 Amazon S3/変換したログ 4,0; e s3 Amazon S3/失敗したレコード 4,2 | c>f:1 f>l:2=変換 f>s:3=Ok f>e:4=失敗
+比|仕 Firehose は、レコードをまとめて Lambda 関数に渡し、返ってきた結果を配信先に送ります。サーバーの管理は不要です。|違 S3 に保存した後で変換すると、変換前の個人情報が S3 に残ります。保存の前に除くことが要件のときは使えません。|試 「配信の途中で変換・マスク」→ Firehose のデータ変換です。|注 変換前のデータを S3 に残す設定（ソースレコードのバックアップ）を有効にすると、マスク前の値も保存されます。
+図|仕 失敗したレコードは processing-failed のプレフィックスに保存され、後から原因を調べて送り直せます。|違 Kinesis Data Streams はデータをためて複数の処理に渡すサービスです。配信先への保存は Firehose が行います。|試 「CloudWatch Logs から届くデータが読めない」→ gzip で圧縮されています。関数で展開してから処理します。
+CT recordId・result・data を返し、変換の結果を伝える
+コ|仕 data は Base64 でエンコードして返します。受け取るときも、Base64 をデコードします。|違 Dropped は意図して捨てたレコード、ProcessingFailed は失敗したレコードです。Dropped は失敗として保存されません。|試 「一部のログを保存しない」→ result に Dropped を返します。
+TT 変換する場所は、独自の形式か、対応済みのログかで選ぶ
+表|違 CloudWatch Logs のデータ保護ポリシーも、個人情報をマスクします。CloudWatch Logs の中で隠すだけなら、関数は不要です。|試 「自社の独自の形式」→ Lambda での変換。「対応する AWS のログ」→ Security Lake です。|注 parse は検索するときだけの処理です。保存されているログは変わりません。
+問1|覚 「保存する前に」「独自の形式」「サーバーなし」は、Firehose と Lambda です。
+問2|覚 返すレコードに必要な項目は、recordId、result、data の 3 つです。
+@13 OpenSearch の Security Analytics で、攻撃の流れを検出する
+L cloud@0,0-2,0 | w waf AWS WAF/検索 1 0,0; o ec2 Amazon EC2/検索 2 1,0; c cloudtrail CloudTrail/検索 3 2,0; u users 担当者/手作業で 1 日 3,0! | w>u! o>u! c>u!
+R cloud@0,0-2,1 | w waf AWS WAF/送信元 IP 0,0; c cloudtrail CloudTrail/同じ IP の API 0,1; o opensearch OpenSearch Service/検出器と相関ルール 1,0; s sns Amazon SNS/アラート 2,1; u users 担当者/1 つの流れで確認 3,0 | w>o c>o o>u o>s s>u
+MT 検出器が Sigma ルールで調べ、相関ルールが結果をつなぐ
+M cloud@0,0-3,2; region 東京リージョン@0,0-3,2 | w waf AWS WAF/送信元 IP 0,0; e ec2 Amazon EC2/OS の認証 0,1; c cloudtrail CloudTrail/API の記録 0,2; o opensearch OpenSearch Service/検出器 2,1; s sns Amazon SNS/重大なアラート 3,0; r - 相関ルール/同じ IP を関連付け 3,2; u users 担当者/グラフで確認 4,2 | w>o:1 e>o c>o o>r:2=検出結果 o>s:3 r>u:4
+比|仕 Sigma は、検出のルールを製品に関係なく書くための公開の形式です。用意されたルールも、自分で書いたルールも使えます。|違 GuardDuty は AWS が管理する検出で、ルールの中身は変えられません。自社のログと独自のルールで検出するのが OpenSearch です。|試 「Sigma」「全文検索」「ログの関連付け」→ OpenSearch Service のセキュリティ分析です。|注 ドメインの容量とインデックスの管理は、自分で行います。手間を減らす要件では、マネージドの検出を先に考えます。
+図|仕 WAF のブロック、OS へのサインインの失敗、API の呼び出しが同じ IP なら、1 つの攻撃として調べられます。|違 Security Lake と連携すると、OCSF のログを OpenSearch から直接検索できます。すべてを取り込む必要はありません。|試 「担当者がログを関連付ける時間を減らす」→ 相関ルールです。
+TT 続けて検出するなら OpenSearch、必要なときだけなら Athena
+表|違 Logs Insights と Athena は、担当者が検索したときだけ動きます。OpenSearch の検出器は、一定の間隔で動き続けます。|試 「準備なしで、AWS のログの関係を調べる」→ Detective です。|注 社外からドメインに接続できないように、VPC の中に作成し、きめ細かなアクセスコントロールを使います。
+問1|覚 「Sigma ルール」は、OpenSearch の Security Analytics だけに出る言葉です。
+問2|覚 サインインできても検出器を作れないときは、OpenSearch の中のロールの割り当てを確認します。
+@14 Managed Grafana で、3 つのデータソースを 1 画面で見る
+L cloud@1,0-3,0 | u users 夜勤の担当者/コンソールの広い権限 0,0!; c cloudwatch CloudWatch/画面 1 1,0; o opensearch OpenSearch/画面 2 2,0; a athena Athena/画面 3 3,0 | u>c! u>o! u>a!
+R cloud@1,0-2,1 | u users 夜勤の担当者/閲覧だけ 0,0; i idc IAM Identity Center/社員の ID 0,1; g grafana Managed Grafana/1 つの画面 1,0; c cloudwatch CloudWatch/メトリクス 2,0; o opensearch OpenSearch/検出結果 2,1 | u>g i>g g>c g>o
+MT 担当者は SSO で開き、ワークスペースのロールがデータを読む
+M cloud@1,0-4,2 | u users 夜勤の担当者/Viewer 0,1; i idc IAM Identity Center/サインイン 1,0; g grafana Managed Grafana/ワークスペース 2,1; r role IAM ロール/読み取りの権限 2,2; c cloudwatch CloudWatch/メトリクスとログ 4,0; o opensearch OpenSearch Service/検出結果 4,1; a athena Athena/S3 のログ 4,2 | u>g:1 i>g:2=認証 r>g g>c:3 g>o:4 g>a
+S 画面を開く｜担当者は、AWS コンソールを使わずにワークスペースの URL を開きます。
+S 認証する｜IAM Identity Center か SAML 2.0 の ID で認証し、Viewer などの役割を割り当てます。
+S 読み取る｜ワークスペースの IAM ロールが、データソースの読み取りだけを行います。
+S 重ねて見る｜同じ時間軸で、メトリクスと検出結果とログを並べて比べます。
+比|仕 Managed Grafana は、データを複製しません。表示するときに、それぞれのデータソースに問い合わせます。|違 CloudWatch ダッシュボードも共有できますが、OpenSearch の検索結果を並べる用途には向きません。|試 「複数のデータソース」「AWS コンソールの権限がない担当者」→ Managed Grafana です。|注 閲覧だけの担当者には Viewer を割り当てます。Admin は、データソースの設定も変えられます。
+図|仕 担当者の権限とデータの権限は別です。担当者は Grafana の役割で、データはワークスペースの IAM ロールで決まります。|違 IAM Identity Center は誰が入れるかを決め、IAM ロールは何を読めるかを決めます。|試 「サインインできるのにデータが表示されない」→ ワークスペースのロールの権限を確認します。
+TT ダッシュボードは、データソースと見る人で選ぶ
+表|違 Quick Sight は集計とレポート、Grafana は運用の監視が得意です。|試 「AWS のサービスだけ・追加の費用を抑える」→ CloudWatch ダッシュボードで足ります。|注 Athena を表示するには、検索の対象と、結果を保存する S3 バケットの両方の権限が必要です。
+問1|覚 見る人が AWS の権限を持たないとき、CloudWatch のコンソールを見せる選択肢は外れます。
+問2|覚 サインインの後のエラーは、担当者ではなく、ワークスペースのロールを調べます。
+@15 フローログの pkt-srcaddr で、NAT の先の送信元を特定する
+L cloud@0,0-2,1; vpc@0,0-1,1 | e ec2 Amazon EC2/送信元が不明 0,0!; n nat NAT ゲートウェイ/10.0.0.8 1,0; l flowlogs VPC フローログ/既定の形式 2,1!; i internet 不審な宛先/社外 3,0 | e>n n>i n>l=10.0.0.8!
+R cloud@0,0-2,1; vpc@0,0-1,1 | e ec2 Amazon EC2/10.0.1.25 0,0; n nat NAT ゲートウェイ/10.0.0.8 1,0; l flowlogs VPC フローログ/pkt-srcaddr つき 2,1; i internet 不審な宛先/社外 3,0 | e>n n>i n>l=10.0.1.25
+MT srcaddr は中継の IP、pkt-srcaddr は元の EC2 の IP
+M cloud@0,0-3,2; vpc@0,0-2,1; priv@0,0-0,1; pub@2,0-2,1 | e ec2 Amazon EC2/10.0.1.25 0,0; n nat NAT ゲートウェイ/ENI は 10.0.0.8 2,0; f flowlogs VPC フローログ/カスタム形式 1,2; s s3 Amazon S3/Parquet 2,2; a athena Athena/送信元ごとに集計 3,2; i internet 不審な宛先/203.0.113.9 4,0; g sg セキュリティグループ/宛先を制限 0,1 | e>n:1 n>i n>f:2 f>s s>a:3 g>e:4
+比|仕 既定の形式に入るのは srcaddr と dstaddr だけです。中継する機器の ENI では、機器の IP が記録されます。|違 NAT ゲートウェイの CloudWatch メトリクスは通信の量を示しますが、どの EC2 の通信かは分かりません。|試 「NAT ゲートウェイを通った通信の元の送信元」→ pkt-srcaddr です。EKS の Pod の IP を知りたいときも同じです。|注 フローログの形式は後から変えられません。新しいフローログを作成します。
+図|仕 サブネットか VPC を対象にしたフローログなら、EC2 と NAT ゲートウェイの両方の ENI が記録されます。|違 pkt-dstaddr は最終の宛先です。応答の通信では、元の EC2 の IP になります。|試 「大量に外部へ送信したサーバーを特定」→ バイト数を pkt-srcaddr ごとに合計します。
+CT log-format に、pkt-srcaddr と pkt-dstaddr を加える
+コ|仕 集計の間隔は 60 秒か 600 秒です。Nitro ベースのインスタンスでは、常に 60 秒以下になります。|違 tcp-flags を加えると、SYN だけの通信など、接続の試行を区別できます。|試 「Athena の費用を抑える」→ Parquet の形式と、時間ごとのパーティションです。
+TT フローログは通信の内容と、DNS サーバーへの通信を記録しない
+表|違 フローログは宛先と量を記録し、Traffic Mirroring は通信の中身を複製します。|試 「REJECT が記録されている」→ セキュリティグループかネットワーク ACL で拒否された通信です。|注 インスタンスメタデータへの通信も記録されません。盗まれた認証情報の利用は、GuardDuty と CloudTrail で調べます。
+問1|覚 NAT ゲートウェイの問題で送信元を聞かれたら、pkt- で始まる項目を選びます。
+問2|覚 「パケットの内容」が要件なら、フローログではなく Traffic Mirroring です。
+@16 Transit Gateway フローログで、拠点間の通信を記録する
+L cloud@0,0-1,1 | v vpcsvc Amazon VPC/14 個のフローログ 0,0; t tgw Transit Gateway/記録なし 1,0!; s onprem 店舗/通信が届かない 2,0; u users 担当者/14 個を照合 2,1! | v>t t>s! v>u!
+R cloud@0,0-1,1 | v vpcsvc Amazon VPC/14 個を接続 0,0; t tgw Transit Gateway/フローログ 1,0; l s3 Amazon S3/1 か所に保存 1,1; s onprem 店舗/VPN で接続 2,0; u users 担当者/失われた理由を確認 2,1 | v>t t>s t>l l>u
+MT 中継点の Transit Gateway で、失われた理由まで記録する
+M cloud@0,0-3,2; acct ネットワーク用アカウント@2,0-3,2 | v vpcsvc Amazon VPC/注文の VPC 0,0; w vpcsvc Amazon VPC/在庫の VPC 0,2; t tgw Transit Gateway/フローログを作成 2,1; l s3 Amazon S3/ログアーカイブ 3,1; a athena Athena/理由ごとに集計 3,2; s onprem 店舗/Site-to-Site VPN 4,0 | v>t:1 w>t t>s:2 t>l:3 l>a:4
+比|仕 記録には、送信元と宛先の VPC、アカウント、アタッチメントの ID が入ります。どこからどこへの通信かが 1 行で分かります。|違 VPC フローログは ENI の通信を記録します。Transit Gateway の中で失われたパケットは分かりません。|試 「VPC 間とオンプレミスの通信を 1 か所で」→ Transit Gateway フローログです。|注 同じ VPC の中の通信は Transit Gateway を通らないため、記録されません。
+図|仕 packets-lost-no-route はルートがないパケット、packets-lost-blackhole はブラックホールのルートで捨てたパケットの数です。|違 Reachability Analyzer は、設定から経路が通るかを調べる機能です。実際の通信は記録しません。|試 「通信が Transit Gateway で失われる」→ ルートテーブルの関連付けと伝播を確認します。
+TT 記録したい通信の場所で、使うログを決める
+表|違 AWS WAF のログは Web のリクエスト、Network Firewall のログはネットワークの判定を記録します。|試 「共有を受けたアカウントで作成できない」→ 所有者のアカウントで作成します。|注 ログの費用を抑えるため、同じ通信を VPC と Transit Gateway の両方で記録する必要があるかを決めます。
+問1|覚 「ルートがないために失われた」は、Transit Gateway フローログの項目です。
+問2|覚 共有されたリソースの設定は、所有者のアカウントで行います。
+@17 Route 53 Resolver のクエリログで、DNS の悪用を見つける
+L cloud@0,0-1,1; vpc@0,0-0,1 | e ec2 Amazon EC2/DNS でデータを送信 0,0!; r resolver Route 53 Resolver/そのまま解決 1,0; l flowlogs VPC フローログ/記録なし 1,1!; x internet 攻撃者のドメイン/データを受信 2,0! | e>r! r>x! e>l!
+R cloud@0,0-1,1; vpc@0,0-0,1 | e ec2 Amazon EC2/問い合わせ 0,0; r dnsfw DNS Firewall/ブロック 1,0; l dnslog クエリログ/送信元つきで記録 1,1; x internet 攻撃者のドメイン/届かない 2,0 | e>r r>x! r>l
+MT DNS Firewall でブロックし、クエリログで送信元を特定する
+M cloud@0,0-3,2; region 東京リージョン@0,0-3,2; vpc@0,0-0,2 | e ec2 Amazon EC2/10.0.1.25 0,0; r resolver Route 53 Resolver/VPC の DNS 2,0; f dnsfw DNS Firewall/ルールグループ 3,0; l dnslog クエリログ/名前と送信元 2,2; x internet 攻撃者のドメイン/問い合わせは届かない 4,0; u users 担当者/EC2 を特定 4,2 | e>r:1 r>f:2 f>x! r>l:3 l>u:4
+比|仕 DNS トンネリングは、盗んだデータをサブドメインの文字に入れて問い合わせ、外部に送る方法です。|違 VPC フローログは、Amazon の DNS サーバーへの通信を記録しません。DNS の調査には使えません。|試 「VPC の中からの問い合わせを記録」→ Resolver のクエリログです。|注 クエリログは記録するだけです。止めるには DNS Firewall を使います。
+図|仕 クエリログの設定は、AWS RAM でほかのアカウントに共有できます。各アカウントの VPC に関連付けます。|違 DNS Firewall は問い合わせた名前で判定します。IP アドレスを直接指定した通信は止められません。|試 「セキュリティグループで DNS を止められない」→ Resolver への通信は、セキュリティグループで制御できません。
+TT 中からの問い合わせと、公開ドメインへの問い合わせを区別する
+表|違 どちらも「クエリログ」と呼ばれます。VPC の中からか、社外からかで選びます。|試 「自社のドメインへの問い合わせの傾向」→ パブリックホストゾーンのクエリログです。|注 キャッシュで応答した問い合わせは記録されません。件数は、実際より少なく見えます。
+問1|覚 「VPC の中から」「送信元のインスタンス ID」がそろえば、Resolver のクエリログです。
+問2|覚 長くて不規則なサブドメインへの大量の問い合わせは、DNS トンネリングの特徴です。
