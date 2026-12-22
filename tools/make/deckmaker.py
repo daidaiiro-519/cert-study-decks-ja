@@ -125,9 +125,9 @@ class Deck:
             else: e = re.sub(r'(&quot;|")([^"]*)(")', r'<span class="s">"\2"</span>', e); e = re.sub(r"'([^']*)'", r"""<span class="s">'\1'</span>""", e)
             lines.append('<span class="line%s">%s%s</span>' % (' hl' if m else '', e, '<span class="tag">%d</span>' % (NUMS.index(m[1]) + 1) if m else ''))
         mx = max(figs.tw(l, 26, True) for l in k['src'].split('\n')); L = len(lines)
-        if mx > 1075: s._err(w + ' コード', '1 行が長い（68 字まで）')
+        if mx > 1300: s._err(w + ' コード', '1 行が長い（83 字まで）')
         if L > 21: s._err(w + ' コード', '%d 行（21 行まで）' % L)
-        fs = min(26, int(612 / 1.58 / L))
+        fs = min(26, int(596 / 1.58 / L), int(985 / mx * 26))
         li = ''.join('<li><span class="badge">%d</span><div><b>%s</b><span class="muted">%s</span></div></li>' % (i, rich(a), rich(b)) for i, (a, b) in enumerate(k['notes'], 1))
         s.add('<h2>%s</h2>\n    <div class="codewrap sx">\n      <div class="codebox"><p class="codecap"><b>これは</b>%s</p><pre style="font-size:%dpx !important">%s</pre></div>\n      <ol class="notes-list sx">%s</ol>\n    </div>' % (
             rich(k['title']), rich(k['cap']), fs, ''.join(lines), li), '', 'ケース%d の続き ・ %s' % (n, k['sec']), k.get('note') or 'これは、%s です。%s' % (plain(k['cap']), ' '.join(plain(b) for _, b in k['notes'])), cs)
@@ -151,7 +151,7 @@ class Deck:
             r = ''.join('<div class="svrow"><b><svg class="ico aws" viewBox="0 0 80 80" aria-hidden="true"><use href="#%s"/></svg>%s</b><span>%s</span></div>' % (figs.USED.add(k) or (k if k.startswith('ci-') else 'aws-' + k), rich(a), rich(b)) for k, a, b in p)
             s.add('<h2>この章のサービス：<span class="accent">%s</span>%s</h2>\n    <div class="svcmap-rows svcrows">%s</div>' % (esc(c['svcname']), '（%d/%d）' % (i, len(pg)) if len(pg) > 1 else '', r), '', 'タスク %s ・ この章で使うサービス' % t, 'この章で使うサービスと機能の役割です。' + ' '.join('%s は、%s。' % (plain(a), plain(b).rstrip('。')) for _, a, b in p), t + ' 地図')
         for n, x in enumerate(c['cases'], 1): s._case(n, x)
-        kws = [(x['kw'] or (x['need'], x['right'], ''), x) for x in c['cases']]; pg = pages(kws, 7); c['kwp'] = []
+        kws = [(x['kw'] or (x['need'], x['right'], ''), x) for x in c['cases']]; pg = pages(kws, 5); c['kwp'] = []
         for i, p in enumerate(pg, 1):
             a = s.add('<h2>問題文の言葉から、<span class="accent">答え</span>を当てる%s</h2>\n    <table class="kw"><thead><tr><th>問題文に出てきたら</th><th>答え</th><th>覚え方</th></tr></thead><tbody>%s</tbody></table>' % ('（%d/%d）' % (i, len(pg)) if len(pg) > 1 else '',
                 ''.join('<tr><td>%s</td><td class="svc" style="white-space:normal">%s</td><td class="note">%s</td></tr>' % tuple(rich(v) for v in k) for k, _ in p)), '', 'タスク %s ・ 問題文のキーワード' % t, '問題文の言葉と答えの組です。' + ' '.join('「%s」なら、%s。' % (plain(k[0]), plain(k[1])) for k, _ in p), t + ' 選び方')

@@ -21,3 +21,4 @@ body{--nb:clamp(24px,calc(54px * var(--scale,1)),48px)}
 .toc li button.tin{padding-left:28px}
 .toc .tocall{display:block;padding:14px 18px;border-top:1px solid #EEF0F2;background:#F6F8FA;color:var(--accent);font-weight:700;text-align:center}
 @media(min-width:900px){.toc{width:560px;max-height:min(80vh,820px)}}
+pre,code,.codebox pre *{font-variant-ligatures:none}

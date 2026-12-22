@@ -38,6 +38,14 @@ def patch(path):
     s = re.sub(r'<script type="application/json" id="deckindex">.*?</script>\n?', '', s, flags=re.S)
     s = s.replace('<script type="application/json" id="svcdata">', '<script type="application/json" id="deckindex">' + js + '</script>\n<script type="application/json" id="svcdata">', 1)
     s = re.sub(r'<style id="nav2">.*?</style>', '', s, flags=re.S); s = re.sub(r'<meta name="deck-portal"[^>]*>', '', s)
+    # コードの行が右端で切れないようにする：はみ出す pre は字を縮め、余白を埋める拡大も、はみ出す手前で止める
+    s = re.sub(r"/\*pre\*/.*?/\*pre-end\*/", '', s, flags=re.S)
+    CUT = ("/*pre*/const cutPre=e=>{const w=document.createTreeWalker(e,NodeFilter.SHOW_TEXT),g=document.createRange(),B=e.getBoundingClientRect();if(!B.width)return false;let n,x=0;"
+           "while(n=w.nextNode()){if(!n.textContent.trim())continue;g.selectNodeContents(n);x=Math.max(x,g.getBoundingClientRect().right);}return x>B.right-6*B.width/e.offsetWidth;};"
+           "const prefit=s=>s.querySelectorAll('pre').forEach(e=>{const F=parseFloat(getComputedStyle(e).fontSize);let f=F;while(cutPre(e)&&f>F*.7){f-=.5;e.style.setProperty('font-size',f+'px','important');}});/*pre-end*/")
+    s = once(s, 'const overN=s=>', CUT + 'const overN=s=>')
+    s = once(s, "filter(e=>e.scrollWidth>e.clientWidth+2).length;};", "filter(e=>e.scrollWidth>e.clientWidth+2).length/*pre*/+[...s.querySelectorAll('pre')].filter(cutPre).length/*pre-end*/;};")
+    s = once(s, 'pack(s);BASE.set(s,overN(s));', 'pack(s);/*pre*/prefit(s);/*pre-end*/BASE.set(s,overN(s));')
     s = s.replace('</head>', '<meta name="deck-portal" content="../../index.html"><style id="nav2">' + CSS + '</style></head>', 1)
     assert 'id="deckindex"' in s
     # 矢印の先（marker）は、最初に出る定義が隠れたスライドの中にあると描かれない。いつも表示される先頭の <defs> に集める
