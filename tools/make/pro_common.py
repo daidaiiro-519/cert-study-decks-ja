@@ -62,6 +62,7 @@ def make(name):
              guide='%s (%s) Exam Guide' % (E['cert'], E['code']), date='2026-12-22', facts=[('65 + 10', '採点＋採点外の問題'), ('750', '合格ライン／1,000'), ('%d 項目' % len(m.ITEMS), 'このデッキのスキル'), ('補償型', '全体の点で合否')])
     d.guide_url = G + '%s/%s.pdf' % (E['guide'], E['guide'])
     own = dict(TERMS, **M.get('terms', {})); d.allterms = {k: v for k, v in d.allterms.items() if 'ここでは' not in v and '系譜' not in v or k in own}
+    d.gl_per = M.get('gl_per', 12)
     d.terms(own, no=[x for x in NO + list(M.get('no', ())) if x not in M.get('terms', {})])
     N = len(m.CASES); gridfig.ACC = E['accent']
     d.front(M['hero_sub'], 'タスク %s の %d 項目を %d ケースで' % (M['task'], len(m.ITEMS), N), M['intro'], FRONT % E['code'], em(M['how_title']), M['how'], M['how_note'])

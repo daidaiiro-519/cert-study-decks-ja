@@ -190,7 +190,7 @@ class Deck:
         # 用語集に載せる語を集めるため、先に説明を付ける
         for x in s.sl:
             if x['tips']: x['body'] = s._tips(x['body'], set())
-        g = sorted(s.used.items(), key=lambda x: (not x[0][0].isascii(), x[0].lower())); per = 12; n = -(-len(g) // per); at = len(s.sl)
+        g = sorted(s.used.items(), key=lambda x: (not x[0][0].isascii(), x[0].lower())); per = getattr(s, 'gl_per', 12); n = -(-len(g) // per); at = len(s.sl)
         for i in range(n):
             r = ['<div><dt>%s</dt><dd>%s</dd></div>' % (esc(k), esc(v.split('：', 1)[1] if v.split('：', 1)[0] == k else v)) for k, v in g[i * per:i * per + per]]
             m = (len(r) + 1) // 2
