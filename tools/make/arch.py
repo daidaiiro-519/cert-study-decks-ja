@@ -54,7 +54,7 @@ PROBLEMS = []
 try: WID = json.load(open(HERE + '/parts/width.json', encoding='utf-8'))      # BIZ UDPGothic（太字）の字幅
 except OSError: WID = {}
 esc = lambda t: html.escape(str(t), quote=False)
-def tw(t, fs): return sum(WID.get(c, 100 if ord(c) > 0x2E7F or c in '→…①②③④⑤⑥⑦⑧⑨' else 58) for c in str(t)) * fs * .0102
+def tw(t, fs): return sum(WID.get(c, 100) for c in str(t)) * fs * .0101 + .6 * len(str(t))      # 字幅と、デッキの字間（0.72px）
 def icons_of(svg): return sorted(set(re.findall(r'href="#((?:aws|ci)-[^"]+)"', svg)))
 
 _KANA = re.compile('(?<=[ァ-ヶー])(?=(?:ゲートウェイ|ゾーン|サブネット|キュー|グループ|テーブル|アカウント|サービス|リージョン|エンドポイント|プール|ルール|ポリシー|ロール|サーバー|クラスター|インスタンス|データベース|ストリーム|バケット|パイプライン|ワークフロー|エージェント|メモリ|キャッシュ|ストア|カタログ|レイク|レプリカ|リスナー|ターゲット|バランサー|ロードバランサー|スタンバイ|タイムアウト|ドキュメント|モデル|プロンプト|ガードレール|ナレッジ|コンソール|ダッシュボード|アラーム|メトリクス|トピック|バス|ハブ|センター)(?:[^ァ-ヶー]|$|[ァ-ヶー]))')
@@ -81,14 +81,15 @@ def seg_hits(x1, y1, x2, y2, r):
     a, b, c, d = min(x1, x2), max(x1, x2), min(y1, y2), max(y1, y2)
     return a < r[2] and b > r[0] and c < r[3] and d > r[1]
 
-def draw(size, title, frames=(), parts=None, lines=(), accent='#6D28D9', colw=None, strict=True, aria=None, fs=None, inner=False):
+def draw(size, title, frames=(), parts=None, lines=(), accent='#6D28D9', colw=None, strict=True, aria=None, fs=None, inner=False, like=None):
     W, H = SIZES.get(size, size); small = (W, H) == SIZES['side']; err = []; parts = parts or {}
     FN, FS = fs or ((19, 18) if small else (18, 17)); TT = 18 if small else 17
-    P = {}
-    for i, p in parts.items():
+    P, Z = {}, {}                                                              # Z：列の幅と段の高さを決めるときに見る部品（比較図では、左右の両方の部品）
+    for i, p in list((like or {}).items()) + list(parts.items()):
         ic, nm, role, c, r = p[:5]; o = p[5] if len(p) > 5 else {}
-        P[i] = dict(ic=ic, name=nm or NAME.get(ic, ''), role=role or '', c=float(c), r=float(r), n=[o['n']] if isinstance(o.get('n'), (int, str)) else list(o.get('n', ())), tone=o.get('tone', ''))
-        if not P[i]['name']: err.append(f'名前がない：{i}（{ic}）')
+        Z[i] = dict(ic=ic, name=nm or NAME.get(ic, ''), role=role or '', c=float(c), r=float(r), n=[o['n']] if isinstance(o.get('n'), (int, str)) else list(o.get('n', ())), tone=o.get('tone', ''))
+        if i in parts: P[i] = Z[i]
+        if not Z[i]['name']: err.append(f'名前がない：{i}（{ic}）')
     G = []
     for f in frames:                                                           # 範囲は、列と段か、中に入れる部品の id の一覧
         if f[0] not in FRAME: raise ArchError(f'{title}：枠の種類がない「{f[0]}」')
@@ -97,7 +98,7 @@ def draw(size, title, frames=(), parts=None, lines=(), accent='#6D28D9', colw=No
             if i not in P: raise ArchError(f'{title}：枠の中の部品がない「{i}」')
         b = (math.floor(min(P[i]['c'] for i in ids)), math.floor(min(P[i]['r'] for i in ids)), math.ceil(max(P[i]['c'] for i in ids)), math.ceil(max(P[i]['r'] for i in ids))) if ids else tuple(int(v) for v in f[2:6])
         G.append(dict(k=f[0], t=f[1] or FRAME[f[0]][5], b=b, ids=set(ids) if ids else None))
-    C = max([math.ceil(p['c']) + 1 for p in P.values()] + [g['b'][2] + 1 for g in G]); M = max([math.ceil(p['r']) + 1 for p in P.values()] + [g['b'][3] + 1 for g in G])
+    C = max([math.ceil(p['c']) + 1 for p in Z.values()] + [g['b'][2] + 1 for g in G]); M = max([math.ceil(p['r']) + 1 for p in Z.values()] + [g['b'][3] + 1 for g in G])
     # ---- 枠の入れ子
     inside = lambda a, b: b[0] <= a[0] and b[1] <= a[1] and a[2] <= b[2] and a[3] <= b[3]
     for i, g in enumerate(G):
@@ -126,11 +127,11 @@ def draw(size, title, frames=(), parts=None, lines=(), accent='#6D28D9', colw=No
     def minw(p):
         m = 24 if p['ic'] == 'tag' else 0; f = lambda t, fs: next((w for w in range(56, 420, 6) if len(q := wrap(t, w, fs)) <= 2 and all(tw(x, fs) <= w + 2 for x in q)), 420)
         return max([f(p['name'], FN)] + ([f(p['role'], FS)] if p['role'] else [])) + m + 12
-    free = W - sum(gx) - 4; nw = [max([minw(p) for p in P.values() if p['c'] == i] + [70]) for i in range(C)]
+    free = W - sum(gx) - 4; nw = [max([minw(p) for p in Z.values() if p['c'] == i] + [70]) for i in range(C)]
     cw = [free * v / sum(colw[:C]) for v in colw[:C]] if colw else share(free, nw)
     if sum(nw) > free + 2: err.append(f'列の幅が足りない（要る {sum(nw):.0f} > {free:.0f}）')
     def lab(p, w): return 23 * len(wrap(p['name'], w, FN)) + (21 * len(wrap(p['role'], w, FS)) if p['role'] else 0) + 4
-    def need(ic): return [max([(ic if p['ic'] != 'tag' else 16) + lab(p, cw[min(int(p['c']), C - 1)] - (34 if p['ic'] == 'tag' else 10)) + 6 for p in P.values() if p['r'] == j] + [40]) for j in range(M)]
+    def need(ic): return [max([(ic if p['ic'] != 'tag' else 16) + lab(p, cw[min(int(p['c']), C - 1)] - (34 if p['ic'] == 'tag' else 10)) + 6 for p in Z.values() if p['r'] == j] + [40]) for j in range(M)]
     room = H - sum(gy) - 4; IC = next((v for v in (64, 56, 48) if sum(need(v)) + 16 * M <= room), 48); rhs = share(room, need(IC))
     if sum(need(IC)) > room + 4: err.append(f'段の高さが足りない（要る {sum(need(IC)):.0f} > {room:.0f}）')
     X0, x = [], 2
@@ -153,7 +154,7 @@ def draw(size, title, frames=(), parts=None, lines=(), accent='#6D28D9', colw=No
     for p in P.values(): rows.setdefault(p['r'], []).append(p)
     def rowtop(r): j = int(r); return Y0[j] + rhs[j] / 2 if r == j else (Y0[j] + rhs[j] / 2 + Y0[j + 1] + rhs[j + 1] / 2) / 2
     for r, ps in rows.items():
-        mx = max([p['lh'] for p in ps if p['ic'] != 'tag'] or [0]); has = any(p['ic'] != 'tag' for p in ps); top = rowtop(r) - (IC + mx) / 2 if has else 0
+        mx = max([p['lh'] for p in ps if p['ic'] != 'tag'] + [lab(p, cw[min(int(p['c']), C - 1)] - 10) for p in Z.values() if p['r'] == r and p['ic'] != 'tag'] or [0]); has = any(p['ic'] != 'tag' for p in Z.values() if p['r'] == r); top = rowtop(r) - (IC + mx) / 2 if has else 0
         for p in ps:
             cy = top + IC / 2 if has else rowtop(r); p['y'] = cy
             if p['ic'] == 'tag': w, h = p['bw'], p['bh']; p['i'] = (p['x'] - w / 2, cy - h / 2, p['x'] + w / 2, cy + h / 2); p['l'] = None; p['bot'] = cy + h / 2
@@ -206,9 +207,13 @@ def draw(size, title, frames=(), parts=None, lines=(), accent='#6D28D9', colw=No
                 if y1 == y2 and min(abs(y1 - t), abs(y1 - u)) < 5 and max(min(x1, x2), l) < min(max(x1, x2), r): c += 400
             for (sx1, sy1, sx2, sy2, sa, sb, stn) in done:
                 if x1 == x2 and sx1 == sx2:
-                    if abs(x1 - sx1) < 8 and min(max(y1, y2), max(sy1, sy2)) - max(min(y1, y2), min(sy1, sy2)) > 1: c = c * .25 if (sa == a or sb == b) and x1 == sx1 and stn == tone else c + 900
+                    ov = min(max(y1, y2), max(sy1, sy2)) - max(min(y1, y2), min(sy1, sy2)); mate = (sa == a or sb == b) and x1 == sx1 and stn == tone
+                    if abs(x1 - sx1) < 8 and ov > 1: c = c * .25 if mate else c + 900
+                    elif abs(x1 - sx1) < 8 and ov > -4 and not mate: c += 130         # 端どうしが触れて、1 本に見えるのを避ける
                 elif y1 == y2 and sy1 == sy2:
-                    if abs(y1 - sy1) < 8 and min(max(x1, x2), max(sx1, sx2)) - max(min(x1, x2), min(sx1, sx2)) > 1: c = c * .25 if (sa == a or sb == b) and y1 == sy1 and stn == tone else c + 900
+                    ov = min(max(x1, x2), max(sx1, sx2)) - max(min(x1, x2), min(sx1, sx2)); mate = (sa == a or sb == b) and y1 == sy1 and stn == tone
+                    if abs(y1 - sy1) < 8 and ov > 1: c = c * .25 if mate else c + 900
+                    elif abs(y1 - sy1) < 8 and ov > -4 and not mate: c += 130
                 elif x1 == x2 and sy1 == sy2:
                     if min(sx1, sx2) < x1 < max(sx1, sx2) and min(y1, y2) <= sy1 < max(y1, y2): c += 60
                 elif y1 == y2 and sx1 == sx2:
@@ -363,7 +368,7 @@ def parse(text, side=''):
         u>a 1 HTTPS; a>f; f>q 2 注文を送る; q>w 3; q>x 4 bad; k>q dash
     部品  id=アイコン:役目（名前は公式の名前が入る）、id=アイコン:名前／役目、空きは . 。末尾の #1,3 はケースの番号、! は赤、* は強調
           利用者・社内サーバー・札（tag）は、書いた名前がそのまま出る。id の後の @1.5 は列、@1.5,0.5 は列と段
-    枠    [種類 題] 中に入れる部品の id。* は、AWS の外の物（利用者、社内、インターネット）と札を除く全部。-u で外す。AWS Cloud の枠は、書かなくても * で付く（要らないときは [none]）
+    枠    [種類 題] 中に入れる部品の id。* は、AWS の外の物（利用者、社内、インターネット）を除く全部。-u で外す。AWS Cloud の枠は、書かなくても * で付く（要らないときは [none]）
     線    始点>終点 番号 種類 文。a>b>c のようにつなげて書いてよい（番号と文は最初の線に付く）。q>w,x は 2 本になる
     比較図では、id の後に - を付けた部品は間違いの側だけ、+ は正しい側だけに出る（色も付く）。- で始まる行の線は間違いの側だけ、+ で始まる行は正しい側だけ"""
     P, F, L, row = {}, [], [], 0; hide = set()
@@ -397,7 +402,7 @@ def parse(text, side=''):
             continue
         n, k, t = '', [], []
         for w in rest.split(' '):
-            if w.isdigit() and not n and not t: n = int(w)
+            if w.isdigit() and not n and not t and not side: n = int(w)         # 比較図では、数字も文として読む
             elif w in ('bad', 'dash', 'x', 'both'): k.append(w)
             elif w: t.append(w)
         z = [v.split(',') for v in ids.split('>')]; first = True
@@ -406,7 +411,7 @@ def parse(text, side=''):
                 for j in b:
                     if i in hide or j in hide: continue
                     lines.append((i, j, (n, ' '.join(t)) if first else '', ' '.join(k))); first = False
-    frames = []; every = [i for i, p in P.items() if p[0] not in OUT | {'tag'}]
+    frames = []; every = [i for i, p in P.items() if p[0] not in OUT]
     for f in F:
         m = re.match(r'\[(\w+)\s*([^\]]*)\]\s*(.*)$', f); kd, t, ids = m.groups(); got = []
         if kd == 'none': frames.append(None); continue
@@ -437,13 +442,14 @@ def fig(text, title, size='arch', accent='#6D28D9', side='', **k):
 def compare(text, need, wrong, right, accent='#6D28D9', **k):
     """比較のページの図（1664×540）。左がよくある間違い、右が正しい設計。同じ文字の図から、両方を同じ配置で描く"""
     o = R(0, 0, 1664, 54, 12, '#FFFFFF', '#D0D7DE', 1.5) + R(10, 8, 232, 38, 8, accent, accent) + T(126, 35, '求められていること', 22, '#FFFFFF', True) + T(258, 36, need, 24, INK, True, 'start'); say = []
+    F, Q, _ = parse(text); box = [(f[0], f[1], *(int(g(min(Q[i][k] for i in f[2]) if g is math.floor else max(Q[i][k] for i in f[2]))) for g, k in ((math.floor, 3), (math.floor, 4), (math.ceil, 3), (math.ceil, 4))), set(f[2])) for f in F]
     if tw(need, 24) > 1380: raise ArchError('求められていることが長い：' + need)
     tint = '#%02X%02X%02X' % tuple(round(255 - (255 - int(accent[i:i + 2], 16)) * .08) for i in (1, 3, 5))
     for x, f, st, sw, lab, c, t, sd in ((0, '#F3F1EC', '#DDD8CF', 2, '✕ よくある間違い', BAD, wrong, '-'), (872, tint, accent, 3, '✓ 正しい設計', accent, right, '+')):
         w = tw(lab, 22) + 38; W = tw(t, 22) * 1.03 + 26
         if W > 760 - w: raise ArchError('間違い・正しい設計の題が長い：' + t)
         o += R(x, 70, 792, 470, 22, f, st, sw, ' data-frame="1"') + R(x + 14, 80, w, 40, 20, c, c) + T(x + 14 + w / 2, 108, lab, 22, '#FFFFFF', True) + R(x + 24 + w, 80, W, 40, 10, '#FFFFFF', c, 1.5) + T(x + 37 + w, 108, t, 22, c, True, 'start')
-        b, s = fig(text, t, 'side', accent, sd, inner=True, **k); say.append(s); o += R(x + 8, 128, 776, 404, 14, '#FFFFFF', '#FFFFFF', 0, ' data-frame="1"') + f'<g transform="translate({x + 12} 132)">{b}</g>'
+        _, p, l = parse(text, sd); b, s = draw('side', t, [f[:6] for f in box if f[6] & set(p)], p, l, accent, inner=True, like=Q, **k); say.append(s); o += R(x + 8, 128, 776, 404, 14, '#FFFFFF', '#FFFFFF', 0, ' data-frame="1"') + f'<g transform="translate({x + 12} 132)">{b}</g>'
     o += R(804, 277, 56, 56, 28, accent, accent) + '<path data-deco="1" d="M816 305 H846 M834 292 L848 305 L834 318" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>'
     return f'<svg class="carded cmp2" width="1664" height="540" viewBox="0 0 1664 540" role="img" aria-label="{html.escape("左：" + say[0] + "。右：" + say[1])}"><g font-family="BIZ UDPGothic, sans-serif">{o}</g></svg>'
 
@@ -455,7 +461,7 @@ if __name__ == '__main__':                                                   # �
         . | . | . | v=tag:可視性タイムアウト／処理時間の 6 倍 | d=dynamodb:注文のテーブル
         u=users:お客様 | a=apigw:注文の API | f=lambda:注文の受付 | q=sqs:注文のキュー | w=lambda:注文の処理
         . | . | . | x=sqs:デッドレターキュー
-        [region 東京リージョン] * v
+        [region 東京リージョン] *
         u>a 1 HTTPS; a>f; f>q 2 注文を送る; q>w 3; w>d 4; q>x 5 bad; v>q dash''', '注文の受付と処理を Amazon SQS で分離する', accent=C, **k))
     S.append(fig('''
         . | . | . | e1=ec2:アプリ | d1=rds:プライマリ

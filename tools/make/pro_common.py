@@ -10,8 +10,8 @@
  SERVICES [(アイコン, 名前, 説明)]／SOURCES ['URL|題']"""
 import importlib, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import figs, gridfig
-from deckmaker import Deck, NUMS
+import arch, figs, gridfig, html
+from deckmaker import Deck, NUMS, esc, rich, plain
 G = 'https://docs.aws.amazon.com/pdfs/aws-certification/latest/'
 EXAMS = {
  'sap': dict(code='SAP-C03', cert='AWS Certified Solutions Architect - Professional', accent='#9D174D', guide='solutions-architect-professional-03',
@@ -31,7 +31,10 @@ TERMS = {  # 共通の用語の説明が、別の試験の場面に寄ってい�
  'ローテーション': '古いキーや認証情報を、新しいものに替えること', 'ワークグループ': 'Athena で、利用者やクエリをまとめ、上限と設定を分ける単位', 'インスタンス': '起動している仮想サーバーやデータベースの 1 台',
  'アーカイブ': '後で使うために、まとめて保存しておくこと', '有効期限': 'その時刻を過ぎると使えなくなる期限', '並列度': '同時に進める処理の数', 'タスク': '1 つの処理の単位。ECS では、一緒に動くコンテナのまとまり'}
 sk = lambda n: (lambda x: x if x[0] == 'K' else 'S' + x)(n.split('.')[-1])  # '1.2.3' → 'S3'、'1.2.K1' → 'K1'
-em = lambda t: re.sub(r'\|([^|]+)\|', r'**\1**', t)
+_JA = '[ぁ-んァ-ヶ一-龥]'
+def em(t):
+    """|強調| → **強調**。英数字と日本語の間は半角あける"""
+    t = re.sub(r'\|([^|]+)\|', r'**\1**', t); t = re.sub(r'([A-Za-z0-9)])\*\*(?=%s)' % _JA, r'\1** ', t); return re.sub(r'(?<=%s)\*\*(?=[A-Za-z0-9][^*]*\*\*)' % _JA, ' **', t)
 
 def spec(nodes, bad):
     """[(アイコン, 名前, 補足) ×3] → figs の書き方。①のある部品はアクセント色、間違いの側は 2 つ目（名前の先頭に ! があればその部品）を赤にする"""
@@ -55,6 +58,104 @@ def items(task, cases):
     ex = cases[0]['ex']; rows = [r.split('|') for r in importlib.import_module('items_' + ex).ITEMS.strip().split('\n')]
     return [(a, b, c, [i for i, k in enumerate(cases, 1) if a in k['skill'].split()]) for a, b, c in rows if a.rsplit('.', 1)[0] == task]
 
+# ---- 「詳しく」の中身：1 行が 1 項目。先頭の 1 字が見出し
+HEAD = {'場': '場面', 'し': 'しくみと設定', 'ほ': 'ほかの選択肢との違い', '試': '試験での問われ方', '注': '注意', '正': '正解の理由', '違': 'ほかの選択肢が違う理由', '覚': '覚えること', '章': 'この章で学ぶこと', '読': '読み方', '使': 'このページの使い方'}
+size = lambda t: sum(1 if ord(c) > 0x2E7F else .55 for c in plain(t))
+def detail(self, t, where):
+    """'し 文\\nし 文\\n試 文' → 見出しと箇条書きの HTML と、読み上げ・検索用の文"""
+    G = []
+    for ln in filter(None, (x.strip() for x in t.strip().split('\n'))):
+        h, v = ln[0], ln[1:].strip()
+        if h not in HEAD or not v: self._err(where + ' 詳しく', '書き方：' + ln[:20]); continue
+        if size(v) > 86: self._err(where + ' 詳しく', '1 項目が長い（%d 字）：%s' % (size(v), v[:24]))
+        if not re.search(r'[。！？）]$', v): self._err(where + ' 詳しく', '文の終わりがない：' + v[-20:])
+        if G and G[-1][0] == h: G[-1][1].append(v)
+        elif h in [g[0] for g in G]: self._err(where + ' 詳しく', '同じ見出しが離れている：' + HEAD[h])
+        else: G.append((h, [v]))
+    n = sum(size(v) for _, x in G for v in x)
+    if n > 470 or n < (30 if G and G[0][0] == '使' else 110): self._err(where + ' 詳しく', '全体が %d 字（120〜450 字）' % n)
+    if len(G) < 2 and G and G[0][0] != '使': self._err(where + ' 詳しく', '見出しが 1 つ')
+    return '<div class="detail" hidden>%s</div>' % ''.join('<h4>%s</h4><ul>%s</ul>' % (HEAD[h], ''.join('<li>%s</li>' % rich(v) for v in x)) for h, x in G), ' '.join('%s：%s' % (HEAD[h], ''.join(plain(v) for v in x)) for h, x in G)
+def put(self, i, t, where):
+    """i 枚目に「詳しく」の中身を付ける"""
+    d, note = detail(self, t, where); self.sl[i - 1].update(detail=d, note=note)
+
+# ページの種類で決まる「詳しく」。原稿に書かなくてよい
+AUTO = [(r'<h2>対応表', '使 試験ガイドの項目ごとに、説明のページと確認問題の番号を並べた表です。自信のない項目の番号から、そのページへ戻ってください。'),
+        (r'<h2>この資料の根拠は', '使 このデッキの根拠にした AWS の公式文書です。上限・料金・提供状況は変わるので、受験の前に元の文書で最新の内容を確認してください。'),
+        (r'<h2>用語集', '使 このデッキに出てくる用語の説明です。本文で点線の付いた語と同じ説明を、まとめて読めます。'),
+        (r'(?s)<div class="panel-map.*<p class="caption">まとめ</p>', '使 このデッキで覚えることを 3 つにまとめたページです。3 つを自分の言葉で説明できたら、確認問題をもう一度解いて、次のデッキに進んでください。')]
+_add = Deck.add
+def add(self, body, *a, **k):
+    n = _add(self, body, *a, **k)
+    if getattr(self, 'v2', 0):
+        for rx, t in AUTO:
+            if re.match(rx, body): put(self, n, t, 'ページ %d' % n)
+    return n
+Deck.add = add
+
+def make2(m, d, E):
+    """新しい原稿（ケースに cmp がある）：構成図は arch.py、「詳しく」は見出しと箇条書き"""
+    d.v2 = 1; M, T, N = m.META, m.META['task'], len(m.CASES); A = E['accent']; F = lambda t, f, sub: '<h2>%s</h2>\n    %s' % (t, f)
+    def svg(w, f):
+        try: return f()
+        except arch.ArchError as e: d._err(w, e); return '<svg width="1664" height="540" viewBox="0 0 1664 540" role="img" aria-label="図の失敗"></svg>'
+    goal = svg('完成図', lambda: arch.fig(M['goal_g'], M['goal'], 'goal', A)); seen = {int(x) for v in re.findall(r'#([\d,]+)', M['goal_g']) for x in v.split(',')}
+    if seen != set(range(1, N + 1)): d._err('完成図', '番号が合わない：%s' % sorted(seen ^ set(range(1, N + 1))))
+    d.goal(M['goal'], goal, [], '', M.get('back')); d.services(m.SERVICES, '・'.join(M['svc_name']) if isinstance(M.get('svc_name'), (list, tuple)) else M.get('svc_name', '役割の一覧'))
+    for i, c in enumerate(m.CASES, 1):
+        w = 'ケース%d' % i; k = c.get('code'); code = None; g = c['fig']; t = c.get('table')
+        if k:
+            ls = k['src'].strip('\n').split('\n')
+            for j, (ln, *_) in enumerate(k['marks']): ls[ln - 1] += ' ' + NUMS[j]
+            code = dict(title=em(k['title']), sec=k['sec'], cap=k['cap'], src='\n'.join(ls), notes=[x[1:3] for x in k['marks']])
+        z = svg(w + ' 構成図', lambda: arch.fig(g['g'], plain(em(g['title'])), 'arch', A))
+        used = {int(x) for x in re.findall(r'data-num="1">(\d+)<', z)}
+        if used and used != set(range(1, len(g['steps']) + 1)): d._err(w + ' 構成図', '線の番号と説明の番号が合わない：%s と %d 個' % (sorted(used), len(g['steps'])))
+        mech = '<svg class="mech" width="1664" height="720" viewBox="0 0 1664 720" role="img" aria-label="%s"><g font-family="BIZ UDPGothic, sans-serif">%s%s</g></svg>' % (re.search('aria-label="([^"]*)"', z)[1], re.sub(r'^<svg[^>]*>|</svg>$', '', z), gridfig.steps(1144, 720, [plain(x) for x in g['steps']]))
+        hi = t.get('hi') if t else None
+        d.case(c['wrong'], c['right'], c['need'], None, None, c['prob'], c['key'], '', cmp_svg=svg(w + ' 比較図', lambda: arch.compare(c['cmp'], c['need'], c['wrong'], c['right'], A)),
+               mech=dict(title=em(g['title']), svg=mech, steps=g['steps']), code=code, table=dict(title=em(t['title']), sec=t.get('sec', '比べて選ぶ'), head=t['cols'], rows=[[em(x) for x in r] for r in t['rows']], hi=() if hi is None else (hi,) if isinstance(hi, int) else hi) if t else None,
+               quiz=[dict(q=q[0], a=[o[0] for o in q[1] if o[2:]] or q[1][0][0], w=[o[:2] for j, o in enumerate(q[1]) if (not o[2:] if any(p[2:] for p in q[1]) else j)], why=' '.join(o[1] for o in q[1] if o[2:]) or q[1][0][1]) for q in c['quiz']],
+               skills=[sk(x[0]) for x in m.ITEMS if i in x[3]], kw=c['kw'], src=[tuple(reversed(s.split('|'))) for s in m.SOURCES if 'aws-certification' not in s] if i == 1 else ())
+        d.chap['cases'][-1]['raw'] = c
+    d.end()
+    # 題と「詳しく」を、ページの種類ごとに入れる
+    put(d, 1, '使 ' + M['intro'], '表紙'); put(d, 2, '使 ' + FRONT_NOTE % (E['code'], n_of(M), E['weights'][n_of(M) - 1][1]), '配点'); put(d, 3, M['d_how'], '全体のしくみ')
+    for j, x in enumerate(d.sl, 1):
+        b, cs, sec = x['body'], x['case'] or '', x['sec'] or ''
+        if x['cls'] == 'layout-section': put(d, j, M['d_task'], '扉')
+        elif cs == T + ' ゴール': put(d, j, M['d_goal'], '完成図')
+        elif cs == T + ' ゴールに戻る': put(d, j, M.get('d_back', M['d_goal']), 'まとめ図')
+        elif cs == T + ' 一覧': put(d, j, '章 ケースは、みなと商店の構成を順に直していく物語です。前のケースの正しい設計が、次のケースの出発点になります。\n読 左の列は、試験の誤りの選択肢によく出る設計です。右の列は、同じ場面の正しい設計です。\n読 番号は、完成図の番号と同じです。気になるケースは「目次・検索」から直接開けます。', '一覧')
+        elif cs == T + ' 地図':
+            x['body'] = re.sub(r'<h2>.*?</h2>', '<h2>%s で使うサービス：<span class="accent">%s</span></h2>' % (T, esc(svc_head(m, b))), b, count=1)
+            put(d, j, '章 タスク %s のケースに出てくるサービスと機能です。それぞれの役割を 1 文で言えるようにします。\n読 左が公式の名前、右が役割です。右を隠して、名前から役割を言えるかを確かめてください。\n読 名前が似ているサービスは、「何を入力して、何が出てくるか」の違いで区別します。' % T, 'サービス')
+        elif cs == T + ' 選び方':
+            x['body'] = re.sub(r'<h2>.*?</h2>', lambda h: '<h2>%s のキーワード：<span class="accent">問題文の言葉から答えを選ぶ</span>%s</h2>' % (T, (re.search(r'（\d/\d）', h[0]) or [''])[0]), b, count=1)
+            put(d, j, '章 問題文の決まった言い回しから、選ぶサービスと設定をすぐに思い出せるようにします。\n読 左の列だけを見て、中央の答えを言えるかを確かめてください。右の列は、理由の覚え方です。\n読 2 つの答えで迷ったら、問題文の「最も少ない運用の負担で」「最も低いコストで」などの条件で決めます。', 'キーワード')
+        elif cs == T + ' まとめ': put(d, j, '章 ケースで直した構成を、困りごとと正しい設計の組で振り返ります。\n読 右の列を隠して、左の困りごとから正しい設計を言えるかを確かめてください。\n読 言えなかったケースは、「目次・検索」から同じ番号のケースを開き、比較の図と確認問題を見直します。', '振り返り')
+    pg = iter(m.CASES); c = None; qn = 0
+    for j, x in enumerate(d.sl, 1):
+        if 'cmpslide' in x['cls']:
+            c = next(pg); qn = 0; n = m.CASES.index(c) + 1; put(d, j, c['d'], 'ケース%d 比較' % n)
+            x['body'] = re.sub(r'<h2>.*?</h2>', '<h2>ケース%d：%s</h2>' % (n, rich(em(c['t']))), x['body'], count=1, flags=re.S)
+        elif c and 'mech' in x['cls']: put(d, j, c['fig']['d'], 'ケース%d 構成図' % n)
+        elif c and 'class="codewrap' in x['body']: put(d, j, c['code']['d'], 'ケース%d コード' % n)
+        elif c and '<table class="vs big"' in x['body']: put(d, j, c['table']['d'], 'ケース%d 表' % n)
+        elif c and '<div class="quiz">' in x['body']:
+            q = c['quiz'][qn]; qn += 1; L = [(l, html.unescape(re.sub('<[^>]+>', '', t)), 'correct' in k) for k, l, t in re.findall(r'<div class="opt( correct)?"><span class="l">(.)</span><span>(.*?)</span>', x['body'])]
+            why = {plain(o[0]): o[1] for o in q[1]}; ok = lambda t: next(o for o in q[1] if plain(em(o[0])) == t or plain(o[0]) == t)
+            put(d, j, '\n'.join(['正 ' + ok(t)[1] for _, t, r in L if r] + ['違 %s：%s' % (l, ok(t)[1]) for l, t, r in L if not r] + ['覚 ' + q[2]]), 'ケース%d 問%d' % (n, qn))
+FRONT_NOTE = '%s は、採点される 65 問と採点されない 10 問を 180 分で解きます。合格は 1,000 点中 750 点です。この資料が扱う分野%d は、採点の %d%% です。'
+n_of = lambda M: int(M['task'].split('.')[0])
+def svc_head(m, body):
+    """サービスのページの題：そのページの名前を、短い形で 3 つまで"""
+    names = [re.sub(r'^(Amazon|AWS) ', '', html.unescape(re.sub('<[^>]+>', '', x))) for x in re.findall(r'</svg>(.*?)</b>', body)]; out = []
+    for x in names:
+        if h2w('1.1 で使うサービス：（2/2）など' + '・'.join(out + [x]), 50) <= 1640: out.append(x)
+    return '・'.join(out) + ('など' if len(out) < len(names) else '')
+
 def make(name):
     m = importlib.import_module(name)
     if not hasattr(m, 'ITEMS'): [c.update(ex=m.META['id'].split('-')[0]) for c in m.CASES]; m.ITEMS = items(m.META['task'], m.CASES)
@@ -66,9 +167,11 @@ def make(name):
     d.gl_per = M.get('gl_per', 12)
     d.terms(own, no=[x for x in NO + list(M.get('no', ())) if x not in M.get('terms', {})])
     N = len(m.CASES); gridfig.ACC = E['accent']
-    d.front(M['hero_sub'], 'タスク %s の %d 項目を %d ケースで' % (M['task'], len(m.ITEMS), N), M['intro'], FRONT % E['code'], em(M['how_title']), M['how'], M['how_note'])
+    d.front(M['hero_sub'], 'タスク %s の %d 項目を %d ケースで' % (M['task'], len(m.ITEMS), N), M['intro'], FRONT % E['code'], em(M['how_title']), M['how'], M.get('how_note', ''))
     d.task(M['task'], M['title'], 'タスク %s。%s' % (M['task'], M['task_ja']), M['intro'])
     d.items([('%s-%s' % (M['task'], sk(i[0])), i[1], i[2]) for i in m.ITEMS])
+    if 'cmp' in m.CASES[0]:
+        make2(m, d, E); h2_size(d); d.build(M['closing'], M['rules'], M['next']); return finish(d)
     d.goal(M['goal'], M['zones'], M['links'], M['goal_note'], M.get('back'), M.get('back_note'), frame=M.get('frame', 'みなと商店グループの AWS Organizations'))
     d.services(m.SERVICES, M.get('svc_name', '役割の一覧'))
     kw = {k[2]: (k[0], k[1], k[3]) for k in getattr(m, 'KEYWORDS', ())} or {i: c['kw'] for i, c in enumerate(m.CASES, 1)}
@@ -89,6 +192,24 @@ def make(name):
                           why=' '.join(o[1] for o in q[1] if o[2:]) or q[1][0][1], code=q[2] if len(q) > 2 else None) for q in c['quiz']],
                skills=[sk(x[0]) for x in m.ITEMS if i in x[3]], kw=kw[i], src=[tuple(reversed(s.split('|'))) for s in m.SOURCES if 'aws-certification' not in s] if i == 1 else ())
     d.end(); [d._err('構成図', x) for x in gridfig.WARN]; d.build(M['closing'], M['rules'], M['next'])
+
+h2w = lambda t, fs: sum(1 if ord(c) > 0x2E7F or c in '→…' else .34 if c == ' ' else .62 for c in t) * fs + .75 * len(t)
+def h2_size(d):
+    """題を 1 行に収める。字の大きさは 4 段階だけ"""
+    for i, x in enumerate(d.sl, 1):
+        m = re.match(r'<h2>(.*?)</h2>', x['body'], re.S)
+        if not m or 'with-map' in x['cls']: continue
+        t = html.unescape(re.sub('<[^>]+>', '', m[1])); fs = next((f for f in (64, 56, 50, 46) if h2w(t, f) <= 1650), 0)
+        if not fs: d._err('題', '%d 枚目が長い（%d 字分、34 字まで）：%s' % (i, h2w(t, 1), t)); fs = 46
+        if fs < 64: x['body'] = '<h2 style="font-size:%dpx">' % fs + x['body'][4:]
+
+def finish(d):
+    """できた HTML の各スライドの最後に、「詳しく」の中身を入れる"""
+    path = '%s/decks/%s/%s.html' % (os.path.abspath(os.path.dirname(os.path.abspath(__file__)) + '/../..'), d.id.split('-')[0], d.id); t = open(path, encoding='utf-8').read(); ps = t.split('詳しく</span>\n</section>')
+    assert len(ps) == len(d.sl) + 1, (len(ps), len(d.sl))
+    t = ''.join(p + '詳しく</span>\n      ' + x.get('detail', '') + '\n</section>' for p, x in zip(ps, d.sl)) + ps[-1]; open(path, 'w', encoding='utf-8').write(t)
+    no = [i for i, x in enumerate(d.sl, 1) if not x.get('detail')]
+    if no: print('「詳しく」の形になっていない枚：', no)
 
 if __name__ == '__main__':
     for a in [x for x in sys.argv[1:] if not x.startswith('-')]: make(os.path.basename(a).removesuffix('.py'))
