@@ -18,6 +18,7 @@ const JS = async () => {
     }
     for (const e of s.querySelectorAll('pre .tag')) if (R(e).right > R(e.closest('pre')).right - 12 * k) say(i, 'コードの印が枠の端に触れる', e.parentNode.textContent.trim().slice(0, 30));
     for (const e of s.querySelectorAll('.notes-list.sx')) if (cut(e, 12 * k)) say(i, 'コードの説明が枠からはみ出す', e.textContent.trim().slice(0, 30));
+    const la = s.querySelector('.chrome-label'), pa = s.querySelector('.parts'); if (la && pa) { const x = R(la.lastElementChild || la), y = [...pa.querySelectorAll('span')].map(R).filter(z => z.width); if (y.some(z => x.right > z.left + 2 && x.left < z.right && x.bottom > z.top && x.top < z.bottom)) say(i, '左上の小見出しが、右上の章の名前と重なる', la.textContent); }
     const h = s.querySelector('h2'); if (h && !s.matches('.layout-section,.with-map') && R(h).height > 105 * k) say(i, '見出しが 2 行', h.textContent);
     for (const u of s.querySelectorAll('use')) if (!document.querySelector(u.getAttribute('href'))) say(i, 'アイコンが無い', u.getAttribute('href'));
     for (const v of s.querySelectorAll('svg[aria-label]')) {

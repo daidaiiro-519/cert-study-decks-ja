@@ -10,7 +10,7 @@ def load(p): s = importlib.util.spec_from_file_location('m' + str(abs(hash(p))),
 def walk(v, f, skip=()): return {k: x if k in skip else walk(x, f, skip) for k, x in v.items()} if isinstance(v, dict) else type(v)(walk(x, f, skip) for x in v) if isinstance(v, (list, tuple)) else f(v) if isinstance(v, str) else v
 def lit(v):
     """Python の書き方に戻す。改行のある文は三重引用符"""
-    if isinstance(v, str) and '\n' in v and "'''" not in v: return "'''" + v.replace('\\', '\\\\') + "'''"
+    if isinstance(v, str) and '\n' in v and "'''" not in v and v[-1] != "'": return "'''" + v.replace('\\', '\\\\') + "'''"
     if isinstance(v, dict): return 'dict(' + ', '.join('%s=%s' % (k, lit(x)) for k, x in v.items()) + ')' if all(re.match(r'[A-Za-z_]\w*$', k) and k != 'as' for k in v) else '{' + ', '.join('%r: %s' % (k, lit(x)) for k, x in v.items()) + '}'
     if isinstance(v, tuple): return '(' + ', '.join(map(lit, v)) + (',)' if len(v) == 1 else ')')
     if isinstance(v, list): return '[' + ', '.join(map(lit, v)) + ']'

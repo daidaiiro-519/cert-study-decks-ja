@@ -484,7 +484,11 @@ def compare(text, need, wrong, right, accent='#6D28D9', **k):
         w = tw(lab, 22) + 38; z = 22 if tw(t, 22) * 1.03 + 26 <= 760 - w else max(17, (734 - w) / tw(t, 1) / 1.03); W = tw(t, z) * 1.03 + 26
         if W > 762 - w: raise ArchError('間違い・正しい設計の題が長い：' + t)
         o += R(x, 70, 792, 470, 22, f, st, sw, ' data-frame="1"') + R(x + 14, 80, w, 40, 20, c, c) + T(x + 14 + w / 2, 108, lab, 22, '#FFFFFF', True) + R(x + 24 + w, 80, W, 40, 10, '#FFFFFF', c, 1.5) + T(x + 37 + w, 108 - (22 - z) * .35, t, z, c, True, 'start')
-        _, p, l = parse(text, sd); b, s = draw('side', t, [f[:6] for f in box if f[6] & set(p)], p, l, accent, inner=True, like=Q, **k); say.append(s); o += R(x + 8, 128, 776, 404, 14, '#FFFFFF', '#FFFFFF', 0, ' data-frame="1"') + f'<g transform="translate({x + 12} 132)">{b}</g>'
+        _, p, l = parse(text, sd)
+        for f in box:                                                         # 枠の範囲は、左右で共通の長方形。枠に入れていない部品が、その中に描かれないか
+            z = [q[1] or q[2] for i, q in p.items() if i not in f[6] and f[2] <= q[3] <= f[4] and f[3] <= q[4] <= f[5]] if f[6] & set(p) else []
+            if z: raise ArchError('%s の枠の外の物が、枠の中に入る（端の列か別の段に置く。左右の両方の部品で枠の範囲が決まる）：%s' % (f[1] or FRAME[f[0]][5], '、'.join(z)))
+        b, s = draw('side', t, [f[:6] for f in box if f[6] & set(p)], p, l, accent, inner=True, like=Q, **k); say.append(s); o += R(x + 8, 128, 776, 404, 14, '#FFFFFF', '#FFFFFF', 0, ' data-frame="1"') + f'<g transform="translate({x + 12} 132)">{b}</g>'
     o += R(804, 277, 56, 56, 28, accent, accent) + '<path data-deco="1" d="M816 305 H846 M834 292 L848 305 L834 318" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>'
     return f'<svg class="carded cmp2" width="1664" height="540" viewBox="0 0 1664 540" role="img" aria-label="{html.escape("左：" + say[0] + "。右：" + say[1])}"><g font-family="BIZ UDPGothic, sans-serif">{o}</g></svg>'
 

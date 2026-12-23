@@ -33,7 +33,7 @@ def costs(t, names=()):
         elif b == ' ': C[i] = 1000                                             # 空きの後で切る
         elif i in unit: C[i] = 400
         elif a in '。、': C[i] = 0
-        elif i in name: C[i] = 60
+        elif i in name: C[i] = 30 if a == ' ' else 60 if i in kana or p != q else 400 if p == 'k' else 160      # 名前の中は、空き・語の境目で切る
         elif i in ph: C[i] = 5
         elif b in NOTAIL: C[i] = 8
         elif a == ' ': C[i] = 30

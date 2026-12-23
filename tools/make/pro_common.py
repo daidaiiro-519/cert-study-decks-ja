@@ -77,7 +77,8 @@ _code, Deck._code = Deck._code, code_size
 def items(task, cases):
     """items_<試験>.py から、そのタスクの項目を取り出し、ケースの skill（'1.2.1'、複数なら '1.2.1 1.2.2'）と結び付ける"""
     ex = cases[0]['ex']; rows = [r.split('|') for r in importlib.import_module('items_' + ex).ITEMS.strip().split('\n')]
-    return [(a, b, c, [i for i, k in enumerate(cases, 1) if a in k['skill'].split()]) for a, b, c in rows if a.rsplit('.', 1)[0] == task]
+    out = [(a, b, c, [i for i, k in enumerate(cases, 1) if a in k['skill'].split()]) for a, b, c in rows if a.rsplit('.', 1)[0] == task]
+    return [x for x in out if x[3]] if (ex, task) == ('sap', '1.1') else out        # SAP の 1.1 だけは、2 つのデッキ（1a・1b）で分けて扱う
 
 def fig_wrap(t, w, fs=20):
     """figs.wrap と同じ。文節の切れ目で折り返す（jaline.py）"""
@@ -145,6 +146,7 @@ def with_side(z, h, side):
 
 # ---- 図のホバーの説明と、番号の対応（見直しの基準 5-2）。hover.py の CSS・JS と同じ印を使う
 HOVER_CSS = '''/*hover*/
+pre .line:empty::before{content:"\\200b"}
 svg tspan.tip{text-decoration:underline dotted var(--accent);text-decoration-thickness:2.5px;text-underline-offset:5px}svg .svc,svg .fn{cursor:help}svg g.tip,svg a.casenum,svg a.casenum g.tip{text-decoration:none!important}svg a.casenum{cursor:pointer}svg a.casenum:hover text{text-decoration:underline}.svpop .role{margin-top:6px;color:#57606A}
 table .casetag{display:inline-block;margin-right:16px;padding:2px 12px;border-radius:99px;background:var(--accent);color:#fff;font-size:.72em;font-weight:700;vertical-align:.12em}
 svg .cl,svg .fn,svg .st rect{transition:opacity .15s,stroke-width .15s}svg .st{cursor:default}
@@ -325,11 +327,22 @@ def h2_size(d):
         if not fs: d._err('題', '%d 枚目が長い（%d 字分、34 字まで）：%s' % (i, h2w(t, 1), t)); fs = 46
         if fs < 64: x['body'] = '<h2 style="font-size:%dpx">' % fs + x['body'][4:]
 
+NB = re.compile(r'(?<![\w.\-/])(\d[\d,.]*) (?=(?:つ|か月|か所|か国|[A-Za-z]{1,3}(?![A-Za-z])|[一-龥]{1,3}(?![一-龥])))')
+def nbsp(t):
+    """数字と単位の間（3 つ、15 分、8 GB）で改行されないように、空きを &nbsp; にする。コードと図は除く"""
+    out, skip = [], 0
+    for p in re.split(r'(<[^>]+>)', t):
+        if p.startswith('<'): skip += 1 if re.match(r'<(script|style|pre|code|svg)\b', p) else -1 if re.match(r'</(script|style|pre|code|svg)>', p) else 0
+        elif not skip: p = NB.sub('\\1\u00a0', p)
+        out.append(p)
+    return ''.join(out)
+
 def finish(d):
     """できた HTML の各スライドの最後に、「詳しく」の中身を入れる"""
     path = '%s/decks/%s/%s.html' % (os.path.abspath(os.path.dirname(os.path.abspath(__file__)) + '/../..'), d.id.split('-')[0], d.id); t = open(path, encoding='utf-8').read(); ps = t.split('詳しく</span>\n</section>')
     assert len(ps) == len(d.sl) + 1, (len(ps), len(d.sl))
-    t = ''.join(p + '詳しく</span>\n      ' + x.get('detail', '') + '\n</section>' for p, x in zip(ps, d.sl)) + ps[-1]; open(path, 'w', encoding='utf-8').write(hover(d, t))
+    t = ''.join(p + '詳しく</span>\n      ' + x.get('detail', '') + '\n</section>' for p, x in zip(ps, d.sl)) + ps[-1]; t = t.replace(' 時点で確認。料金・上限・提供状況は変わるので、受験前に最新を見る', ' に作成。料金・上限・提供状況は変わるので、受験前に公式の最新のページを見る')
+    open(path, 'w', encoding='utf-8').write(nbsp(hover(d, t)))
     few = [i for i, x in enumerate(re.findall(r'<section\b.*?</section>', open(path, encoding='utf-8').read(), re.S), 1) if '<g class="st"' in x and '<tspan class="tip"' not in x[x.find('<g class="st"'):]]
     if few: print('「図の流れ」の説明に、下線の付く用語が 1 つもない枚（META の terms に説明を足す）：', few); sys.exit(1)
     no = [i for i, x in enumerate(d.sl, 1) if not x.get('detail')]
