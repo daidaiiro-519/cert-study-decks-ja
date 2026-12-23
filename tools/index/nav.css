@@ -1,0 +1,24 @@
+/*nav2*/
+/* ボタンは、スライドの下の余白（1080 のうち 74）に収まる大きさにして、中身に重ねない */
+body{--nb:clamp(24px,calc(54px * var(--scale,1)),48px)}
+.nav{right:calc(22px * var(--scale,1));bottom:calc(9px * var(--scale,1));gap:6px}
+.nav button{width:var(--nb);height:var(--nb);font-size:calc(var(--nb) * .5);line-height:1;padding:0}
+.nav .tocbtn{width:auto;padding:0 calc(var(--nb) * .4);font-size:clamp(11px,calc(var(--nb) * .36),15px);gap:5px}
+.nav .tocbtn svg{width:1.1em;height:1.1em}
+@media(max-width:700px){body{--nb:38px}.nav{bottom:10px;right:10px}}
+.slide > .tip.more{right:calc((var(--nb,48px) * 5.6 + 40px) / var(--scale,1));bottom:14px}
+.toc header{gap:10px;padding:12px 14px}
+.toc header button{flex:none}
+.toc .tocq{flex:1;min-width:0;height:44px;border:2px solid var(--accent);border-radius:12px;padding:0 14px;font:500 16px/1 inherit;font-family:inherit;color:#1F2328;background:#fff}
+.toc .toctabs{display:flex;gap:4px;padding:10px 14px 0}
+.toc .toctabs button{flex:1;min-height:40px;border:0;border-bottom:3px solid transparent;background:none;font:700 15px/1.2 inherit;font-family:inherit;color:#57606A;cursor:pointer}
+.toc .toctabs button[aria-pressed=true]{color:var(--accent);border-color:var(--accent)}
+.toc .parts-row{max-height:92px;overflow:auto;flex:none}
+.toc .parts-row[hidden]{display:none}
+.toc li.tpart{display:flex;justify-content:space-between;gap:12px;font-size:14px}
+.toc li.tpart .tx{color:#57606A;font-weight:500;white-space:nowrap}
+.toc li small{display:block;color:#57606A;font-size:13px;font-weight:400}
+.toc li button.tin{padding-left:28px}
+.toc .tocall{display:block;padding:14px 18px;border-top:1px solid #EEF0F2;background:#F6F8FA;color:var(--accent);font-weight:700;text-align:center}
+@media(min-width:900px){.toc{width:560px;max-height:min(80vh,820px)}}
+pre,code,.codebox pre *{font-variant-ligatures:none}
