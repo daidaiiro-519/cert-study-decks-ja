@@ -1,3 +1,30 @@
+@ 68 AWS の AI の調査ツールは、調査の起点で選ぶ
+@ 67 CloudWatch investigations の調査の流れ
+@ 66 CloudWatch investigations は、テレメトリから原因の仮説を示す
+@ 62 停止した ECS タスクは、1 時間で表示されなくなる
+@ 61 停止した ECS タスクの stoppedReason を取得する
+@ 60 停止した ECS タスクは、3 つの値で理由を確認する
+@ 56 CodeDeploy のログを、CloudWatch Logs に集約する
+@ 55 CodeDeploy の失敗は、インスタンスの scripts.log で確認する
+@ 54 CodeDeploy のログは、EC2 インスタンスに残る
+@ 50 CloudFormation の失敗イベントは、CLI でも抽出できる
+@ 49 CloudFormation の［根本原因を検出］で、最初の失敗を特定する
+@ 48 CloudFormation は、最初の失敗イベントが原因の手がかりになる
+@ 44 API Gateway の 504 は、タイムアウトの上限か処理時間を見直す
+@ 43 API Gateway の 504 は、IntegrationLatency で確認する
+@ 42 API Gateway の 504 は、統合タイムアウトを超えたときに返る
+@ 38 API Gateway の 502 と 504 は、原因の箇所が異なる
+@ 37 Lambda プロキシ統合の応答の形式が違うと、502 になる
+@ 36 API Gateway の実行ログに、統合のエラーが記録される
+@ 32 X-Ray の注釈は検索でき、メタデータは検索できない
+@ 31 X-Ray で検索する値は、注釈に記録する
+@ 30 X-Ray の注釈はインデックスが付き、検索できる
+@ 26 X-Ray は、エラー・障害・スロットリングの 3 種類に分類する
+@ 24 X-Ray のトレースは、トレース ID でセグメントを連結する
+@ 20 Lambda の非同期とストリームの遅れは、専用のメトリクスで確認する
+@ 19 Lambda の失敗は、Errors と Throttles の両方で確認する
+@ 18 Lambda のスロットリングは、Errors に含まれない
+@ 12 Logs Insights のクエリは、コマンドをパイプで連結する
 # 4.1-1 CloudWatch Logs Insights でログを集計する
 m `fields`、`filter`、`stats`、`sort`、`limit` をパイプでつなぎます。`@timestamp` と `@message` は自動の項目です。
 d メトリクスフィルターは、これから届くログを数えてメトリクスにします。Insights は、保存済みのログを検索します。

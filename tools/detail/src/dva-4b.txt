@@ -1,3 +1,38 @@
+@ 83 ヘルスチェック・プローブ・canary は、確認する場所で異なる
+@ 82 canary は、スケジュールで公開 URL にアクセスする
+@ 81 CloudWatch Synthetics の canary は、利用者と同じ操作で確認する
+@ 77 liveness は再起動、readiness はトラフィックから除外
+@ 76 Kubernetes のマニフェストで、3 つのプローブを設定する
+@ 75 Kubernetes のプローブは、失敗したときの動作が異なる
+@ 71 ALB のヘルスチェックの既定値と状態
+@ 70 ALB のヘルスチェックのパスを、CLI で変更する
+@ 65 ECS サービスは、UNHEALTHY のタスクを停止して新しく起動する
+@ 64 ECS のタスク定義で、healthCheck を指定する
+@ 63 ECS は、UNHEALTHY のタスクを置き換える
+@ 59 OpenTelemetry への移行先は、計装と収集の方法で選ぶ
+@ 57 X-Ray の SDK から、OpenTelemetry へ移行する
+@ 53 X-Ray のトレースに必要なアクセス許可とサンプリング
+@ 52 X-Ray のアクティブトレースを、CLI で有効にする
+@ 51 X-Ray のトレースは、関数とステージの両方で有効にする
+@ 47 SNS のアクセスポリシーで、EventBridge からの発行を許可する
+@ 46 EventBridge のルールで、デプロイの状態の変化だけを照合する
+@ 45 デプロイの結果は、EventBridge のルールで照合する
+@ 44 CodePipeline などのデプロイの状態は、EventBridge に送信される
+@ 40 クォータの使用率のアラームを作成する 5 つの手順
+@ 39 サービスクォータの使用率は、SERVICE_QUOTA 関数で計算する
+@ 38 サービスクォータは、使用率をアラームで監視する
+@ 34 CloudWatch アラームは、3 つの値で評価を設定する
+@ 33 CloudWatch アラームは、N 個のうち M 個の超過で判断する
+@ 32 CloudWatch アラームは、評価期間で状態を決める
+@ 27 PutMetricData で送信するときは、まとめて送信する
+@ 26 注文数などの業務の数値は、EMF でメトリクスにする
+@ 25 CloudWatch は、EMF のログからメトリクスを抽出する
+@ 21 Lambda は、指定したレベルより詳細なログを送信しない
+@ 20 Lambda のログ記録の設定を、CLI で変更する
+@ 19 Lambda は、設定したログレベル以上のログだけを送信する
+@ 15 Lambda のログを JSON 形式にすると、キーで検索できる
+@ 14 Python の logging で、ログにキーを追加する
+@ 13 Lambda の JSON ログは、フィールドの名前で検索できる
 # 4.2-1 構造化ログを JSON 形式で出力する
 m Lambda のログ形式を JSON にすると、時刻、レベル、リクエスト ID が自動で項目になります。
 d テキストのログは `parse` で文字列を切り出しますが、JSON なら `filter level = "ERROR"` のように、そのまま検索できます。

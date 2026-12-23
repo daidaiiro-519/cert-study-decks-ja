@@ -1,3 +1,30 @@
+@ 83 AWS Ops Agent の調査の完了は、EventBridge のルールで受信する
+@ 82 AWS Ops Agent の Webhook の認証は、HMAC か API キー
+@ 81 アラートを、汎用 Webhook で AWS Ops Agent に送信する
+@ 80 AWS Ops Agent は、Webhook で調査を開始し、イベントで通知する
+@ 76 EventBridge Scheduler の式は、cron・rate・at の 3 種類
+@ 74 EventBridge Scheduler は、指定した時刻にターゲットを呼び出す
+@ 70 Config の自動修復は、再試行の上限を超えると例外になる
+@ 69 Config ルールの修復アクションを、自動修復に設定する
+@ 68 Config は、非準拠と評価したら修復アクションを実行する
+@ 64 S3 のイベントの送信先が複数なら、EventBridge を選ぶ
+@ 63 S3 バケットで、EventBridge への送信を有効にする
+@ 62 EventBridge のルールは、複数のターゲットに配信できる
+@ 58 S3 の入力と出力のバケットを分けて、再帰ループを防ぐ
+@ 57 Lambda の再帰ループの検出は、デフォルトで有効
+@ 56 Lambda の再帰ループは、約 16 回で停止される
+@ 49 S3 イベント通知は、プレフィックスとサフィックスで絞り込む
+@ 45 Automation の複数アカウントでの実行には、2 つのロールが必要
+@ 43 Automation は、中央のアカウントから OU とリージョンに実行する
+@ 39 集約した Inventory に、Athena でクエリを実行する
+@ 38 Systems Manager Inventory は、関連付けで収集する
+@ 37 Inventory のデータを、1 つの S3 バケットに集約する
+@ 33 State Manager の関連付けは、作成の直後にも実行される
+@ 31 State Manager の関連付けは、ドキュメント・対象・スケジュールで作る
+@ 25 Session Manager は、インバウンドポートを開けずに接続する
+@ 21 メンテナンスウィンドウの duration と cutoff の関係
+@ 19 メンテナンスウィンドウは、cutoff 以降に新しいタスクを開始しない
+@ 13 Patch Manager は、パッチベースラインで承認するパッチを決める
 # 3.2-1
 m パッチベースラインで、承認する種類と、公開から承認までの日数を決めます。`Scan` は確認だけ、`Install` は適用です。
 d パッチグループのタグで、開発と本番に別のベースラインを使えます。

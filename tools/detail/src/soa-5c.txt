@@ -1,3 +1,38 @@
+@ 82 Flow Monitor・Internet Monitor・Synthetic Monitor の対象
+@ 81 CloudWatch のネットワークモニターは、監視する経路で選ぶ
+@ 77 VPC エンドポイントに接続できない原因と確認の順番
+@ 76 VPC エンドポイントの SG で、443 を許可する
+@ 75 VPC エンドポイントは、SG の 443 とプライベート DNS を確認する
+@ 71 VPN のトンネルが UP でも、VPC の復路のルートが必要
+@ 70 仮想プライベートゲートウェイのルートを、ルートテーブルに伝播させる
+@ 69 VPN の応答には、VPC から本社への復路のルートが必要
+@ 65 Site-to-Site VPN の接続には、2 つのトンネルがある
+@ 64 VPN の TunnelState が 1 未満なら、アラームで通知する
+@ 63 Site-to-Site VPN の TunnelState を、CloudWatch アラームで通知する
+@ 59 CloudFront のヒット率は、キャッシュキーを絞り TTL を長くして上げる
+@ 58 CloudFront の標準ログから、キャッシュミスを探す
+@ 57 CloudFront の x-edge-result-type で、キャッシュのヒットを確認する
+@ 53 CloudFront の更新方法：バージョン付きのファイル名と無効化
+@ 52 CloudFront のキャッシュの無効化は、急ぐ場合だけ作成する
+@ 51 CloudFront の更新は、ファイル名にバージョンを付ける
+@ 47 ECS のログがなければ、必須の値と権限を確認する
+@ 46 ECS のタスク定義で、awslogs を指定する
+@ 45 ECS のログは、logConfiguration で送信先を指定する
+@ 41 WAF のログの action と terminatingRuleId の読み方
+@ 39 WAF のログの terminatingRuleId が、ブロックしたルールを示す
+@ 35 ALB の 502・503・504 は、原因の場所が異なる
+@ 33 ALB のアクセスログで、ターゲットの応答の有無を確認する
+@ 29 VPC フローログの ACCEPT と REJECT の組み合わせで原因を分ける
+@ 28 VPC フローログで、拒否された通信を記録する
+@ 27 VPC フローログで応答だけ REJECT なら、ネットワーク ACL が原因
+@ 23 Transit Gateway は、関連付けと伝播でルートを決める
+@ 22 VPC のルートテーブルに、Transit Gateway へのルートを追加する
+@ 21 Transit Gateway の接続では、往路と復路の 4 つのルートを確認する
+@ 17 外部に接続できなければ、NAT ゲートウェイの配置を確認する
+@ 16 Reachability Analyzer は、パケットを送らず設定だけを解析する
+@ 15 Reachability Analyzer で、Web から DB への経路を解析する
+@ 14 Reachability Analyzer は、到達できない原因のコンポーネントを示す
+@ C ネットワークの／トラブルシューティング
 # 5.3-1
 m 送信元と送信先を選ぶと、経路の設定を調べ、届かない場合は、止めている部品を示します。
 d Reachability Analyzer は設定の確認、フローログは実際の通信、Network Access Analyzer は意図しない経路の発見です。

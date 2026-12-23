@@ -1,3 +1,33 @@
+@ 72 DynamoDB Streams から Lambda を起動する設定
+@ 70 DynamoDB Streams は、項目の変更を順番に関数へ渡す
+@ 66 Lambda プロキシ統合の応答は、statusCode と body で返す
+@ 65 Lambda プロキシ統合は、リクエスト全体を関数に渡す
+@ 64 Lambda プロキシ統合では、決められた形式で応答を返す
+@ 60 イベントソースマッピングの再試行の上限を、CLI で設定する
+@ 59 処理できないレコードは、バッチの分割と再試行の上限で除外する
+@ 58 バッチを分割して、処理できないレコードを特定する
+@ 54 イベントソースマッピングでは、Lambda がポーリングする
+@ 53 batchItemFailures に、失敗したメッセージの ID を返す
+@ 52 部分的なバッチレスポンスで、失敗したメッセージだけを再処理する
+@ 48 Lambda の送信先には呼び出しレコード、DLQ にはイベントだけが届く
+@ 47 Lambda の非同期呼び出しの失敗は、再試行の後に送信先へ送る
+@ 46 Lambda の非同期呼び出しは、1 分後と 2 分後に再試行する
+@ 42 Lambda レイヤーは、バージョンを発行して関数に追加する
+@ 40 Lambda レイヤーの中身は、/opt に展開される
+@ 36 Lambda の同時実行数は、関数ごとに設定する
+@ 35 予約済みは枠の確保、プロビジョニングは初期化済みの環境の用意
+@ 34 Lambda の予約済み同時実行は、枠の確保と上限を兼ねる
+@ 30 Lambda の実行環境には、Init・Invoke・Shutdown の 3 つのフェーズがある
+@ 29 Lambda のメモリ・タイムアウト・/tmp の設定範囲
+@ 28 Lambda のメモリを増やすと、CPU も比例して増える
+@ 24 DB と SDK のクライアントは、ハンドラーの外で初期化する
+@ 23 DB のパスワードは、Secrets Manager に保存する
+@ 22 Lambda は、シークレットの名前を指定して値を取得する
+@ 19 VPC に接続した Lambda から外部へは、NAT ゲートウェイを使う
+@ 18 VPC の Lambda は、NAT ゲートウェイと IGW を経由して外部に接続する
+@ 14 Lambda の VPC 設定で、サブネットと SG を指定する
+@ 13 VPC に接続した Lambda は、VPC 内の DB に接続できる
+@ 12 Lambda は、Hyperplane ENI を通じて VPC に接続する
 # 1.2-1 VPC 設定で Lambda を RDS に接続する
 m 実行ロールには、ENI を作る権限（`AWSLambdaVPCAccessExecutionRole`）が必要です。
 d RDS や ElastiCache のように VPC の中にあるものは VPC 設定が必要です。DynamoDB や S3 だけなら、VPC に接続しなくても呼び出せます。

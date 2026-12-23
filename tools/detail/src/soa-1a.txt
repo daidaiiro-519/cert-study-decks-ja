@@ -1,3 +1,35 @@
+@ 82 暗号化した SNS トピックでは、KMS のキーポリシーも必要
+@ 81 S3 からの発行は、SNS のアクセスポリシーで許可する
+@ 80 暗号化した SNS トピックには、2 つのポリシーの許可が必要
+@ 76 CloudWatch ダッシュボードは、参照できる範囲を確認してから共有する
+@ 75 CloudWatch ダッシュボードの 3 つの共有方法
+@ 74 CloudWatch ダッシュボードを共有すると、全メトリクスを閲覧できる
+@ 70 別のリージョンのメトリクスは、共有用のロールで参照する
+@ 69 CloudWatch のモニタリングアカウントに、ソースアカウントをリンクする
+@ 68 CloudWatch の一元監視は、リージョン内は OAM、別リージョンはロール
+@ 64 複合アラームのアクション抑制は、3 つのパラメータで設定する
+@ 63 デプロイ中の通知は、サプレッサーアラームで抑制する
+@ 62 複合アラームの抑制は、WaitPeriod と ExtensionPeriod で調整する
+@ 58 CloudWatch アラームが発報しないときは、データと期間を確認する
+@ 57 CloudWatch アラームの状態変化は、EventBridge でも受信できる
+@ 56 EC2 の再起動や復旧は、アラームアクションで実行する
+@ 51 CloudWatch の複合アラームに設定できるアクション
+@ 45 EKS は、CloudWatch Observability アドオンを導入する
+@ 44 ECS は、containerInsights=enhanced を設定する
+@ 43 Container Insights は、ECS はクラスター設定、EKS はアドオンで有効にする
+@ 39 CloudWatch エージェントは、Systems Manager で配布する
+@ 38 CloudWatch エージェントの設定は、Parameter Store から取得する
+@ 37 エージェントの配布は State Manager、設定は Parameter Store
+@ 33 CloudWatch エージェントは、OpenTelemetry にも対応する
+@ 32 EC2 のメモリとディスクは、CloudWatch エージェントで収集する
+@ 31 CloudWatch エージェントは、OS のメトリクスとログを送信する
+@ 27 Logs Insights で、Bedrock のトークン数を呼び出し元ごとに集計する
+@ 26 Bedrock のモデル呼び出しのログ記録は、リージョンごとに有効にする
+@ 25 Bedrock のモデル呼び出しのログで、呼び出し元ごとに集計する
+@ 21 AMP の通知の条件は、ルール設定ファイルに記述する
+@ 15 CloudTrail のイベント履歴は 90 日まで。長期間は証跡で保存する
+@ 14 CloudTrail のマルチリージョンの証跡を CLI で作成する
+@ 13 CloudTrail の証跡は、全リージョンの操作を 3 つの送信先に配信する
 # 1.1-1
 m イベント履歴は管理イベントを 90 日だけ保存します。証跡なら S3 に無期限で残り、ログファイルの整合性の検証もできます。
 d CloudTrail は API の操作、Config は設定の変化、CloudWatch Logs はアプリと OS のログです。

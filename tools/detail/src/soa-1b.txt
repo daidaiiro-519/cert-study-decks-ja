@@ -1,3 +1,35 @@
+@ 81 Automation のレート制御は、同時実行数とエラーのしきい値で指定する
+@ 80 SDK から、Automation のレート制御を指定して実行する
+@ 79 Automation のレート制御で、対象を段階的に実行する
+@ 75 Automation のランブックは、アクションでステップを定義する
+@ 74 カスタムランブックに、aws:approve を記述する
+@ 73 Automation は、aws:approve で承認を待ってから実行する
+@ 68 事前定義済みのランブックは、名前を指定して実行する
+@ 67 EventBridge のルールから、AWS- で始まるランブックを実行する
+@ 63 create-pipe で、エンリッチメントを指定する
+@ 62 EventBridge Pipes のエンリッチメントは、同期で呼び出される
+@ 61 EventBridge Pipes は、エンリッチメントで情報を追加して配信する
+@ 57 ランブックへの入力は、パラメータ名と配列で渡す
+@ 56 InputTemplate で、ランブックのパラメータを配列で記述する
+@ 55 入力トランスフォーマーは、イベントの値をパラメータの形式に変換する
+@ 51 EventBridge の DLQ のメッセージには、失敗の理由が記録される
+@ 50 EventBridge の再試行ポリシーと DLQ は、ターゲットごとに設定する
+@ 49 EventBridge の再試行の上限に達したイベントは、DLQ に送信される
+@ 45 EventBridge のパターンは、検証してからルールに設定する
+@ 44 EventBridge のパターンは、実際のイベントの構造に合わせて書く
+@ 43 EventBridge のパターンは、実際のイベントで検証する
+@ 39 EventBridge のターゲットの種類ごとに必要な許可
+@ 38 Lambda の add-permission で、EventBridge からの呼び出しを許可する
+@ 37 EventBridge の配信の失敗は、ターゲット側の許可を確認する
+@ 33 修復用の Lambda 関数は、イベントの値でインスタンスを特定する
+@ 27 CloudTrail Insights は、API のコールレートとエラーレートを分析する
+@ 26 CloudTrail Insights は、put-insight-selectors で有効にする
+@ 25 CloudTrail Insights は、ベースラインからの逸脱を検出する
+@ 21 AWS Ops Agent は、承認されるまで変更を加えない
+@ 19 AWS Ops Agent の緩和計画は、承認後に実行される
+@ 15 CloudWatch の異常検出モデルは、周期と傾向を学習する
+@ 14 異常検出アラームは、put-metric-alarm で作成する
+@ 13 CloudWatch の異常検出は、バンドを外れたらアラームにする
 # 1.2-1
 m 過去のデータから、時間帯と曜日の変化を学び、予想の幅（バンド）を作ります。幅の広さは標準偏差の数で決めます。
 d 静的なしきい値は、上限がはっきりした値（ディスク 80% など）に向きます。

@@ -76,6 +76,32 @@ def groups(b, plan, cases, titles):
     v = ''.join('<section-card><h3>%s</h3><ol class="numlist">%s</ol></section-card>' % (html.escape(h), ''.join('<li><a href="#c%s"><b>%d</b><span>%s</span></a></li>' % (c[n].replace('.', '-'), n, html.escape(titles[c[n]], quote=False)) for n in r)) for h, r in plan).replace('section-card', 'div')
     return re.sub(r'(</h2>).*?(\s*<div class="explain">)', lambda m: '%s\n    <div class="plan n%d">%s</div>%s' % (m[1], len(plan), v, m[2]), b, count=1, flags=re.S)
 BAR = re.compile(r'<rect x="0" y="[\d.]+" width="1664" height="44"[^>]*/><text[^>]*>この章で直すこと（番号＝図の番号＝ケースの番号）</text>')
+def boiler(s):
+    """どのデッキにもある題を、単独で分かる文にする"""
+    P = re.split(r'(?=<section\b)', s); tx = lambda x: re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', '', x))).strip()
+    parts = [html.unescape(x) for x in dict.fromkeys(re.findall(r'data-part="(\d\.\d [^"]+)"', s))]; topic = parts[0] if len(parts) == 1 else ''
+    for i, b in enumerate(P):
+        m = re.search(r'<h2\b[^>]*>(.*?)</h2>', b, re.S)
+        if not m: continue
+        t = tx(m[1]); n = None; k = re.search(r'data-(?:case|part)="(\d\.\d)', b); k = k[1] if k else (topic[:3] if topic else '')
+        q = re.fullmatch(r'分野 ?(\d) ?は、?採点(?:対象)?の ?(\d+)%[。 ]*(?:このデッキは|(前編|中編|後編)は) ?タスク ?([\d.・〜 ]+)(.*)', t)
+        if q: n = '分野 %s の配点は %s%%：このデッキはタスク %s%s' % (q[1], q[2], q[4].strip(), q[5] or ' を扱う')
+        q = re.fullmatch(r'分野 ?(\d) ?は、?採点(?:対象)?の ?(\d+)%', t)
+        if q: n = '分野 %s の配点は %s%%' % (q[1], q[2])
+        q = re.fullmatch(r'(?:このデッキで学ぶ \d+ つのテーマ|(?:このデッキで|今のみなと商店で) ?直す ?(\d+) ?か所)', t)
+        if q and topic and not q[1] and 'casenum' not in b: n = '%s：3 つのテーマで学ぶ' % topic
+        elif q and topic: n = '%s：みなと商店の構成で直す %s か所' % (topic, q[1] or len(set(re.findall(r'data-case="\d\.\d ケース(\d+)', s))))
+        q = re.fullmatch(r'(?:(\d\.\d) で使う ?サービス|この章で使うサービスと機能|この章のサービス)(?:：([^（]*))? ?(（\d/\d）)?(?:：.*)?', t)
+        if q and 'svrow' in b:
+            r = [re.sub(r'^(?:Amazon|AWS) |（[^）]*）', '', tx(x)) for x in re.findall(r'<div class="svrow[^"]*"><b>(.*?)</b>', b, re.S)]; v = []
+            for x in r:
+                if width('・'.join(v + [x])) < 27 or not v: v.append(x)
+                else: break
+            if r: n = '%s で使うサービス%s：%s%s' % (q[1] or k, q[3] or '', '・'.join(v), ' など' if len(v) < len(r) else '')
+        q = re.fullmatch(r'問題文の(?:言葉から、答えを当てる|キーワードと答え|キーワードと正解の対応|キーワードと正解のサービス)(（\d/\d）)?', t)
+        if q: n = '%s問題文のキーワードと正解の対応%s' % (k + ' の' if k else '', q[1] or '')
+        if n: a, c, z = n.partition('：'); P[i] = head(b, html.escape(a, quote=False) + c + ('<span class="accent">%s</span>' % html.escape(z, quote=False) if z else ''), n)
+    return ''.join(P)
 def common(s):
     """全部のデッキに同じ直しをする。くり返しても結果は同じ"""
     s = re.sub(r'ケースの順に(<span class="accent">)?みなと商店が育つ(</span>)?', lambda m: '%sみなと商店の成長%sとケースの対応' % (m[1] or '', m[2] or ''), s)
@@ -83,7 +109,7 @@ def common(s):
         if not BAR.search(m[0]): return m[0]
         h = float(re.search(r'viewBox="0 0 1664 ([\d.]+)"', m[0])[1]) - 56
         return re.sub(r'(<svg class="carded[^"]*" width="1664" height=")[\d.]+(" viewBox="0 0 1664 )[\d.]+', lambda k: '%s%g%s%g' % (k[1], h, k[2], h), BAR.sub('', m[0]), count=1)
-    return SEC.sub(one, s)
+    return boiler(SEC.sub(one, s))
 def build(i):
     data, titles, pages, subs, cur, figs, plan = {}, {}, {}, [], None, {}, []
     for l in open('%s/src/%s.txt' % (HERE, i), encoding='utf-8'):

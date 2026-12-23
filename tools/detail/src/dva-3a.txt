@@ -1,3 +1,33 @@
+@ 68 API Gateway のプライベート API には、リソースポリシーが必須
+@ 67 API Gateway のエンドポイントタイプは、クライアントの場所で選ぶ
+@ 66 API Gateway は、エンドポイントタイプで接続の経路が変わる
+@ 62 API Gateway のステージ変数で、Lambda のエイリアスを選ぶ
+@ 61 API Gateway は、ステージごとに URL が分かれる
+@ 60 API Gateway のステージは、デプロイのスナップショットを指す
+@ 56 AppConfig の本番環境には、ベイク時間の長い戦略を使う
+@ 55 AppConfig は、設定を検証してから段階的にデプロイする
+@ 54 AppConfig は、ベイク時間中のアラームでロールバックする
+@ 50 Parameter Store・Secrets Manager・AppConfig は、値の種類で選ぶ
+@ 49 環境ごとの設定値は、Parameter Store の階層に保存する
+@ 48 Parameter Store のパラメータ名は、スラッシュで階層にする
+@ 44 CodePipeline のソースアクションで、ブランチを指定する
+@ 43 CodePipeline のソースは、リポジトリのコミット
+@ 42 CodePipeline は、コミットを検出して開始する
+@ 38 ECR のライフサイクルルールは、イメージ数か経過日数で指定する
+@ 37 ECR のタグなしのイメージは、1 つだけ残す
+@ 36 ECR のライフサイクルポリシーは、一致したイメージを期限切れにする
+@ 32 コンテナイメージのタグは、コミット ID と 1 対 1 にする
+@ 31 ECR リポジトリのタグを、IMMUTABLE に設定する
+@ 30 ECR のイミュータブルなタグは、同じタグへのプッシュを拒否する
+@ 26 ECR には、docker login で認証してからプッシュする
+@ 25 コンテナイメージは、Dockerfile からビルドする
+@ 24 コンテナイメージは、build・tag・push の順に ECR に送る
+@ 20 AWS CLI で環境変数を更新すると、全変数が置き換わる
+@ 19 環境ごとに違う値は、Lambda の環境変数で渡す
+@ 18 Lambda の環境変数は、関数の設定に保存する
+@ 14 Lambda のランタイムに含まれる Boto3 にも依存しない
+@ 13 Lambda の依存関係は、.zip のルートに含める
+@ 12 Lambda は、.zip のルートを /var/task に展開する
 # 3.1-1 依存関係を .zip のルートに含めてデプロイする
 m Python なら `pip install -t package/` でまとめ、その中身を .zip の直下に置きます。`sam build` は、この作業を自動で行います。
 d 直接アップロードは圧縮した .zip で 50 MB まで、S3 を通せば展開後 250 MB までです。それ以上はコンテナイメージです。

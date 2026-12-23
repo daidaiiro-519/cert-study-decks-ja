@@ -1,3 +1,32 @@
+@ 80 ElastiCache の Multi-AZ がないと、書き込みの中断が長くなる
+@ 79 ElastiCache の Multi-AZ は、modify-replication-group で有効にする
+@ 78 ElastiCache は、昇格したレプリカにプライマリエンドポイントを切り替える
+@ 74 RDS の Multi-AZ には、DB インスタンスと DB クラスターがある
+@ 73 Multi-AZ の DB クラスターは、failover-db-cluster で切り替える
+@ 72 Multi-AZ の DB クラスターのリーダーは、読み込みにも使える
+@ 68 RDS の Multi-AZ が自動でフェイルオーバーする状況
+@ 67 RDS のフェイルオーバーは、--force-failover で再起動してテストする
+@ 66 RDS のフェイルオーバーの完了は、RDS イベントで確認する
+@ 62 RDS の Multi-AZ は高可用性、リードレプリカは読み込みの分散
+@ 61 RDS の DB インスタンスは、--multi-az で変換する
+@ 60 Multi-AZ の DB インスタンスのスタンバイは、読み込みに使えない
+@ 50 AZ で起動に失敗したときの動作は、容量分散の戦略で決まる
+@ 49 Auto Scaling グループのサブネットは、--vpc-zone-identifier で複数指定する
+@ 43 Route 53 の文字列一致は、HTTPS_STR_MATCH で作成する
+@ 42 Route 53 は、18% を超えるチェッカーが正常と報告すれば正常とする
+@ 38 Route 53 のフェイルオーバーの構成は、2 種類
+@ 37 Route 53 で、プライマリとセカンダリのエイリアスを作成する
+@ 36 Route 53 のエイリアスは、ターゲットのヘルスを評価で判定する
+@ 32 ALB のターゲットグループの属性で、トラフィックの扱いを決める
+@ 30 登録解除するターゲットは、draining から unused になる
+@ 25 Auto Scaling グループのヘルスチェックに、ELB を指定する
+@ 24 Auto Scaling は、unhealthy のインスタンスを終了して置き換える
+@ 20 ALB のターゲットの unhealthy は、理由コードで原因を判断する
+@ 19 Target.Timeout は、セキュリティグループと応答時間を確認する
+@ 18 ヘルスチェックのポートを、ALB のセキュリティグループから許可する
+@ 14 ALB のヘルスチェックの既定値と範囲
+@ 13 ALB のヘルスチェックは、modify-target-group で変更する
+@ 12 ALB のターゲットの状態は、理由コードで確認する
 # 2.2-1
 m マッチャーには `200` や `200-299` を指定します。リダイレクトの 301 や 302 は、既定では失敗です。
 d `Target.ResponseCodeMismatch` は応答のコード、`Target.Timeout` は時間、`Target.FailedHealthChecks` は接続の問題です。

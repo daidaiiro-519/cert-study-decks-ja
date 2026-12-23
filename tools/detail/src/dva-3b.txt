@@ -1,3 +1,41 @@
+@ 86 CodeBuild の reports で、テスト結果とカバレッジを残す
+@ 85 Kiro のフックで、ファイルの保存時にテストを実行する
+@ 84 Kiro のフックと CodeBuild のレポートで、テストを自動化する
+@ 79 Amazon Q Developer の /test で単体テストを作る手順
+@ 78 Amazon Q Developer の /test は、テストケースを特定して生成する
+@ 74 AWS Copilot CLI は、サポートが終了した
+@ 73 AWS Copilot は、--env と --tag でデプロイ先を指定する
+@ 72 AWS Copilot は、環境ごとに VPC とクラスターを作成する
+@ 68 Amplify Hosting のウェブプレビューの上限と制約
+@ 67 Amplify Hosting は、ブランチごとに URL を発行する
+@ 66 Amplify Hosting は、ブランチと PR ごとにデプロイする
+@ 62 API Gateway の Canary は、ログで判断して昇格する
+@ 61 API Gateway の --canary-settings で、一部に新しい版を出す
+@ 60 API Gateway の Canary の設定を、ステージに追加する
+@ 56 Lambda の加重エイリアスの条件と確認の方法
+@ 55 エイリアスの routing-config で、重みを指定する
+@ 54 Lambda のエイリアスは、公開した 2 つのバージョンに分割する
+@ 50 CDK のテストは、きめ細かなアサーションを中心にする
+@ 49 CDK の Template クラスで、合成の結果をテストする
+@ 48 CDK のアサーションは、合成したテンプレートを検証する
+@ 44 SAM と CloudFormation の検証コマンドは、検証する内容で選ぶ
+@ 43 デプロイの前に、sam validate --lint を実行する
+@ 42 cfn-lint は、テンプレートをリソース仕様で検証する
+@ 38 API Gateway のモック統合の用途と注意
+@ 37 モック統合には、2 つのマッピングテンプレートを設定する
+@ 36 API Gateway のモック統合は、統合リクエストで statusCode を決める
+@ 32 API Gateway コンソールの［テスト］タブの入力と結果
+@ 31 sam local start-api は、ローカルに HTTP サーバーを起動する
+@ 30 API Gateway の API は、start-api と［テスト］タブでテストする
+@ 26 共有イベントの表示と編集には、schemas のアクセス許可が必要
+@ 25 Lambda コンソールで、共有可能なテストイベントを使う
+@ 24 Lambda の共有可能なテストイベントは、スキーマとして保存される
+@ 20 Lambda のテストイベントの 3 つの作成方法
+@ 19 S3 や SQS のテストイベントを、generate-event で生成する
+@ 18 sam local generate-event は、サービスと種類の順に指定する
+@ 14 SAM CLI のローカルのテストで確認できないこと
+@ 13 sam local invoke の --env-vars で、テスト用の値を渡す
+@ 12 SAM CLI は、Docker のコンテナで関数を実行する
 # 3.2-1 sam local invoke で関数をローカルで実行する
 m Docker のコンテナで Lambda の実行環境を再現します。`--env-vars` で環境変数、`--event` でイベントを渡します。
 d 単体テストはコードだけ、`sam local` は Lambda に近い環境、`sam remote invoke` はデプロイした関数でのテストです。

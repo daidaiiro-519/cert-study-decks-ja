@@ -1,3 +1,44 @@
+@ 102 AWS Ops Agent の推奨アクションとコミットのステータス
+@ 101 AWS Ops Agent のリスク評価のしくみ
+@ 100 AWS Ops Agent は、コードの変更のリスクを評価する
+@ 96 CodePipeline のトリガーのフィルター
+@ 95 Git タグで、本番のパイプラインを開始する
+@ 94 CodePipeline は、Git タグのプッシュでも開始できる
+@ 89 デプロイのロールバックの設定を、サービスごとに比べる
+@ 86 CodeDeploy は、アラームで自動ロールバックする
+@ 82 ECS のデプロイ戦略の切り替え方
+@ 80 ECS のブルー/グリーンは、ベイク時間の間はブルーも実行する
+@ 76 CodeDeploy の Lambda 用のデプロイ設定
+@ 75 SAM の DeploymentPreference の設定
+@ 74 SAM は、CodeDeploy で Lambda を段階的にデプロイする
+@ 70 CodePipeline の手動の承認アクション
+@ 69 CodePipeline のステージを、開発・テスト・本番の順に実行する
+@ 68 CodePipeline は、ステージを順に実行し、承認で止める
+@ 64 CodeDeploy のデプロイ設定は、一度に更新する台数を決める
+@ 63 CodeDeploy の EC2 のライフサイクルイベント
+@ 62 CodeDeploy の手順を、AppSpec ファイルで定義する
+@ 61 CodeDeploy は、AppSpec ファイルのフックで検証する
+@ 56 SAM テンプレートで、関数と API を短く定義する
+@ 55 Transform の宣言で、SAM テンプレートとして扱う
+@ 51 CloudFormation の更新の前に、変更セットで確認する
+@ 50 AWS のリソースを、CloudFormation のテンプレートで定義する
+@ 49 CloudFormation は、変更セットで確認してから実行する
+@ 44 EKS には、マニフェストを kubectl apply で適用する
+@ 43 Kubernetes は、マニフェストのレプリカ数を維持する
+@ 39 サーキットブレーカーは起動の失敗、アラームは指標の悪化を検出する
+@ 38 ECS のデプロイを、サーキットブレーカーとアラームで監視する
+@ 37 ECS のサーキットブレーカーは、COMPLETED の状態に戻す
+@ 33 ECS のローリング更新の最小正常率と最大パーセンテージ
+@ 32 タスク定義の新しいリビジョンで、ECS サービスを更新する
+@ 31 ECS のローリング更新は、タスクを順に置き換える
+@ 26 Fargate は、タスク定義でコンテナを実行する
+@ 25 Fargate のタスクは、awsvpc と CPU・メモリの指定が必須
+@ 21 Lambda の .zip とコンテナイメージの違い
+@ 20 Lambda の依存関係を、コンテナイメージに含める
+@ 19 Lambda のコンテナイメージは、10 GB まで
+@ 15 Lambda レイヤーの仕組みと制限
+@ 14 共通ライブラリを、Lambda レイヤーにまとめる
+@ 13 Lambda レイヤーの中身は、/opt に展開される
 # 3.3-1 共通ライブラリを Lambda レイヤーにまとめる
 m Python のライブラリは `python/` の下に置き、`/opt/python` に展開されます。
 d レイヤーは共通の部品の共有、コンテナイメージは大きな依存関係と独自の実行環境に向きます。

@@ -1,3 +1,41 @@
+@ C データ保護の／戦略
+@ 84 AWS Security Agent は、設計から侵入テストまで検証する
+@ 83 AWS Security Agent の侵入テストは、再現できる攻撃経路を示す
+@ 79 Security Hub CSPM の検出結果は、1 件ずつ EventBridge に送信される
+@ 78 Security Hub CSPM の多くのコントロールは、Config が前提になる
+@ 77 Security Hub CSPM の重要度の低い結果は、自動化ルールで抑制する
+@ 76 Security Hub CSPM の検出結果は、EventBridge で修復につなぐ
+@ 72 Inspector のハイブリッドモードで、すべての EC2 をスキャンする
+@ 71 Inspector は、ソフトウェアの変更のたびに再スキャンする
+@ 70 Inspector は、SSM のマネージドインスタンスの EC2 をスキャンする
+@ 65 EventBridge のパターンで、GuardDuty の重要度を絞り込む
+@ 64 GuardDuty の重要度の高い結果を、EventBridge で通知する
+@ 60 自動ローテーションが必要なら、Secrets Manager を選ぶ
+@ 59 機密性の高い値は、Parameter Store の SecureString で保管する
+@ 58 SecureString のパラメータは、kms:Decrypt がないと読めない
+@ 54 可用性を優先するなら、交代ユーザーのローテーションにする
+@ 53 DB のパスワードは、Secrets Manager で定期的にローテーションする
+@ 52 アプリは、実行時に Secrets Manager からパスワードを取得する
+@ 48 ACM の証明書は、CNAME レコードがあれば自動で更新される
+@ 47 証明書は、ACM の DNS 検証で発行する
+@ 46 DNS 検証の証明書は、ACM が自動で更新する
+@ 42 S3 の転送中は TLS、保存時は SSE-KMS を強制する
+@ 41 S3 のバケットポリシーで、HTTP のリクエストを拒否する
+@ 40 S3 は、aws:SecureTransport の条件で HTTP を拒否する
+@ 36 KMS キーは、キーポリシーで許可しないと IAM だけでは使えない
+@ 35 KMS のキーマテリアルは、自動ローテーションで更新する
+@ 34 KMS のキーポリシーで、別アカウントに使用を許可する
+@ 33 別アカウントの KMS キーは、キーポリシーと IAM ポリシーで許可する
+@ 29 既存の EBS ボリュームは、暗号化したコピーで置き換える
+@ 28 S3 バケットは、SSE-KMS とバケットキーで暗号化する
+@ 27 新しい EBS ボリュームを、デフォルトで暗号化する
+@ 26 保存時の暗号化は、KMS のカスタマーマネージドキーで行う
+@ 22 Config の required-tags の設定と評価の結果
+@ 21 分類のタグは、Config の required-tags で評価する
+@ 20 Config の required-tags は、タグがないと NON_COMPLIANT にする
+@ 16 Macie のカスタムデータ識別子は、正規表現で定義する
+@ 15 S3 の個人情報は、Macie の機密データ検出ジョブで検出する
+@ 14 Macie は、独自の形式をカスタムデータ識別子で検出する
 # 4.2-1
 m 独自の形式は、正規表現と近くの語で、カスタムデータ識別子を作ります。
 d Macie は S3 だけが対象です。DB の中のデータは、S3 に書き出してから調べます。
