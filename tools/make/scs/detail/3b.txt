@@ -11,7 +11,7 @@ M cloud@0,0-4,2; acct AMI を作るアカウント@0,0-2,2; acct 利用するア
 TT AMI には共通の設定だけを入れ、シークレットは入れない
 表|違 すべてのインスタンスに共通の設定は AMI に入れ、環境ごとに違う設定は起動時に渡します。|試 「起動の直後から Systems Manager で管理」→ SSM Agent と、IAM ロールの権限の両方が必要です。|注 公開した AMI は、誰でも起動して、中のファイルを読めます。アクセスキーが残っていると、すぐに悪用されます。
 問1|覚 AMI の作成、テスト、複数アカウントへの配布まで自動化するのは、EC2 Image Builder です。
-問2|覚 シークレットは AMI に入れず、起動後に IAM ロールの権限で取得します。
+問2|覚 シークレットは AMI に入れず、起動後に IAM ロールの権限で取得します。|注 AMI の登録を解除しても、スナップショットは既定では残ります。登録の解除と同時に削除します。
 @2 許可された AMI と宣言型ポリシーで、起動できる AMI を限定する
 L cloud@1,0-1,0; acct 検証アカウント@1,0-1,0 | u users 開発担当/名前で検索 0,0; e ec2 Amazon EC2/不審なプログラム 1,0!; p internet パブリック AMI/出所が不明 2,0! | u>e p>e!
 R cloud@1,0-2,1; acct 検証アカウント@1,0-2,1 | u users 開発担当/一覧から選択 0,0; a ami 許可された AMI/提供元を限定 1,0; e ec2 Amazon EC2/強化した AMI 2,0; c config AWS Config/違反を検出 2,1 | u>a a>e c>e
@@ -28,7 +28,7 @@ TT AMI の制限は、許可された AMI・SCP・Config を使い分ける
 @3 ECR のイメージの改ざんを、署名とダイジェストで防ぐ
 L cloud@1,0-2,0 | d users 開発担当/latest で上書き 0,0; r ecr Amazon ECR/1.4 GB・ツール入り 1,0!; t fargate Amazon ECS/root で動作 2,0! | d>r r>t!
 R cloud@0,0-2,1 | b codebuild AWS CodeBuild/必要なファイルだけ 0,0; r ecr Amazon ECR/タグを固定 1,0; t fargate Amazon ECS/一般ユーザーで動作 2,0; s signer AWS Signer/イメージに署名 1,1 | b>r r>t s>r
-MT コンテナイメージを最小にし、署名を検証してからデプロイする
+MT コンテナイメージを最小にし、タグの固定と署名で改ざんを防ぐ
 M cloud@1,0-4,2; vpc@2,2-2,2 | g code Dockerfile/マルチステージビルド 0,0; b codebuild AWS CodeBuild/必要なファイルだけ 2,0; r ecr Amazon ECR/イミュータブルタグ 4,0; s signer AWS Signer/マネージド署名 4,2; t fargate Amazon ECS/読み取り専用で実行 2,2 | g>b:1 b>r:2 r>s:3 s>t:4
 比|仕 タグは名前なので、同じタグに別のイメージを保存できます。ダイジェストはイメージの内容から計算した値で、内容が同じなら変わりません。|違 スキャンは既知の脆弱性を見つけます。イメージのすり替えは、署名とダイジェストで防ぎます。|試 「必ず同じイメージが動くことを保証」→ ダイジェストでの指定です。|注 イメージに不要なツールを残すと、侵入した攻撃者に利用されます。
 図|仕 ECR のマネージド署名を設定すると、プッシュしたイメージに、AWS Signer の署名が自動で付きます。|違 署名は「誰が承認したか」を示します。安全な内容であることは保証しないため、スキャンも必要です。|試 「承認したイメージだけを EKS で実行」→ デプロイの前に署名を検証します。
@@ -45,7 +45,7 @@ MT IMDSv2 は、PUT で取得したトークンを確認して認証情報を返
 M cloud@1,0-4,2; vpc@1,0-2,2 | x internet 攻撃者/SSRF は GET だけ 0,2; a ec2 Amazon EC2/アプリの SDK 1,0; t - トークン/PUT で取得 2,0; m tempcred IMDSv2/トークンを確認 4,0; s sts AWS STS/一時的な認証情報 4,2; p role IAM ロール/最小の権限 2,2; w ec2 Web アプリ/トークンを送れない 1,2 | a>t:1 t>m:2 m>s:3 p>s:4 x>w!
 比|仕 SSRF は、サーバー自身に内部の URL へリクエストを送らせる攻撃です。169.254.169.254 のメタデータから、ロールの認証情報が盗まれます。|違 IMDSv1 は、GET リクエストだけで応答します。IMDSv2 では、PUT で取得したトークンをヘッダーに付ける必要があります。|試 「SSRF」「メタデータ」→ IMDSv2 の必須化です。|注 アクセスキーをファイルに置く方法は、ロールに置き換えます。
 図|仕 トークンの有効期間は、1 秒から 6 時間の間で指定します。SDK は、トークンを自動で取得して使います。|違 IMDSv2 は認証情報の盗難を防ぐ対策、最小権限は盗まれた後の被害を減らす対策です。両方が必要です。|試 「IMDSv1 を使うインスタンスを見つける」→ CloudWatch の MetadataNoToken メトリクスです。
-CT アカウントの既定値で、IMDSv2 を必須にして強制する
+CT アカウントの既定値で IMDSv2 を必須にし、IMDSv1 での起動を防ぐ
 コ|仕 アカウントの既定値は、新しく起動するインスタンスに適用されます。起動中のインスタンスの設定は、modify-instance-metadata-options で変更します。|試 「IMDSv1 での起動を失敗させる」→ HttpTokensEnforced です。|注 IMDSv2 を必須にする前に、使用中の SDK やエージェントが IMDSv2 に対応しているか確認します。
 TT EC2・Lambda・ECS で、アプリに権限を渡すロールが違う
 表|違 インスタンスプロファイルは、IAM ロールを EC2 インスタンスに関連付けるためのリソースです。ロールそのものではありません。|試 「オンプレミスのサーバーに一時的な認証情報」→ IAM Roles Anywhere です。|注 ロールを後から付けても、環境変数に古いアクセスキーが残っていると、SDK はアクセスキーを優先して使います。
@@ -60,14 +60,14 @@ M cloud@1,0-5,2 | d users デプロイ担当/PassRole を限定 0,1; c fargate A
 図|仕 Lambda には 2 種類の許可があります。実行ロールは関数が使う権限、リソースベースのポリシーは関数を呼び出す側への許可です。|違 iam:PassRole は、ロールをサービスに渡す権限です。sts:AssumeRole は、自分がロールを引き受ける権限です。|試 「関数を作成できる担当者が、自分より強い権限を得た」→ iam:PassRole の Resource が広すぎます。
 CT iam:PassRole を、ロールの ARN と渡す先のサービスで限定する
 コ|仕 iam:PassedToService の条件で、ロールを渡せるサービスを決めます。ここでは ecs-tasks.amazonaws.com だけです。|試 「渡す先のサービスを制限」→ iam:PassedToService の条件キーです。
-TT エラーの症状から、権限が不足しているロールを特定する
+TT ECS・Lambda のエラーから、権限が不足しているロールを特定する
 表|違 S3 のイベント通知で関数が動かないときは、実行ロールではなく、関数のリソースベースのポリシーを確認します。|試 「CannotPullContainerError」→ タスク実行ロールの権限か、ECR への経路を確認します。|注 タスクロールの信頼ポリシーの Principal は、ecs-tasks.amazonaws.com です。
 問1|覚 タスク定義の secrets は、タスク実行ロールで取得します。
 問2|覚 iam:PassRole の Resource に「*」を使いません。
 @6 Inspector で、EC2・ECR・Lambda の脆弱性を継続的に検出する
 L cloud@2,0-2,0; vpc@2,0-2,0 | n internet 新しい脆弱性/今朝公表 0,0!; u users 担当者/1 台ずつ確認 1,0; e ec2 Amazon EC2/影響の範囲が不明 2,0! | n>u! u>e!
 R cloud@1,0-2,1 | n internet 新しい脆弱性/今朝公表 0,0; i inspector Amazon Inspector/自動で再スキャン 1,0; u securityhub Security Hub/優先順位を表示 2,0; e ec2 EC2・Lambda/ソフトウェア一覧を取得 1,1; r ecr Amazon ECR/使用中のイメージ 2,1 | n>i i>u i>e e>r
-MT Inspector は、EC2・ECR・Lambda を対象ごとの方法で調べる
+MT Inspector は、EC2・ECR・Lambda を対象に合わせた方法でスキャンする
 M cloud@0,0-4,2 | i inspector Amazon Inspector/組織全体で有効 0,1; a ssm SSM Agent/EC2 の情報を収集 2,0; r ecr Amazon ECR/拡張スキャン 2,1; l lambda AWS Lambda/2 種類のスキャン 2,2; b snapshot EBS スナップショット/エージェントなしの EC2 4,0; c ecs ECS・EKS/使用中のイメージ 4,1; q ebrule EventBridge/検出結果の通知 4,2 | i>a:1 a>b:2 i>r r>c:3 i>l:4 l>q
 比|仕 Inspector は、各リソースにインストールされたソフトウェアの一覧を保持します。新しい CVE が公表されると、一覧と照合し直します。|違 GuardDuty は攻撃や不審な動作、Inspector は攻撃に使われる脆弱性を検出します。|試 「継続的に」「CVE」「EC2・ECR・Lambda」→ Inspector です。|注 年 1 回の診断では、診断の後に公表された脆弱性が分かりません。
 図|仕 委任管理者のアカウントから、組織のメンバーアカウントの Inspector を自動で有効にできます。|違 エージェントベースは SSM Agent、エージェントレスは EBS のスナップショットを使います。ハイブリッドモードでは、EC2 ごとにどちらかが自動で選ばれます。|試 「エージェントをインストールできない EC2」→ ハイブリッドモードです。|注 エージェントレスのスキャンの対象は、ルートボリュームが EBS で、OS が対応している EC2 です。
@@ -93,7 +93,7 @@ MT パッチをベースラインで承認し、スキャンの後に段階的�
 M cloud@0,0-4,2; org@0,0-4,2; acct 管理アカウント@0,0-0,2; acct 各アカウント@2,0-4,2 | b ssmstate パッチベースライン/承認のルール 0,0; q ssmpatch Quick Setup/パッチポリシー 0,2; s ssmpatch Patch Manager/毎日スキャン 2,0; i ssmpatch Patch Manager/日曜 2 時に適用 4,0; c ec2 Amazon EC2/10% ずつ更新 4,2; k ssmcompliance コンプライアンス/不足を表示 2,2 | b>s:1 s>i:2 i>c:3 c>k:4 q>s
 比|仕 1 つのパッチポリシーで、複数のアカウントとリージョンの、スキャンとインストールのスケジュールを設定できます。|違 パッチグループは、タグでインスタンスを分類し、グループごとに別のベースラインを使う従来の方法です。パッチポリシーでは使いません。|試 「組織全体」「新しいアカウントにも自動」→ パッチポリシーです。
 図|仕 ベースラインでは、重要度ごとに、公開から自動承認までの日数を決めます。拒否するパッチの一覧も作れます。|違 スキャンは、不足しているパッチを調べるだけです。インストールは、パッチを適用し、必要なら再起動します。|試 「一度に停止するインスタンスを減らす」→ 同時実行の割合と、エラーのしきい値を設定します。|注 すべてのインスタンスを同時に再起動すると、サービスが止まります。
-TT パッチの適用方法は、対象の範囲と前後の処理で選ぶ
+TT Patch Manager の適用方法を、対象の範囲と適用前後の処理で選ぶ
 表|違 メンテナンスウィンドウでは、パッチの前後に、サービスの停止やバックアップの処理を組み合わせられます。|試 「緊急の脆弱性に、すぐに対応」→ 今すぐパッチ適用（Patch now）です。|注 EC2 が、インターネットや S3 にあるパッチの入手先に接続できないと、適用は失敗します。
 問1|覚 複数のアカウントとリージョンにパッチを適用するときは、Quick Setup のパッチポリシーを使います。
 問2|覚 承認前のパッチは「不足」と表示されません。自動承認までの日数を確認します。
@@ -127,7 +127,7 @@ R cloud@1,0-3,0; vpc@2,0-3,0; priv@2,0-3,0 | u users 運用担当/IAM で許可 
 MT 操作を記録するなら Session Manager、SSH なら Instance Connect Endpoint
 M cloud@1,0-5,2; vpc@3,0-5,2; priv@3,0-5,2 | u users 運用担当/IAM で認証 0,1; s ssmsession Session Manager/コマンドを記録 1,0; v vpce VPC エンドポイント/ssm・ssmmessages 3,0; e ec2 Amazon EC2/パブリック IP なし 5,0; i vpce Instance Connect Endpoint/SSH・RDP の経路 3,2; g sg セキュリティグループ/22 番の受信を限定 5,2 | u>s:1 s>v:2 v>e u>i:3 i>g:4 g>e
 比|仕 SSM Agent は、Systems Manager のエンドポイントに 443 番ポートで接続できる必要があります。閉じたサブネットでは、VPC エンドポイントを使います。|違 NAT ゲートウェイでも接続できますが、インターネットへの経路ができるため、閉じた環境という条件に合いません。|試 「インターネットに出られない EC2」→ インターフェイス VPC エンドポイントです。
-図|仕 EC2 Instance Connect Endpoint は、VPC のサブネットに作成するエンドポイントです。IAM で認証し、TCP の接続を中継します。|違 Session Manager はコマンドの内容を記録できます。Instance Connect Endpoint で記録できるのは、接続の情報だけです。|試 「パブリック IP なしで RDP 接続」→ Instance Connect Endpoint か、Session Manager のポートフォワーディングです。|注 セッションのログを S3 や CloudWatch Logs に送るなら、それぞれの VPC エンドポイントも必要です。
+図|仕 EC2 Instance Connect Endpoint は、VPC のサブネットに作成するエンドポイントです。IAM で認証し、TCP の接続を中継します。|違 Session Manager はコマンドの内容を記録できます。Instance Connect Endpoint で記録できるのは、接続の情報だけです。|試 「パブリック IP なしで RDP 接続」→ Instance Connect Endpoint か、Session Manager のポートフォワーディングです。|注 セッションのログを S3 や CloudWatch Logs に送るなら、それぞれの VPC エンドポイントも必要です。3.3.40.0 より前の SSM Agent を使う場合は、ec2messages の VPC エンドポイントも作成します。
 CT IAM の条件で、接続先のポート・サブネット・時間を限定する
 コ|仕 ec2-instance-connect:OpenTunnel を許可し、remotePort、privateIpAddress、maxTunnelDuration の条件を付けます。|試 「1 回の接続の時間を限定」→ maxTunnelDuration です。最大は 3,600 秒です。
 TT EC2 への接続方法は、記録の要否とパブリック IP の有無で選ぶ
@@ -139,8 +139,8 @@ L cloud@1,0-2,0 | g code Git リポジトリ/脆弱性を含む 0,0; p codepipel
 R cloud@1,0-2,1 | g code Git リポジトリ/変更時に検査 0,0; p codepipeline CodePipeline/しきい値で停止 1,0; e ecs Amazon ECS/合格したイメージだけ 2,0; i inspector Amazon Inspector/コードとイメージ 1,1 | g>p p>e i>p
 MT コーディングからデプロイまで、各段階で脆弱性を検査する
 M cloud@1,0-5,2 | d users 開発担当/IDE の提案で修正 0,0; r inspector Amazon Inspector/コード・依存関係・IaC 1,0; b codebuild AWS CodeBuild/SBOM を作成 3,0; s inspector Amazon Inspector/しきい値を確認 5,0; a codepipeline CodePipeline/例外の承認を記録 5,2; p ecs Amazon ECS/継続的にスキャン 3,2 | d>r:1 r>b:2 b>s:3 s>a:4 a>p
-S IDE でコーディング中に修正する｜IDE の拡張機能の提案で、コードの脆弱性やシークレットの混入に早く気付けます。
-S コードの変更時に Inspector で調べる｜Inspector のコードセキュリティが、コード、依存関係、IaC を調べます。
+S IDE でコードの脆弱性を修正する｜IDE の拡張機能の提案で、コードの脆弱性やシークレットの混入に早く気付けます。
+S 変更したコードを Inspector でスキャン｜Inspector のコードセキュリティが、コード、依存関係、IaC を調べます。
 S ビルド時に SBOM を作成する｜ライブラリの一覧（SBOM）を作成し、既知の脆弱性と照合します。
 S デプロイを止めるしきい値を決める｜重大な脆弱性が 1 件でもあれば失敗にします。例外を認めるときは、期限を付けて記録します。
 比|仕 脆弱性を早い段階で見つけるほど、修正にかかる時間と影響が小さくなります。開発の早い段階で検査する考え方を、シフトレフトと呼びます。|違 ECR の拡張スキャンは結果を示すだけです。デプロイを止めるには、パイプラインにしきい値を設定します。|試 「重大な脆弱性があれば止める」→ InspectorScan アクションとしきい値です。
@@ -172,6 +172,6 @@ M cloud@1,0-5,2 | d internet 外部のデータ/信頼しない 0,0; g bedrock �
 比|仕 間接的なプロンプトインジェクションは、口コミや Web ページなど、AI が読むデータに指示を隠す攻撃です。|違 直接的な攻撃は利用者の入力に、間接的な攻撃は外部のデータに含まれます。利用者の入力を検査するだけでは、間接的な攻撃を防げません。|試 「過剰なエージェンシー」→ エージェントのツール、権限、自律性を減らします。
 図|仕 ツールの側で、呼び出した利用者が注文の所有者かを、コードで確認します。モデルの回答では判断しません。|違 AgentCore Identity は、エージェントが利用者の代わりにサービスを使うときの認証を管理します。|試 「高額な返金」→ 返金の前に、人の承認を必須にします。|注 権限は、エージェントが使うツールの一覧と IAM ロールの両方で絞ります。
 TT AI エージェントの脅威ごとに、権限・承認・上限の対策を選ぶ
-表|違 無制限の消費は、費用の増加やサービスの停止につながる問題です。過剰なエージェンシーは、意図しない操作の問題です。|試 「利用者が読めない文書が、検索の回答に出た」→ 利用者の権限で検索の結果を絞ります。|注 ナレッジベースのメタデータのフィルターは、アプリ側で利用者の属性から設定します。
+表|仕 GuardDuty AI Protection は、Bedrock、AgentCore、SageMaker AI に関する CloudTrail のイベントを分析し、いつもと違うモデルの呼び出しなどを検出します。|違 無制限の消費は、費用の増加やサービスの停止につながる問題です。過剰なエージェンシーは、意図しない操作の問題です。|試 「利用者が読めない文書が、検索の回答に出た」→ 利用者の権限で検索の結果を絞ります。|注 ナレッジベースのメタデータのフィルターは、アプリ側で利用者の属性から設定します。
 問1|覚 モデルが攻撃の文を読み込んでも被害が出ないように、権限と人の承認で操作を制限します。
 問2|覚 「無制限の消費」への対策は、利用者ごとのリクエスト数とトークン数の上限です。

@@ -26,7 +26,7 @@ TT 対応の記録・優先順位付け・調査の支援で、使うサービ�
 @3 Security Incident Response で、専門家の支援を準備する
 L cloud@0,0-0,0 | i ec2 Amazon EC2/深夜に侵害 0,0!; u users 担当者/2 人では対応が限界 1,0!; x users 支援先/窓口を探す 2,0! | i>u! u>x!
 R cloud@0,0-1,1 | g guardduty GuardDuty/検出結果 0,0; c cfnstack StackSets/封じ込めのロール 0,1; s securityir Security Incident Response/自動で確認 1,0; u users 担当者/専門家と調査 2,0 | g>s c>s s>u=ケース
-MT 検出結果を自動で確認し、ケースで専門家と調査・封じ込めを行う
+MT Security Incident Response で、専門家と調査・封じ込めを行う
 M cloud@0,0-4,2; org@0,0-4,2 | o orgs Organizations/対象の OU 0,0; t guardduty GuardDuty/全リージョンで有効 0,2; m securityir Security Incident Response/メンバーシップ 2,0; k securityir Security Incident Response/ケース 4,0; c role 封じ込めのロール/StackSets で展開 4,2; u users 対応チーム/専門家と調査 5,0 | o>m:1 t>m:2=検出結果 m>k:3 k>c:4 k>u
 比|仕 GuardDuty と Security Hub CSPM の検出結果を自動で確認し、対応が必要な検出結果をケースとして知らせます。|違 AWS サポートのケースは、サービスの使い方や障害の相談が中心です。セキュリティインシデントの調査は、AWS Security Incident Response で支援を受けます。|試 「24 時間」「AWS の専門家（CIRT）と調査」→ AWS Security Incident Response です。|注 インシデントの前に有効にし、連絡先の登録とロールの展開を済ませておかないと、支援の開始が遅れます。
 図|仕 封じ込めの操作は、ロールを展開したアカウントだけで実行できます。既定では許可されません。|違 GuardDuty は脅威の検出、Security Incident Response は検出結果の確認と調査の支援を行います。GuardDuty を無効にすると、確認の対象がなくなります。|試 「専門家が隔離を実行できない」→ StackSets でのロールの展開が漏れています。
@@ -49,15 +49,15 @@ TT 緊急アクセスは、認証・保管・権限・監視・訓練の 5 つ�
 問2|覚 「新しいアカウントにも自動で」は、StackSets の自動デプロイです。
 @5 フォレンジック用アカウントで、証拠を隔離して分析する
 L cloud@0,0-2,0; acct 本番アカウント@0,0-2,0 | e ec2 Amazon EC2/侵害された 0,0!; f ec2 Amazon EC2/同じ VPC で分析 1,0!; s s3 Amazon S3/証拠を消される 2,0! | e>f! f>s!
-R cloud@0,0-3,1; acct 本番アカウント@0,0-0,1; acct フォレンジック用@2,0-3,1 | e ec2 Amazon EC2/侵害された 0,0!; b snapshot EBS スナップショット/共有 0,1; f ec2 Amazon EC2/閉じた VPC で分析 2,1; s objectlock Amazon S3/Object Lock 3,1 | e>b b>f f>s
-MT 分析用の AMI・閉じた VPC・証拠のバケットを用意する
-M cloud@0,0-4,2; acct 本番アカウント@0,2-0,2; acct フォレンジック用アカウント@2,0-4,2; vpc 閉じた VPC@3,0-3,1 | b snapshot EBS スナップショット/侵害された EC2 0,2; i imagebuilder Image Builder/分析用の AMI 2,0; f ec2 Amazon EC2/分析用 3,0; k kms AWS KMS/専用のキー 2,2; s objectlock Amazon S3/証拠のバケット 4,2 | i>f:1 b>k:3=共有 k>f:2 f>s:4
+R cloud@0,0-3,1; acct 本番アカウント@0,0-0,1; acct フォレンジック用@2,0-3,1 | e ec2 Amazon EC2/侵害された 0,0!; b snapshot EBS スナップショット/共有 0,1; f ec2 Amazon EC2/隔離した VPC で分析 2,1; s objectlock Amazon S3/Object Lock 3,1 | e>b b>f f>s
+MT フォレンジック用の AMI・隔離した VPC・証拠のバケットを用意する
+M cloud@0,0-4,2; acct 本番アカウント@0,2-0,2; acct フォレンジック用アカウント@2,0-4,2; vpc 隔離した VPC@3,0-3,1 | b snapshot EBS スナップショット/侵害された EC2 0,2; i imagebuilder Image Builder/分析用の AMI 2,0; f ec2 Amazon EC2/分析用 3,0; k kms AWS KMS/専用のキー 2,2; s objectlock Amazon S3/証拠のバケット 4,2 | i>f:1 b>k:3=共有 k>f:2 f>s:4
 S 分析ツール入りの AMI を作成する｜分析のツールを入れた AMI を作成し、定期的に更新します。
-S 閉じた VPC で分析用 EC2 を起動する｜インターネットに接続できない VPC で、必要なときだけ起動し、証拠の EBS ボリュームをアタッチします。
+S 隔離した VPC で分析用 EC2 を起動する｜インターネットに接続できない VPC で、必要なときだけ起動し、証拠の EBS ボリュームをアタッチします。
 S 本番のスナップショットを受け取る｜カスタマーマネージドキーで暗号化した EBS スナップショットを、本番のアカウントから受け取ります。
 S 証拠を S3 Object Lock で保管する｜分析の結果と元の証拠を、Object Lock を設定した S3 バケットに保存します。
 比|仕 アカウントを分けると、本番の管理者の権限を奪われても、攻撃者は証拠のあるアカウントを操作できません。|違 同じアカウントの別の VPC では、IAM の権限が共通です。通信は分けられても、証拠の削除は防げません。|試 「攻撃者が管理者権限を持っていても証拠を守る」→ 専用のアカウントです。|注 分析用の EC2 もインターネットに接続できないようにし、マルウェアの通信を防ぎます。
-図|仕 閉じた VPC の EC2 は、VPC エンドポイントを使って S3 や Systems Manager に接続します。|違 スナップショットの共有だけでは不十分です。暗号化に使った KMS キーの使用も許可します。|試 「スナップショットを別のアカウントに共有できない」→ AWS マネージドキーで暗号化されています。
+図|仕 隔離した VPC の EC2 は、VPC エンドポイントを使って S3 や Systems Manager に接続します。|違 スナップショットの共有だけでは不十分です。暗号化に使った KMS キーの使用も許可します。|試 「スナップショットを別のアカウントに共有できない」→ AWS マネージドキーで暗号化されています。
 TT フォレンジックの環境は、インシデントの発生前に用意する
 表|違 Image Builder で AMI を作り直すと、分析ツールの更新を自動にできます。手作業でインストールするより早く、毎回同じ環境を用意できます。|試 「証拠の変更を防ぐ」→ S3 Object Lock。「アクセスを最小限に」→ 別のアカウントです。|注 証拠を渡した相手と日時も記録します。証拠の管理の連続性を示すためです。
 問1|覚 権限を奪われた前提の問題では、IAM ポリシーの変更より、アカウントの分離を選びます。
@@ -65,7 +65,7 @@ TT フォレンジックの環境は、インシデントの発生前に用意�
 @6 アカウントの分離と SCP で、侵害の影響範囲を限定する
 L cloud@1,0-2,0; acct 1 つのアカウント@1,0-2,0 | x internet 攻撃者/在庫に侵入 0,0!; a ec2 Amazon EC2/在庫・決済・開発 1,0!; s s3 Amazon S3/すべてのデータ 2,0! | x>a! a>s!
 R cloud@1,0-2,1; acct 在庫アカウント@1,0-1,0; acct 決済アカウント@2,0-2,0 | x internet 攻撃者/在庫に侵入 0,0!; a ec2 Amazon EC2/影響は在庫だけ 1,0; p rds Amazon RDS/別の権限 2,0; o orgs SCP/権限の上限 1,1 | x>a! o>a o>p
-MT アカウント・IAM・ネットワーク・データの 4 つの境界で分離する
+MT システムを、アカウント・IAM・ネットワーク・データの境界で分離する
 M cloud@0,0-4,2; org@0,0-4,2; acct 在庫アカウント@2,0-3,0; acct 決済アカウント@2,2-3,2; acct 保管用@4,0-4,2 | o orgs Organizations/アカウントと SCP 0,0; g guardduty GuardDuty/全アカウント 0,2; l lambda AWS Lambda/専用のロール 2,0; n rds Amazon RDS/許可した通信だけ 3,0; c ec2 Amazon EC2/専用のロール 2,2; d rds Amazon RDS/専用の KMS キー 3,2; b backup AWS Backup/バックアップを保管 4,1 | o>l:1=分離 o>c:2 l>n:3 c>d n>b:4 d>b g>c
 比|仕 アカウントは、権限、リソース、クォータ（サービスの上限）を分ける境界です。1 つのアカウントの管理者権限があっても、別のアカウントは操作できません。|違 VPC を分けるだけでは、同じアカウントの IAM の権限で、両方の VPC のリソースを操作できます。|試 「最も強い分離」→ AWS アカウント。「すぐに操作を制限」→ 隔離用の OU の SCP です。|注 ほかのアカウントを広く信頼するロールがあると、アカウントを分けた効果がなくなります。
 図|仕 バックアップを別のアカウントに保管すると、本番の権限を奪われても、バックアップから復旧できます。|違 SCP は IAM ユーザーとロールの権限の上限、RCP はリソースへのアクセスの上限を決めます。どちらも許可は与えません。|試 「KMS キーを用途ごとに分ける」→ 1 つのキーの権限で全データを復号されることを防ぎます。
@@ -78,7 +78,7 @@ L cloud@1,0-1,0 | x internet 攻撃者/大量のリクエスト 0,0!; c cloudfro
 R cloud@1,0-2,1 | x internet 攻撃者/大量のリクエスト 0,0!; c cloudfront CloudFront/自動で緩和 1,0; h r53 Route 53/ヘルスチェック 1,1; s shieldadv Shield Advanced/保護の対象に登録 2,0; u users SRT/連絡と支援 3,0 | x>c! c>s h>s s>u
 MT Shield Advanced の保護・ヘルスチェック・連絡先・ロールを設定する
 M cloud@0,0-3,2 | c cloudfront CloudFront/保護の対象 0,0; f fwm Firewall Manager/組織に展開 0,2; p shieldadv Shield Advanced/保護を追加 1,1; h r53 Route 53/ヘルスチェック 2,0; w waf AWS WAF/L7 の自動緩和 3,2; r role IAM ロール/WAF の操作を許可 3,0; e users SRT/24 時間の支援 4,1 | c>p:1 f>p h>p:2 p>e e>r:3 r>w p>w:4
-比|仕 プロアクティブエンゲージメントでは、ヘルスチェックの異常と攻撃の検出が重なったときに、SRT から連絡が来ます。|違 Shield Standard は自動で有効ですが、SRT の支援、費用の保護、詳しいメトリクスはありません。|試 「攻撃で増えた費用のクレジット」→ Shield Advanced の費用の保護です。|注 SRT の支援を受けるには、ビジネスかエンタープライズのサポートプランが必要です。
+比|仕 プロアクティブエンゲージメントでは、ヘルスチェックの異常と攻撃の検出が重なったときに、SRT から連絡が来ます。|違 Shield Standard は自動で有効ですが、SRT の支援、費用の保護、詳しいメトリクスはありません。|試 「攻撃で増えた費用のクレジット」→ Shield Advanced の費用の保護です。|注 SRT の支援を受けるには、ビジネスサポートかエンタープライズサポートのプランが必要です。ビジネスサポートは 2027 年 1 月 1 日に終了するため、新しいプランでの条件を確認します。
 図|仕 自動緩和のアクションは、最初に Count で影響を確認してから、Block に変更できます。|違 AWS WAF のレートベースのルールは、自分でしきい値を決めます。自動緩和では、Shield Advanced が攻撃の特徴からルールを作成します。|試 「組織の全アカウントに保護を展開」→ Firewall Manager の Shield Advanced のポリシーです。
 TT Shield Advanced の機能ごとに、必要な設定とプランが違う
 表|違 ネットワーク層の攻撃は自動で緩和されます。アプリケーション層の自動緩和には、WAF の Web ACL が必要です。|試 「複数のリソースをまとめて 1 つのアプリとして保護」→ 保護グループです。|注 契約期間は 1 年です。契約だけでは、保護の対象は設定されません。
@@ -137,8 +137,8 @@ L cloud@0,0-1,0 | e ec2 Amazon EC2/収集に 3 時間 0,0; a asg EC2 Auto Scalin
 R cloud@0,0-2,1 | h securityhub Security Hub CSPM/アクションを選ぶ 0,0; f sfn Step Functions/自動の手順 1,0; e ec2 Amazon EC2/切り離して保全 1,1; s s3 Amazon S3/メモリを保存 2,0; b snapshot EBS スナップショット/ディスクを保存 2,1 | h>f f>e f>s e>b
 MT メモリとディスクの証拠を並行して収集し、EC2 を隔離して分析する
 M cloud@0,0-4,2; acct 本番アカウント@0,0-3,2; acct 分析用@4,0-4,2 | h securityhub Security Hub CSPM/アクションを選ぶ 0,1; e eventbridge EventBridge/EC2 の ID 1,1; f sfn Step Functions/証拠の収集 2,1; m ssmrun Run Command/メモリを取得 3,0; b snapshot EBS スナップショット/ディスクを取得 3,1; g sg セキュリティグループ/隔離用に変更 3,2; s s3 Amazon S3/メモリの証拠 4,0; a ec2 Amazon EC2/分析用 4,1 | h>e:1 e>f f>m:2 f>b m>s f>g:3 b>a:4
-比|仕 メモリには、実行中のプロセス、通信、暗号化されていないキーなど、終了すると消える情報があります。|違 スナップショットはディスクだけを保存します。メモリは、EC2 が動いている間に取得する必要があります。|試 「メモリとディスクを自動で収集」→ Automated Forensics Orchestrator for Amazon EC2 です。|注 Auto Scaling グループの EC2 は、切り離すか保護しないと、収集の前に終了します。
-図|仕 証拠は、揮発性の高い順（メモリ、ディスク）に収集します。隔離で通信を止める前に、メモリの情報を保存します。|違 GuardDuty は検出まで、Automated Forensics Orchestrator は検出の後の収集と分析を受け持ちます。|試 「並行して進め、失敗したら再試行する」→ Step Functions です。
+比|仕 メモリには、実行中のプロセス、通信、暗号化されていないキーなど、終了すると消える情報があります。|違 スナップショットはディスクだけを保存します。メモリは、EC2 が動いている間に取得する必要があります。|試 「メモリとディスクを自動で収集」→ Automated Forensics Orchestrator for Amazon EC2 です。|注 スケールイン保護では、ヘルスチェックの失敗による終了を防げません。収集の前に、Auto Scaling グループから切り離すか、スタンバイにするか、ReplaceUnhealthy のプロセスを中断します。
+図|仕 メモリとディスクの収集は、並行して進めます。EC2 を停止したり隔離したりすると、メモリの情報が失われるおそれがあるため、メモリを取得した後に隔離します。|違 GuardDuty は検出まで、Automated Forensics Orchestrator は検出の後の収集と分析を受け持ちます。|試 「並行して進め、失敗したら再試行する」→ Step Functions です。
 TT 証拠の自動収集に必要な AMI・ロール・タグを、事前に準備する
 表|仕 Auto Scaling グループからの切り離し（Detach）では、代わりの EC2 を起動して台数を保てます。|違 スタンバイにすると、EC2 はグループに残ります。切り離すと、グループの管理から外れます。|注 OS のカーネルを更新すると、メモリ取得のモジュールも更新が必要です。
 問1|覚 「できるだけ早く導入」では、自作より、公開されているソリューションを選びます。
@@ -153,15 +153,15 @@ M cloud@0,0-3,2; acct セキュリティ用アカウント@0,0-3,2 | c sfn Step 
 CT waitForTaskToken と TimeoutSeconds で、承認の待機を設定する
 コ|仕 $$.Task.Token はコンテキストオブジェクトの値です。関数に渡し、承認の応答と一緒に返します。|試 「承認の前に次に進む」→ Resource の末尾に .waitForTaskToken がありません。
 TT Lambda・Automation・Step Functions は、処理の長さと待機で選ぶ
-表|違 Automation の aws:approve は、運用の手順の途中の承認に向きます。複数のサービスをまたぐ分岐には、Step Functions を使います。|試 「数時間の待機」→ Lambda 関数だけを使う選択肢は誤りです。|注 標準ワークフローは状態遷移の回数、Express は実行の回数と時間で料金が決まります。
+表|違 Automation の aws:approve は、運用の手順の途中の承認に向きます。複数のサービスをまたぐ分岐には、Step Functions を使います。|試 「数時間の待機」→ Lambda 関数だけを使う選択肢は誤りです。|注 標準ワークフローは状態遷移の回数、Express は実行の回数、時間、メモリの使用量で料金が決まります。
 問1|覚 待機、再試行、分岐、履歴がそろうのは、標準ワークフローです。
 問2|覚 lambda:invoke だけでは、関数が終わった時点で次に進みます。
-@14 Route 53 ARC で、障害時のリージョンの切り替えを準備する
+@14 ARC のルーティングコントロールで、リージョンを切り替える
 L cloud@1,0-2,0; region 大阪リージョン@2,0-2,0 | u users 運用担当/障害の中で操作 0,0; r r53 Route 53/コンソールで変更 1,0!; o alb ALB/切り替わらない 2,0! | u>r! r>o!
 R cloud@1,0-2,1; region 大阪リージョン@2,0-2,1 | u users 運用担当/CLI で操作 0,0; a r53 Route 53 ARC/5 つのエンドポイント 1,0; s - 安全ルール/両方の Off を防ぐ 1,1; o alb ALB/切り替わる 2,0 | u>a s>a a>o
 MT AZ の障害はゾーンシフト、リージョンの障害はルーティングコントロール
 M cloud@1,0-4,2; region 東京リージョン@3,0-4,1; region 大阪リージョン@3,2-4,2 | u users 運用担当/CLI で操作 0,1; z r53 Route 53 ARC/ゾーンシフト 1,0; c r53 Route 53 ARC/ルーティングコントロール 1,2; t alb ALB/問題の AZ を外す 3,0; h ec2 Amazon EC2/正常な AZ だけ 4,0; o alb ALB/待機のリージョン 3,2; w ec2 Amazon EC2/注文を継続 4,2 | u>z z>t:1 t>h:2=3_日まで u>c:4 c>o:3 o>w
-比|仕 ルーティングコントロールは、5 つのリージョンに分散したクラスターで動きます。1 つのリージョンが止まっても操作できます。|違 Route 53 のレコードの変更はコントロールプレーンの操作です。障害のときに使えないおそれがあるため、切り替えには使いません。|試 「障害のときも確実に切り替える」→ ARC のルーティングコントロールです。|注 切り替えの前に、大阪のデータの複製の状態を確認します。
+比|仕 ARC（Amazon Application Recovery Controller）のルーティングコントロールは、5 つのリージョンに分散したクラスターで動きます。1 つのリージョンが止まっても操作できます。|違 Route 53 のレコードの変更はコントロールプレーンの操作です。障害のときに使えないおそれがあるため、切り替えには使いません。|試 「障害のときも確実に切り替える」→ ARC のルーティングコントロールです。|注 切り替えの前に、大阪のデータの複製の状態を確認します。
 図|仕 ゾーンシフトは、ALB、NLB、EC2 Auto Scaling、EKS で使えます。追加の料金はかかりません。|違 ゾーンオートシフトは、AWS が AZ の問題を検出したときに、その AZ から通信を自動で外します。練習実行（practice run）の設定も必要です。|試 「調査の間だけ 1 つの AZ を外す」→ 期限を付けたゾーンシフトです。
 CT update-routing-control-states で、東京を Off、大阪を On にする
 コ|仕 クラスターのエンドポイントは、事前に手順書に書いておきます。障害のときに調べられないおそれがあるためです。|試 「両方のリージョンが Off になるのを防ぐ」→ 最低 1 つを On に保つ安全ルールです。

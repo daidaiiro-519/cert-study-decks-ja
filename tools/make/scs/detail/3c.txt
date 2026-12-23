@@ -37,7 +37,7 @@ M cloud@0,0-4,2; vpc アプリの VPC@0,0-0,2; vpc 検査用 VPC@3,0-4,2 | v ec2
 CT HOME_NET に全 VPC の CIDR、Targets に許可するドメインを指定する
 コ|仕 GeneratedRulesType を ALLOWLIST にし、TargetTypes で TLS_SNI と HTTP_HOST の両方を調べます。|試 「集約した VPC の通信が検査されない」→ HOME_NET に、その VPC の CIDR を追加します。
 TT 通信を制御するサービスを、IP・ドメイン・リクエストの内容で選ぶ
-表|違 WAF は、受信した HTTP リクエストを検査します。Network Firewall は、VPC を通る受信と送信の通信を検査します。|試 「既存の他社製のファイアウォールを使い続ける」→ Gateway Load Balancer です。|注 DNS Firewall は、VPC の Resolver を通る問い合わせだけを検査します。外部の DNS サーバーへの通信は、別の方法で拒否します。
+表|仕 名前解決した IP の確認には、ファイアウォールポリシーの設定（resolved IP validation）も必要です。通信元の VPC に DNS Firewall のルールグループを関連付け、その名前解決の結果を使います。|違 WAF は、受信した HTTP リクエストを検査します。Network Firewall は、VPC を通る受信と送信の通信を検査します。|試 「既存の他社製のファイアウォールを使い続ける」→ Gateway Load Balancer です。|注 DNS Firewall は、VPC の Resolver を通る問い合わせだけを検査します。外部の DNS サーバーへの通信は、別の方法で拒否します。
 問1|覚 外向きのドメインの許可リストは、Network Firewall のステートフルルールです。
 問2|覚 検査用 VPC に通信を集約したときは、HOME_NET にすべての VPC の CIDR を書きます。
 @4 アプライアンスモードで、行きと戻りの通信を同じ AZ で検査する
@@ -61,7 +61,7 @@ M cloud@3,0-5,2 | c cgw カスタマーゲートウェイ/倉庫の機器 0,1; t
 比|仕 1 つの VPN 接続には、別の AZ で終端する 2 本のトンネルがあります。AWS の保守では、トンネルが 1 本ずつ更新されます。|違 静的ルートでは、切り替えに機器の設定が必要です。BGP なら、経路が自動で切り替わります。|試 「AWS の保守で VPN が止まる」→ 2 本目のトンネルも設定します。
 図|仕 証明書による認証では、AWS Private CA の証明書を使います。事前共有キーと違い、倉庫のパブリック IP が変わる場合にも使えます。|違 カスタマーゲートウェイが 1 台だけでは、機器の故障に備えられません。2 台に増やし、VPN 接続も 2 つ作成します。|試 「機器が 1 台故障しても接続を続ける」→ 2 台目のカスタマーゲートウェイを追加します。|注 仮想プライベートゲートウェイは ECMP に対応しません。複数のトンネルの帯域を合わせて使うには、Transit Gateway を使います。
 TT 可用性・暗号・認証の要件から、VPN の設定を選ぶ
-表|違 高速 VPN では、Global Accelerator を使い、倉庫に近いエッジロケーションから AWS のネットワークに入ります。Transit Gateway に接続する VPN で使えます。|試 「距離が遠く、通信が不安定」→ 高速 VPN です。|注 通信がないと、トンネルが切断されることがあります。倉庫の側から定期的に通信するか、トンネルの起動時の動作を「開始」にします。
+表|違 高速 Site-to-Site VPN 接続（Accelerated Site-to-Site VPN）は、Global Accelerator を使い、倉庫に近いエッジロケーションから AWS のネットワークに入ります。Transit Gateway に接続する VPN だけで使えます。|試 「距離が遠く、通信が不安定」→ 高速 Site-to-Site VPN 接続です。|注 通信がないと、トンネルが切断されることがあります。倉庫の側から定期的に通信するか、トンネルの起動時の動作を「開始」にします。
 問1|覚 VPN 接続には、必ず 2 本のトンネルを使います。
 問2|覚 トンネルオプションを変更すると、そのトンネルは数分停止します。1 本ずつ変更します。
 @6 Direct Connect の通信を、MACsec と VPN で暗号化する
@@ -84,7 +84,7 @@ MT 別のクラウドとの接続は、VPN・Interconnect・PrivateLink から�
 M cloud@2,0-5,2; vpc@5,0-5,2 | g onprem 別のクラウド/IP の重複を確認 0,1; v vpn Site-to-Site VPN/短い期間で接続 2,0; i dx AWS Interconnect/通信の量が多い 2,1; p privatelink AWS PrivateLink/1 つの API だけ 2,2; t tgw Transit Gateway/ルートを限定 4,0; a ec2 Amazon EC2/データの API 5,1; n nlb NLB/API だけ公開 5,2 | g>v:1 v>t:4 g>i:2 i>a g>p:3 p>n t>a
 比|仕 VPN で接続すると、別のクラウドとプライベート IP で通信できます。API をインターネットに公開する必要がありません。|違 API キーや IP の制限だけで API を公開すると、キーの漏えいや設定の間違いによって、誰でも接続できるようになります。|試 「別のクラウド」「短い期間」「暗号化」→ Site-to-Site VPN です。
 図|仕 PrivateLink は、1 つのサービスだけを公開します。接続できるのは、利用する側からの一方向だけです。両側の IP の範囲が重なっていても使えます。|違 VPC ピアリングは AWS の VPC の間の接続です。ほかのクラウドとは接続できません。|試 「ネットワーク全体は接続せず、1 つの API だけ」→ PrivateLink です。|注 別のクラウドから PrivateLink を使うには、AWS の VPC までの VPN か専用の接続が必要です。
-TT マルチクラウドの接続は、準備の期間・通信の量・範囲で選ぶ
+TT マルチクラウドの接続は、準備の期間・通信の量・接続する範囲で選ぶ
 表|違 ネットワークを接続しても、API の認証は別に必要です。別のクラウドのプログラムには、OIDC フェデレーションで一時的な認証情報を渡します。|試 「長期のアクセスキーを社外に渡さない」→ OIDC フェデレーションか IAM Roles Anywhere です。|注 VPN で接続した後は、VPN 用のルートテーブルで、接続できる VPC を限定します。
 問1|覚 短い期間で暗号化した接続を用意するには、Site-to-Site VPN を使います。
 問2|覚 Transit Gateway では、アタッチメントごとにルートテーブルを分けて、接続できる VPC を限定します。
@@ -128,7 +128,7 @@ TT サブネットの種類は、名前ではなくルートテーブルで決�
 @11 Transit Gateway のルートテーブルで、開発と本番を分離する
 L cloud@0,0-2,0; vpc 開発@0,0-0,0; vpc 本番@2,0-2,0 | d ec2 Amazon EC2/攻撃者が侵入 0,0!; t tgw Transit Gateway/1 つのルートテーブル 1,0!; p ec2 Amazon EC2/開発から接続できる 2,0! | d>t! t>p!
 R cloud@0,0-2,1; vpc 開発@0,0-0,0; vpc 本番@2,0-2,0; vpc 検査@1,1-1,1 | d ec2 Amazon EC2/開発のルートテーブル 0,0; t tgw Transit Gateway/ルートテーブルを分割 1,0; p ec2 Amazon EC2/本番のルートテーブル 2,0; f nfw Network Firewall/VPC の間を検査 1,1 | d>t p>t t>f
-MT 関連付けは使うルートテーブルを、伝播は登録するルートを決める
+MT Transit Gateway の関連付けと伝播で、VPC の間の通信を分離する
 M cloud@0,0-4,2; vpc 開発@0,0-0,0; vpc 本番@0,2-0,2; vpc 検査用 VPC@4,0-4,0; vpc 共有サービス@4,1-4,1 | d ec2 Amazon EC2/開発のルートテーブル 0,0; p ec2 Amazon EC2/本番のルートテーブル 0,2; t tgw Transit Gateway/2 つのルートテーブル 2,1; f nfw Network Firewall/VPC の間を検査 4,0; s ec2 Amazon EC2/DNS と監視 4,1; x routing ブラックホール/開発と本番の間 4,2 | d>t:1 p>t t>f:2 t>s:3 t>x:4
 比|仕 Transit Gateway は、多くの VPC と拠点を 1 か所で接続します。既定では、すべてのアタッチメントが 1 つのルートテーブルを使い、互いに通信できます。|違 VPC ピアリングは、2 つの VPC だけを接続し、その先の VPC には通信を中継しません。VPC が多いと、接続の管理が難しくなります。|試 「VPC の間の通信を、環境ごとに分離」→ Transit Gateway のルートテーブルの分割です。
 図|仕 関連付けは、アタッチメントから届いた通信が使うルートテーブルを決めます。伝播は、アタッチメントへのルートを、どのルートテーブルに登録するかを決めます。|違 SG でも拒否できますが、VPC が増えるたびに見直しが必要です。ルートがなければ、SG の設定に関係なく通信できません。|試 「開発から本番に接続できてしまう」→ 開発のルートテーブルに、本番へのルートが伝播しています。|注 既定の関連付けと伝播を無効にすると、新しい VPC が、ほかの VPC と自動で接続されるのを防げます。
@@ -143,30 +143,30 @@ MT VPC BPA は、公開する VPC を除外してから、宣言型ポリシー�
 M cloud@0,0-4,2; org@0,0-4,2 | n nwaa Network Access Analyzer/IGW の利用を調査 0,0; e vpcsvc 除外/公開する VPC だけ 2,0; m igw ブロックのモード/双方向か受信だけ 4,0; o orgs AWS Organizations/宣言型ポリシー 4,2; f flowlogs VPC フローログ/拒否を確認 2,2; r config AWS Config/除外を定期的に確認 0,2 | n>e:1 e>m:2 m>o:3 o>f:4 f>r
 比|仕 VPC ブロックパブリックアクセス（VPC BPA）は、リージョンのすべての VPC で、インターネットゲートウェイ（IGW）を通る通信をまとめて止めます。|違 S3 のブロックパブリックアクセスはバケットの公開を、VPC BPA はネットワークの通信を止めます。名前が似ているので注意します。|試 「IGW や SG を変更されても公開させない」→ VPC BPA です。
 図|仕 除外には、双方向を許可する設定と、送信だけを許可する設定があります。VPC かサブネットの単位で作成します。|違 SCP で CreateInternetGateway を拒否する方法もあります。ただし、すでにある IGW の通信は止まりません。|試 「既存の VPC にもすぐに適用」→ VPC BPA です。|注 双方向のモードでは、NAT ゲートウェイからの通信も止まります。
-TT VPC BPA が止めるのは、インターネットゲートウェイを通る通信だけ
+TT VPC BPA は、インターネットとの通信を止め、VPN の通信は止めない
 表|違 双方向のモードは、受信と送信の両方を止めます。受信だけのモードは、インターネットから始まる接続だけを止めます。|試 「更新プログラムの取得は続け、インターネットからの接続だけを止める」→ 受信だけのモードです。|注 有効にすると、公開中のサービスもすぐに止まります。除外を先に作成します。
 問1|覚 組織全体では、宣言型ポリシーで適用し、公開する VPC だけを除外します。
 問2|覚 NAT ゲートウェイからの外向きの通信を使い続けるには、受信だけを止めるモードを選びます。
 @13 Network Access Analyzer で、意図しない通信経路を検出する
 L cloud@1,0-2,0 | u users 担当者/1 台ずつ接続を試す 0,0; r routing ルートテーブルと SG/表に書き写す 1,0!; d vpcsvc 14 個の VPC/3 週間で 4 つ目 2,0! | u>r r>d!
-R cloud@0,0-3,0 | e eventbridge EventBridge/毎週実行 0,0; n nwaa Network Access Analyzer/禁止した経路を検出 1,0; f securityhub Security Hub CSPM/2 件の検出結果 2,0; u users 担当者/ルートと SG を修正 3,0 | e>n n>f f>u
+R cloud@0,0-2,1 | e eventbridge EventBridge/毎週実行 0,0; n nwaa Network Access Analyzer/禁止した経路を検出 1,0; l lambda AWS Lambda/検出結果を取得 2,0; s s3 Amazon S3/2 件の結果を保存 2,1; u users 担当者/ルートと SG を修正 3,0 | e>n n>l l>s l>u
 MT Network Access Analyzer のスコープに、禁止する経路の条件を書く
-M cloud@0,0-4,2 | m igw 一致の条件/IGW から DB へ 0,0; x nfwep 除外の条件/検査を通る経路 2,0; a nwaa Network Access Analyzer/VPC の設定を分析 4,0; f securityhub Security Hub CSPM/検出結果を表示 4,2; r sg ルートと SG/不要な許可を削除 2,2; k s3 Amazon S3/結果を証拠として保存 0,2 | m>x:1 x>a:2 a>f:3 f>r:4 r>k
-比|仕 Network Access Analyzer は、ルート、SG、NACL などの設定を数学的に分析します。実際の通信がなくても、通信できる経路が分かります。|違 接続を試す方法では、試していない組み合わせの経路が分かりません。設定を分析すれば、漏れなく調べられます。|試 「経路がないことを証明」→ Network Access Analyzer です。
-図|仕 スコープは、一致の条件（MatchPaths）と除外の条件（ExcludePaths）で作ります。AWS が用意したスコープも使えます。|違 IAM Access Analyzer は、ポリシーによる外部への共有を調べます。Network Access Analyzer は、ネットワークの経路を調べます。|試 「すべての経路が、ファイアウォールを通ることを確認」→ 除外の条件にファイアウォールを書きます。
+M cloud@0,0-4,2 | m igw 一致の条件/IGW から DB へ 0,0; x nfwep 除外の条件/検査を通る経路 2,0; a nwaa Network Access Analyzer/VPC の設定を分析 4,0; l lambda AWS Lambda/検出結果を取得 4,2; k s3 Amazon S3/結果を証拠として保存 2,2; r sg ルートと SG/不要な許可を削除 0,2 | m>x:1 x>a:2 a>l:3 l>k k>r:4
+比|仕 Network Access Analyzer は、ルート、SG、NACL などの設定を数学的に分析します。実際の通信がなくても、通信できる経路が分かります。|違 接続を試す方法では、試していない組み合わせの経路が分かりません。設定を分析すると、接続を試していない経路も調べられます。|試 「経路がないことを証明」→ Network Access Analyzer です。
+図|仕 スコープは、一致の条件（MatchPaths）と除外の条件（ExcludePaths）で作ります。AWS が用意したスコープも使えます。|違 IAM Access Analyzer は、ポリシーによる外部への共有を調べます。Network Access Analyzer は、ネットワークの経路を調べます。|試 「すべての経路が、ファイアウォールを通ることを確認」→ 除外の条件にファイアウォールを書きます。|注 検出結果は、Security Hub CSPM に自動では送られません。API で取得し、S3 に保存するか、Security Hub CSPM に取り込む処理を作ります。
 CT Source と Destination に禁止する経路、ExcludePaths に例外を書く
 コ|仕 経路の途中で通るリソースは、ThroughResources で指定します。ExcludePaths に書くと、そのリソースを通らない経路だけが検出されます。|試 「検査を迂回する経路を見つける」→ ファイアウォールを除外の条件に書きます。
-TT ネットワークの分析機能を、経路の監査・原因の調査・通信の記録で選ぶ
+TT ネットワークの分析機能を、経路の監査・接続障害の調査・通信の記録で選ぶ
 表|違 Reachability Analyzer は、指定した 2 点の間の経路を調べます。Network Access Analyzer は、禁止した条件に一致するすべての経路を調べます。|試 「なぜ接続できないのか」→ Reachability Analyzer です。|注 どちらも、OS のファイアウォールやアプリの状態は調べません。
 問1|覚 意図しない経路がないことの確認と証拠には、Network Access Analyzer を使います。
 問2|覚 2 点の間で通信を止めている設定は、Reachability Analyzer で分かります。
 @14 Inspector と Firewall Manager で、不要なポートの公開を減らす
 L cloud@1,0-2,0; vpc@1,0-2,0 | u users 担当者/一時的に許可 0,0; s sg セキュリティグループ/ルールの説明が空 1,0!; e ec2 Amazon EC2/3389 番が公開のまま 2,0! | u>s s>e!
 R cloud@0,0-2,1 | i inspector Amazon Inspector/12 時間ごとに検出 0,0; e eventbridge EventBridge/重大度で分ける 1,0; a ssmautomation Automation/承認後にルールを削除 2,0; f fwm Firewall Manager/組織の SG を監査 0,1; s sg セキュリティグループ/違反したルールを修復 2,1 | i>e e>a a>s f>s
-MT 検出結果を Security Hub CSPM に集約し、不要な SG のルールを削除する
-M cloud@0,0-4,2 | i inspector Amazon Inspector/公開ポート 0,0; n nwaa Network Access Analyzer/意図しない経路 0,1; v verifiedaccess Verified Access/アプリの利用のログ 0,2; q securityhub Security Hub CSPM/検出結果を集約 2,1; o users リソースの所有者/目的と期限を確認 5,0; d sg セキュリティグループ/不要なルールを削除 4,1; r config AWS Config/再発を検出 4,2 | i>q:1 n>q v>q:2 q>o:3 q>d:4 q>r
+MT Inspector の検出結果とログから、不要な SG のルールを見つけて削除する
+M cloud@0,0-4,2 | i inspector Amazon Inspector/公開ポート 0,0; f flowlogs VPC フローログ/通信の記録 0,1; v verifiedaccess Verified Access/アプリの利用のログ 0,2; q securityhub Security Hub CSPM/検出結果を集約 2,0; s s3 Amazon S3/ログを Athena で検索 2,1; o users リソースの所有者/目的と期限を確認 5,0; d sg セキュリティグループ/不要なルールを削除 4,1; r config AWS Config/再発を検出 4,2 | i>q:1 v>s:2 f>s q>o:3 s>o o>d:4 r>d
 比|仕 一時的に許可したポートは、ルールの削除を忘れると、攻撃に使われます。定期的な監査だけでなく、継続的に検出します。|違 AWS Config は、SG の設定がルールに準拠しているかを評価します。Inspector は、外部から到達できる経路があるかを調べます。|試 「EC2 の公開ポートを、エージェントなしで検出」→ Inspector のネットワーク到達可能性です。
-図|仕 フローログを SG のルールと照合すると、長い間使われていないルールが分かります。|違 Inspector は、公開ポートを検出するだけで、修復はしません。Firewall Manager のポリシーは、組織の SG を自動で修復できます。|試 「所有者が分からないルール」→ タグと、CloudTrail の AuthorizeSecurityGroupIngress の記録で特定します。|注 使用中のルールを削除すると、業務が止まります。所有者に確認してから削除します。
+図|仕 Inspector の検出結果は、Security Hub CSPM に直接送信できます。Verified Access のログの送信先は、S3、CloudWatch Logs、Firehose です。フローログを SG のルールと照合すると、長い間使われていないルールが分かります。|違 Inspector は、公開ポートを検出するだけで、修復はしません。Firewall Manager のポリシーは、組織の SG を自動で修復できます。|試 「所有者が分からないルール」→ タグと、CloudTrail の AuthorizeSecurityGroupIngress の記録で特定します。|注 使用中のルールを削除すると、業務が止まります。所有者に確認してから削除します。
 TT 不要なアクセスを検出するサービスを、調べる対象で選ぶ
 表|違 Firewall Manager のコンテンツ監査ポリシーは SG のルールの内容を、使用状況の監査ポリシーは未使用や重複の SG を調べます。|試 「使われていない SG を組織で見つけて整理」→ 使用状況の監査ポリシーです。|注 22 番と 3389 番は公開せず、Session Manager で接続します。
 問1|覚 外部から到達できる EC2 のポートと脆弱性を、まとめて管理できるのは Inspector です。

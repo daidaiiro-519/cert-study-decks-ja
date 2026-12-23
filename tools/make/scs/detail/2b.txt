@@ -39,9 +39,9 @@ TT 証拠の削除を防ぐ機能は、期限の有無と対象のサービス�
 @4 Athena で複数のログを結合し、攻撃の時系列を作る
 L cloud@0,0-0,1 | a alb ALB/担当 A が読む 0,0; b flowlogs VPC フローログ/担当 B が読む 0,1; u users 4 人の担当者/関係に気付かない 2,0! | a>u! b>u!
 R cloud@0,0-1,1 | a alb ALB/送信元 IP と時刻 0,0; b cloudtrail CloudTrail/セッション名 0,1; q athena Athena/結合して時刻順に表示 1,0; u users 4 人の担当者/攻撃の順番を確認 2,0 | a>q b>q q>u
-MT IP アドレス・時刻・セッション名・キー ID で、ログを関連付ける
+MT IP アドレス・時刻・セッション名・アクセスキー ID で、ログを関連付ける
 M cloud@0,0-3,2; acct ログ用アカウント@0,0-3,2 | w alb ALB/送信元 IP 0,0; f flowlogs VPC フローログ/プライベート IP 0,1; c cloudtrail CloudTrail/セッション名 0,2; s s3 Amazon S3/集めたログ 2,1; d cloudtrail S3 データイベント/アクセスキー ID 2,2; q athena Athena/UTC で結合 3,1; u users 担当者/時系列を作成 4,1 | w>s:1 f>s:2 c>s:3 d>s:4 s>q q>u
-比|仕 ログごとに項目の名前は違いますが、IP、時刻、キー ID、インスタンス ID のどれかは共通しています。|違 Logs Insights は CloudWatch Logs のログを検索します。S3 にある ALB のログや証跡の結合には、Athena を使います。|試 「S3 にある複数のログを SQL で関連付け」→ Athena です。|注 時刻は、必ず UTC にそろえます。日本時間のログが混ざると、順番を間違えます。
+比|仕 ログごとに項目の名前は違いますが、IP、時刻、アクセスキー ID、インスタンス ID のどれかは共通しています。|違 Logs Insights は CloudWatch Logs のログを検索します。S3 にある ALB のログや証跡の結合には、Athena を使います。|試 「S3 にある複数のログを SQL で関連付け」→ Athena です。|注 時刻は、必ず UTC にそろえます。日本時間のログが混ざると、順番を間違えます。
 図|仕 EC2 のロールが使われた記録では、セッション名がインスタンス ID です。この ID で、EC2 と API の操作を関連付けられます。|違 ALB の背後にある EC2 のアクセスログでは、送信元が ALB の IP アドレスになります。クライアントの IP アドレスは、X-Forwarded-For で確認します。|試 「同じ攻撃者の操作をまとめる」→ アクセスキー ID で検索します。
 CT UNION ALL で、ALB と CloudTrail のログを時刻順に並べる
 コ|仕 列の数と型をそろえると、別の表の行を 1 つの一覧にまとめられます。最後に ORDER BY で並べます。|試 「ロールの操作を、EC2 ごとに分ける」→ ARN に含まれるインスタンス ID で絞ります。
@@ -52,29 +52,29 @@ TT 結合に使う共通の項目は、ログの組み合わせで決まる
 @5 CloudTrail の AssumeRole から、ロールの引き受け元を追跡する
 L cloud@0,0-0,0 | c cloudtrail CloudTrail/deploy-role の操作 0,0; u users 開発担当/疑われる 1,0!; x internet 攻撃者/特定できない 2,0! | c>u! u>x!
 R cloud@0,0-2,1 | c cloudtrail CloudTrail/アクセスキー ID 0,0; s sts AWS STS/AssumeRole の記録 1,0; e ec2 Amazon EC2/最初の認証情報 2,0; i iam ソース ID/連鎖でも同じ名前 1,1; u users 担当者/引き受け元を特定 3,0 | c>s s>e i>s e>u
-MT ASIA で始まるキー ID から、AssumeRole の記録をさかのぼる
+MT ASIA で始まるアクセスキー ID から、AssumeRole の記録をさかのぼる
 M cloud@0,0-4,2; acct 本番アカウント@0,0-4,2 | o cloudtrail CloudTrail/不審な操作のキー ID 0,0; a sts AWS STS/応答に同じキー ID 2,0; b role deploy-role/引き受けたロール 4,0; e ec2 Amazon EC2/最初の認証情報 4,2; p permissions 信頼ポリシー/ソース ID を必須に 2,2; i idc IAM Identity Center/社員の名前を設定 0,2 | o>a:1=キー_ID a>b:2 b>e:3=引き受け元 p>e:4=制限 i>p
 比|仕 ロールを引き受けるたびに、CloudTrail に AssumeRole の記録が残ります。応答の要素に、発行したアクセスキー ID が入ります。|違 AKIA で始まるキーは IAM ユーザーなどの長期のキー、ASIA で始まるキーは STS の一時的なキーです。|試 「ロールの操作を、本当は誰が行ったか」→ AssumeRole の記録をさかのぼります。
 図|仕 ソース ID は一度設定すると、その後のロールの連鎖でも変更できません。最初の利用者の名前が残ります。|違 セッション名は、引き受ける側が自由に決められ、連鎖のたびに変わります。最初の利用者の特定には、ソース ID を使います。|試 「連鎖しても社員を特定できる」→ ソース ID です。|注 信頼ポリシーで sts:SetSourceIdentity を許可しないと、引き受けが失敗します。
-TT userIdentity の type・キー ID・ソース ID から、操作者を特定する
+TT CloudTrail の userIdentity の項目から、操作者を特定する
 表|違 sessionIssuer はロールの情報、principalId はロール ID とセッション名の組み合わせです。|試 「type が Root」→ ルートユーザーの操作です。すぐに所有者に確認します。|注 AWS のサービスがロールを使った操作は、invokedBy にサービス名が入ります。侵害とは限りません。
 問1|覚 ASIA で始まるキーの利用者は、同じキー ID を返した AssumeRole の記録から調べます。
 問2|覚 「最初の社員を、連鎖の後も特定」は、ソース ID を必須にする設定です。
 @6 GuardDuty の検出結果が、真陽性か誤検出かを検証する
 L cloud@0,0-0,0 | g guardduty GuardDuty/検出結果 12 件 0,0; u users 担当者/すべて侵害とする 1,0!; w users 店長/業務が止まる 2,0! | g>u! u>w!
-R cloud@0,0-1,1 | g guardduty GuardDuty/検出結果 12 件 0,0; v cloudtrail CloudTrail/主体・時刻・IP を確認 1,0; f securityhub Security Hub CSPM/誤検出の理由を記録 1,1; u users 担当者/真陽性の 3 件に対応 2,0 | g>v v>u v>f
+R cloud@0,0-1,1 | g guardduty GuardDuty/検出結果 12 件 0,0; v cloudtrail CloudTrail/操作者・時刻・IP を確認 1,0; f securityhub Security Hub CSPM/誤検出の理由を記録 1,1; u users 担当者/真陽性の 3 件に対応 2,0 | g>v v>u v>f
 MT 検出結果を CloudTrail・所有者の回答・AWS Config と照合する
-M cloud@0,0-3,2; acct セキュリティ用アカウント@0,0-3,2 | g guardduty GuardDuty/検出結果の種類 0,0; w cloudtrail CloudTrail/主体と API 2,0; c config AWS Config/設定変更の履歴 3,2; d securityhub Security Hub CSPM/判断を記録 2,2; s guardduty GuardDuty/条件を絞った抑制ルール 0,2; o users リソースの所有者/予定した操作かを回答 4,0 | g>w:1 w>o:2 o>c:3 c>d:4 d>s=誤検出
+M cloud@0,0-3,2; acct セキュリティ用アカウント@0,0-3,2 | g guardduty GuardDuty/検出結果タイプ 0,0; w cloudtrail CloudTrail/操作者と API 2,0; c config AWS Config/設定変更の履歴 3,2; d securityhub Security Hub CSPM/判断を記録 2,2; s guardduty GuardDuty/条件を絞った抑制ルール 0,2; o users リソースの所有者/予定した操作かを回答 4,0 | g>w:1 w>o:2 o>c:3 c>d:4 d>s=誤検出
 比|仕 真陽性は本当の脅威、誤検出（偽陽性）は正当な操作が検出されたものです。どちらも、理由を記録します。|違 抑制ルールは、誤検出と確認した後で使います。確認の前に作ると、本当の脅威を見落とすおそれがあります。|試 「最初に行うこと」→ 本人への確認と、CloudTrail の記録との照合です。すぐに遮断や削除をする選択肢は、正当な業務を止めるおそれがあります。
 図|仕 Security Hub CSPM のワークフローの状態は、NEW、NOTIFIED、RESOLVED、SUPPRESSED です。|違 重大度の高さは影響の大きさの目安で、真偽を示すものではありません。|試 「検出結果への対応の状態を記録する」→ ワークフローの状態とメモです。
-TT GuardDuty の検出結果の名前から、最初に調べる対象を決める
-表|仕 名前は「脅威の目的:リソースの種類/脅威の名前」の形です。リソースの種類を見ると、調べる対象が分かります。|試 「InstanceCredentialExfiltration.OutsideAWS」→ EC2 のロールの認証情報の持ち出しです。|注 承認された脆弱性の診断でも、Portscan は検出されます。診断の予定を、先に共有しておきます。
+TT GuardDuty の検出結果タイプから、最初に調べる対象を決める
+表|仕 検出結果タイプは「脅威の目的:リソースの種類/脅威の名前」の形です。リソースの種類を見ると、調べる対象が分かります。|試 「InstanceCredentialExfiltration.OutsideAWS」→ EC2 のロールの認証情報の持ち出しです。|注 承認された脆弱性の診断でも、Portscan は検出されます。診断の予定を、先に共有しておきます。
 問1|覚 OutsideAWS は、認証情報が AWS の外の IP アドレスから使われたことを示します。
 問2|覚 本人への確認と CloudTrail の記録が一致して、初めて正当な操作と判断できます。
 @7 Amazon Detective で、侵害が広がった範囲を特定する
 L cloud@1,0-2,0; region 東京リージョン@1,0-1,0; region 大阪リージョン@2,0-2,0 | u users 担当者/1 台だけで対応を終了 0,0!; e ec2 Amazon EC2/対応済み 1,0; x ec2 Amazon EC2/8 台が動作中 2,0! | u>e e>x!
 R cloud@0,0-2,1 | g guardduty GuardDuty/3 件の検出結果 0,0; d detective Detective/検出結果の関係を表示 1,0; r role IAM ロール/攻撃に使われた 2 つ 2,1; x ec2 Amazon EC2/8 台を発見 2,0; u users 担当者/すべてに対応 3,0 | g>d d>x d>r x>u
-MT 検出結果グループから、関係するロール・IP・リソースを調べる
+MT Detective の検出結果グループで、関係するロールとリソースを調べる
 M cloud@0,0-3,2; org@0,0-3,2 | f detective Detective/検出結果グループ 0,1; r role IAM ロール/新しく使われた API 2,0; i internet IP アドレス/通信した EC2 2,1; e ec2 Amazon EC2/通信の量の変化 2,2; c cloudtrail CloudTrail/全リージョンの操作 3,0; o config AWS Config/作成の履歴 3,1; s users 担当者/影響の一覧を作成 4,2 | f>r:1 f>i:2 f>e r>c i>o:3 e>s:4
 比|仕 Detective は、IP、ロール、EC2 などの関係をグラフにします。1 つを選ぶと、関係するリソースや IP アドレスを順に調べられます。|違 GuardDuty は検出、Detective は検出の後の調査です。Security Hub は優先順位を示します。|試 「クエリを書かずに、関係と範囲を可視化」→ Detective の検出結果グループです。|注 使っていないリージョンも確認します。攻撃者は、監視の弱いリージョンに EC2 を作ることがあります。
 図|仕 一時的な認証情報は、どのリージョンでも使えます。CloudTrail は、マルチリージョンの証跡で全リージョンを調べます。|違 AWS Config は設定の変更の履歴、CloudTrail は操作の記録です。両方を使うと、作成されたリソースと、作成した人が分かります。|試 「侵害の範囲を特定してから封じ込める」→ 影響を受けたリソースの一覧が必要です。
@@ -85,11 +85,11 @@ TT 攻撃者のほかの操作を、IP・認証情報・リソースの変更か
 @8 S3 データイベントと Macie で、漏えいしたデータを確認する
 L cloud@0,0-1,0 | r role IAM ロール/盗まれた権限 0,0!; b s3 Amazon S3/読まれたか不明 1,0!; u users 店長/報告できない 2,0! | r>b! b>u!
 R cloud@0,0-2,1 | d cloudtrail CloudTrail/データイベント 0,0; a athena Athena/読まれた 42 件を特定 1,0; m macie Macie/個人情報の有無 2,0; b s3 Amazon S3/会員データ 1,1; u users 店長/根拠を持って報告 3,0 | b>d d>a a>m m>u
-MT 読み取れた範囲、読まれたデータ、個人情報の有無の順に調べる
+MT ロールの権限、S3 データイベント、Macie の順に漏えいを調べる
 M cloud@0,0-3,2; acct 本番アカウント@0,0-3,2 | p role IAM ロール/読めた範囲 0,0; e cloudtrail CloudTrail/実際の GetObject 2,0; v flowlogs VPC フローログ/外部への転送の量 3,0; m macie Macie/機密データの種類 3,2; r s3 Amazon S3/報告書 0,2; l users 法務の担当/報告の要否と期限 4,2 | p>e:1 e>v:2 v>m:3 m>l:4 l>r
 比|仕 データイベントには、GetObject を実行した認証情報、送信元 IP、オブジェクトのキー、転送した量が残ります。|違 Macie はオブジェクトの中に個人情報があるかを調べます。誰が読んだかは調べません。|試 「どのオブジェクトが読まれたか」→ データイベント。「機密データが含まれるか」→ Macie です。|注 記録がないことは、読まれていない証拠にはなりません。
 図|仕 S3 への通信がゲートウェイエンドポイントを通っていても、フローログで通信の量を確認できます。|違 KMS の Decrypt の記録からも、SSE-KMS のオブジェクトが読まれた時刻を推定できます。|試 「規制への報告」→ 法務の判断を早めに求めます。技術の担当だけで決めません。
-TT データイベントがなければ、読めたデータすべてに影響があるとみなす
+TT データイベントがなければ、読み取り可能なデータをすべて漏えいとみなす
 表|違 サーバーアクセスログはベストエフォートの配信です。完全な記録が必要なら、データイベントを使います。|試 「匿名の読み取りも含めて調べる」→ データイベントかサーバーアクセスログです。|注 S3 バケットキーを使うと、KMS への呼び出しが減り、Decrypt の記録からオブジェクトを特定できません。
 問1|覚 オブジェクトごとの読み取りは、CloudTrail の S3 データイベントの GetObject です。
 問2|覚 データイベントが無効だった期間は、最大の影響を想定して判断します。
@@ -142,7 +142,7 @@ TT サーバーは AMI から作り直し、データは侵害の前の時点に
 @13 S3 バージョニングで、削除・上書きされたデータを復元する
 L cloud@1,0-1,0 | x internet 攻撃者/削除と上書き 0,0!; b s3 Amazon S3/3 万件が消えた 1,0!; u users 担当者/画像を撮り直す 2,0! | x>b! b>u!
 R cloud@0,0-1,1 | v s3 Amazon S3/以前のバージョン 0,0; p permissions バケットポリシー/完全な削除を禁止 0,1; b s3 Amazon S3/3 万件を復元 1,0; u users 担当者/一括で復元 2,0 | v>b u>b p>b
-MT 削除マーカーの削除と、以前のバージョンのコピーで復元する
+MT S3 のデータは、削除マーカーの削除と以前のバージョンのコピーで復元する
 M cloud@0,0-4,2; acct 本番アカウント@0,0-4,1; acct 保管用アカウント@4,2-4,2 | d s3 Amazon S3/削除マーカーが付いた 0,0; o s3 Amazon S3/上書きされた 0,1; m lambda AWS Lambda/削除マーカーを削除 2,0; c s3 S3 バッチオペレーション/前のバージョンをコピー 2,1; b s3 Amazon S3/商品の画像 4,0; r backup AWS Backup/別アカウントの復旧ポイント 4,2 | d>m:1 m>b o>c:2 c>b:3 r>b:4
 比|仕 バージョン ID を指定しない削除では、削除マーカーが付くだけです。以前のバージョンは残っています。|違 バージョン ID を指定した削除は、そのバージョンを完全に削除します。元には戻せません。|試 「バージョニングが有効なバケットから、オブジェクトが消えた」→ 削除マーカーを削除します。|注 バージョニングを有効にする前に削除したオブジェクトは、復元できません。
 図|仕 件数が多いときは、S3 インベントリで一覧を作り、S3 バッチオペレーションでコピーします。|違 レプリケーションの宛先には、既定では削除マーカーが複製されません。元のアカウントの侵害に備えられます。|試 「以前のバージョンも削除された」→ 別のアカウントのバックアップから復元します。
@@ -152,14 +152,14 @@ TT S3 のデータは、復元する機能と、削除を防ぐ機能の両方�
 表|違 バージョニングは削除されたデータを復元するため、Object Lock は削除を防ぐための機能です。|試 「ルートユーザーの認証情報が必要で、CLI から設定する」→ MFA Delete です。|注 古いバージョンにも保存の料金がかかります。ライフサイクルで、不要になった古いバージョンを削除します。
 問1|覚 バージョンを指定しない削除は、削除マーカーの削除で戻せます。
 問2|覚 誰にも削除させないのは、コンプライアンスモードの Object Lock です。
-@14 Amazon Detective と時系列で、侵入の根本原因を分析する
+@14 Amazon Detective で、侵入の始まりと根本原因を分析する
 L cloud@0,0-1,1 | e ec2 Amazon EC2/復旧した 0,0; r s3 Amazon S3/原因は古いライブラリ 1,0!; n ec2 Amazon EC2/別のサーバーも侵害 1,1! | e>r r>n!
 R cloud@0,0-2,1 | t cloudtrail CloudTrail/侵入から検出まで 0,0; d detective Detective/普段との違い 0,1; f ssmpatch Patch Manager/対象の漏れを直す 2,0; w users 関係者/なぜを繰り返す 3,1 | t>w d>w w>f
-MT 時系列、普段との違い、根本原因、改善の順に分析を進める
+MT 侵入の始まり、普段との違い、根本原因、検出時間の順に分析する
 M cloud@0,0-4,2; acct セキュリティ用アカウント@0,0-4,2 | t cloudtrail CloudTrail/最初の不審な操作 0,0; d detective Detective/普段の動きと比較 2,0; a ssmpatch Patch Manager/対象の漏れを直す 4,0; w users 関係者/仕組みの原因を探す 5,1; p s3 Amazon S3/プレイブックを更新 2,2; m cloudwatch CloudWatch/検出までの時間 4,2 | t>d:1 d>w:2 w>a:3 a>p p>m:4
 比|仕 根本原因は、直せば再発を防げる原因です。「古いライブラリ」ではなく「更新の対象から漏れても誰も気付けない仕組み」まで調べます。|違 直接の原因を直すだけでは、同じ漏れのある別のサーバーが侵害されます。|試 「普段の動きと比べて、いつ始まったか」→ Detective のプロファイルです。|注 振り返りでは、個人を責めません。事実が隠されると、原因が分からなくなります。
 図|仕 Detective は最大 1 年間のデータから、時間ごとの通信や API の呼び出しの変化を示します。|違 CloudTrail は操作を 1 件ずつ記録し、Detective は集計した変化を図で示します。|試 「検出までの時間を短くする」→ 指標を記録し、次の訓練で比べます。
-TT Detective で、侵害の始まりと普段の動きとの違いを調べる
+TT Detective で、侵入の始まりと、普段と違う動きを調べる
 表|違 Detective の調査（Investigation）は、IAM ユーザーとロールに侵害の兆候があるかを調べます。|試 「SQL を使わずに、過去数か月と比較」→ Detective です。「元のログの行」→ Security Lake との連携です。|注 改善の項目には、担当者と期限を決めます。決めないと、改善されないまま次のインシデントが起きるおそれがあります。
 問1|覚 「普段の動きとの違い」「図で示す」は、Detective です。
 問2|覚 1 台を直すのではなく、管理から漏れる仕組みを直す選択肢を選びます。
