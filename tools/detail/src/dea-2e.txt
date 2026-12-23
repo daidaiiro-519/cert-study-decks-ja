@@ -1,3 +1,50 @@
+@ C データモデルと／スキーマの設計
+@ 3 この章で扱うのは、データモデル・スキーマの変化・系譜と検索の 3 つ
+@ 11 Redshift の分散スタイル：結合する大きな表は KEY、更新の少ない小さな表は ALL
+@ 12 Redshift の分散スタイルを指定する SQL の例
+@ 13 Redshift の分散スタイルは 4 つで、既定は AUTO
+@ 17 Redshift のソートキーは、よく絞り込む列を先頭にする
+@ 18 Redshift のソートキーを指定する SQL の例
+@ 19 Redshift のソートキーの既定は COMPOUND、INTERLEAVED は 8 列まで
+@ 20 Redshift の列の圧縮は、ENCODE AUTO が既定
+@ 24 DynamoDB のキーに接尾辞を付けて、書き込みを分散する
+@ 25 DynamoDB の表は、アクセスパターンを先に決めて設計する
+@ 26 DynamoDB のパーティションキーには、値の種類が多く均等な属性を選ぶ
+@ 27 DynamoDB のキーに接尾辞を付けるコードの例
+@ 31 DynamoDB の GSI は、別のパーティションキーでの検索を可能にする
+@ 32 DynamoDB に GSI を追加する例
+@ 33 DynamoDB の GSI は後から追加でき、LSI は表の作成時だけ作れる
+@ 34 スパースインデックスには、キーの属性を持つ項目だけが入る
+@ 38 Lake Formation の LF-Tag は、データベースから表と列に継承される
+@ 39 Lake Formation の LF-Tag を作って付ける例
+@ 40 LF-Tag は、キーと値の分類を決めてから付ける
+@ 44 CSV は列の位置で、Parquet と Iceberg は列の名前や ID で読む
+@ 45 列を追加したときの、CSV と Parquet の読み方の違い
+@ 46 Iceberg の表に列を追加する SQL の例
+@ 47 Iceberg で変更できること：列の追加・削除・名前の変更・型の拡大
+@ 51 Glue Schema Registry は、互換性のないスキーマの登録を拒否する
+@ 52 Glue Schema Registry に互換性を設定する例
+@ 53 Glue Schema Registry の互換性モードは、BACKWARD が推奨
+@ 54 スキーマの変化への対応方法を、コンシューマーの側で決めておく
+@ 58 AWS SCT と DMS Schema Conversion は、別の種類の DB にスキーマを変換する
+@ 59 AWS SCT はデスクトップのアプリ、DMS Schema Conversion はマネージドサービス
+@ 60 スキーマ変換の評価レポートで、手作業が必要なオブジェクトを確認する
+@ 64 Glue のジョブは、入力と出力を SageMaker Catalog に系譜として送る
+@ 65 Glue のジョブで系譜の送信を有効にする例
+@ 66 SageMaker Catalog は、OpenLineage 形式の系譜を受け取る
+@ 70 SageMaker ML Lineage Tracking は、エンドポイントから学習データまでたどれる
+@ 71 ML Lineage Tracking は、系譜をエンティティと関連で記録する
+@ 72 ML Lineage Tracking でエンドポイントの上流を検索する例
+@ 73 ML Lineage Tracking の関連の種類と意味
+@ 77 Athena の CTAS で、パーティション分割と圧縮をした表を作る
+@ 78 Athena の CTAS でパーティションと圧縮を指定する SQL の例
+@ 79 Athena のパーティションは、よく絞り込む列で、細かく分けすぎない
+@ 80 Parquet と ORC は、データを列ごとに保存する
+@ 84 Bedrock のナレッジベースは、文書をベクトルにして意味で検索する
+@ 85 文書をベクトルに変換して検索するまでの流れ
+@ 86 ナレッジベースのデータソースで、チャンク分割の方法を指定する例
+@ 87 Bedrock のナレッジベースのチャンク分割の方法は 5 つ
+@ 88 ベクトルストアと埋め込みモデルの選び方
 @ 5 2.4 の完成図：**データモデルとスキーマの変化への対応**
 g 5 データモデルとスキーマの変化への対応
 | p=lambda:注文のアプリ | k=kinesis:注文のイベント | s=s3:区切った Parquet#6,11 | r=redshift:分散キーとソートキー#1,2,8

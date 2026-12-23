@@ -1,3 +1,56 @@
+@ C データパイプラインの／監視とログ
+@ 3 パイプラインの監視で扱うのは、操作の記録・ログの分析・異常の通知の 3 つ
+@ 11 CloudTrail の証跡は、API の操作の記録を S3 に保存し続ける
+@ 12 CloudTrail のイベント履歴は 90 日、証跡は期限なしで保存できる
+@ 13 CloudTrail の証跡を作って記録を始める例
+@ 14 CloudTrail のイベント履歴で、リソースを削除した人を調べる例
+@ 18 CloudTrail のデータイベントは、S3 のオブジェクトの操作を記録する
+@ 19 CloudTrail で 1 つのバケットのデータイベントだけを記録する例
+@ 20 CloudTrail の管理イベントとデータイベントの違い
+@ 24 Athena のパーティション射影で、CloudTrail のログを日付で絞って検索する
+@ 25 CloudTrail のログの表にパーティション射影を設定する例
+@ 26 CloudTrail のログから監査に必要な記録を取り出す SQL の例
+@ 27 パーティション射影を使うと、パーティションの追加の作業が不要になる
+@ 28 CloudTrail Lake は、新規の利用の受付が終了した
+@ 32 CloudTrail のダイジェストファイルで、ログの改ざんがないことを確認する
+@ 33 CloudTrail のログを CLI で検証する例
+@ 34 CloudTrail のログの整合性の検証の仕組み
+@ 38 CloudWatch エージェントは、EC2 のファイルのログを CloudWatch Logs に送る
+@ 39 CloudWatch エージェントの設定ファイルの例
+@ 40 CloudWatch エージェントの collect_list に、ログのパスとロググループを書く
+@ 44 CloudWatch Logs の保持期間は、ロググループかアカウントの単位で設定する
+@ 45 CloudWatch Logs の保持期間を設定する例
+@ 46 CloudWatch Logs の保持期間は、既定が無期限
+@ 50 Glue ジョブの失敗とタイムアウトを、EventBridge と SNS で通知する
+@ 51 Glue ジョブの失敗を検知するイベントパターンの例
+@ 52 Glue は、ジョブの状態の変化を EventBridge に送る
+@ 56 CloudWatch のメトリクスフィルターで ERROR を数え、アラームで通知する
+@ 57 メトリクスフィルターで ERROR を数える設定例
+@ 58 ERROR が 5 回以上で通知する CloudWatch アラームの例
+@ 59 メトリクスフィルターは、作成より前のログを数えない
+@ 63 Glue ジョブのタイムアウトは、ふだんの実行時間の 2 倍を目安にする
+@ 64 Glue ジョブのタイムアウトを 120 分にする例
+@ 65 Glue ジョブのタイムアウトの既定値は、Glue のバージョンで違う
+@ 69 Glue の groupFiles で、ドライバーのメモリ不足を解消する
+@ 70 Glue のメモリ不足が、ドライバーかエグゼキューターかを調べる
+@ 71 Glue の groupFiles の設定例
+@ 72 Glue のメトリクスを有効にし、メモリ使用率 50% を目安に対策する
+@ 76 Spark UI で、実行時間の長いステージとタスクを見つける
+@ 77 Glue ジョブで Spark UI のイベントログを保存する設定例
+@ 78 Spark UI で確認する画面と、分かること
+@ 82 EMR のログは、クラスターの作成時に S3 の保存先を指定する
+@ 83 EMR のクラスターに --log-uri を指定するコマンドの例
+@ 84 EMR のステップの失敗は、controller のログから調べる
+@ 85 EMR のクラスターを CLI で作るときは、ログの保存先を自分で指定する
+@ 89 CloudWatch Logs Insights は、ログを絞り込んで集計する
+@ 90 CloudWatch Logs Insights のクエリの例
+@ 91 CloudWatch Logs Insights の主なコマンド：fields・filter・stats・sort
+@ 95 サブスクリプションフィルターで、ログを OpenSearch Service に送る
+@ 96 ログを OpenSearch Service に送る設定例
+@ 97 ログの分析サービスの選び方：Logs Insights・Athena・OpenSearch
+@ 101 サブスクリプションフィルターで、ログを Data Firehose から S3 に保存する
+@ 102 ログを Data Firehose に送るサブスクリプションフィルターの例
+@ 103 CloudWatch Logs の一度だけのエクスポートと、継続的なサブスクリプションの違い
 @ 5 3.3 の完成図：**操作の記録とジョブの監視**
 g 5 操作の記録とジョブの監視
 | u=users:担当者 | t=cloudtrail:証跡とデータイベント#1,2,4 | s=s3:ログのバケット#4,12,15 | a=athena:監査の SQL#3

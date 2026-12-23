@@ -1,3 +1,51 @@
+@ C データの品質：／検証と偏りの対策
+@ 3 データの品質で扱うのは、ルールでの検証・サンプリング・データの偏りの 3 つ
+@ 11 Glue Data Quality は、書き込む前に空の値を検証する
+@ 12 Glue のジョブで EvaluateDataQuality を使うコードの例
+@ 13 DQDL の IsComplete は、列に空の値がないことを確かめる
+@ 17 Glue Data Quality の行ごとの結果で、合格の行と不合格の行を分ける
+@ 18 rowLevelOutcomes で行を分けるコードの例
+@ 19 ルールセットが不合格のときの、Glue ジョブの動作の選び方
+@ 23 DQDL でデータ品質のルールを定義し、表ごとに評価する
+@ 24 DQDL のルールセットの例
+@ 25 DQDL の式で、合格とする割合や範囲を指定する
+@ 26 Glue Data Quality は、Data Catalog の表と Glue のジョブの両方で使える
+@ 30 DataBrew のルールセットで品質を検証し、失敗を通知する
+@ 31 DataBrew で空の値を 5% 未満とするルールの例
+@ 32 DataBrew の検証の失敗を EventBridge で受け取る例
+@ 33 DataBrew のルールが 1 つでも失敗すると、ルールセット全体が失敗になる
+@ 37 DQDL の動的ルールは、前の 3 回の平均と比較する
+@ 38 DQDL の動的ルールの例
+@ 39 Glue Data Quality のルール・アナライザー・異常検出の違い
+@ 43 DataBrew のプロファイルジョブは、重複・空の値・外れ値を数える
+@ 44 DataBrew のプロファイルのレポートの例
+@ 45 DataBrew の外れ値の判定方法としきい値
+@ 49 DQDL の ReferentialIntegrity は、別の表に値があることを確かめる
+@ 50 ReferentialIntegrity のルールの例
+@ 51 DQDL で 2 つの表を比較するルール
+@ 55 DataBrew のレシピで、重複した行を削除する
+@ 56 重複の行を削除するレシピのステップの例
+@ 57 DataBrew の品質のステップ：削除・フラグ・補完
+@ 61 DataBrew のサンプリングで、データ全体からランダムに 5,000 行を選ぶ
+@ 62 DataBrew のプロジェクトのサンプルは、既定で先頭の 500 行
+@ 63 DataBrew のサンプルをランダムに変更する例
+@ 67 Athena の TABLESAMPLE は、表の一部だけで SQL を試せる
+@ 68 Athena の TABLESAMPLE の SQL の例
+@ 69 TABLESAMPLE の BERNOULLI は行の単位、SYSTEM はファイルの単位で選ぶ
+@ 73 DataBrew のプロファイルジョブは、全件を対象にできる
+@ 74 プロファイルジョブに FULL_DATASET を指定する例
+@ 75 DataBrew のプロジェクトとプロファイルジョブが、対象にする行の数
+@ 79 Spark の AQE は、偏ったパーティションの結合を自動で分割する
+@ 80 データの偏りは、Spark UI のタスクの実行時間の差で分かる
+@ 81 Glue で AQE の skewJoin を有効にする設定例
+@ 82 Spark の AQE は、実行中の統計で実行計画を変更する
+@ 86 ソルティングは、偏ったキーに乱数を付けて処理を分散する
+@ 87 本店のキーに乱数を付けて集計するコードの例
+@ 88 データの偏りの対策の選び方：AQE・ソルティング・ブロードキャスト
+@ 92 SVV_TABLE_INFO の skew_rows で、Redshift の表の偏りを調べる
+@ 93 Redshift の表の skew_rows を確認する SQL の例
+@ 94 Redshift の表の分散スタイルを EVEN に変更する SQL の例
+@ 95 Redshift の分散スタイルは AUTO・EVEN・KEY・ALL の 4 つ
 @ 5 3.4 の完成図：**品質の検査と偏りの対策**
 g 5 品質の検査と偏りの対策
 | s=s3:届いたデータ | b=databrew:プロファイルとレシピ#4,6,8,9,11 | g=glue:DQDL の検査#1,2,3,5,7 | r=redshift:分散スタイル#14 | .

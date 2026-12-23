@@ -1,3 +1,34 @@
+@ C データストアの選択：／用途と権限
+@ 3 データストアは、アクセスパターン・費用・移行元との互換性で選ぶ
+@ 12 列指向の Redshift は、集計に使う列だけを読む
+@ 13 行指向の DB は 1 件ずつの更新、列指向の DB は集計に向いている
+@ 14 Redshift の RG・RA3 ノードは、計算と保存の料金が分かれている
+@ 18 Redshift Serverless は使った分だけ課金し、使用量の上限も設定できる
+@ 19 Redshift Serverless に使用量の上限を付ける例
+@ 20 使用量を予測できない分析には、Redshift Serverless を選ぶ
+@ 24 Kafka のクライアントは、設定の変更だけで Amazon MSK に IAM 認証で接続できる
+@ 25 Kafka クライアントに IAM 認証を設定する例
+@ 26 既存の Kafka のアプリは MSK、新しく作るなら Kinesis も選べる
+@ 30 Redshift の表は、結合の列を分散キー、日付の列をソートキーにする
+@ 31 Redshift の DISTKEY と SORTKEY を指定する SQL の例
+@ 32 Redshift の分散スタイルは、指定しなければ AUTO、結合する表には KEY
+@ 33 Redshift のソートキーは、範囲の条件で読むブロックを減らす
+@ 37 EMR の途中のデータは HDFS、最終の結果は S3 に保存する
+@ 38 EMR のジョブで保存先を HDFS と S3 に分ける例
+@ 39 HDFS のデータは、EMR クラスターの終了と同時に消える
+@ 43 Lake Formation で、電話番号の列を除いて SELECT を許可する
+@ 44 Lake Formation で列を除いて許可する例
+@ 45 S3 のポリシーはファイル単位、Lake Formation は表・列・行の単位で制御する
+@ 49 pgvector の HNSW 索引は、近いベクトルを速く検索する
+@ 50 Aurora PostgreSQL に HNSW の索引を作る SQL の例
+@ 51 HNSW の索引には、pgvector 0.5.0 以降が必要
+@ 55 Amazon MemoryDB は、速い読み取りとデータの耐久性を両立する
+@ 56 MemoryDB のクラスターを作る例
+@ 57 ElastiCache はキャッシュ、MemoryDB は主のデータベースとして使う
+@ 61 Transfer Family は SFTP のファイルを S3 に保存し、ワークフローで処理する
+@ 62 Transfer Family の SFTP サーバーを作る例
+@ 63 Transfer Family のマネージドワークフローでできる処理
+@ 66 費用と性能の要件から、データストアを選ぶ
 @ 5 2.1 前半の完成図：**用途に合うデータストアの構成**
 g 5 用途に合うデータストアの構成
 | u=users:店のアプリ | a=aurora:pgvector で類似検索#7 | r=redshift:列指向の DWH#1,2,4 | b=quick:売上のダッシュボード | v=users:分析の担当者

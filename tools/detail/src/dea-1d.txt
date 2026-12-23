@@ -1,3 +1,42 @@
+@ C データの変換：／形式の変換と提供
+@ 3 データの変換で行うことは、形式の変換・エラーの調査・API での提供・LLM の利用の 4 つ
+@ 13 Parquet は列ごとに保存するので、必要な列とブロックだけを読める
+@ 14 Glue で CSV を Parquet に変換するコードの例
+@ 15 Parquet は、ブロックの最小値と最大値で不要なブロックを読み飛ばす
+@ 19 Athena の CTAS は、1 つの SQL で Parquet の表を作る
+@ 20 Athena の CTAS で Parquet に変換する SQL の例
+@ 21 Athena の CTAS が 1 回で作れるのは、100 パーティションまで
+@ 25 Data Firehose は、届いた JSON を Parquet に変換して S3 に保存する
+@ 26 Data Firehose のレコード形式の変換の設定例
+@ 27 Data Firehose の形式の変換に必要なのは、デシリアライザー・スキーマ・シリアライザー
+@ 31 Glue の groupFiles は、小さなファイルをまとめてドライバーのメモリ不足を防ぐ
+@ 32 Glue の groupFiles の設定例
+@ 33 Glue のファイルのグループ化は、5 万ファイルを超えると自動で有効になる
+@ 37 Spark の JDBC の読み込みは、fetchsize で一度に取る行数を制限する
+@ 38 Spark の JDBC は、fetchsize を指定しないと全行を一度に取る
+@ 39 Glue のメモリ不足は、ドライバーかエグゼキューターかで対策が違う
+@ 43 Spark UI で遅いタスクを見つけ、データを均等に分け直す
+@ 44 Spark UI で確認するのは、ステージとタスクの実行時間
+@ 45 coalesce(1) で 1 つに集めると、ほかのエグゼキューターが使われない
+@ 49 Glue のジョブ実行インサイトは、失敗した行・原因・対策を表示する
+@ 50 Glue のジョブ実行インサイトを有効にする設定例
+@ 51 Glue のジョブ実行インサイトのログに出る内容
+@ 55 API Gateway と Lambda で、在庫のデータを REST API として提供する
+@ 56 在庫の API の Lambda 関数のコードの例
+@ 57 データを提供する API の選び方：REST・WebSocket・AppSync・Data API
+@ 61 Redshift Data API は、ドライバーも接続の管理もなしで SQL を実行する
+@ 62 Lambda から Redshift Data API で SQL を送るコードの例
+@ 63 Redshift Data API は、SQL を非同期で実行する
+@ 67 Redshift の SUPER 型は、項目が変わる JSON をそのまま保存して検索できる
+@ 68 ビッグデータの特徴は、量（Volume）・速さ（Velocity）・種類（Variety）の 3 つ
+@ 69 構造化・半構造化・非構造化データの違い
+@ 70 Redshift の SUPER 型の列に JSON を入れる SQL の例
+@ 74 Redshift の外部モデルを使うと、SQL の関数で Bedrock の LLM を呼び出せる
+@ 75 Redshift で外部モデルを作って呼び出す SQL の例
+@ 76 Redshift の外部モデルの制約：対応するのは Bedrock のモデルだけ
+@ 80 急がない大量の要約は、Amazon Bedrock のバッチ推論で処理する
+@ 81 Bedrock のバッチ推論の入力（JSONL）の例
+@ 82 Bedrock のオンデマンド推論とバッチ推論の違い
 @ 5 1.2 後半の完成図：**形式の変換と、データの提供**
 g 5 形式の変換と、データの提供
 | u=users:店のアプリ | f=firehose:Parquet に変換#3 | s=s3:データレイク | g=glue:Spark のジョブ#1,4,5,6,7

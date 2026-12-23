@@ -1,3 +1,35 @@
+@ C データストアの選択：／外部データと Iceberg
+@ 3 この章で扱うのは、外部データの参照・ロックの管理・Apache Iceberg の 3 つ
+@ 11 Redshift の連携クエリは、運用中の DB を外部スキーマとして読む
+@ 12 Redshift の連携クエリの外部スキーマを作る SQL の例
+@ 13 Redshift の連携クエリは、データを複製せずに最新の値を読む
+@ 17 Redshift のマテリアライズドビューは、集計の結果を保存して再利用する
+@ 18 Redshift でマテリアライズドビューを作る SQL の例
+@ 19 マテリアライズドビューは、予測できて繰り返す集計に向いている
+@ 23 Redshift Spectrum は、S3 のログを読み込まずに検索する
+@ 24 Redshift Spectrum の外部スキーマを作る SQL の例
+@ 25 外部データの参照方法の選び方：Spectrum・連携クエリ・Athena
+@ 29 Redshift のデッドロックは、表を同じ順番で LOCK すると防げる
+@ 30 Redshift で 2 つの表を順番に LOCK する SQL の例
+@ 31 Redshift のロックの種類：共有ロックと排他ロック
+@ 35 STV_LOCKS でロックを保持するセッションを見つけ、終了させる
+@ 36 ロックを保持するセッションを終了させる SQL の例
+@ 37 Redshift のロックを調べるビューと、止める関数
+@ 41 lock_timeout と NOWAIT は、ロックを取れないときにすぐエラーを返す
+@ 42 PostgreSQL で lock_timeout と NOWAIT を使う SQL の例
+@ 43 ロックの待ちの原因は、コミットされていないトランザクション
+@ 47 Apache Iceberg の表は、行の単位で更新と削除ができる
+@ 48 Athena で Iceberg の表を作って MERGE する SQL の例
+@ 49 Iceberg は、S3 のファイルを ACID の表として管理する
+@ 53 Iceberg のタイムトラベルは、過去の時点の表を検索する
+@ 54 Athena で Iceberg の過去の時点を読む SQL の例
+@ 55 Iceberg のスキーマの変更は、メタデータだけを書き換える
+@ 59 Iceberg の表は、コンパクションと VACUUM で検索の速さを保つ
+@ 60 Athena の OPTIMIZE と VACUUM の SQL の例
+@ 61 Glue のテーブルの最適化は、Iceberg のコンパクションを自動で行う
+@ 65 IVFFlat は索引の作成が速く、HNSW は検索が速い
+@ 66 IVFFlat の索引は、データを入れた後に作る
+@ 67 pgvector の IVFFlat と HNSW の違い
 @ 5 2.1 後半の完成図：**移動せずに読む構成と Iceberg の表**
 g 5 移動せずに読む構成と Iceberg の表
 | u=users:分析の担当者 | r=redshift:マテリアライズドビューとロック#2,4,5,6 | a=aurora:運用中の DB とベクトルの索引#1,10

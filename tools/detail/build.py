@@ -18,6 +18,12 @@ def width(t): return sum(1 if ord(c) > 0x2E7F else .56 for c in t)
 def head(b, inner, plain):
     k = 1640 / max(1, width(plain)) / 64 * .97; st = '' if k >= 1 else ' style="font-size:%dpx"' % max(44, 64 * k)
     return re.sub(r'<h2\b[^>]*>.*?</h2>', lambda m: '<h2%s>%s</h2>' % (st, inner), b, count=1, flags=re.S)
+def cover(s, t):
+    """表紙と最後のページの大きい題"""
+    a, b = t.split('／'); k = min(1, 760 / (max(width(a), width(b)) * 100))
+    h = '<h1%s>%s<br><span class="accent">%s</span></h1>' % ('' if k == 1 else ' style="font-size:%dpx"' % (100 * k), html.escape(a, quote=False), html.escape(b, quote=False))
+    s = re.sub(r'<h1\b[^>]*>.*?</h1>', lambda m: h, s, flags=re.S); j = s.rfind('<section')
+    return s[:j] + re.sub(r'<h2\b[^>]*>.*?</h2>', '<h2 style="font-size:%dpx">%s<br><span class="accent">%s</span></h2>' % (min(64, 860 / max(width(a), width(b))), html.escape(a, quote=False), html.escape(b, quote=False)), s[j:], count=1, flags=re.S)
 CSS = '''
 .slide.episode.cmpnew .ep{display:flex;flex-direction:column;gap:22px;flex:1 1 0;min-height:0}
 .slide.episode.cmpnew .ep svg.cmp2{flex:0 0 auto;width:1664px;height:474px}
@@ -57,9 +63,12 @@ def redraw(b, c, f, right, accent, i, used):
     return b[:m.start()] + '<div class="ep">' + v + '<div class="eptext"><p class="bad"><b>⚠ 問題点</b>%s</p><p class="key"%s><b>見分け方（問題文のキーワード）</b>%s</p></div>' % (t(bad), ' style="font-size:%dpx"' % (23 if width(c['key']) > 100 else 25) if width(c['key']) > 78 else '', t(c['key'])) + m[3] + b[m.end():]
 def goal(b, f, accent, i, n, used):
     sys.path.insert(0, ROOT + '/tools/make'); import arch
-    try: v = drawn(expand(f['fig']), lambda x: arch.fig(x, f['t'].replace('**', ''), 'goal', accent), '%s %d' % (i, n))
-    except Exception as e: print(i, n, '完成図：', e); return b
-    used.update(arch.icons_of(v)); return re.sub(r'(<div class="ep">).*?(</div>\s*<div class="(?:explain|notes|tip|detail))', lambda m: m[1] + v + m[2], b, count=1, flags=re.S)
+    for size in ((1240, 770), 'goal'):   # 右に番号の対応表を置く幅で描く。入らないときだけ、横いっぱいに描く
+        try: v = drawn(expand(f['fig']), lambda x: arch.fig(x, f['t'].replace('**', ''), size, accent), '%s %d' % (i, n)); break
+        except Exception as e: err = e
+    else: print(i, n, '完成図：', err); return b
+    if size == 'goal': print(i, n, '完成図は横いっぱいで描いた')
+    used.update(arch.icons_of(v)); return re.sub(r'<div class="ep(?: withnum)?">.*?(</div>\s*(?:<ol class="numlist[^"]*">.*?</ol>\s*)?<div class="(?:explain|notes|tip|detail))', lambda m: '<div class="ep">' + v + m[1], b, count=1, flags=re.S)
 BAR = re.compile(r'<rect x="0" y="[\d.]+" width="1664" height="44"[^>]*/><text[^>]*>この章で直すこと（番号＝図の番号＝ケースの番号）</text>')
 def common(s):
     """全部のデッキに同じ直しをする。くり返しても結果は同じ"""
@@ -75,7 +84,7 @@ def build(i):
         l = l.rstrip('\n'); k, _, v = l.partition(' ')
         if not l.strip(): continue
         if k == '#': cur, _, t = v.partition(' '); data[cur] = {}; titles[cur] = t.strip()
-        elif k == '@': n, _, t = v.partition(' '); pages[int(n)] = t
+        elif k == '@': n, _, t = v.partition(' '); pages[0 if n == 'C' else int(n)] = t   # @ C は、表紙（1行目／2行目）
         elif k == 'g': n, _, t = v.partition(' '); cur = 'g' + n; figs[cur] = {'t': t}
         elif k == '|': figs.setdefault(cur, {}).setdefault('fig', []).append(v)
         elif k in '!?b' and len(k) == 1: figs.setdefault(cur, {})[k] = v
@@ -104,12 +113,13 @@ def build(i):
         a = m[1]
         if 'class="carded cmp2"' in b and 'eptext' in b and 'episode' in a and 'cmpslide' not in a and 'cmpnew' not in a: a = a.replace('slide episode', 'slide episode cmpnew', 1)
         return a + b + m[3]
+    if 0 in pages: s = cover(s, pages[0])
     s = SEC.sub(one, s); ic = json.load(open(ROOT + '/tools/make/parts/icons.json', encoding='utf-8')) if used else {}
     add = [k for k in sorted(used) if 'id="%s"' % k not in s]
     if add: s = s.replace('<symbol ', ''.join(ic[k] for k in add) + '<symbol ', 1)
     s = re.sub(r'\n\.slide\.episode\.cmpnew [^\n]*', '', s)
     if used: s = s.replace('</style>', CSS + '</style>', 1)
-    open(p, 'w', encoding='utf-8').write(s)
+    import hover; open(p, 'w', encoding='utf-8').write(s); s = hover.run(s, detail.deck(p)['cases']); open(p, 'w', encoding='utf-8').write(s)
     print(i, 'ケース', len(data), '題', sum(1 for t in titles.values() if t), 'ページ', len(pages))
 if __name__ == '__main__':
     if sys.argv[1] == '--common':

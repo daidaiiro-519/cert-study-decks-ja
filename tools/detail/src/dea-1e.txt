@@ -1,3 +1,43 @@
+@ C パイプラインの／オーケストレーション
+@ 3 パイプラインで決めることは、順番・開始のきっかけ・失敗時の処理・通知の 4 つ
+@ 13 Glue の条件付きトリガーは、取り込みの成功後に変換ジョブを起動する
+@ 14 Glue の条件付きトリガーを作る例
+@ 15 Glue のワークフローは、クローラー・ジョブ・トリガーをまとめて管理する
+@ 19 Glue のイベントトリガーは、ファイルの到着をまとめてワークフローを起動する
+@ 20 Glue のイベントトリガーに BatchSize と BatchWindow を設定する例
+@ 21 バッチ条件を指定しないと、ファイル 1 件ごとにワークフローが起動する
+@ 25 Step Functions の .sync は、Glue ジョブの完了を待って次の状態に進む
+@ 26 Step Functions で .sync を使う定義の例
+@ 27 Step Functions のステートマシンに、処理の順番と待機を定義する
+@ 31 Amazon MWAA は、S3 バケットに置いた DAG を読み込んで実行する
+@ 32 MWAA の DAG の保存先は、S3 の dags/ フォルダー
+@ 33 Amazon MWAA では、Airflow のサーバーの運用を AWS が受け持つ
+@ 37 S3 のイベントを EventBridge のルールで選び、ワークフローを開始する
+@ 38 S3 バケットのイベントを EventBridge に送る設定例
+@ 39 EventBridge のイベントパターンで、対象のファイルだけを選ぶ例
+@ 40 ワークフローの開始方法の選び方：スケジュールとイベント
+@ 44 Step Functions の Retry は、間隔を 2 倍に延ばしながら再試行する
+@ 45 Step Functions の Retry の設定例
+@ 46 Step Functions の Retry の既定の回数は 3 回
+@ 50 Step Functions の Catch は、再試行が尽きた後の処理と通知に進む
+@ 51 Step Functions の Catch の設定例
+@ 52 Catch の条件に合わないエラーは、ワークフロー全体を失敗にする
+@ 56 Step Functions の redrive は、失敗したステップから実行を再開する
+@ 57 失敗した実行を redrive で再開するコマンドの例
+@ 58 redrive を使えるのは、終了から 14 日以内の Standard ワークフロー
+@ 62 Step Functions の分散 Map は、大量のファイルを並列に処理する
+@ 63 Step Functions の分散 Map の定義の例
+@ 64 分散 Map の並列数は最大 10,000
+@ 68 Step Functions の Express は短く大量の処理、Standard は長く確実な処理に使う
+@ 69 Express と Standard の違い：実行時間・実行の保証・料金
+@ 70 Step Functions のワークフローの種類は、作成後に変更できない
+@ 74 Lambda の失敗時の送信先は、再試行が尽きたイベントを SQS に残す
+@ 75 Lambda の失敗時の送信先の設定例
+@ 76 Lambda の送信先に届く記録には、入力とエラーの内容が入る
+@ 80 Glue ジョブの失敗を EventBridge で検知し、SNS で担当者とキューに通知する
+@ 81 Glue ジョブの失敗を検知する EventBridge のルールの例
+@ 82 SNS のトピックは、1 回の発行をメールと SQS の両方に配信する
+@ 83 SQS に残した失敗の通知は、後で処理できる
 @ 5 1.3 の完成図：**イベントから始まるワークフロー**
 g 5 イベントから始まるワークフロー
 | u=users:取引先 | s=s3:受け取りのバケット#5 | e=eventbridge:ファイル到着のルール#5 | f=sfn:Standard のワークフロー#3,6,7,8,9
@@ -32,7 +72,7 @@ w ウィンドウを指定しないと、件数がそろうまで待ちます（
 | e=eventbridge:毎日 2 時 | f+=sfn:日次のワークフロー | g=glue:変換のジョブ
 | . | l-=lambda:呼び出して待つ | r=redshift:DWH に COPY
 | [region] *
-| - e>l; l>g bad 15 分で切れる; g>r
+| - e>l; l>g bad 30 分で切れる; g>r
 | + e>f; f>g 終わるまで待つ; f>r
 m `.sync` を付けると、Glue や EMR のジョブが終わるまで待ちます。待つ間の料金はかかりません（Standard）。
 d `.sync` はジョブの完了を待つ、`.waitForTaskToken` は人や外部のシステムの返事を待つ統合です。

@@ -1,3 +1,53 @@
+@ C データの分析：／可視化と SQL
+@ 3 データの分析で扱うのは、可視化・データの確認・SQL での集計の 3 つ
+@ 11 Quick Sight は、データを SPICE に取り込んでダッシュボードを表示する
+@ 12 Quick Sight のデータの読み方：SPICE と直接クエリの違い
+@ 13 SPICE の更新の間隔は、Quick Sight のエディションで違う
+@ 17 SPICE の増分更新は、指定した期間の行だけを取り込む
+@ 18 SPICE の増分更新を設定する例
+@ 22 DataBrew の画面で、可視化の前に列の統計を確認する
+@ 23 DataBrew のプロジェクトの画面は GRID・SCHEMA・PROFILE の 3 つ
+@ 24 Quick Sight は、列の型と数に合わせてグラフの種類を選ぶ
+@ 28 Quick Sight のデータの準備で、取り込む前に型と空の値を整える
+@ 29 Quick Sight の計算フィールドで、空の値を判定する例
+@ 30 Quick Sight のデータの準備で使える変換
+@ 34 Athena の SQL で、集計の前に重複と空の値を数える
+@ 35 Athena で重複と空の値を数える SQL の例
+@ 36 集計の前に確認すること：重複・空の値・範囲・件数
+@ 40 S3 のイベントで Lambda を起動し、不正なファイルを隔離する
+@ 41 届いたファイルを検証する Lambda のコードの例
+@ 42 ファイルの到着時に確認すること：列・行数・文字コード・サイズ
+@ 46 SageMaker Data Wrangler は、ML 用のデータの品質をレポートにする
+@ 47 Data Wrangler の品質レポートで分かること
+@ 48 Jupyter ノートブックは、コードと結果を同じ画面に残す
+@ 52 Athena のビューは、集計の SQL を保存して表のように使える
+@ 53 Athena でビューを作る SQL の例
+@ 54 Athena のビューはデータを持たず、実行のたびに元の表を読む
+@ 58 Redshift の遅延バインドビューは、外部表も参照できる
+@ 59 Redshift で遅延バインドビューを作る SQL の例
+@ 60 Redshift の通常のビューと遅延バインドビューの違い
+@ 64 Redshift のマテリアライズドビューは、集計の結果を保存して返す
+@ 65 Redshift でマテリアライズドビューを作る SQL の例
+@ 66 Redshift のマテリアライズドビューは、変更分だけを反映して更新できる
+@ 70 Athena for Apache Spark は、クラスターなしで Spark のノートブックを動かす
+@ 71 Athena で Spark を使うには、Spark 用のワークグループを作る
+@ 72 Athena for Apache Spark のセッションは、DPU とアイドル時間で制御する
+@ 73 Spark 3.5 のエンジンは、SageMaker Unified Studio から使う
+@ 74 Athena のノートブックで PySpark を実行する例
+@ 79 Redshift Serverless は、使用した RPU の時間だけ課金される
+@ 80 Redshift のプロビジョンドと Serverless の違い
+@ 81 Redshift Serverless は、基本の RPU と使用量の上限を設定する
+@ 85 EMR Serverless は、ジョブの実行中だけワーカーを使う
+@ 86 EMR Serverless にジョブを送信する例
+@ 87 EMR on EC2 と EMR Serverless の選び方
+@ 88 EMR Serverless は、クラスターの作成と終了の操作が不要
+@ 92 ウィンドウ関数の移動平均で、直近 7 日の傾向を見る
+@ 93 直近 7 日の移動平均を計算する SQL の例
+@ 94 集計・グループ化・移動平均・ピボットの意味と SQL
+@ 95 ウィンドウ関数は、GROUP BY と違って行の数を減らさない
+@ 99 Redshift の PIVOT は、行の値を列に変換する
+@ 100 Redshift で月を列にする PIVOT の SQL の例
+@ 101 Redshift の PIVOT の IN には、列にする値を直接書く
 @ 5 3.2 の完成図：**確認・集計・可視化の流れ**
 g 5 確認・集計・可視化の流れ
 | s=s3:届いたデータ | l=lambda:到着時の確認#6 | b=databrew:プロファイル#3 | q=quick:SPICE とダッシュボード#1,2,4 | u=users:店長

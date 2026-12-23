@@ -1,3 +1,37 @@
+@ C データカタログ：／Glue Data Catalog
+@ 3 データカタログで行うことは、表の定義・スキーマの検出・業務の情報の追加の 3 つ
+@ 11 表の定義は、Glue Data Catalog に 1 つだけ作って共有する
+@ 12 Athena・EMR・Redshift Spectrum が、同じ Glue Data Catalog を使う
+@ 13 Glue Data Catalog が保存するのは、データではなくメタデータ
+@ 17 EMR の Hive は、Glue Data Catalog をメタストアとして使える
+@ 18 EMR で Glue Data Catalog をメタストアにする設定例
+@ 19 EMR のクラスターを終了しても、Glue Data Catalog の表の定義は残る
+@ 23 Athena は、コネクタを使って自前の Hive メタストアを参照できる
+@ 24 Athena に Hive メタストアをデータソースとして登録する例
+@ 25 Athena の Hive メタストアのコネクタは、メタデータの移行が不要
+@ 29 Glue は、Data Catalog のパーティションを使って読む範囲を絞り込む
+@ 30 Glue の push_down_predicate のコードの例
+@ 31 数百万のパーティションがある表には、パーティションインデックスを使う
+@ 35 Glue のクローラーは、スキーマを検出して Data Catalog に表を作る
+@ 36 Glue のクローラーを作る設定例
+@ 37 クローラーの設定：スキーマの変更と、オブジェクトの削除を見つけたときの動作
+@ 38 組み込みの分類子で判定できない形式には、カスタム分類子を作る
+@ 43 Glue のクローラーは、2 回目以降に新しいフォルダーだけを読める
+@ 44 クローラーで CRAWL_NEW_FOLDERS_ONLY を指定する例
+@ 45 クローラーの再クロールの範囲は、全体・新しいフォルダー・イベントの 3 つ
+@ 49 S3 に増えたパーティションは、Glue Data Catalog にも登録する
+@ 50 Athena でパーティションを追加する SQL の例
+@ 51 Glue のジョブは、書き込みと同時にパーティションを登録できる
+@ 52 パーティションの登録方法の選び方：ADD PARTITION・MSCK REPAIR・クローラー
+@ 57 Athena のパーティション射影は、パーティションの場所を計算で求める
+@ 58 Athena の表にパーティション射影を設定する SQL の例
+@ 59 パーティション射影を使えるのは Athena だけ
+@ 63 Glue は、JDBC 接続を使って VPC の中の DB をクロールする
+@ 64 Glue の JDBC 接続を作る設定例
+@ 65 Glue の接続のセキュリティグループに、自己参照のルールを付ける
+@ 69 SageMaker Catalog に、Glue Data Catalog の表を取り込む
+@ 70 SageMaker Catalog のデータソースを作る例
+@ 72 Glue Data Catalog は技術のメタデータ、SageMaker Catalog は業務のメタデータ
 @ 5 2.2 の完成図：**1 つの Glue Data Catalog を全サービスで使う**
 g 5 1 つの Glue Data Catalog を全サービスで使う
 | s=s3:データレイク | w=glue:クローラー#5,6,7 | c=gluecatalog:表とパーティション#1,4,8 | a=athena:分析の SQL#3 | u=users:分析の担当者

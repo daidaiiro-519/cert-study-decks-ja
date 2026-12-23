@@ -1,3 +1,43 @@
+@ C データ処理の自動化：／オーケストレーション
+@ 3 データ処理の自動化で扱うのは、オーケストレーション・再試行・SQL の自動実行の 3 つ
+@ 11 Step Functions の .sync は、ジョブの完了を待って次の状態に進む
+@ 12 Step Functions で .sync を使う定義の例
+@ 13 Step Functions のサービス統合のパターンは 3 つ
+@ 14 Step Functions は、Retry が尽きた後に Catch を実行する
+@ 18 Amazon MWAA は、S3 バケットから DAG を読み込む
+@ 19 MWAA の環境を作る設定例
+@ 20 MWAA の requirements.txt は、S3 のバージョン ID を指定して更新する
+@ 21 Amazon MWAA と Step Functions の選び方
+@ 25 Step Functions の分散 Map は、子のワークフローに分けて並列に処理する
+@ 26 Step Functions の分散 Map の定義の例
+@ 27 入力が 256 KiB、履歴が 25,000、並列が 40 を超えるなら分散 Map を使う
+@ 28 分散 Map で許容する失敗は、割合か件数で指定する
+@ 33 Step Functions の redrive は、失敗したステップから実行を再開する
+@ 34 失敗した実行を redrive で再開するコマンドの例
+@ 35 redrive を使えるのは、終了から 14 日以内の Standard ワークフロー
+@ 39 MWAA のタスクが進まないときは、ログとワーカーの数を確認する
+@ 40 MWAA のログは、5 つの CloudWatch ロググループに分かれる
+@ 41 MWAA のログとワーカーの数を変更する例
+@ 42 MWAA の症状ごとの原因と対策
+@ 47 SDK のページネーターは、続きのページを自動で取得する
+@ 48 S3 の一覧をページネーターで取得するコードの例
+@ 49 ListObjectsV2 が 1 回で返すキーは、1,000 件まで
+@ 50 PaginationConfig で、取得する件数と開始位置を指定する
+@ 55 AWS SDK の再試行は、standard モードに任せる
+@ 56 AWS SDK の再試行モードを設定するコードの例
+@ 57 AWS SDK の再試行モードは 3 つで、standard が推奨
+@ 58 standard モードは、再試行の間隔を指数関数的に延ばす
+@ 63 EMR のステップの ActionOnFailure で、失敗したときの動作を決める
+@ 64 EMR のステップに ActionOnFailure を設定する例
+@ 65 EMR の ActionOnFailure の値と動作
+@ 66 EMR のステップを並列に実行すると、CANCEL_AND_WAIT は使えない
+@ 70 Glue のジョブのブックマークは、transformation_ctx ごとに処理した位置を記録する
+@ 71 Glue のジョブのブックマークを使うコードの例
+@ 72 Glue のブックマークの設定は 3 つで、既定は Disable
+@ 77 Redshift のクエリは、Data API を使ってスケジュールで実行できる
+@ 78 Redshift のスケジュールクエリは、EventBridge が起動する
+@ 79 Redshift Data API で SQL を実行するコードの例
+@ 80 Redshift のスケジュールクエリの結果は、Schedule history で確認する
 @ 5 3.1 前半の完成図：**データ処理の自動化と再試行**
 g 5 データ処理の自動化と再試行
 | c=eventbridge:毎日 2 時 | f=sfn:.sync・分散 Map・redrive#1,3,4 | g=glue:ジョブのブックマーク#9 | s=s3:データレイク
@@ -32,7 +72,7 @@ w 環境は、VPC のプライベートサブネット 2 つに置きます。�
 | s=s3:8 万件のファイル | f+=sfn:分散 Map | l=lambda:1 件ずつ変換
 | . | o-=lambda:1 つの関数で全件 | r+=s3:結果をまとめる
 | [region] *
-| - s>o bad 15 分で時間切れ; o>l dash
+| - s>o bad 30 分で時間切れ; o>l dash
 | + s>f; f>l 並列; l>r
 m 子のワークフローに分けて実行し、`ItemBatcher` で、1 回に渡す件数をまとめられます。
 d 入力が 256 KiB、履歴が 25,000 イベント、並列が 40 を超えるなら、分散 Map です。

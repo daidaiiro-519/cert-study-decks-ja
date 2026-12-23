@@ -1,3 +1,42 @@
+@ C データの取り込み：／ストリームとバッチ
+@ 3 データの取り込み方は、ストリーム・バッチ・スケジュール・イベントの 4 つ
+@ 13 Kinesis Data Streams は、注文をシャードに分けて数秒で配信する
+@ 14 Kinesis のシャードの上限：書き込みは毎秒 1 MB、読み取りは毎秒 2 MB
+@ 15 データ量を予測できないときは、Kinesis のオンデマンドモードを選ぶ
+@ 19 AWS DMS は、全ロードの後に binlog から変更を読み取る（CDC）
+@ 20 DMS のタスクの設定例：全ロードの後に CDC を続ける
+@ 21 DMS の移行タイプは、全ロード・CDC のみ・全ロードと CDC の 3 つ
+@ 25 DynamoDB Streams は、項目が変わるたびに Lambda を呼び出す
+@ 26 carts テーブルで DynamoDB Streams を有効にする設定例
+@ 27 DynamoDB Streams に記録する内容（StreamViewType）は 4 つから選ぶ
+@ 31 Redshift のストリーミング取り込みは、外部スキーマとマテリアライズドビューで行う
+@ 32 Redshift で Kinesis のストリームを読む SQL の例
+@ 33 Redshift のストリーミング取り込みの制約
+@ 37 Glue のストリーミングジョブは、100 秒ごとにデータをまとめて処理する
+@ 38 Glue で Kafka のトピックを 100 秒ごとに処理するコードの例
+@ 39 Glue のストリーミングジョブが読めるソースは、Kinesis・Kafka・MSK の 3 つ
+@ 43 AppFlow のスケジュールのフローは、SaaS の増分データだけを転送する
+@ 44 AppFlow のフローのトリガーは、オンデマンド・イベント・スケジュールの 3 つ
+@ 45 AppFlow の増分転送は、スケジュールのフローで使える
+@ 49 Glue のジョブのブックマークは、前回より後のファイルだけを読む
+@ 50 Glue のジョブのブックマークを有効にする設定例
+@ 51 Glue のジョブのブックマークは、既定で無効になっている
+@ 55 Glue の groupFiles は、小さなファイルをまとめて 1 つのタスクで読む
+@ 56 Glue の groupFiles と groupSize の設定例
+@ 57 バッチの取り込み元ごとに、Glue の読み取りの設定が違う
+@ 61 Redshift Data API は、SQL の ID をすぐに返し、結果は後で取得する
+@ 62 Redshift Data API で、DB への接続を持たずに SQL を実行する例
+@ 63 Redshift Data API の制限：実行時間・結果のサイズ・同時実行数
+@ 67 EventBridge Scheduler が、日本時間の毎晩 2 時に Glue ジョブを起動する
+@ 68 EventBridge Scheduler でタイムゾーンを指定する設定例
+@ 69 EventBridge Scheduler の式は、rate・cron・at の 3 種類
+@ 73 Glue の条件付きトリガーは、クローラーの成功後にジョブを起動する
+@ 74 Glue の条件付きトリガーの設定例
+@ 75 Glue のトリガーは、スケジュール・条件付き・オンデマンドの 3 種類
+@ 76 多くのサービスの処理の順番は、Airflow（MWAA）の DAG で定義する
+@ 80 S3 イベント通知は、ファイルの作成後すぐに Lambda を呼び出す
+@ 81 S3 イベント通知で Lambda を呼び出す設定例
+@ 82 S3 イベント通知の送信先と、EventBridge を使う場合の違い
 @ 5 1.1 前半の完成図：**ストリーム・CDC・バッチの取り込み**
 g 5 ストリーム・CDC・バッチの取り込み
 | a=users:店のアプリ | . | k=kinesis:注文のストリーム#1 | . | r=redshift:分析の DWH#4,9

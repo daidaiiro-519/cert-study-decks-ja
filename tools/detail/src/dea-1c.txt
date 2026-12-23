@@ -1,3 +1,42 @@
+@ C データの変換：／実行環境と接続
+@ 3 データの変換で決めることは、実行環境・接続・複製の有無・費用の 4 つ
+@ 13 EMR on EKS は、仮想クラスターを通して既存の EKS で Spark を動かす
+@ 14 EMR on EKS のジョブを送信する例
+@ 15 EMR の実行方法：EC2・EKS・Serverless の違い
+@ 19 30 分を超える変換は、Lambda から Glue の Spark ジョブに移す
+@ 20 変換の実行環境の選び方：Lambda・Glue・EMR・ECS・Batch
+@ 21 Glue の Spark ジョブを作る設定例
+@ 25 Fargate はタスクサイズを決め、中断できるタスクは Fargate Spot で動かす
+@ 26 Fargate のタスク定義で CPU とメモリを指定する例
+@ 27 Fargate で選べるメモリの範囲は、CPU の値で決まる
+@ 28 Fargate Spot は、中断してもよいタスクに使う
+@ 32 Glue の JDBC 接続は、URL と Secrets Manager のシークレットを持つ
+@ 33 Glue の JDBC 接続を作る設定例
+@ 34 Glue の JDBC 接続は、指定した 1 つのサブネットから DB に接続する
+@ 38 hashfield を指定すると、Glue は 8 つの SQL で DB を並列に読む
+@ 39 Glue で hashfield と hashpartitions を指定するコードの例
+@ 40 JDBC の並列読み込みは、hashfield か hashexpression で分割する
+@ 44 BI ツールは、JDBC・ODBC ドライバーで Athena に SQL を送る
+@ 45 Athena の JDBC ドライバーと ODBC ドライバーの使い分け
+@ 46 BI ツールへのデータの渡し方：CSV の受け渡しと直接接続の違い
+@ 50 Athena の連携クエリは、S3 と DynamoDB のデータを 1 つの SQL で結合する
+@ 51 Athena の連携クエリで在庫と売上を結合する SQL の例
+@ 52 Athena の連携クエリは読み取りだけで、INSERT INTO は使えない
+@ 56 Redshift の連携クエリは、外部スキーマを通して Aurora の表を直接読む
+@ 57 Redshift で Aurora の外部スキーマを作る SQL の例
+@ 58 Redshift の連携クエリには、シークレットとセキュリティグループの設定が必要
+@ 62 ゼロ ETL 統合は、Aurora の変更を Redshift に自動で複製し続ける
+@ 63 Aurora と Redshift のゼロ ETL 統合の対象と動作
+@ 64 連携クエリは元の DB をその場で読み、ゼロ ETL 統合は Redshift に複製する
+@ 68 Glue の実行クラス：急がないジョブは Flex、時間に厳しいジョブは標準
+@ 69 Glue の Flex を指定する設定例
+@ 70 Glue の標準と Flex の違い：開始時間・料金・用途
+@ 74 Glue の Auto Scaling は、指定した最大数の範囲でワーカーを増減する
+@ 75 Glue の Auto Scaling を有効にする設定例
+@ 76 Glue の Auto Scaling の動作は、Glue のバージョンで違う
+@ 80 EMR は、Spot のタスクノードを追加して計算能力を増やす
+@ 81 EMR のタスクインスタンスグループを Spot で追加する例
+@ 82 EMR のタスクノードは HDFS を持たないので、Spot に向いている
 @ 5 1.2 前半の完成図：**変換の実行環境とデータソースへの接続**
 g 5 変換の実行環境とデータソースへの接続
 | . | a=aurora:在庫の DB | g=glue:JDBC で並列に読む#2,4,5,10,11 | s=s3:データレイク
@@ -16,17 +55,17 @@ m EMR の仮想クラスターを、EKS の名前空間に対応づけます。�
 d サーバーもクラスターも持たないなら EMR Serverless、細かい設定なら EMR on EC2、既存の EKS を使うなら EMR on EKS です。
 e 「Kubernetes に統一」「既存の EKS の空きを使う」と出たら、EMR on EKS です。
 w EMR の料金に加えて、EKS とノードの料金もかかります。
-# 1.2-2 Lambda の 15 分を超える変換を Glue の Spark ジョブに移す
+# 1.2-2 Lambda の 30 分を超える変換を Glue の Spark ジョブに移す
 ! 大きなデータを Lambda で変換する
 | s=s3:売上のファイル 200 GB | g+=glue:Spark のジョブ | o=s3:変換後の Parquet
-| . | l-=lambda:15 分で時間切れ | .
+| . | l-=lambda:30 分で時間切れ | .
 | [region] *
 | - s>l; l>o bad 終わらない
 | + s>g 分散して読む; g>o
 m Glue のジョブの既定のタイムアウトは 480 分です。ワーカーの種類と数で、処理の能力を決めます。
 d 小さく短い処理は Lambda、サーバーレスの Spark は Glue、Hadoop の細かい制御は EMR、コンテナは ECS や AWS Batch です。
 e 「データが増えて、Lambda が時間切れ」と出たら、Glue か EMR です。
-w Lambda のメモリを増やすと速くはなりますが、15 分の上限は変わりません。
+w タイムアウトの上限は、2026 年 11 月に 15 分から 30 分に延びました。古い問題では、15 分で出ることがあります。
 # 1.2-3 Fargate のタスクサイズを決めて Fargate Spot で安くする
 ! 既定のサイズのまま通常の料金で動かす
 | q=ecs:変換のサービス | f-=fargate:0.5 GB で停止 | s=s3:データレイク
