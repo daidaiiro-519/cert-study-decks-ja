@@ -60,8 +60,8 @@ class Deck:
             s.code, esc(s.part_title), esc(s.hero[0]), esc(s.hero[1]), esc(sub), esc(n_items)), 'with-map', None, lead, subj=False, tips=False)
         mx = max(w for _, w in s.weights); name, pct = s.weights[s.on - 1]
         bars = ''.join('<div class="row%s"><span>%d. %s</span><div class="track"><div class="fill" style="width:%.1f%%"></div></div><span class="pct">%d%%</span></div>' % (' on' if i == s.on else '', i, esc(t), 100 * w / mx, w) for i, (t, w) in enumerate(s.weights, 1))
-        s.add('<h2>分野%d は採点の <span class="accent">%d%%</span></h2>\n    <div class="bars">%s</div>\n    <div class="facts">%s</div>\n    <p class="caption">出典：%s</p>' % (
-            s.on, pct, bars, ''.join('<div class="fact"><b>%s</b><span>%s</span></div>' % f for f in s.facts), esc(s.guide)), '', '%s 試験 ・ 配点と出題形式' % s.code, exam_note)
+        s.add('<h2>分野%d は採点の <span class="accent">%d%%</span></h2>\n    <div class="bars"%s>%s</div>\n    <div class="facts">%s</div>\n    <p class="caption">出典：%s</p>' % (
+            s.on, pct, ' style="gap:12px"' if len(s.weights) > 5 else '', bars, ''.join('<div class="fact"><b>%s</b><span>%s</span></div>' % f for f in s.facts), esc(s.guide)), '', '%s 試験 ・ 配点と出題形式' % s.code, exam_note)
         try: fig = s._raw(how_cols) if isinstance(how_cols, str) else figs.pillars(how_cols, plain(how_title))
         except FigError as e: fig = s._err('全体のしくみ', e)
         s.add('<h2>%s</h2>\n    %s' % (rich(how_title), fig), 'figfill', '%s %s ・ 全体のしくみ' % (s.code, s.part_title), how_note)
@@ -190,7 +190,7 @@ class Deck:
         # 用語集に載せる語を集めるため、先に説明を付ける
         for x in s.sl:
             if x['tips']: x['body'] = s._tips(x['body'], set())
-        g = sorted(s.used.items(), key=lambda x: (not x[0][0].isascii(), x[0].lower())); per = 12; n = -(-len(g) // per); at = len(s.sl)
+        g = sorted(s.used.items(), key=lambda x: (not x[0][0].isascii(), x[0].lower())); per = getattr(s, 'gl_per', 12); n = -(-len(g) // per); at = len(s.sl)
         for i in range(n):
             r = ['<div><dt>%s</dt><dd>%s</dd></div>' % (esc(k), esc(v.split('：', 1)[1] if v.split('：', 1)[0] == k else v)) for k, v in g[i * per:i * per + per]]
             m = (len(r) + 1) // 2
