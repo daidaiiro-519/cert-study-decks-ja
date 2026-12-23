@@ -7,7 +7,7 @@ p DB への接続とビジネスデータカタログ:9-10
 g 5 Glue Data Catalog を中心にしたデータカタログ
 | . | k=glue:取り込みと集計#4,7{全件を読み取る→絞り込みと登録} | . | . | e=emr:Hive と Spark#2{クラスター内に保存→カタログに保存} | .
 | p=users:取引先 | s=s3:データレイク | w=gluecrawler:スキーマの検出#5,6{+手作業の DDL→自動の増分クロール} | c=gluecatalog:テーブル定義#1{サービスごとに定義→共通の定義} | a=athena:分析の SQL#8{MSCK REPAIR→パーティション射影} | u=users:分析の担当者
-| . | d=rds:注文の DB | n=glue:JDBC 接続#9{VPC の設定なし→サブネットを指定} | . | l=lambda:コネクタの関数#3{+全件を移行→移行せずに参照} | .
+| . | d=rds:受注の DB | n=glue:JDBC 接続#9{VPC の設定なし→サブネットを指定} | . | l=lambda:コネクタの関数#3{+全件を移行→移行せずに参照} | .
 | t=users:店長 | . | m=smcatalog:業務部門の検索#10{+テーブル名だけで検索→ビジネス用語で検索} | . | h=ec2:Hive メタストア | .
 | [cloud] * [region] * [vpc] d [vpc] l h
 | p>s ファイル; s>w; w>c; c>a,e; u>a SQL; k>s both; k>c 登録; n>d; w>n; a>l; l>h; m>c dash; t>m 検索
@@ -196,13 +196,13 @@ s 大きな応答を S3 に書き出す：Lambda の応答の上限を超える�
 s データを S3 から読み取る：コネクタが扱うのはメタデータだけです。S3 のデータは Athena が直接読み取ります。
 m コネクタの Lambda 関数は、Athena のコンソールから作成するか、公開されているリファレンス実装をもとに自分で作成します。
 m 登録したカタログは、同じアカウントのすべての Athena のユーザーに表示されます。
-d Athena の横串検索（フェデレーテッドクエリ）は、DynamoDB や RDS などのデータも読み取ります。Hive メタストア用コネクタは、メタデータだけを取得し、データは S3 から読み取ります。
+d Athena のフェデレーテッドクエリ（横串検索）は、DynamoDB や RDS などのデータも読み取ります。Hive メタストア用コネクタは、メタデータだけを取得し、データは S3 から読み取ります。
 d 将来、Hive メタストアを廃止する場合は、Glue Data Catalog への移行を選びます。
-e 「データは S3、メタデータは外部の Hive メタストア」→ Hive メタストア用コネクタ ／ 「RDS や DynamoDB のデータも検索」→ 横串検索
+e 「データは S3、メタデータは外部の Hive メタストア」→ Hive メタストア用コネクタ ／ 「RDS や DynamoDB のデータも検索」→ フェデレーテッドクエリ
 w Lambda 関数は、Hive メタストアに接続できる VPC のサブネットとセキュリティグループで動作させます。
 h 24 しくみと設定：前半は CreateDataCatalog に渡す JSON、後半は登録したカタログを参照する SQL です。
 h 24 しくみと設定：`metadata-function` には、Hive メタストアに接続する Lambda 関数の ARN を指定します。
-h 24 ほかの選択肢との違い：Type は、Hive メタストアなら HIVE、別のアカウントの Data Catalog なら GLUE、横串検索のコネクタなら LAMBDA か FEDERATED です。
+h 24 ほかの選択肢との違い：Type は、Hive メタストアなら HIVE、別のアカウントの Data Catalog なら GLUE、フェデレーテッドクエリのコネクタなら LAMBDA か FEDERATED です。
 h 24 注意：データソースを指定しないクエリは、既定の AwsDataCatalog（Glue Data Catalog）を参照します。
 h 25 しくみと設定：CTAS と INSERT INTO のほか、CREATE TABLE、ALTER TABLE ADD PARTITION などの DDL も実行できます。
 h 25 ほかの選択肢との違い：Glue クローラーや Glue のジョブは、このコネクタを使いません。Athena のクエリのための機能です。
@@ -380,14 +380,14 @@ h 59 注意：射影で計算したパーティションの半分以上にデー
 # 2.2-9 Glue の JDBC 接続で VPC 内のデータベースをクロールする
 ! VPC の設定がない接続を使う
 b プライベートサブネットの RDS に接続できず、クローラーがタイムアウトで失敗する
-| c=gluecatalog:注文のテーブル | w=gluecrawler:注文の DB のクロール | n=glue:JDBC 接続 | d=rds:RDS for MySQL
+| c=gluecatalog:注文のテーブル | w=gluecrawler:受注の DB のクロール | n=glue:JDBC 接続 | d=rds:RDS for MySQL
 | . | . | x-=tag:サブネットの指定なし & y+=tag:サブネットと SG を指定 | .
 | [region] * [vpc] d
 | - w>n; n>d bad 接続できない; x>n dash; w>c x
 | + w>n; n>d ENI; y>n dash; w>c 作成
 f 63 認証情報の取得から、テーブルの作成まで
 | s=secrets:DB の認証情報 | . | .
-| w=gluecrawler:注文の DB のクロール | e=tag:Glue の ENI／sg-0glue | d=rds:RDS for MySQL
+| w=gluecrawler:受注の DB のクロール | e=tag:Glue の ENI／sg-0glue | d=rds:RDS for MySQL
 | c=gluecatalog:注文のテーブル | . | .
 | [region] * [vpc] e d [private] e d
 | w>s 1 シークレット; w>e 2 ENI を作成; e>d 3 JDBC; w>c 4 テーブル
@@ -398,7 +398,7 @@ s テーブル定義を登録する：クローラーが DB の列名と型を�
 m 同じ接続を、クローラーと Glue のジョブの両方で使えます。接続には、JDBC の URL、認証情報、サブネット、セキュリティグループを保存します。
 m クローラーの JDBC のターゲットには、接続の名前と、`shop/%` のような対象のパスを指定します。
 d S3 や DynamoDB だけを読み取るクローラーは、VPC への接続が不要です。
-d Athena の横串検索は、カタログにテーブルを作成せずに RDS を検索します。Glue のジョブで繰り返し使う場合は、クローラーで登録します。
+d Athena のフェデレーテッドクエリは、カタログにテーブルを作成せずに RDS を検索します。Glue のジョブで繰り返し使う場合は、クローラーで登録します。
 e 「Glue から、プライベートサブネットの RDS に接続できない」→ 接続のサブネット、自己参照ルール、S3 への経路を確認
 w VPC に接続するジョブは、S3 や Secrets Manager にも VPC から接続します。ゲートウェイエンドポイントなどの経路を用意します。
 h 64 しくみと設定：Glue の CreateConnection に渡す接続の設定（JSON）です。URL の DB のホスト名は、省略して書いています。
