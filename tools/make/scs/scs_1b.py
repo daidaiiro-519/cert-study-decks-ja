@@ -12,18 +12,18 @@ D.items = [
  ('S5', 'Use AWS services to normalize, parse, and correlate logs (for example, Amazon OpenSearch Service, AWS Lambda, Amazon Managed Grafana).', 'AWS のサービスを使用してログの正規化、解析、関連付けを行う（Amazon OpenSearch Service、AWS Lambda、Amazon Managed Grafana など）', [12,13,14]),
  ('S6', 'Determine and configure appropriate log sources based on network design, threats, and attacks (for example, VPC Flow Logs, transit gateway flow logs, Amazon Route 53 Resolver logs).', 'ネットワーク設計、脅威、攻撃に基づいて適切なログソースを判断し、設定する（VPC フローログ、Transit Gateway フローログ、Amazon Route 53 Resolver ログなど）', [15,16,17]),
 ]
-D.phases = [('保存するログを決める', 1, 2), ('記録を設定する', 3, 6), ('保護して共有する', 7, 8), ('検索して分析する', 9, 14), ('通信を記録する', 15, 17)]
+D.phases = [('保存するログと期間を決める', 1, 2), ('CloudTrail とログの収集を設定する', 3, 6), ('ログを改ざんから保護し、共有する', 7, 8), ('ログを検索・変換・分析する', 9, 14), ('VPC と DNS の通信を記録する', 15, 17)]
 
-D.case(1, '', wrong='すべてを同じ場所に送信する', right='ログの用途で保存先を選ぶ',
+D.case(1, '', wrong='すべて CloudWatch Logs に送信する', right='ログの用途で保存先を選ぶ',
  when='アカウント 20・月 6 TB のログ',
  need='すぐに調べるログと、長く残すログを、合う費用で保存したい',
  prob='すべてのログを CloudWatch Logs に送信し、ほとんど検索しないログにも取り込みの料金がかかる',
- key='「長期保存・費用を最小に・まれに SQL で検索」→ S3 に出力し、Athena で検索する',
+ key='「長期保存・費用を最小に・まれに SQL で検索」→ S3 に出力し、Athena で検索',
  story='タスク1.1 で検出のしくみができ、次は調査に使うログです。運用担当は、VPC フローログや ALB のログも含めてすべて CloudWatch Logs に集め、月 6 TB の取り込みで費用が 4 倍になりました。',
  L=f('a ec2 アプリ|エラーログ 0,0; b vpcsvc VPC|フローログ 0,1; c cloudwatch CloudWatch Logs|6 TB を取り込み 1,0!; u users 運用担当|1 % だけ検索 2,0', 'a>c b>c! c>u'),
  R=f('a ec2 アプリ|エラーログ 0,0; b vpcsvc VPC|フローログ 0,1; c cloudwatch CloudWatch Logs|すぐに検索・通知 1,0; s s3 S3|長期の保存 1,1; u users 運用担当|用途で選ぶ 2,0; t athena Athena|必要なとき 2,1', 'a>c b>s c>u s>t'),
  mech=m('CloudWatch Logs と S3 の使い分け', 'a ec2 アプリ|エラー・認証 0,0; v vpcsvc VPC・ALB|量の多い通信ログ 0,1; t cloudtrail CloudTrail|API の記録 0,2; c cloudwatch CloudWatch Logs|検索・アラーム 2,0; s s3 S3|長期・大量 2,1; q athena Athena|SQL で検索 4,1; w users 運用担当|数分以内に対応 4,0; l s3 Security Lake|形式をそろえる 2,2; x onprem 監視センター|関連付け 4,2',
-   'a>c:1 c>w v>s:2 s>q t>l:3 l>x:4', 'すぐ使うログ｜エラーや認証の失敗は、アラームとライブテールを使える CloudWatch Logs に送信します。','量の多いログ｜通信のログは、保存の料金が低い S3 に直接出力します。','共有するログ｜複数の製品で使うログは、Security Lake で OCSF にそろえます。','分析する｜担当者と監視センターは、それぞれの目的に合う場所から読み取ります。'),
+   'a>c:1 c>w v>s:2 s>q t>l:3 l>x:4', '通知に使うログは Logs に送る｜エラーや認証の失敗は、アラームとライブテールを使える CloudWatch Logs に送信します。','量の多いログは S3 に出力する｜通信のログは、保存の料金が低い S3 に直接出力します。','共有するログは OCSF に変換する｜複数の製品で使うログは、Security Lake で OCSF にそろえます。','目的に合う保存先から読む｜担当者と監視センターは、それぞれの目的に合う保存先のログを読み取ります。'),
  table=t('ログの種類と、出力できる場所', 'ログ｜出力できる場所', '''CloudTrail の証跡｜S3・CloudWatch Logs
 VPC フローログ｜CloudWatch Logs・S3・Firehose
 Route 53 Resolver クエリログ｜CloudWatch Logs・S3・Firehose
@@ -32,16 +32,16 @@ AWS WAF のログ｜CloudWatch Logs・S3・Firehose''', 1, '要件は「誰が�
  quiz=[q('みなと商店は、VPC フローログを 7 年間保存し、監査のときだけ SQL で検索したいと考えています。最も費用を抑えられる構成はどれですか。','フローログを S3 に出力し、ライフサイクルで低い料金のストレージクラスに移行して、Athena で検索する','S3 への直接の出力は保存の料金が低く、検索した分だけ Athena の料金がかかります','CloudWatch Logs に出力し、保持期間を 7 年にする｜検索しない期間も、取り込みと保存の料金が S3 より高くなります','OpenSearch Service のドメインに 7 年分を保存する｜検索を使わない間も、ドメインのインスタンスの料金がかかり続けます','EC2 に保存し、毎日スナップショットを作成する｜収集と保存のしくみを自分で保守する必要があり、SQL での検索もできません'),
   q('みなと商店は、アプリケーションの認証エラーが 5 分間に 10 件を超えたら通知を受けたいと考えています。ログの保存先として適切なものはどれですか。','CloudWatch Logs','メトリクスフィルターで件数を数え、アラームですぐに通知できます','S3 Glacier Deep Archive｜取り出しに時間がかかる長期保存用のクラスで、5 分ごとの検出には使えません','S3 と、毎日実行する Athena のクエリ｜検索が 1 日に 1 回のため、5 分ごとの検出の要件を満たしません','AWS Artifact｜AWS のコンプライアンスのレポートを入手するサービスで、アプリケーションのログは保存しません')])
 
-D.case(2, '', wrong='既定のまま無期限に残す', right='保持期間とログクラスを設定する',
+D.case(2, '', wrong='保持期間が既定（無期限）のまま', right='保持期間とログクラスを設定する',
  when='ロググループ 400 個',
- need='必要な期間だけログを残し、使い方に合う料金にしたい',
+ need='必要な期間だけログを残し、使い方に合うログクラスで費用を抑えたい',
  prob='ロググループの保持期間が既定の「失効しない」のままで、保存量が毎月増え続ける',
  key='「CloudWatch Logs の保存の費用が増え続ける」→ 保持期間を設定し、検索だけのログは低頻度アクセスにする',
  story='ケース1 で CloudWatch Logs に送信するログを絞りました。しかし、ロググループは 400 個あり、保持期間を設定していないため、3 年前のデバッグログも残っていました。',
  L=f('l lambda 関数 150 個|自動で作成 0,0; c cloudwatch ロググループ|失効しない 1,0!; u users 運用担当|費用が増加 2,0!', 'l>c c>u!', '3 年前のデバッグログも残る', '個人情報を含むログも消えない'),
  R=f('l lambda 関数 150 個|作成 0,0; e eventbridge EventBridge|作成を検出 1,0; c cloudwatch ロググループ|30 日で失効 2,0; i cloudwatch 低頻度アクセス|検索だけのログ 2,1; f lambda 設定する関数|保持期間を付ける 1,1', 'l>e e>f f>i e>c'),
  mech=m('ロググループの保持期間を自動で設定する構成', 'l lambda 新しい関数|初回の実行 0,0; g cloudwatch ロググループ|作成 2,0; t cloudtrail CloudTrail|CreateLogGroup 4,0; e eventbridge EventBridge|イベントを一致 4,1; f lambda 設定する関数|PutRetentionPolicy 2,1; s s3 S3|先に書き出し 0,2; x cloudwatch 失効|期間の後に削除 2,2',
-   'l>g:1 g>t:2 t>e e>f:3 f>x:4 x>s', '作成される｜Lambda などが、ロググループを保持期間のない状態で作成します。','記録される｜CloudTrail が CreateLogGroup の呼び出しを記録し、EventBridge に送信します。','設定する｜関数が PutRetentionPolicy で、決めた日数を設定します。','失効する｜期間を過ぎたログは削除されます。長期の保存が必要なログは S3 に出力しておきます。'),
+   'l>g:1 g>t:2 t>e e>f:3 f>x:4 x>s', 'ロググループが作成される｜Lambda などが、ロググループを保持期間のない状態で作成します。','CloudTrail が作成を記録する｜CloudTrail が CreateLogGroup の呼び出しを記録し、EventBridge に送信します。','Lambda が保持期間を設定する｜関数が PutRetentionPolicy で、決めた日数を設定します。','期間を過ぎたログを削除する｜期間を過ぎたログは削除されます。長期の保存が必要なログは S3 に出力しておきます。'),
  table=t('ログクラスの違い', '項目｜Standard｜低頻度アクセス', '''取り込みの料金｜標準｜Standard より低い
 Logs Insights での検索｜できる｜できる
 メトリクスフィルター｜使える｜使えない
@@ -59,7 +59,7 @@ D.case(3, '', wrong='アカウントごとに証跡を作る', right='CloudTrail
  L=f('a iam 本番|証跡あり 0,0; b iam 開発|証跡を停止 1,0!; c iam 新規|証跡なし 2,0!', '', '2 週間の記録がない', '停止に気付くのも担当者しだい'),
  R=f('o orgs 管理アカウント|委任する 0,0; t cloudtrail 組織の証跡|全リージョン 1,0; s s3 ログアーカイブ|専用のアカウント 2,0; m iam メンバー 20|停止できない 1,1', 'o>t t>s m>t'),
  mech=m('組織の証跡をログアーカイブに保存する構成', 'm orgs 管理アカウント|委任管理者を登録 0,0; d cloudtrail セキュリティ用|委任管理者 0,1; t cloudtrail 組織の証跡|マルチリージョン 2,1; a iam 本番|自動で対象 2,0; n iam 新しいアカウント|参加と同時に対象 2,2; s s3 ログアーカイブ|S3 バケット 4,1; k kms KMS キー|暗号化 4,2',
-   'm>d:1 d>t:2 a>t n>t:3 t>s:4 s>k', '委任する｜管理アカウントが、セキュリティ用のアカウントを委任管理者に登録します。','作成する｜組織の証跡を 1 つ作成すると、全メンバーに同じ証跡が作成されます。','自動で広がる｜組織に参加したアカウントも対象になります。メンバーは証跡を変更も停止もできません。','集める｜S3 バケットには AWSLogs/組織 ID/アカウント ID/ の下に保存されます。'),
+   'm>d:1 d>t:2 a>t n>t:3 t>s:4 s>k', '委任管理者を登録する｜管理アカウントが、セキュリティ用のアカウントを委任管理者に登録します。','組織の証跡を 1 つ作成する｜組織の証跡を 1 つ作成すると、全メンバーに同じ証跡が作成されます。','新しいアカウントにも適用する｜組織に参加したアカウントも対象になります。メンバーは証跡を変更も停止もできません。','1 つの S3 バケットに保存する｜S3 バケットには AWSLogs/組織 ID/アカウント ID/ の下に保存されます。'),
  code=code('S3','組織の証跡のバケットポリシー','ログアーカイブのバケットに付ける、CloudTrail の書き込みだけを許可するポリシーの一部','json','''
 {
   "Effect": "Allow",
@@ -90,7 +90,7 @@ D.case(4, '', wrong='管理イベントだけを記録する', right='S3 のデ�
  L=f('u users 不明な利用者|画像を取得 0,0; s s3 会員の画像|GetObject 1,0; t cloudtrail 組織の証跡|記録なし 2,0!', 'u>s s>t!', '既定では管理イベントだけを記録する'),
  R=f('u users 利用者|画像を取得 0,0; s s3 会員の画像|GetObject 1,0; t cloudtrail 組織の証跡|データイベント 2,0; o s3 ほかのバケット|記録しない 1,1; a athena Athena|読み取りを検索 2,1', 'u>s s>t t>a'),
  mech=m('高度なイベントセレクターで記録を絞る流れ', 'g users 利用者|GetObject 0,0; p users 開発担当|PutBucketPolicy 0,2; s s3 会員の画像|重要なバケット 2,0; o s3 ほかの 79 個|対象外 2,1; t cloudtrail 組織の証跡|2 種類のイベント 4,1; b s3 バケットの設定|管理イベント 2,2',
-   'g>s:1 s>t:2 p>b:3 b>t', 'オブジェクトを読む｜利用者が、アプリケーションを通して会員の画像を取得します。','データイベント｜セレクターの条件に一致したバケットの読み取りだけを記録します。料金は件数でかかります。','管理イベント｜バケットの設定の変更は、これまでどおり既定で記録されます。'),
+   'g>s:1 s>t:2 p>b:3 b>t', '会員の画像を取得する｜利用者が、アプリケーションを通して会員の画像を取得します。','読み取りだけを記録する｜セレクターの条件に一致したバケットの読み取りだけを記録します。料金は記録した件数で決まります。','管理イベントも記録する｜バケットの設定の変更は、これまでどおり既定で記録されます。'),
  code=code('CloudTrail','データイベントを絞る','AWS CLI の put-event-selectors に渡す、高度なイベントセレクターの JSON','json','''
 [{
   "Name": "会員の画像の読み取りだけを記録",
@@ -115,7 +115,7 @@ Insights イベント｜API の呼び出し数の異常｜記録しない（追�
 {"Field": "resources.ARN",
  "StartsWith": ["arn:aws:s3:::minato-members/"]}'''))])
 
-D.case(5, '', wrong='20 個の画面を順に見る', right='CloudWatch のクロスアカウント監視',
+D.case(5, '', wrong='20 アカウントに順にサインインする', right='クロスアカウントオブザーバビリティ',
  when='アカウント 20・障害の調査 2 時間',
  need='全アカウントのログとメトリクスを、1 つのアカウントで調べたい',
  prob='障害のたびに 20 アカウントにサインインし直し、ログの突き合わせに 2 時間かかる',
@@ -124,7 +124,7 @@ D.case(5, '', wrong='20 個の画面を順に見る', right='CloudWatch のク�
  L=f('u users 運用担当|順にサインイン 0,0!; a cloudwatch 注文|アカウント A 1,0; b cloudwatch 在庫|アカウント B 2,0; c cloudwatch 決済|アカウント C 1,1', 'u>a! a>b! u>c!'),
  R=f('a cloudwatch 注文|リンク 0,0; b cloudwatch 在庫|リンク 0,1; m cloudwatch 監視アカウント|シンク 1,0; u users 運用担当|1 つの画面 2,0; r cloudwatch 集約|別の場所に複製 1,1', 'a>m b>m m>u m>r'),
  mech=m('モニタリングアカウントのシンクとリンク', 'a cloudwatch 注文|ソースアカウント 0,0; b cloudwatch 在庫|ソースアカウント 0,1; n cloudwatch 新しいアカウント|自動でリンク 0,2; m cloudwatch 監視アカウント|シンク 2,1; u users 運用担当|横断で検索 4,0; g cloudwatch 集約用のロググループ|複製を保存 4,2',
-   'a>m:1 b>m n>m:2 m>u:3 m>g:4', 'リンクを作る｜ソースアカウントのリンクが、監視アカウントのシンクにデータを共有します。','組織で広げる｜組織を対象にすると、新しいアカウントも CloudFormation で自動にリンクできます。','横断で調べる｜監視アカウントから、全アカウントのログとメトリクスを検索し、アラームも作成できます。','複製が必要なら｜別のアカウントやリージョンに保存したいログは、ログの集約のルールで複製します。'),
+   'a>m:1 b>m n>m:2 m>u:3 m>g:4', 'リンクをシンクにつなぐ｜ソースアカウントのリンクが、監視アカウントのシンクにデータを共有します。','組織の全アカウントに広げる｜組織を対象にすると、新しいアカウントも CloudFormation で自動にリンクできます。','監視アカウントで検索する｜監視アカウントから、全アカウントのログとメトリクスを検索し、アラームも作成できます。','保存が必要なログは複製する｜別のアカウントやリージョンに保存したいログは、ログの集約のルールで複製します。'),
  table=t('ログを 1 か所で扱う 2 つの方法', '項目｜クロスアカウントオブザーバビリティ｜ログの集約', '''動作｜元の場所のまま共有する｜新しいログを複製する
 範囲｜同じリージョンの中｜別のリージョンにも複製
 対象｜ログ・メトリクス・トレース｜ロググループ
@@ -133,7 +133,7 @@ D.case(5, '', wrong='20 個の画面を順に見る', right='CloudWatch のク�
  quiz=[q('みなと商店は、同じリージョンにある 20 アカウントのロググループを、複製せずに 1 つのアカウントから検索したいと考えています。どの方法が適切ですか。','監視アカウントにシンクを作成し、各アカウントからリンクする','クロスアカウントオブザーバビリティは、データを元の場所に置いたまま、横断で検索できます','各アカウントのログを、毎日 S3 に書き出してコピーする｜複製になり、書き出しが終わるまで検索できません','各アカウントに同じ名前の IAM ユーザーを作成する｜サインインの切り替えが続き、横断の検索もできません','全アカウントで CloudTrail Lake のイベントデータストアを作成する｜アプリケーションのログの横断検索のための機能ではなく、2026-05-31 以降は新規の受付も終了しています'),
   q('みなと商店は、監査のために、全アカウントのログの複製を大阪リージョンの専用アカウントにも残したいと考えています。どの機能が適切ですか。','CloudWatch Logs の集約のルールで、宛先のアカウントとリージョンに複製する','組織のルールで、新しく取り込まれたログを別のアカウントとリージョンに複製できます','クロスアカウントオブザーバビリティのリンクを大阪に作成する｜リンクは同じリージョンの中で共有する機能で、ログは複製しません','CloudWatch のダッシュボードを大阪に作成する｜表示するだけで、ログは保存されません','ロググループの保持期間を延ばす｜元のアカウントに残る期間が変わるだけで、別の場所には複製されません')])
 
-D.case(6, '', wrong='サーバーに入ってログを読む', right='CloudWatch エージェントで収集する',
+D.case(6, '', wrong='EC2 にログインしてログを読む', right='CloudWatch エージェントで収集する',
  when='EC2 120 台・自動で増減',
  need='EC2 の中のアプリケーションと OS のログを、終了した後も調べたい',
  prob='Auto Scaling でインスタンスが終了すると、中のログファイルも失われる',
@@ -142,7 +142,7 @@ D.case(6, '', wrong='サーバーに入ってログを読む', right='CloudWatch
  L=f('u users 運用担当|SSH で接続 0,0!; e ec2 EC2|/var/log/secure 1,0!; x asg Auto Scaling|台数を減らす 2,0', 'u>e! x>e', 'インスタンスと一緒にログが消える', '接続のためにポート 22 も開く'),
  R=f('p ssm Parameter Store|設定を保存 0,0; e ec2 EC2|エージェント 1,0; c cloudwatch CloudWatch Logs|終了後も残る 2,0; r iam IAM ロール|送信を許可 1,1', 'p>e e>c r>e'),
  mech=m('SSM でエージェントの設定を配布する構成', 'p ssm Parameter Store|エージェントの設定 0,0; s ssm State Manager|導入と起動 0,1; r iam インスタンスロール|送信の権限 0,2; e ec2 EC2 120 台|CloudWatch エージェント 2,1; v endpoint VPC エンドポイント|プライベートに送信 4,2; c cloudwatch CloudWatch Logs|/minato/os/secure 4,0',
-   'p>e:1 s>e:2 r>e:3 e>v e>c:4', '設定を読む｜集めるファイルと送信先を、Parameter Store の JSON に 1 つだけ置きます。','導入する｜State Manager の関連付けで、増えたインスタンスにも導入します。','許可する｜インスタンスロールに CloudWatchAgentServerPolicy を付けます。','送信する｜ログは数秒ごとに送信され、インスタンスが終了しても残ります。'),
+   'p>e:1 s>e:2 r>e:3 e>v e>c:4', '設定の JSON を読み込む｜集めるファイルと送信先を、Parameter Store の JSON に 1 つだけ置きます。','State Manager で導入する｜State Manager の関連付けで、増えたインスタンスにも導入します。','ロールに書き込みを許可する｜インスタンスロールに CloudWatchAgentServerPolicy を付けます。','ログとメトリクスを送信する｜ログは数秒ごとに送信され、インスタンスが終了しても残ります。'),
  code=code('CloudWatch エージェント','エージェントの設定','Parameter Store に保存する、認証ログを CloudWatch Logs に送信する設定の JSON','json','''
 {
   "logs": {"logs_collected": {"files": {
@@ -174,7 +174,7 @@ D.case(7, '', wrong='管理者がログを削除できる', right='S3 Object Loc
  L=f('t cloudtrail 組織の証跡|記録 0,0; s s3 ログのバケット|上書きできる 1,0!; a users 管理者|削除できる 2,0!', 't>s a>s!', '不正な操作の記録も消せる'),
  R=f('t cloudtrail 組織の証跡|ダイジェスト 0,0; s s3 ログのバケット|オブジェクトロック 1,0; a users 管理者|削除は拒否 2,0; k kms KMS キー|読む人を分ける 1,1; v sdk ログの検証|変更を検出 0,1', 't>s a>s=拒否! k>s t>v'),
  mech=m('ログの改ざんを防止し、整合性を検証する構成', 't cloudtrail 組織の証跡|ログファイルの検証 0,0; l s3 ログファイル|1 年間ロック 2,0; d s3 ダイジェスト|1 時間ごと 2,2; a users 管理者|DeleteObject 4,0; v users 監査人|validate-logs 4,2',
-   't>l:1 t>d:2 a>l:3! v>d:4', 'ロックして保存する｜バケットの既定の保持期間で、保存したログを 1 年間変更できない状態にします。','署名を残す｜CloudTrail が、1 時間ごとにハッシュ値と署名のダイジェストを保存します。','削除を拒否する｜コンプライアンスモードでは、ルートユーザーも期間中は削除できません。','検証する｜監査人は CLI の validate-logs で、変更と欠落がないことを確認します。'),
+   't>l:1 t>d:2 a>l:3! v>d:4', '保持期間を付けて保存する｜バケットの既定の保持期間で、保存したログを 1 年間変更できない状態にします。','ダイジェストに署名を残す｜CloudTrail が、1 時間ごとにハッシュ値と署名のダイジェストを保存します。','ルートの削除も拒否する｜コンプライアンスモードでは、ルートユーザーも期間中は削除できません。','validate-logs で検証する｜監査人は CLI の validate-logs で、変更と欠落がないことを確認します。'),
  table=t('S3 オブジェクトロックの選び方', '項目｜効果', '''ガバナンスモード｜特別な権限があれば解除できる
 コンプライアンスモード｜ルートユーザーも期間中は解除できない
 リーガルホールド｜期間を決めず、解除するまで保持する
@@ -183,7 +183,7 @@ D.case(7, '', wrong='管理者がログを削除できる', right='S3 Object Loc
  quiz=[q('みなと商店は、CloudTrail のログを 1 年間、ルートユーザーも含めて誰も削除できない状態で保存する必要があります。どの設定を使用すべきですか。','S3 オブジェクトロックのコンプライアンスモードで、保持期間を 1 年にする','期間中は、どのユーザーもオブジェクトのバージョンを削除できず、期間も短くできません','S3 オブジェクトロックのガバナンスモードで、保持期間を 1 年にする｜s3:BypassGovernanceRetention の権限を持つ利用者は解除できます','S3 バージョニングだけを有効にする｜以前のバージョンは残りますが、権限があればバージョンも削除できます','CloudTrail のログファイルの検証を有効にする｜変更や削除を後から検出できますが、削除そのものは防げません'),
   q('監査人は、みなと商店の CloudTrail のログが、保存した後に変更されていないことを確認したいと考えています。証跡ではログファイルの検証が有効です。次に何をすべきですか。','AWS CLI の aws cloudtrail validate-logs を、期間を指定して実行する','ダイジェストの署名とハッシュ値をログファイルと比べ、変更・削除・欠落を報告します','何もしない。検証が有効なら、変更されたログは自動で復元される｜検証は検出のための機能で、ログを復元しません','S3 バケットの最終更新日時を目で確認する｜日時だけでは、内容が元のままであることを証明できません','GuardDuty の検出結果がないことを確認する｜脅威の検出のサービスで、ログファイルの変更は検証しません')])
 
-D.case(8, '', wrong='SIEM に全バケットを公開する', right='Security Lake のサブスクライバー',
+D.case(8, '', wrong='SIEM に全バケットの読み取りを許可', right='Security Lake のサブスクライバー',
  when='社外の監視センターと連携',
  need='社外の SIEM に、必要なログだけを、安全に渡したい',
  prob='監視センターに長期のアクセスキーを渡し、すべてのログのバケットを読み取れる',
@@ -192,7 +192,7 @@ D.case(8, '', wrong='SIEM に全バケットを公開する', right='Security La
  L=f('b s3 ログのバケット|すべて 0,0; k iam IAM ユーザー|長期のキー 1,0!; x onprem 監視センター|SIEM 2,0!', 'b>k! k>x!', '必要のないログまで読める', 'キーが漏れても気付けない'),
  R=f('b s3 Security Lake|OCSF 0,0; s role サブスクライバー|ソースを限定 1,0; x onprem 監視センター|SIEM 2,0; q sqs SQS|新着を通知 1,1', 'b>s s>x b>q q>x'),
  mech=m('社外の SIEM に Security Lake のデータを渡す構成', 'c cloudtrail CloudTrail|AWS のソース 0,0; v vpcsvc VPC フローログ|AWS のソース 0,1; p onprem 社外のファイアウォール|カスタムソース 0,2; l s3 Security Lake|OCSF・Parquet 2,1; r role IAM ロール|外部 ID つき 4,0; q sqs SQS・HTTPS|新着の通知 4,1; x onprem 監視センター|SIEM 4,2',
-   'c>l:1 v>l p>l:2 l>r:3 l>q:4 q>x', 'AWS のログ｜対応する AWS のログは、自動で OCSF と Parquet に変換して保存します。','社外の製品のログ｜カスタムソースとして、OCSF と Parquet の形式で書き込みます。','範囲を決める｜サブスクライバーごとに、読めるソースと、引き受けるロールの外部 ID を設定します。','新着を渡す｜新しいオブジェクトを SQS か HTTPS のエンドポイントに通知します。'),
+   'c>l:1 v>l p>l:2 l>r:3 l>q:4 q>x', 'AWS のログを OCSF に変換する｜対応する AWS のログは、自動で OCSF と Parquet に変換して保存します。','社外の製品のログを追加する｜カスタムソースとして、OCSF と Parquet の形式で書き込みます。','読めるソースを限定する｜サブスクライバーごとに、読めるソースと、引き受けるロールの外部 ID を設定します。','新しいログを通知する｜新しいオブジェクトを SQS か HTTPS のエンドポイントに通知します。'),
  table=t('社外のツールにログを渡す方法', '要件｜方法', '''OCSF のログを S3 から取り込む｜Security Lake のデータアクセス
 SQL で検索してもらう｜Security Lake のクエリアクセス
 CloudWatch Logs をすぐに転送する｜サブスクリプションフィルターと Firehose
@@ -201,7 +201,7 @@ S3 の証跡を直接読む｜外部 ID つきの IAM ロール''', 0, 'Splunk �
  quiz=[q('みなと商店は、Security Lake の CloudTrail のデータだけを、社外の SIEM に取り込んでもらいたいと考えています。最も安全な方法はどれですか。','データアクセスのサブスクライバーを作成し、ソースを CloudTrail に限定して、外部 ID を設定する','必要なソースだけを、一時的な認証情報で読み取れるようになります','IAM ユーザーを作成し、アクセスキーをメールで渡す｜長期の認証情報が残り、漏えいしたときの影響も大きくなります','S3 バケットを公開し、URL を伝える｜誰でもログを読み取れる状態になります','管理アカウントのルートユーザーを共有する｜すべての操作ができる認証情報を、社外に渡すことになります'),
   q('みなと商店は、CloudWatch Logs のアプリケーションログを、社外の SIEM の HTTPS エンドポイントに、ほぼリアルタイムで送信したいと考えています。サーバーは管理しません。どの構成が適切ですか。','サブスクリプションフィルターから Amazon Data Firehose に送信し、HTTP エンドポイントを宛先にする','ログが届くたびに転送され、失敗したデータは S3 に保存できます','毎日 CloudWatch Logs を S3 に書き出し、SIEM から読み取る｜1 日ごとの処理になり、ほぼリアルタイムの要件を満たしません','EC2 にスクリプトを置き、GetLogEvents を繰り返す｜サーバーの保守が必要になり、取りこぼしの対策も自分で行います','CloudWatch のダッシュボードを SIEM の担当者と共有する｜画面で見られるだけで、ログのデータは送信されません')])
 
-D.case(9, '', wrong='ログを 1 行ずつ目で追う', right='CloudWatch Logs Insights で集計',
+D.case(9, '', wrong='ログを 1 行ずつ画面で読む', right='CloudWatch Logs Insights で集計',
  when='夜間に認証エラー 4,000 件',
  need='どの送信元が認証に失敗しているかを、数分で知りたい',
  prob='CloudWatch Logs の画面でログを 1 行ずつ読み、原因の特定に半日かかる',
@@ -210,7 +210,7 @@ D.case(9, '', wrong='ログを 1 行ずつ目で追う', right='CloudWatch Logs 
  L=f('a apigw 会員 API|4,000 件のエラー 0,0; c cloudwatch ログストリーム|60 本 1,0; u users 担当者|目で確認 2,0!', 'a>c c>u!', '原因の特定に半日かかる'),
  R=f('a apigw 会員 API|4,000 件のエラー 0,0; c cloudwatch Logs Insights|集計のクエリ 1,0; u users 担当者|上位の送信元 2,0; d cloudwatch ダッシュボード|クエリを保存 1,1; w waf AWS WAF|送信元をブロック 2,1', 'a>c c>u c>d u>w'),
  mech=m('Logs Insights のクエリの処理の順番', 'g cloudwatch ロググループ|複数を選択 0,0; i cloudwatch Logs Insights|時間を指定 2,0; f cloudwatch filter|401 だけ 4,0; s cloudwatch stats|送信元ごとに集計 4,2; u users 担当者|上位 10 件 2,2; w waf AWS WAF|ブロック 0,2',
-   'g>i:1 i>f:2 f>s:3 s>u:4 u>w', '範囲を選ぶ｜ロググループと時間を選びます。料金は、読み取ったデータの量で決まります。','絞り込む｜filter で状態コード 401 の行だけにします。','集計する｜stats で送信元 IP ごとの件数を数えます。','対応する｜件数の多い送信元を確認し、AWS WAF のルールでブロックします。'),
+   'g>i:1 i>f:2 f>s:3 s>u:4 u>w', 'ロググループと時間を選ぶ｜ロググループと時間を選びます。料金は、読み取ったデータの量で決まります。','filter で 401 だけに絞る｜filter で状態コード 401 の行だけにします。','stats で IP ごとに数える｜stats で送信元 IP ごとの件数を数えます。','送信元を WAF でブロックする｜件数の多い送信元を確認し、AWS WAF のルールでブロックします。'),
  code=code('Logs Insights','失敗の多い送信元を調べる','CloudWatch Logs Insights で実行する、認証に失敗した送信元の上位 10 件を求めるクエリ','sql','''
 fields @timestamp, ip, status, path
 | filter status = 401
@@ -232,7 +232,7 @@ filter status = 401
 | sort failures desc
 | limit 10'''))])
 
-D.case(10, '', wrong='全期間のログを毎回読む', right='Athena のパーティション射影を使う',
+D.case(10, '', wrong='毎回、全期間のログを読む', right='Athena のパーティション射影を使う',
  when='証跡 3 年分・12 TB',
  need='S3 の長期のログを、必要な日だけ読み取って SQL で調べたい',
  prob='Athena のクエリが毎回 12 TB を読み取り、1 回の調査に 60 ドルかかる',
@@ -241,7 +241,7 @@ D.case(10, '', wrong='全期間のログを毎回読む', right='Athena のパ�
  L=f('s s3 証跡 3 年分|12 TB 0,0; a athena Athena|全件を読み取り 1,0!; u users 担当者|1 回 60 ドル 2,0!', 's>a! a>u!', '日付の条件があっても読む量は同じ'),
  R=f('s s3 証跡 3 年分|日付のパス 0,0; a athena Athena|1 日分を読み取り 1,0; u users 担当者|数秒で結果 2,0; g gluecatalog 表の設定|射影 1,1', 's>a a>u g>a'),
  mech=m('CloudTrail のログを Athena で検索する構成', 't cloudtrail 組織の証跡|毎日保存 0,0; s s3 ログアーカイブ|…/2026/12/21/ 2,0; g gluecatalog 表の設定|射影の範囲 2,2; a athena Athena|1 日分だけ 4,0; u users 担当者|SQL を実行 4,2',
-   't>s:1 g>s:2 u>a:3 s>a:4', '日付で保存する｜CloudTrail は、アカウント・リージョン・年月日のパスに保存します。','範囲を書く｜表の設定に、日付の範囲とパスの形を書きます。新しい日の追加は不要です。','日付で絞る｜SQL の WHERE に timestamp の条件を書きます。','必要な分だけ読む｜一致する日のオブジェクトだけを読み取るため、料金と時間が減ります。'),
+   't>s:1 g>s:2 u>a:3 s>a:4', '年月日のパスに保存する｜CloudTrail は、アカウント・リージョン・年月日のパスに保存します。','日付の範囲を表に設定する｜表の設定に、日付の範囲とパスの形を書きます。新しい日の追加は不要です。','WHERE で日付を絞る｜SQL の WHERE に timestamp の条件を書きます。','一致した日だけを読む｜一致する日のオブジェクトだけを読み取るため、料金と時間が減ります。'),
  code=code('Athena','パーティション射影の設定','Athena の CREATE TABLE の最後に書く、CloudTrail のログの日付を自動で計算させる設定','sql','''
 PARTITIONED BY (`timestamp` string)
 LOCATION 's3://minato-logs/AWSLogs/…/'
@@ -274,8 +274,8 @@ D.case(11, '', wrong='検出結果を 1 件ずつ開く', right='Security Hub �
  L=f('h securityhub 検出結果|3,000 件 0,0; u users 担当者|新しい順に開く 1,0!; e ec2 EC2|40 件が集中 2,0!', 'h>u! u>e!', '同じ原因の結果を別々に対応する'),
  R=f('h securityhub 検出結果|3,000 件 0,0; i securityhub インサイト|リソース別 1,0; e ec2 EC2|最初に対応 2,0; d detective Detective|関係を調査 1,1', 'h>i i>e i>d'),
  mech=m('インサイトから Detective で調査する流れ', 'g guardduty GuardDuty|脅威 0,0; n inspector Inspector|脆弱性 0,1; c config 設定の評価|コントロール 0,2; h securityhub Security Hub CSPM|インサイト 2,1; e ec2 EC2 1 台|40 件 4,0; d detective Detective|時系列の関係 4,2',
-   'g>h:1 n>h c>h h>e:2 h>d:3 d>e:4', '集める｜各サービスの検出結果を、同じ形式で受け取ります。','まとめる｜インサイトは、リソースなどの項目ごとに件数を集計し、多い順に表示します。','調べる｜Detective で、同じ時間帯のサインインと通信の関係を確認します。','対応する｜脆弱性と不審な通信が重なるインスタンスから対応します。'),
- table=t('検出結果とログを分析する機能', '目的｜使う機能', '''検出結果の集中する場所を探す｜Security Hub CSPM のインサイト
+   'g>h:1 n>h c>h h>e:2 h>d:3 d>e:4', '検出結果を同じ形式で受け取る｜各サービスの検出結果を、同じ形式で受け取ります。','リソースごとに件数を数える｜インサイトは、リソースなどの項目ごとに件数を集計し、多い順に表示します。','Detective で原因を調べる｜Detective で、同じ時間帯のサインインと通信の関係を確認します。','件数の多い EC2 から対応する｜脆弱性と不審な通信が重なるインスタンスから対応します。'),
+ table=t('検出結果とログを分析する機能', '目的｜使う機能', '''検出結果が集中するリソースを探す｜Security Hub CSPM のインサイト
 複数の検出結果から攻撃の経路を知る｜Security Hub の露出
 原因と影響の範囲を時系列で調べる｜Amazon Detective
 検出結果を SQL で長期に検索する｜S3 に出力して Athena
@@ -283,7 +283,7 @@ API の呼び出し数の異常に気付く｜CloudTrail Insights''', 0, 'マネ
  quiz=[q('みなと商店は、Security Hub CSPM の検出結果のうち、本番アカウントで最も件数の多いリソースを、いつでも一覧で確認したいと考えています。どの機能を使用すべきですか。','リソース ID でグループ化したカスタムインサイトを作成する','条件に合う検出結果を項目ごとに集計し、多い順に表示できます','自動化ルールを作成する｜検出結果の項目を更新する機能で、件数の集計は表示しません','GuardDuty の抑制ルールを作成する｜検出結果をアーカイブする機能で、集計はしません','AWS Config のアグリゲータを作成する｜設定と評価の結果を集める機能で、検出結果の件数は集計しません'),
   q('みなと商店の担当者は、1 台の EC2 への不審なサインインについて、前後の API の呼び出しと通信の関係を時系列で調べたいと考えています。どのサービスが適切ですか。','Amazon Detective','CloudTrail、VPC フローログ、GuardDuty の検出結果から関係のグラフを自動で作成し、時系列で調査できます','Amazon Inspector｜脆弱性を調べるサービスで、サインインの前後の動作は表示しません','AWS Trusted Advisor｜ベストプラクティスのチェックを行うサービスで、個別の調査には使いません','Amazon Macie｜S3 の機密データを検出するサービスで、EC2 の動作は調べません')])
 
-D.case(12, '', wrong='形式の違うログをそのまま送る', right='Lambda でログを正規化して保存',
+D.case(12, '', wrong='形式の違うログをそのまま保存する', right='Lambda でログを正規化して保存',
  when='自社アプリ 6 種類のログ',
  need='アプリケーションごとに違う形式を、保存する前に同じ項目名にそろえたい',
  prob='日時と利用者の項目名がアプリごとに違い、個人情報もそのまま保存されている',
@@ -292,7 +292,7 @@ D.case(12, '', wrong='形式の違うログをそのまま送る', right='Lambda
  L=f('a ecs 注文アプリ|user 0,0; b ecs 会員アプリ|uid 0,1; s s3 S3|項目名がばらばら 1,0!; u users 担当者|横断で検索できない 2,0!', 'a>s b>s s>u!'),
  R=f('a ecs 注文アプリ|user 0,0; b ecs 会員アプリ|uid 0,1; f firehose Firehose|まとめて処理 1,0; l lambda Lambda|変換とマスク 1,1; s s3 S3|同じ項目名 2,0', 'a>f b>f f>s l>f'),
  mech=m('Data Firehose と Lambda でログを変換する構成', 'c cloudwatch CloudWatch Logs|サブスクリプション 0,0; f firehose Firehose|バッファ 2,0; l lambda Lambda 関数|変換とマスク 2,2; s s3 S3|user_id にそろえる 4,0; e s3 エラーのプレフィックス|変換の失敗 4,2',
-   'c>f:1 f>l:2 f>s:3 l>e:4 ', '受け取る｜サブスクリプションフィルターが、gzip で圧縮したログを Firehose に送信します。','変換する｜関数がまとめて受け取り、項目名をそろえ、メールアドレスをマスクします。','保存する｜結果が Ok のレコードを、Parquet などの形式で S3 に保存します。','失敗を残す｜変換できなかったレコードは、別のプレフィックスに保存して後で調べます。'),
+   'c>f:1 f>l:2 f>s:3 l>e:4 ', '圧縮されたログを受け取る｜サブスクリプションフィルターが、gzip で圧縮したログを Firehose に送信します。','項目名をそろえ、マスクする｜関数がまとめて受け取り、項目名をそろえ、メールアドレスをマスクします。','変換したログを S3 に保存する｜結果が Ok のレコードを、Parquet などの形式で S3 に保存します。','変換の失敗も S3 に残す｜変換できなかったレコードは、別のプレフィックスに保存して後で調べます。'),
  code=code('Lambda','ログを変換する関数','Firehose から呼び出される Lambda 関数（Python）の、レコードを変換して返す部分','text','''
 def handler(event, context):
     out = []
@@ -317,17 +317,17 @@ Logs Insights の parse｜検索するときだけ項目を取り出す''', 1, '
   {"result": "Ok", "data": "eyJ1c2VyX2lkIjoiNDIi..."}
 ]}'''))])
 
-D.case(13, '', wrong='ログを別々に検索する', right='OpenSearch で関連付ける',
+D.case(13, '', wrong='3 つのログを別々に検索する', right='OpenSearch の相関ルールを使う',
  when='夜間の攻撃を 3 つのログで調査',
- need='複数のログにまたがる攻撃の流れを、続けて検出したい',
+ need='複数のログにまたがる攻撃の流れを、継続して検出したい',
  prob='WAF、OS、CloudTrail のログを別々に検索し、同じ攻撃だと分かるまで 1 日かかる',
  key='「全文検索・Sigma ルール・ログの関連付け」→ OpenSearch Service のセキュリティ分析',
  story='ログの項目名はそろいました。攻撃者は、WAF で止められた後、別の経路でサーバーに入り、API を呼び出していました。3 つのログを別々に調べたため、流れが分かったのは翌日でした。',
  L=f('w waf WAF のログ|検索 1 0,0; o ec2 OS のログ|検索 2 1,0; c cloudtrail CloudTrail|検索 3 2,0; u users 担当者|手作業で照合 1,1!', 'w>u! o>u! c>u!'),
  R=f('w waf WAF のログ|送信元 IP 0,0; c cloudtrail CloudTrail|同じ IP 0,1; o opensearch OpenSearch|検出器 1,0; u users 担当者|1 つの流れで見る 2,0; s sns 通知|アラート 2,1', 'w>o c>o o>u o>s'),
  mech=m('検出器と相関ルールでログを関連付ける流れ', 'w waf WAF|送信元 IP 0,0; e ec2 OS の認証|サインイン 0,1; c cloudtrail CloudTrail|API 0,2; o opensearch OpenSearch|検出器とルール 2,1; r opensearch 相関ルール|同じ IP を関連付け 4,1; s sns 通知|アラート 4,0; u users 担当者|グラフで確認 4,2',
-   'w>o:1 e>o c>o o>r:2 r>s:3 r>u:4', '取り込む｜OpenSearch Ingestion などで、ログの種類ごとのインデックスに保存します。','評価する｜検出器が、Sigma 形式のルールで一定の間隔ごとにログを調べます。','通知する｜一致した検出結果のうち、重大なものをアラートとして通知します。','関連付ける｜相関ルールで、送信元 IP などが同じ検出結果を 1 つの流れとして表示します。'),
- table=t('ログの分析基盤を選ぶ', 'サービス｜向いている場面', '''OpenSearch Service｜全文検索・ルールでの検出・関連付けを続ける
+   'w>o:1 e>o c>o o>r:2 r>s:3 r>u:4', 'ログをインデックスに取り込む｜OpenSearch Ingestion などで、ログの種類ごとのインデックスに保存します。','Sigma ルールで評価する｜検出器が、Sigma 形式のルールで一定の間隔ごとにログを調べます。','重大な結果をアラートにする｜一致した検出結果のうち、重大なものをアラートとして通知します。','同じ送信元の結果をつなぐ｜相関ルールで、送信元 IP などが同じ検出結果を 1 つの流れとして表示します。'),
+ table=t('ログの分析基盤を選ぶ', 'サービス｜向いている場面', '''OpenSearch Service｜全文検索・ルールでの検出・関連付けを継続して行う
 Athena｜S3 のログを、必要なときだけ SQL で検索する
 Logs Insights｜CloudWatch Logs のログをすぐに調べる
 Detective｜準備なしで、AWS のログの関係を調べる
@@ -335,7 +335,7 @@ Managed Grafana｜複数のデータソースを 1 つの画面で見る''', 0, 
  quiz=[q('みなと商店は、WAF、OS、CloudTrail のログを続けて取り込み、公開されている Sigma ルールで脅威を検出し、関連する結果を結び付けたいと考えています。どのサービスを使用すべきですか。','Amazon OpenSearch Service のセキュリティ分析','検出器が Sigma ルールでログを評価し、複数のログの検出結果を関連付けられます','Amazon Athena｜必要なときに SQL で検索するサービスで、ルールによる継続的な検出はしません','Amazon Inspector｜脆弱性を調べるサービスで、WAF や OS のログは分析しません','AWS CloudTrail のイベント履歴｜管理イベントだけを表示する機能で、WAF や OS のログは含みません'),
   q('みなと商店は、既存の OpenSearch Service のドメインでセキュリティ分析を使い始めましたが、管理者でない担当者が検出器を作成できません。ドメインでは、きめ細かなアクセスコントロールが有効です。どうすべきですか。','担当者を security_analytics_manager のロールに割り当てる','既存のドメインでは、このロールを作成して利用者を割り当てる必要があります','ドメインのインスタンスを増やす｜処理の性能は上がりますが、操作の権限は変わりません','検出器の間隔を長くする｜検出の頻度が変わるだけで、作成の権限の問題は解決しません','担当者にルートユーザーでサインインしてもらう｜ルートユーザーの日常的な利用は避けるべきで、最小権限にもなりません')])
 
-D.case(14, '', wrong='ツールごとに画面を開く', right='Managed Grafana で一元表示する',
+D.case(14, '', wrong='3 つのツールを切り替えて見る', right='Managed Grafana で一元表示する',
  when='夜勤の担当者 3 人',
  need='CloudWatch、OpenSearch、Athena の結果を、社員の ID で 1 つの画面から見たい',
  prob='夜勤の担当者が 3 つのツールを切り替え、AWS コンソールの広い権限も持っている',
@@ -353,16 +353,16 @@ Security Hub CSPM の概要｜セキュリティのスコアと検出結果を�
  quiz=[q('みなと商店は、CloudWatch、OpenSearch Service、社外の監視ツールのデータを 1 つのダッシュボードで表示し、AWS コンソールの権限を持たない担当者にも見せたいと考えています。どのサービスが適切ですか。','Amazon Managed Grafana','複数のデータソースに対応し、IAM Identity Center か SAML の ID だけで利用できます','CloudWatch ダッシュボード｜CloudWatch のデータが中心で、社外の監視ツールのデータを並べて表示する用途には向きません','AWS Config のダッシュボード｜リソースの設定と準拠の状況を表示する画面で、メトリクスやログは表示しません','Amazon Detective｜セキュリティの調査のためのサービスで、独自のダッシュボードは作成できません'),
   q('みなと商店は、Managed Grafana のワークスペースで Athena のデータを表示しようとしましたが、アクセスが拒否されます。担当者のサインインは成功しています。最初に確認すべきことはどれですか。','ワークスペースの IAM ロールに、Athena と結果の S3 バケットを読み取る権限があるか','データソースの読み取りは、担当者ではなくワークスペースのロールで行われます','担当者に AdministratorAccess が付いているか｜担当者の IAM の権限は、データソースの読み取りに使われません','担当者の役割が Admin になっているか｜Grafana の中の操作の権限で、AWS のデータの読み取りの許可とは別です','CloudTrail の証跡が有効か｜操作の記録の設定で、Athena の読み取りの許可とは関係ありません')])
 
-D.case(15, '', wrong='既定の形式で記録する', right='フローログをカスタム形式にする',
+D.case(15, '', wrong='既定の形式で記録する', right='pkt-srcaddr を含むカスタム形式',
  when='NAT 経由で不審な送信',
- need='NAT ゲートウェイの先に、どのサーバーが何を送信したかを知りたい',
+ need='NAT ゲートウェイを通った通信の、送信元のサーバーを知りたい',
  prob='フローログには NAT ゲートウェイの IP しかなく、送信した EC2 が分からない',
  key='「中継の前の、本当の送信元 IP」→ フローログの pkt-srcaddr と pkt-dstaddr',
  story='画面が 1 つになり、不審な外部への送信に気付けるようになりました。ところが、VPC フローログの既定の形式では、NAT ゲートウェイの IP だけが表示され、送信した EC2 を特定できませんでした。',
  L=f('e ec2 EC2|送信元は不明 0,0!; n nat NAT ゲートウェイ|10.0.0.8 1,0; i internet 不審な宛先|外部 2,0; l cloudwatch フローログ|既定の形式 1,1!', 'e>n n>i n>l!'),
  R=f('e ec2 EC2|10.0.1.25 0,0; n nat NAT ゲートウェイ|10.0.0.8 1,0; i internet 不審な宛先|外部 2,0; l s3 フローログ|pkt-srcaddr つき 1,1; a athena Athena|送信元で集計 2,1', 'e>n n>i n>l l>a'),
  mech=m('NAT ゲートウェイ経由の送信元を特定する方法', 'e ec2 EC2|10.0.1.25 0,0; n nat NAT ゲートウェイ|ENI 10.0.0.8 2,0; i internet 不審な宛先|203.0.113.9 4,0; f vpcsvc フローログ|カスタム形式 2,1; s s3 S3|Parquet 2,2; a athena Athena|送信元で集計 4,2; g sg セキュリティグループ|宛先を制限 0,2',
-   'e>n:1 n>i n>f:2 f>s s>a:3 a>g:4', '中継する｜EC2 の通信は、NAT ゲートウェイの ENI を通って外に出ます。','両方を記録する｜srcaddr は ENI の IP、pkt-srcaddr は元の EC2 の IP になります。','集計する｜pkt-srcaddr ごとに送信した量を集計し、10.0.1.25 を特定します。','止める｜特定した EC2 のアウトバウンドを制限し、調査に進みます。'),
+   'e>n:1 n>i n>f:2 f>s s>a:3 a>g:4', 'NAT ゲートウェイが中継する｜EC2 の通信は、NAT ゲートウェイの ENI を通って外に出ます。','2 つの送信元 IP を記録する｜srcaddr は ENI の IP、pkt-srcaddr は元の EC2 の IP になります。','送信量を EC2 ごとに集計する｜pkt-srcaddr ごとに送信した量を集計し、10.0.1.25 を特定します。','EC2 の送信を制限する｜特定した EC2 のアウトバウンドを制限し、調査に進みます。'),
  code=code('VPC フローログ','カスタム形式のフローログ','AWS CLI で、中継前の IP と TCP のフラグを含むフローログを S3 に作成するコマンド','bash','''
 aws ec2 create-flow-logs \\
   --resource-type VPC --resource-ids vpc-0a1b2c3d \\
@@ -384,13 +384,13 @@ Amazon の DNS サーバーへの問い合わせ｜記録しない（Resolver �
 D.case(16, '', wrong='VPC ごとに記録を集める', right='Transit Gateway フローログを使う',
  when='VPC 14 個・店舗 3 店と接続',
  need='VPC と店舗の間を通る通信を、1 か所で記録したい',
- prob='14 個の VPC のフローログを突き合わせても、店舗との通信がどこで失われたか分からない',
+ prob='14 個の VPC のフローログを突き合わせても、店舗との通信がどこで破棄されたか分からない',
  key='「VPC 間・オンプレミスとの通信を一元で記録」→ Transit Gateway フローログ',
  story='VPC の中の送信元は特定できました。みなと商店の VPC は 14 個に増え、Transit Gateway で 3 つの店舗ともつながっています。店舗との通信の調査では、VPC ごとの記録を照合していました。',
  L=f('v vpcsvc VPC 14 個|別々のログ 0,0; t tgw Transit Gateway|記録なし 1,0!; s onprem 店舗 3 店|通信が届かない 2,0; u users 担当者|14 個を照合 1,1!', 'v>t t>s! t>u!'),
  R=f('v vpcsvc VPC 14 個|アタッチメント 0,0; t tgw Transit Gateway|フローログ 1,0; s onprem 店舗 3 店|VPN 2,0; l s3 S3|1 か所に保存 1,1; a athena Athena|失われた理由 2,1', 'v>t t>s t>l l>a'),
  mech=m('Transit Gateway の通信を中央で記録する構成', 'v vpcsvc 注文の VPC|アタッチメント 0,0; w vpcsvc 在庫の VPC|アタッチメント 0,2; t tgw Transit Gateway|フローログ 2,1; s onprem 店舗|VPN 4,0; l s3 S3|ログアーカイブ 4,1; a athena Athena|理由で集計 4,2',
-   'v>t:1 w>t t>s:2 t>l:3 l>a:4', '集まる｜VPC と店舗の間の通信は、すべて Transit Gateway を通ります。','転送する｜ルートテーブルに従って、店舗の VPN に転送します。','記録する｜所有者のアカウントで作成したフローログが、送信元と宛先のアタッチメントを残します。','理由を調べる｜ルートがない、ブラックホールなど、失われた理由ごとのパケット数を確認します。'),
+   'v>t:1 w>t t>s:2 t>l:3 l>a:4', '通信が Transit Gateway に集まる｜VPC と店舗の間の通信は、すべて Transit Gateway を通ります。','ルートテーブルで転送する｜ルートテーブルに従って、店舗の VPN に転送します。','フローログに記録する｜所有者のアカウントで作成したフローログが、送信元と宛先のアタッチメントを残します。','パケットの破棄の理由を見る｜ルートがない、ブラックホールなど、破棄の理由ごとのパケット数を確認します。'),
  table=t('通信の場所に合うログを選ぶ', '調べたい通信｜使うログ', '''ENI・サブネット・VPC の通信｜VPC フローログ
 VPC 間・店舗との通信｜Transit Gateway フローログ
 名前解決の問い合わせ｜Route 53 Resolver クエリログ
@@ -408,7 +408,7 @@ D.case(17, '', wrong='DNS の通信を記録しない', right='Resolver のク�
  L=f('e ec2 侵害された EC2|DNS で送信 0,0!; r r53 Resolver|そのまま解決 1,0; x internet 攻撃者のドメイン|データを受信 2,0!; l cloudwatch フローログ|記録なし 1,1!', 'e>r! r>x! r>l!'),
  R=f('e ec2 侵害された EC2|問い合わせ 0,0; r r53 Resolver|DNS Firewall 1,0; x internet 攻撃者のドメイン|届かない 2,0; l s3 クエリログ|送信元つき 1,1', 'e>r r>x=拒否! r>l'),
  mech=m('DNS のクエリログと DNS Firewall の構成', 'e ec2 EC2|10.0.1.25 0,0; r r53 VPC Resolver|10.0.0.2 2,0; f r53 DNS Firewall|ルールグループ 4,0; l cloudwatch クエリログ|名前と送信元 2,2; u users 担当者|原因を特定 0,2',
-   'e>r:1 r>f:2 r>l:3 l>u:4 ', '問い合わせる｜EC2 は、VPC の Resolver に名前を問い合わせます。','判定する｜DNS Firewall が、悪意のあるドメインの問い合わせをブロックします。','記録する｜問い合わせた名前、種類、応答、送信元のインスタンス ID、ブロックの結果を残します。','特定する｜長くて不規則なサブドメインへの大量の問い合わせから、侵害された EC2 を見つけます。'),
+   'e>r:1 r>f:2 r>l:3 l>u:4 ', 'EC2 が Resolver に問い合わせる｜EC2 は、VPC の Resolver に名前を問い合わせます。','DNS Firewall が判定する｜DNS Firewall が、悪意のあるドメインの問い合わせをブロックします。','問い合わせの内容を記録する｜問い合わせた名前、種類、応答、送信元のインスタンス ID、ブロックの結果を残します。','侵害された EC2 を特定する｜長くて不規則なサブドメインへの大量の問い合わせから、侵害された EC2 を見つけます。'),
  table=t('DNS に関する 2 つのログ', '項目｜Resolver クエリログ｜パブリック DNS クエリログ', '''記録する問い合わせ｜VPC の中からのすべての問い合わせ｜自社の公開ドメインへの問い合わせ
 使う目的｜侵害・データの持ち出しの調査｜利用の傾向・設定の確認
 出力先｜CloudWatch Logs・S3・Firehose｜CloudWatch Logs
@@ -463,6 +463,6 @@ D.goal_note = 'タスク1.2の完成図です。左の EC2、アプリケーシ�
 D.end_note = 'タスク1.2では、調べ方と保存の期間からログの保存先を決め、組織の証跡、データイベント、CloudWatch エージェントで必要な記録をそろえました。ログはオブジェクトロックで保護し、Security Lake のサブスクライバーで社外と共有しました。分析では Logs Insights、Athena、OpenSearch、Managed Grafana を使い分け、ネットワークの調査のために VPC、Transit Gateway、Resolver のログを記録しました。'
 D.svcs = [('cloudtrail','AWS CloudTrail','API の呼び出しを、組織の全アカウントで記録する'),('cloudwatch','Amazon CloudWatch Logs','ログを保存し、検索・通知・転送に使う'),('s3','Amazon S3','ログを長期に、変更できない形で保存する'),('s3','Amazon Security Lake','ログを OCSF にそろえ、社内外の利用者に共有する'),('athena','Amazon Athena','S3 のログを SQL で検索する'),('opensearch','Amazon OpenSearch Service','ログを全文検索し、ルールで検出して関連付ける'),
  ('cloudwatch','Amazon Managed Grafana','複数のデータソースを 1 つの画面に表示する'),('firehose','Amazon Data Firehose','ログを変換しながら、S3 や社外のツールに配信する'),('lambda','AWS Lambda','ログの項目名の変換やマスクを行う'),('vpcsvc','VPC フローログ','ENI を通る通信の送信元・宛先・結果を記録する'),('tgw','AWS Transit Gateway','VPC と店舗の間の通信を中継し、記録する'),('r53','Route 53 Resolver','VPC の中からの DNS の問い合わせに答え、記録する')]
-D.closing = [('記録する','組織の証跡・エージェント・フローログ'),('保護して共有する','オブジェクトロック・Security Lake'),('分析する','Logs Insights・Athena・OpenSearch')]
+D.closing = [('API の操作と通信を記録する','組織の証跡・CloudWatch エージェント・VPC フローログ'),('ログを保護して共有する','S3 オブジェクトロック・Security Lake'),('ログを検索して分析する','Logs Insights・Athena・OpenSearch Service')]
 D.next = 'タスク 1.3 監視・ログ・アラートのトラブルシューティング'
 D.terms = {}

@@ -173,6 +173,7 @@ def compare(c):
     chk(tw(c.need, 24) < 1390, '要件が長い', c.need)
     for x, bad, t, st, f, fill in ((0, 1, c.wrong, RED, c.L, '#F3F1EC'), (872, 0, c.right, AC, c.R, '#EAF3EE')):
         g += rect(x, 70, 792, 470, 22, fill, '#DDD8CF' if bad else st, 2 if bad else 3, ' data-frame="1"'); hd = '✕ よくある間違い' if bad else '✓ 正しい設計'; w = tw(hd, 22) + 36
+        chk(tw(t, 22) <= 754 - w - 34, ('比較の札が長い', t))
         g += rect(x + 14, 80, w, 40, 20, st, st, 0) + txt(x + 14 + w / 2, 108, hd, 22, '#FFFFFF', 1) + rect(x + 24 + w, 80, tw(t, 22) + 34, 40, 10, '#FFFFFF', st) + txt(x + 38 + w, 108, t, 22, st, 1, 'start')
         if isinstance(f, str): g += rect(x + 8, 128, 776, 404, 14, '#FFFFFF', '#FFFFFF', 0, ' data-frame="1"')
         g += f'<g transform="translate({x+12} 132)">{side(f, bad, getattr(c, "place", "みなと商店の AWS 環境") if not isinstance(f, str) else f"ケース{c.n}の{'間違い' if bad else '正しい設計'}", c.R if bad else c.L)}</g>'
@@ -184,6 +185,7 @@ def mech(m):
     x, w = 1114, 550; g += rect(x, 0, w, 700, 14, '#FBF4E6', '#B7791F', 2.5, ' data-frame="1"') + pill(x + 12, 10, '番号の順に見る', '#975A16')
     blocks = [(h, wrap(t, w - 64, 23)) for h, t in m.steps]; hs = [54 + 33 * len(l) for _, l in blocks]; gap = min(26, (700 - 62 - sum(hs)) / len(hs)); chk(gap >= 7, ('手順の文が長い', m.title, gap)); y = 62
     for i, ((h, l), H) in enumerate(zip(blocks, hs), 1):
+        chk(tw(h, 24) <= 462, ('手順の見出しが長い', h))
         g += rect(x + 14, y, w - 28, H, 10, extra=' data-card="1"') + num(x + 40, y + 25, i) + txt(x + 66, y + 34, h, 24, AC, 1, 'start')
         for k, s in enumerate(l): g += txt(x + 32, y + 67 + 33 * k, s, 23, a='start')
         y += H + gap
