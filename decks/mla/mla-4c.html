@@ -744,7 +744,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はBです。B が正しく、Inspector の CI/CD の統合では、ビルドの中で SBOM を作り、Inspector Scan API で評価するので、push の前に止められます。A は push の後で、週に 1 回では遅れます。C の CloudTrail は操作の記録で、脆弱性は調べません。D の Macie は S3 の機微データを検出するサービスです。</div>
     <aside class="notes">正解はBです。B が正しく、Inspector の CI/CD の統合では、ビルドの中で SBOM を作り、Inspector Scan API で評価するので、push の前に止められます。A は push の後で、週に 1 回では遅れます。C の CloudTrail は操作の記録で、脆弱性は調べません。D の Macie は S3 の機微データを検出するサービスです。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はBです。B が正しく、Inspector の CI/CD の統合では、ビルドの中で SBOM を作り、Inspector Scan API で評価するので、push の前に止められます。A は push の後で、週に 1 回では遅れます。C の CloudTrail は操作の記録で、脆弱性は調べません。D の Macie は S3 の機微データを検出するサービスです。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>B が正しく、Inspector の CI/CD の統合では、ビルドの中で SBOM を作り、Inspector Scan API で評価するので、push の前に止められます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（ECR の基本スキャンを週に 1 回手動で実行する）： push の後で、週に 1 回では遅れます。</li><li>C（CloudTrail で PutImage を記録…）：の CloudTrail は操作の記録で、脆弱性は調べません。</li><li>D（Macie で ECR のリポジトリを検査する）：の Macie は S3 の機微データを検出するサービスです。</li></ul><h4>覚えること</h4><ul><li>「push の前に」→ CI/CD の統合</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>Inspector の CI/CD の統合では、ビルドの中で SBOM を作り、Inspector Scan API で評価するので、push の前に止められます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（ECR の基本スキャンを週に 1 回手動で実行する）：push の後で、週に 1 回では遅れます。</li><li>C（CloudTrail で PutImage を記録…）：CloudTrail は操作の記録で、脆弱性は調べません。</li><li>D（Macie で ECR のリポジトリを検査する）：Macie は S3 の機微データを検出するサービスです。</li></ul><h4>覚えること</h4><ul><li>「push の前に」→ CI/CD の統合</li></ul></div><!--/detail-->
 </section>
 
   <!-- 17 -->
@@ -758,7 +758,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はCです。C が正しく、ECR の拡張スキャンは Inspector と統合され、新しい脆弱性が公開されたときにもイメージを継続して評価します。再スキャンの期間も確かめます。A の基本スキャンは push 時か手動だけです。B のタグを変えても中身は同じです。D はビルドを止めても既存のイメージの脆弱性は分かりません。</div>
     <aside class="notes">正解はCです。C が正しく、ECR の拡張スキャンは Inspector と統合され、新しい脆弱性が公開されたときにもイメージを継続して評価します。再スキャンの期間も確かめます。A の基本スキャンは push 時か手動だけです。B のタグを変えても中身は同じです。D はビルドを止めても既存のイメージの脆弱性は分かりません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はCです。C が正しく、ECR の拡張スキャンは Inspector と統合され、新しい脆弱性が公開されたときにもイメージを継続して評価します。再スキャンの期間も確かめます。A の基本スキャンは push 時か手動だけです。B のタグを変えても中身は同じです。D はビルドを止めても既存のイメージの脆弱性は分かりません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>C が正しく、ECR の拡張スキャンは Inspector と統合され、新しい脆弱性が公開されたときにもイメージを継続して評価します。</li><li>再スキャンの期間も確かめます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（ECR の基本スキャンを push 時だけ実行する）：の基本スキャンは push 時か手動だけです。</li><li>B（イメージのタグを毎月変える）：のタグを変えても中身は同じです。</li><li>D（CodeBuild のビルドを止める）：ビルドを止めても既存のイメージの脆弱性は分かりません。</li></ul><h4>覚えること</h4><ul><li>「push の前に」→ CI/CD の統合</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>ECR の拡張スキャンは Inspector と統合され、新しい脆弱性が公開されたときにもイメージを継続して評価します。</li><li>再スキャンの期間も確かめます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（ECR の基本スキャンを push 時だけ実行する）：基本スキャンは push 時か手動だけです。</li><li>B（イメージのタグを毎月変える）：タグを変えても中身は同じです。</li><li>D（CodeBuild のビルドを止める）：ビルドを止めても既存のイメージの脆弱性は分かりません。</li></ul><h4>覚えること</h4><ul><li>「push の前に」→ CI/CD の統合</li></ul></div><!--/detail-->
 </section>
 
   <!-- 18 -->
@@ -823,7 +823,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はDです。D が正しく、Inspector のコードセキュリティは SCA で依存の脆弱性を、SAST で自社のコードを、IaC スキャンで設定ミスを評価します。A の CodeGuru Security は 2025年11月20日にサポートが終了しました。B は設定の評価、C はログの検索です。</div>
     <aside class="notes">正解はDです。D が正しく、Inspector のコードセキュリティは SCA で依存の脆弱性を、SAST で自社のコードを、IaC スキャンで設定ミスを評価します。A の CodeGuru Security は 2025年11月20日にサポートが終了しました。B は設定の評価、C はログの検索です。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はDです。D が正しく、Inspector のコードセキュリティは SCA で依存の脆弱性を、SAST で自社のコードを、IaC スキャンで設定ミスを評価します。A の CodeGuru Security は 2025年11月20日にサポートが終了しました。B は設定の評価、C はログの検索です。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>D が正しく、Inspector のコードセキュリティは SCA で依存の脆弱性を、SAST で自社のコードを、IaC スキャンで設定ミスを評価します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（Amazon CodeGuru Security …）：の CodeGuru Security は 2025年11月20日にサポートが終了しました。</li><li>B（AWS Config のマネージドルール）：設定の評価、C はログの検索です。</li></ul><h4>覚えること</h4><ul><li>「依存のライブラリ」→ SCA</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>Inspector のコードセキュリティは SCA で依存の脆弱性を、SAST で自社のコードを、IaC スキャンで設定ミスを評価します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（Amazon CodeGuru Security …）：CodeGuru Security は 2025年11月20日にサポートが終了しました。</li><li>B（AWS Config のマネージドルール）：設定の評価、C はログの検索です。</li></ul><h4>覚えること</h4><ul><li>「依存のライブラリ」→ SCA</li></ul></div><!--/detail-->
 </section>
 
   <!-- 24 -->
@@ -837,7 +837,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はAです。A が正しく、Bedrock のドキュメントは、アプリケーションでプロンプトインジェクションを防ぐことを顧客の責任としています。ガードレール、入力の検証、最小権限などを組み合わせます。B と C は AWS の責任です。D のモデルの学習は FM の提供元が行い、利用者のアプリケーションの対策ではありません。</div>
     <aside class="notes">正解はAです。A が正しく、Bedrock のドキュメントは、アプリケーションでプロンプトインジェクションを防ぐことを顧客の責任としています。ガードレール、入力の検証、最小権限などを組み合わせます。B と C は AWS の責任です。D のモデルの学習は FM の提供元が行い、利用者のアプリケーションの対策ではありません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はAです。A が正しく、Bedrock のドキュメントは、アプリケーションでプロンプトインジェクションを防ぐことを顧客の責任としています。ガードレール、入力の検証、最小権限などを組み合わせます。B と C は AWS の責任です。D のモデルの学習は FM の提供元が行い、利用者のアプリケーションの対策ではありません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>A が正しく、Bedrock のドキュメントは、アプリケーションでプロンプトインジェクションを防ぐことを顧客の責任としています。</li><li>ガードレール、入力の検証、最小権限などを組み合わせます。</li><li>B と C は AWS の責任です。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>D（FM の提供元のモデルの学習）：のモデルの学習は FM の提供元が行い、利用者のアプリケーションの対策ではありません。</li></ul><h4>覚えること</h4><ul><li>「依存のライブラリ」→ SCA</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>Bedrock のドキュメントは、アプリケーションでプロンプトインジェクションを防ぐことを顧客の責任としています。</li><li>ガードレール、入力の検証、最小権限などを組み合わせます。</li><li>B と C は AWS の責任です。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>D（FM の提供元のモデルの学習）：モデルの学習は FM の提供元が行い、利用者のアプリケーションの対策ではありません。</li></ul><h4>覚えること</h4><ul><li>「依存のライブラリ」→ SCA</li></ul></div><!--/detail-->
 </section>
 
   <!-- 25 -->
@@ -908,7 +908,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はBです。B が正しく、最小権限では、ジョブが使うプレフィックスと操作、KMS キーだけを許可します。A はバケット全体のすべての操作を許可し、データの削除もできます。C はアカウントのすべてのバケットに及びます。D はほかのチームのキーも使えるので、暗号化でアクセスを分けた意味がなくなります。</div>
     <aside class="notes">正解はBです。B が正しく、最小権限では、ジョブが使うプレフィックスと操作、KMS キーだけを許可します。A はバケット全体のすべての操作を許可し、データの削除もできます。C はアカウントのすべてのバケットに及びます。D はほかのチームのキーも使えるので、暗号化でアクセスを分けた意味がなくなります。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はBです。B が正しく、最小権限では、ジョブが使うプレフィックスと操作、KMS キーだけを許可します。A はバケット全体のすべての操作を許可し、データの削除もできます。C はアカウントのすべてのバケットに及びます。D はほかのチームのキーも使えるので、暗号化でアクセスを分けた意味がなくなります。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>B が正しく、最小権限では、ジョブが使うプレフィックスと操作、KMS キーだけを許可します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（minato-ml バケットに s3:* を許可する）：バケット全体のすべての操作を許可し、データの削除もできます。</li><li>C（AmazonS3FullAccess を付ける）：アカウントのすべてのバケットに及びます。</li><li>D（すべての KMS キーに kms:* を許可する）：ほかのチームのキーも使えるので、暗号化でアクセスを分けた意味がなくなります。</li></ul><h4>覚えること</h4><ul><li>「一部だけを読む」→ プレフィックス</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>最小権限では、ジョブが使うプレフィックスと操作、KMS キーだけを許可します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（minato-ml バケットに s3:* を許可する）：バケット全体のすべての操作を許可し、データの削除もできます。</li><li>C（AmazonS3FullAccess を付ける）：アカウントのすべてのバケットに及びます。</li><li>D（すべての KMS キーに kms:* を許可する）：ほかのチームのキーも使えるので、暗号化でアクセスを分けた意味がなくなります。</li></ul><h4>覚えること</h4><ul><li>「一部だけを読む」→ プレフィックス</li></ul></div><!--/detail-->
 </section>
 
   <!-- 31 -->
@@ -922,7 +922,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はAです。A が正しく、モデルグループへのアクセスは PutModelPackageGroupPolicy のリソースポリシーで制御し、共有先のアカウントと読む操作だけを許可できます。成果物の S3 と KMS キーも許可します。B はだれでも読めます。C は認証情報の共有で、最小権限に反します。D は過剰な権限で、共有の設定にもなりません。</div>
     <aside class="notes">正解はAです。A が正しく、モデルグループへのアクセスは PutModelPackageGroupPolicy のリソースポリシーで制御し、共有先のアカウントと読む操作だけを許可できます。成果物の S3 と KMS キーも許可します。B はだれでも読めます。C は認証情報の共有で、最小権限に反します。D は過剰な権限で、共有の設定にもなりません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はAです。A が正しく、モデルグループへのアクセスは PutModelPackageGroupPolicy のリソースポリシーで制御し、共有先のアカウントと読む操作だけを許可できます。成果物の S3 と KMS キーも許可します。B はだれでも読めます。C は認証情報の共有で、最小権限に反します。D は過剰な権限で、共有の設定にもなりません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>A が正しく、モデルグループへのアクセスは PutModelPackageGroupPolicy のリソースポリシーで制御し、共有先のアカウントと読む操作だけを許可できます。</li><li>成果物の S3 と KMS キーも許可します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（モデルの成果物を公開のバケットに置く）：だれでも読めます。</li><li>C（開発のアカウントの IAM ユーザーを本番環境の担…）：認証情報の共有で、最小権限に反します。</li><li>D（本番環境のアカウントに Administrator…）：過剰な権限で、共有の設定にもなりません。</li></ul><h4>覚えること</h4><ul><li>「一部だけを読む」→ プレフィックス</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>モデルグループへのアクセスは PutModelPackageGroupPolicy のリソースポリシーで制御し、共有先のアカウントと読む操作だけを許可できます。</li><li>成果物の S3 と KMS キーも許可します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（モデルの成果物を公開のバケットに置く）：だれでも読めます。</li><li>C（開発のアカウントの IAM ユーザーを本番環境の担…）：認証情報の共有で、最小権限に反します。</li><li>D（本番環境のアカウントに Administrator…）：過剰な権限で、共有の設定にもなりません。</li></ul><h4>覚えること</h4><ul><li>「一部だけを読む」→ プレフィックス</li></ul></div><!--/detail-->
 </section>
 
   <!-- 32 -->
@@ -990,7 +990,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はCです。C が正しく、PassRole の Resource で渡せるロールを、iam:PassedToService で渡す先のサービスを限定できます。A は管理者のロールも渡せます。B の信頼ポリシーはロールを引き受ける主体を決めるもので、開発担当が引き受けられるようになり、渡す権限とは別です。D は必要以上の権限を含みます。</div>
     <aside class="notes">正解はCです。C が正しく、PassRole の Resource で渡せるロールを、iam:PassedToService で渡す先のサービスを限定できます。A は管理者のロールも渡せます。B の信頼ポリシーはロールを引き受ける主体を決めるもので、開発担当が引き受けられるようになり、渡す権限とは別です。D は必要以上の権限を含みます。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はCです。C が正しく、PassRole の Resource で渡せるロールを、iam:PassedToService で渡す先のサービスを限定できます。A は管理者のロールも渡せます。B の信頼ポリシーはロールを引き受ける主体を決めるもので、開発担当が引き受けられるようになり、渡す権限とは別です。D は必要以上の権限を含みます。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>C が正しく、PassRole の Resource で渡せるロールを、iam:PassedToService で渡す先のサービスを限定できます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（Resource を * にする）：管理者のロールも渡せます。</li><li>B（MinatoTrainRole の信頼ポリシーに開…）：の信頼ポリシーはロールを引き受ける主体を決めるもので、開発担当が引き受けられるようになり、渡す権限とは別です。</li><li>D（開発担当に AmazonSageMakerFull…）：必要以上の権限を含みます。</li></ul><h4>覚えること</h4><ul><li>「渡せるロールを限定」→ PassRole</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>PassRole の Resource で渡せるロールを、iam:PassedToService で渡す先のサービスを限定できます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（Resource を * にする）：管理者のロールも渡せます。</li><li>B（MinatoTrainRole の信頼ポリシーに開…）：信頼ポリシーはロールを引き受ける主体を決めるもので、開発担当が引き受けられるようになり、渡す権限とは別です。</li><li>D（開発担当に AmazonSageMakerFull…）：必要以上の権限を含みます。</li></ul><h4>覚えること</h4><ul><li>「渡せるロールを限定」→ PassRole</li></ul></div><!--/detail-->
 </section>
 
   <!-- 38 -->
@@ -1004,7 +1004,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はDです。D が正しく、IAM Access Analyzer は CloudTrail の利用の記録から、最小権限のポリシーを生成します。A の SageMaker Role Manager は新しい顧客への提供が終了しています。B は設定のルールをまとめて評価するもので、ポリシーは作りません。C は S3 の機微データを検出するサービスです。</div>
     <aside class="notes">正解はDです。D が正しく、IAM Access Analyzer は CloudTrail の利用の記録から、最小権限のポリシーを生成します。A の SageMaker Role Manager は新しい顧客への提供が終了しています。B は設定のルールをまとめて評価するもので、ポリシーは作りません。C は S3 の機微データを検出するサービスです。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はDです。D が正しく、IAM Access Analyzer は CloudTrail の利用の記録から、最小権限のポリシーを生成します。A の SageMaker Role Manager は新しい顧客への提供が終了しています。B は設定のルールをまとめて評価するもので、ポリシーは作りません。C は S3 の機微データを検出するサービスです。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>D が正しく、IAM Access Analyzer は CloudTrail の利用の記録から、最小権限のポリシーを生成します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（SageMaker Role Manager の新…）：の SageMaker Role Manager は新しい顧客への提供が終了しています。</li><li>B（AWS Config の適合パック）：設定のルールをまとめて評価するもので、ポリシーは作りません。</li><li>C（Amazon Macie の自動検出）： S3 の機微データを検出するサービスです。</li></ul><h4>覚えること</h4><ul><li>「渡せるロールを限定」→ PassRole</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>IAM Access Analyzer は CloudTrail の利用の記録から、最小権限のポリシーを生成します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（SageMaker Role Manager の新…）：SageMaker Role Manager は新しい顧客への提供が終了しています。</li><li>B（AWS Config の適合パック）：設定のルールをまとめて評価するもので、ポリシーは作りません。</li><li>C（Amazon Macie の自動検出）：S3 の機微データを検出するサービスです。</li></ul><h4>覚えること</h4><ul><li>「渡せるロールを限定」→ PassRole</li></ul></div><!--/detail-->
 </section>
 
   <!-- 39 -->
@@ -1072,7 +1072,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はAです。A が正しく、ForAllValues はリクエストにキーがないときも真になるので、VpcConfig のないジョブが許可されます。Null の条件で、キーがあることを求めます。B の形式は正しいです。C の条件キーは SageMaker AI にあります。D の Allow に条件を付ける書き方でも、Null を足せば強制できます。</div>
     <aside class="notes">正解はAです。A が正しく、ForAllValues はリクエストにキーがないときも真になるので、VpcConfig のないジョブが許可されます。Null の条件で、キーがあることを求めます。B の形式は正しいです。C の条件キーは SageMaker AI にあります。D の Allow に条件を付ける書き方でも、Null を足せば強制できます。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はAです。A が正しく、ForAllValues はリクエストにキーがないときも真になるので、VpcConfig のないジョブが許可されます。Null の条件で、キーがあることを求めます。B の形式は正しいです。C の条件キーは SageMaker AI にあります。D の Allow に条件を付ける書き方でも、Null を足せば強制できます。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>A が正しく、ForAllValues はリクエストにキーがないときも真になるので、VpcConfig のないジョブが許可されます。</li><li>Null の条件で、キーがあることを求めます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（サブネットの ID の形式が誤っている）：の形式は正しいです。</li><li>C（この条件キーは SageMaker AI にない）：の条件キーは SageMaker AI にあります。</li><li>D（Effect が Deny ではない）：の Allow に条件を付ける書き方でも、Null を足せば強制できます。</li></ul><h4>覚えること</h4><ul><li>「VPC なしを禁止」→ 条件キーと Null</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>ForAllValues はリクエストにキーがないときも真になるので、VpcConfig のないジョブが許可されます。</li><li>Null の条件で、キーがあることを求めます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（サブネットの ID の形式が誤っている）：形式は正しいです。</li><li>C（この条件キーは SageMaker AI にない）：条件キーは SageMaker AI にあります。</li><li>D（Effect が Deny ではない）：Allow に条件を付ける書き方でも、Null を足せば強制できます。</li></ul><h4>覚えること</h4><ul><li>「VPC なしを禁止」→ 条件キーと Null</li></ul></div><!--/detail-->
 </section>
 
   <!-- 45 -->
@@ -1086,7 +1086,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はCです。C が正しく、sagemaker:VolumeKmsKey を ArnEquals で決めたキーと比べると、そのキーを指定したときだけ作成を許可できます。A は呼び出し元の IP アドレスを絞ります。B は使えるインスタンスの種類を絞ります。D はロールを渡す先のサービスを絞る条件キーで、暗号化のキーは強制しません。</div>
     <aside class="notes">正解はCです。C が正しく、sagemaker:VolumeKmsKey を ArnEquals で決めたキーと比べると、そのキーを指定したときだけ作成を許可できます。A は呼び出し元の IP アドレスを絞ります。B は使えるインスタンスの種類を絞ります。D はロールを渡す先のサービスを絞る条件キーで、暗号化のキーは強制しません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はCです。C が正しく、sagemaker:VolumeKmsKey を ArnEquals で決めたキーと比べると、そのキーを指定したときだけ作成を許可できます。A は呼び出し元の IP アドレスを絞ります。B は使えるインスタンスの種類を絞ります。D はロールを渡す先のサービスを絞る条件キーで、暗号化のキーは強制しません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>C が正しく、sagemaker:VolumeKmsKey を ArnEquals で決めたキーと比べると、そのキーを指定したときだけ作成を許可できます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（aws:SourceIp）：呼び出し元の IP アドレスを絞ります。</li><li>B（sagemaker:InstanceTypes）：使えるインスタンスの種類を絞ります。</li><li>D（iam:PassedToService）：ロールを渡す先のサービスを絞る条件キーで、暗号化のキーは強制しません。</li></ul><h4>覚えること</h4><ul><li>「VPC なしを禁止」→ 条件キーと Null</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>sagemaker:VolumeKmsKey を ArnEquals で決めたキーと比べると、そのキーを指定したときだけ作成を許可できます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（aws:SourceIp）：呼び出し元の IP アドレスを絞ります。</li><li>B（sagemaker:InstanceTypes）：使えるインスタンスの種類を絞ります。</li><li>D（iam:PassedToService）：ロールを渡す先のサービスを絞る条件キーで、暗号化のキーは強制しません。</li></ul><h4>覚えること</h4><ul><li>「VPC なしを禁止」→ 条件キーと Null</li></ul></div><!--/detail-->
 </section>
 
   <!-- 46 -->
@@ -1154,7 +1154,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はBです。B が正しく、インターネットのないサブネットで動く学習ジョブが S3 を読むには、S3 のゲートウェイ型 VPC エンドポイントが必要です。A の分離を無効にしても、S3 への経路がなければ読めません。C の台数は S3 への接続とは関係しません。D の証跡は記録のためのもので、接続には影響しません。</div>
     <aside class="notes">正解はBです。B が正しく、インターネットのないサブネットで動く学習ジョブが S3 を読むには、S3 のゲートウェイ型 VPC エンドポイントが必要です。A の分離を無効にしても、S3 への経路がなければ読めません。C の台数は S3 への接続とは関係しません。D の証跡は記録のためのもので、接続には影響しません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はBです。B が正しく、インターネットのないサブネットで動く学習ジョブが S3 を読むには、S3 のゲートウェイ型 VPC エンドポイントが必要です。A の分離を無効にしても、S3 への経路がなければ読めません。C の台数は S3 への接続とは関係しません。D の証跡は記録のためのもので、接続には影響しません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>B が正しく、インターネットのないサブネットで動く学習ジョブが S3 を読むには、S3 のゲートウェイ型 VPC エンドポイントが必要です。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（ネットワーク分離を無効にしている）：の分離を無効にしても、S3 への経路がなければ読めません。</li><li>C（インスタンスが 1 台だけである）：の台数は S3 への接続とは関係しません。</li><li>D（CloudTrail の証跡がない）：の証跡は記録のためのもので、接続には影響しません。</li></ul><h4>覚えること</h4><ul><li>「外部と通信させない」→ ネットワーク分離</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>インターネットのないサブネットで動く学習ジョブが S3 を読むには、S3 のゲートウェイ型 VPC エンドポイントが必要です。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（ネットワーク分離を無効にしている）：分離を無効にしても、S3 への経路がなければ読めません。</li><li>C（インスタンスが 1 台だけである）：台数は S3 への接続とは関係しません。</li><li>D（CloudTrail の証跡がない）：証跡は記録のためのもので、接続には影響しません。</li></ul><h4>覚えること</h4><ul><li>「外部と通信させない」→ ネットワーク分離</li></ul></div><!--/detail-->
 </section>
 
   <!-- 52 -->
@@ -1168,7 +1168,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はDです。D が正しく、ネットワーク分離では、コンテナは外部と通信できず、S3 の入出力は SageMaker AI が実行ロールで行います。A は分散学習のノード間の通信を暗号化する設定です。B は通信を広げます。C はノートブックの権限の設定で、学習のコンテナの通信を制限しません。</div>
     <aside class="notes">正解はDです。D が正しく、ネットワーク分離では、コンテナは外部と通信できず、S3 の入出力は SageMaker AI が実行ロールで行います。A は分散学習のノード間の通信を暗号化する設定です。B は通信を広げます。C はノートブックの権限の設定で、学習のコンテナの通信を制限しません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はDです。D が正しく、ネットワーク分離では、コンテナは外部と通信できず、S3 の入出力は SageMaker AI が実行ロールで行います。A は分散学習のノード間の通信を暗号化する設定です。B は通信を広げます。C はノートブックの権限の設定で、学習のコンテナの通信を制限しません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>D が正しく、ネットワーク分離では、コンテナは外部と通信できず、S3 の入出力は SageMaker AI が実行ロールで行います。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（コンテナ間トラフィックの暗号化）：分散学習のノード間の通信を暗号化する設定です。</li><li>B（セキュリティグループの送信をすべて許可）：通信を広げます。</li><li>C（ノートブックの root アクセスを無効にする）：ノートブックの権限の設定で、学習のコンテナの通信を制限しません。</li></ul><h4>覚えること</h4><ul><li>「外部と通信させない」→ ネットワーク分離</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>ネットワーク分離では、コンテナは外部と通信できず、S3 の入出力は SageMaker AI が実行ロールで行います。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（コンテナ間トラフィックの暗号化）：分散学習のノード間の通信を暗号化する設定です。</li><li>B（セキュリティグループの送信をすべて許可）：通信を広げます。</li><li>C（ノートブックの root アクセスを無効にする）：ノートブックの権限の設定で、学習のコンテナの通信を制限しません。</li></ul><h4>覚えること</h4><ul><li>「外部と通信させない」→ ネットワーク分離</li></ul></div><!--/detail-->
 </section>
 
   <!-- 53 -->
@@ -1236,7 +1236,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はBです。B が正しく、InvokeModel と Converse は bedrock-runtime の API なので、そのインターフェイスエンドポイントを作ります。A の bedrock はモデルの管理などのコントロールプレーンの API です。C はインターネットを経由します。D の S3 のエンドポイントでは Bedrock を呼べません。</div>
     <aside class="notes">正解はBです。B が正しく、InvokeModel と Converse は bedrock-runtime の API なので、そのインターフェイスエンドポイントを作ります。A の bedrock はモデルの管理などのコントロールプレーンの API です。C はインターネットを経由します。D の S3 のエンドポイントでは Bedrock を呼べません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はBです。B が正しく、InvokeModel と Converse は bedrock-runtime の API なので、そのインターフェイスエンドポイントを作ります。A の bedrock はモデルの管理などのコントロールプレーンの API です。C はインターネットを経由します。D の S3 のエンドポイントでは Bedrock を呼べません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>B が正しく、InvokeModel と Converse は bedrock-runtime の API なので、そのインターフェイスエンドポイントを作ります。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（bedrock のコントロールプレーンのエンドポイ…）：の bedrock はモデルの管理などのコントロールプレーンの API です。</li><li>C（パブリックサブネットに移す）：インターネットを経由します。</li><li>D（S3 のゲートウェイ型エンドポイントを作る）：の S3 のエンドポイントでは Bedrock を呼べません。</li></ul><h4>覚えること</h4><ul><li>「インターネットを経由せず」→ PrivateLink</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>InvokeModel と Converse は bedrock-runtime の API なので、そのインターフェイスエンドポイントを作ります。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（bedrock のコントロールプレーンのエンドポイ…）：bedrock はモデルの管理などのコントロールプレーンの API です。</li><li>C（パブリックサブネットに移す）：インターネットを経由します。</li><li>D（S3 のゲートウェイ型エンドポイントを作る）：S3 のエンドポイントでは Bedrock を呼べません。</li></ul><h4>覚えること</h4><ul><li>「インターネットを経由せず」→ PrivateLink</li></ul></div><!--/detail-->
 </section>
 
   <!-- 59 -->
@@ -1250,7 +1250,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はAです。A が正しく、VPC エンドポイントポリシーで、エンドポイントを通る操作とリソースを絞れます。IAM の許可も必要です。B は通信を広げ、操作は絞れません。C は既定の DNS 名で呼べなくなるだけで、操作を限定しません。D の NAT はインターネットへの経路で、目的と逆です。</div>
     <aside class="notes">正解はAです。A が正しく、VPC エンドポイントポリシーで、エンドポイントを通る操作とリソースを絞れます。IAM の許可も必要です。B は通信を広げ、操作は絞れません。C は既定の DNS 名で呼べなくなるだけで、操作を限定しません。D の NAT はインターネットへの経路で、目的と逆です。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はAです。A が正しく、VPC エンドポイントポリシーで、エンドポイントを通る操作とリソースを絞れます。IAM の許可も必要です。B は通信を広げ、操作は絞れません。C は既定の DNS 名で呼べなくなるだけで、操作を限定しません。D の NAT はインターネットへの経路で、目的と逆です。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>A が正しく、VPC エンドポイントポリシーで、エンドポイントを通る操作とリソースを絞れます。</li><li>IAM の許可も必要です。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（セキュリティグループで 443 をすべて許可する）：通信を広げ、操作は絞れません。</li><li>C（プライベート DNS を無効にする）：既定の DNS 名で呼べなくなるだけで、操作を限定しません。</li><li>D（NAT ゲートウェイを追加する）：の NAT はインターネットへの経路で、目的と逆です。</li></ul><h4>覚えること</h4><ul><li>「インターネットを経由せず」→ PrivateLink</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>VPC エンドポイントポリシーで、エンドポイントを通る操作とリソースを絞れます。</li><li>IAM の許可も必要です。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（セキュリティグループで 443 をすべて許可する）：通信を広げ、操作は絞れません。</li><li>C（プライベート DNS を無効にする）：既定の DNS 名で呼べなくなるだけで、操作を限定しません。</li><li>D（NAT ゲートウェイを追加する）：NAT はインターネットへの経路で、目的と逆です。</li></ul><h4>覚えること</h4><ul><li>「インターネットを経由せず」→ PrivateLink</li></ul></div><!--/detail-->
 </section>
 
   <!-- 60 -->
@@ -1318,7 +1318,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はCです。C が正しく、DeleteEndpoint は管理イベントで、CloudTrail に呼び出した人・時刻・送信元が記録されます。A は Bedrock の FM への入力と出力の記録です。B は S3 の機微データの検出結果です。D はソフトウェアの脆弱性の結果で、操作の記録ではありません。</div>
     <aside class="notes">正解はCです。C が正しく、DeleteEndpoint は管理イベントで、CloudTrail に呼び出した人・時刻・送信元が記録されます。A は Bedrock の FM への入力と出力の記録です。B は S3 の機微データの検出結果です。D はソフトウェアの脆弱性の結果で、操作の記録ではありません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はCです。C が正しく、DeleteEndpoint は管理イベントで、CloudTrail に呼び出した人・時刻・送信元が記録されます。A は Bedrock の FM への入力と出力の記録です。B は S3 の機微データの検出結果です。D はソフトウェアの脆弱性の結果で、操作の記録ではありません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>C が正しく、DeleteEndpoint は管理イベントで、CloudTrail に呼び出した人・時刻・送信元が記録されます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（Bedrock のモデル呼び出しのログ）： Bedrock の FM への入力と出力の記録です。</li><li>B（Amazon Macie の検出結果）： S3 の機微データの検出結果です。</li><li>D（Inspector の脆弱性の結果）：ソフトウェアの脆弱性の結果で、操作の記録ではありません。</li></ul><h4>覚えること</h4><ul><li>「誰が削除」→ CloudTrail</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>DeleteEndpoint は管理イベントで、CloudTrail に呼び出した人・時刻・送信元が記録されます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（Bedrock のモデル呼び出しのログ）：Bedrock の FM への入力と出力の記録です。</li><li>B（Amazon Macie の検出結果）：S3 の機微データの検出結果です。</li><li>D（Inspector の脆弱性の結果）：ソフトウェアの脆弱性の結果で、操作の記録ではありません。</li></ul><h4>覚えること</h4><ul><li>「誰が削除」→ CloudTrail</li></ul></div><!--/detail-->
 </section>
 
   <!-- 66 -->
@@ -1332,7 +1332,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はDです。D が正しく、InvokeAgent・Retrieve・RetrieveAndGenerate などはデータイベントで、既定では記録されず、有効にすると追加料金がかかります。A の既定の管理イベントは InvokeModel や Converse です。B のモデル呼び出しのログは CloudWatch Logs と S3 に送られます。C はデータイベントで記録できます。</div>
     <aside class="notes">正解はDです。D が正しく、InvokeAgent・Retrieve・RetrieveAndGenerate などはデータイベントで、既定では記録されず、有効にすると追加料金がかかります。A の既定の管理イベントは InvokeModel や Converse です。B のモデル呼び出しのログは CloudWatch Logs と S3 に送られます。C はデータイベントで記録できます。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はDです。D が正しく、InvokeAgent・Retrieve・RetrieveAndGenerate などはデータイベントで、既定では記録されず、有効にすると追加料金がかかります。A の既定の管理イベントは InvokeModel や Converse です。B のモデル呼び出しのログは CloudWatch Logs と S3 に送られます。C はデータイベントで記録できます。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>D が正しく、InvokeAgent・Retrieve・RetrieveAndGenerate などはデータイベントで、既定では記録されず、有効にすると追加料金がかかります。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（管理イベントとして既定で記録される）：の既定の管理イベントは InvokeModel や Converse です。</li><li>B（モデル呼び出しのログを有効にすれば CloudTr…）：のモデル呼び出しのログは CloudWatch Logs と S3 に送られます。</li><li>C（InvokeAgent は記録できない）：データイベントで記録できます。</li></ul><h4>覚えること</h4><ul><li>「誰が削除」→ CloudTrail</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>InvokeAgent・Retrieve・RetrieveAndGenerate などはデータイベントで、既定では記録されず、有効にすると追加料金がかかります。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（管理イベントとして既定で記録される）：既定の管理イベントは InvokeModel や Converse です。</li><li>B（モデル呼び出しのログを有効にすれば CloudTr…）：モデル呼び出しのログは CloudWatch Logs と S3 に送られます。</li><li>C（InvokeAgent は記録できない）：データイベントで記録できます。</li></ul><h4>覚えること</h4><ul><li>「誰が削除」→ CloudTrail</li></ul></div><!--/detail-->
 </section>
 
   <!-- 67 -->
@@ -1400,7 +1400,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はDです。D が正しく、Macie は機械学習とパターンマッチングで、S3 の中の個人情報などの機微データを検出します。A の Config はリソースの設定を評価し、データの中身は見ません。B の Inspector はソフトウェアの脆弱性を検出します。C の CloudTrail は API の操作の記録で、オブジェクトの中身は調べません。</div>
     <aside class="notes">正解はDです。D が正しく、Macie は機械学習とパターンマッチングで、S3 の中の個人情報などの機微データを検出します。A の Config はリソースの設定を評価し、データの中身は見ません。B の Inspector はソフトウェアの脆弱性を検出します。C の CloudTrail は API の操作の記録で、オブジェクトの中身は調べません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はDです。D が正しく、Macie は機械学習とパターンマッチングで、S3 の中の個人情報などの機微データを検出します。A の Config はリソースの設定を評価し、データの中身は見ません。B の Inspector はソフトウェアの脆弱性を検出します。C の CloudTrail は API の操作の記録で、オブジェクトの中身は調べません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>D が正しく、Macie は機械学習とパターンマッチングで、S3 の中の個人情報などの機微データを検出します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（AWS Config）：の Config はリソースの設定を評価し、データの中身は見ません。</li><li>B（Amazon Inspector）：の Inspector はソフトウェアの脆弱性を検出します。</li><li>C（AWS CloudTrail）：の CloudTrail は API の操作の記録で、オブジェクトの中身は調べません。</li></ul><h4>覚えること</h4><ul><li>「学習データの個人情報」→ Macie</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>Macie は機械学習とパターンマッチングで、S3 の中の個人情報などの機微データを検出します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（AWS Config）：Config はリソースの設定を評価し、データの中身は見ません。</li><li>B（Amazon Inspector）：Inspector はソフトウェアの脆弱性を検出します。</li><li>C（AWS CloudTrail）：CloudTrail は API の操作の記録で、オブジェクトの中身は調べません。</li></ul><h4>覚えること</h4><ul><li>「学習データの個人情報」→ Macie</li></ul></div><!--/detail-->
 </section>
 
   <!-- 73 -->
@@ -1414,7 +1414,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はAです。A が正しく、SageMaker.5 はモデルのネットワーク分離、SageMaker.4 は本番稼働用バリアントのインスタンス数を、Config のルールで評価し、Security Hub にまとめます。B は操作の記録を読むだけで、設定のずれを継続して検出しません。C は機微データの検出です。D は FM の入力と出力の記録です。</div>
     <aside class="notes">正解はAです。A が正しく、SageMaker.5 はモデルのネットワーク分離、SageMaker.4 は本番稼働用バリアントのインスタンス数を、Config のルールで評価し、Security Hub にまとめます。B は操作の記録を読むだけで、設定のずれを継続して検出しません。C は機微データの検出です。D は FM の入力と出力の記録です。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はAです。A が正しく、SageMaker.5 はモデルのネットワーク分離、SageMaker.4 は本番稼働用バリアントのインスタンス数を、Config のルールで評価し、Security Hub にまとめます。B は操作の記録を読むだけで、設定のずれを継続して検出しません。C は機微データの検出です。D は FM の入力と出力の記録です。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>A が正しく、SageMaker.5 はモデルのネットワーク分離、SageMaker.4 は本番稼働用バリアントのインスタンス数を、Config のルールで評価し、Security Hub にまとめます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（CloudTrail のイベント履歴を毎日読む）：操作の記録を読むだけで、設定のずれを継続して検出しません。</li><li>C（Macie の検出ジョブを実行する）：機微データの検出です。</li><li>D（モデル呼び出しのログを有効にする）： FM の入力と出力の記録です。</li></ul><h4>覚えること</h4><ul><li>「学習データの個人情報」→ Macie</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>SageMaker.5 はモデルのネットワーク分離、SageMaker.4 は本番稼働用バリアントのインスタンス数を、Config のルールで評価し、Security Hub にまとめます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（CloudTrail のイベント履歴を毎日読む）：操作の記録を読むだけで、設定のずれを継続して検出しません。</li><li>C（Macie の検出ジョブを実行する）：機微データの検出です。</li><li>D（モデル呼び出しのログを有効にする）：FM の入力と出力の記録です。</li></ul><h4>覚えること</h4><ul><li>「学習データの個人情報」→ Macie</li></ul></div><!--/detail-->
 </section>
 
   <!-- 74 -->
@@ -1482,7 +1482,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はBです。B が正しく、明示的な拒否で種類が service control policy なので、組織の SCP の Deny が原因です。SCP の Deny は、ロールに Allow を足しても上書きできません。A は過剰な権限で、しかも SCP の拒否は解消しません。C は原因と違うポリシーです。D は権限の問題を解決しません。</div>
     <aside class="notes">正解はBです。B が正しく、明示的な拒否で種類が service control policy なので、組織の SCP の Deny が原因です。SCP の Deny は、ロールに Allow を足しても上書きできません。A は過剰な権限で、しかも SCP の拒否は解消しません。C は原因と違うポリシーです。D は権限の問題を解決しません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はBです。B が正しく、明示的な拒否で種類が service control policy なので、組織の SCP の Deny が原因です。SCP の Deny は、ロールに Allow を足しても上書きできません。A は過剰な権限で、しかも SCP の拒否は解消しません。C は原因と違うポリシーです。D は権限の問題を解決しません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>B が正しく、明示的な拒否で種類が service control policy なので、組織の SCP の Deny が原因です。</li><li>SCP の Deny は、ロールに Allow を足しても上書きできません。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（実行ロールに AdministratorAcces…）：過剰な権限で、しかも SCP の拒否は解消しません。</li><li>C（バケットポリシーに Allow を足す）：原因と違うポリシーです。</li><li>D（ジョブを別のインスタンスの種類で作り直す）：権限の問題を解決しません。</li></ul><h4>覚えること</h4><ul><li>「no … policy allows」→ Allow の不足</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>明示的な拒否で種類が service control policy なので、組織の SCP の Deny が原因です。</li><li>SCP の Deny は、ロールに Allow を足しても上書きできません。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（実行ロールに AdministratorAcces…）：過剰な権限で、しかも SCP の拒否は解消しません。</li><li>C（バケットポリシーに Allow を足す）：原因と違うポリシーです。</li><li>D（ジョブを別のインスタンスの種類で作り直す）：権限の問題を解決しません。</li></ul><h4>覚えること</h4><ul><li>「no … policy allows」→ Allow の不足</li></ul></div><!--/detail-->
 </section>
 
   <!-- 80 -->
@@ -1496,7 +1496,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はCです。C が正しく、ジョブにロールを渡すには、作る人に iam:PassRole が必要で、渡すロールだけを Resource に指定します。A の信頼ポリシーがないと SageMaker AI がロールを引き受けられません。B は実行ロールの権限で、渡す権限とは別です。D は必要以上に広い権限です。</div>
     <aside class="notes">正解はCです。C が正しく、ジョブにロールを渡すには、作る人に iam:PassRole が必要で、渡すロールだけを Resource に指定します。A の信頼ポリシーがないと SageMaker AI がロールを引き受けられません。B は実行ロールの権限で、渡す権限とは別です。D は必要以上に広い権限です。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はCです。C が正しく、ジョブにロールを渡すには、作る人に iam:PassRole が必要で、渡すロールだけを Resource に指定します。A の信頼ポリシーがないと SageMaker AI がロールを引き受けられません。B は実行ロールの権限で、渡す権限とは別です。D は必要以上に広い権限です。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>C が正しく、ジョブにロールを渡すには、作る人に iam:PassRole が必要で、渡すロールだけを Resource に指定します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（実行ロールの信頼ポリシーを削除する）：の信頼ポリシーがないと SageMaker AI がロールを引き受けられません。</li><li>B（実行ロールに s3:* を許可する）：実行ロールの権限で、渡す権限とは別です。</li><li>D（開発担当に IAM のフルアクセスを付ける）：必要以上に広い権限です。</li></ul><h4>覚えること</h4><ul><li>「no … policy allows」→ Allow の不足</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>ジョブにロールを渡すには、作る人に iam:PassRole が必要で、渡すロールだけを Resource に指定します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（実行ロールの信頼ポリシーを削除する）：信頼ポリシーがないと SageMaker AI がロールを引き受けられません。</li><li>B（実行ロールに s3:* を許可する）：実行ロールの権限で、渡す権限とは別です。</li><li>D（開発担当に IAM のフルアクセスを付ける）：必要以上に広い権限です。</li></ul><h4>覚えること</h4><ul><li>「no … policy allows」→ Allow の不足</li></ul></div><!--/detail-->
 </section>
 
   <!-- 81 -->
@@ -1564,7 +1564,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はDです。D が正しく、AWS で動くアプリは、IAM ロールの一時的な認証情報で Bedrock を呼びます。認証情報は自動で更新され、コードにシークレットを置きません。A の長期の API キーは探索の用途だけに推奨されています。B の長期のアクセスキーは漏れたときの影響が大きいです。C は個人の権限を本番環境で使うことになります。</div>
     <aside class="notes">正解はDです。D が正しく、AWS で動くアプリは、IAM ロールの一時的な認証情報で Bedrock を呼びます。認証情報は自動で更新され、コードにシークレットを置きません。A の長期の API キーは探索の用途だけに推奨されています。B の長期のアクセスキーは漏れたときの影響が大きいです。C は個人の権限を本番環境で使うことになります。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はDです。D が正しく、AWS で動くアプリは、IAM ロールの一時的な認証情報で Bedrock を呼びます。認証情報は自動で更新され、コードにシークレットを置きません。A の長期の API キーは探索の用途だけに推奨されています。B の長期のアクセスキーは漏れたときの影響が大きいです。C は個人の権限を本番環境で使うことになります。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>D が正しく、AWS で動くアプリは、IAM ロールの一時的な認証情報で Bedrock を呼びます。</li><li>認証情報は自動で更新され、コードにシークレットを置きません。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（コードに書いた長期の API キー）：の長期の API キーは探索の用途だけに推奨されています。</li><li>B（環境変数に入れた IAM ユーザーのアクセスキー）：の長期のアクセスキーは漏れたときの影響が大きいです。</li><li>C（開発担当の個人の API キー）：個人の権限を本番環境で使うことになります。</li></ul><h4>覚えること</h4><ul><li>「本番環境の API キー」→ 短期</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>AWS で動くアプリは、IAM ロールの一時的な認証情報で Bedrock を呼びます。</li><li>認証情報は自動で更新され、コードにシークレットを置きません。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（コードに書いた長期の API キー）：長期の API キーは探索の用途だけに推奨されています。</li><li>B（環境変数に入れた IAM ユーザーのアクセスキー）：長期のアクセスキーは漏れたときの影響が大きいです。</li><li>C（開発担当の個人の API キー）：個人の権限を本番環境で使うことになります。</li></ul><h4>覚えること</h4><ul><li>「本番環境の API キー」→ 短期</li></ul></div><!--/detail-->
 </section>
 
   <!-- 87 -->
@@ -1578,7 +1578,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はBです。B が正しく、CallWithBearerToken は API キーでの呼び出しで、bearerTokenType が LONG_TERM のときだけ拒否し、短期のキーは使えます。A は条件があるので短期は拒否されません。C のロールの認証情報は API キーではありません。D の作成は CreateServiceSpecificCredential で制御します。</div>
     <aside class="notes">正解はBです。B が正しく、CallWithBearerToken は API キーでの呼び出しで、bearerTokenType が LONG_TERM のときだけ拒否し、短期のキーは使えます。A は条件があるので短期は拒否されません。C のロールの認証情報は API キーではありません。D の作成は CreateServiceSpecificCredential で制御します。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はBです。B が正しく、CallWithBearerToken は API キーでの呼び出しで、bearerTokenType が LONG_TERM のときだけ拒否し、短期のキーは使えます。A は条件があるので短期は拒否されません。C のロールの認証情報は API キーではありません。D の作成は CreateServiceSpecificCredential で制御します。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>B が正しく、CallWithBearerToken は API キーでの呼び出しで、bearerTokenType が LONG_TERM のときだけ拒否し、短期のキーは使えます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（すべての API キーの呼び出しを拒否する）：条件があるので短期は拒否されません。</li><li>C（IAM ロールの InvokeModel を拒否する）：のロールの認証情報は API キーではありません。</li><li>D（長期の API キーの作成だけを拒否する）：の作成は CreateServiceSpecificCredential で制御します。</li></ul><h4>覚えること</h4><ul><li>「本番環境の API キー」→ 短期</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>CallWithBearerToken は API キーでの呼び出しで、bearerTokenType が LONG_TERM のときだけ拒否し、短期のキーは使えます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（すべての API キーの呼び出しを拒否する）：条件があるので短期は拒否されません。</li><li>C（IAM ロールの InvokeModel を拒否する）：ロールの認証情報は API キーではありません。</li><li>D（長期の API キーの作成だけを拒否する）：作成は CreateServiceSpecificCredential で制御します。</li></ul><h4>覚えること</h4><ul><li>「本番環境の API キー」→ 短期</li></ul></div><!--/detail-->
 </section>
 
   <!-- 88 -->
@@ -1659,7 +1659,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はCです。C が正しく、ANONYMIZE は検出した PII を {PHONE} などに置き換えるので、会話を続けながら番号を伏せられます。A の BLOCK は応答の代わりに定型文を返し、会話が止まります。B の拒否トピックは話題を拒否するもので、PII の置き換えはしません。D はログを止めるだけで、応答の PII は残ります。</div>
     <aside class="notes">正解はCです。C が正しく、ANONYMIZE は検出した PII を {PHONE} などに置き換えるので、会話を続けながら番号を伏せられます。A の BLOCK は応答の代わりに定型文を返し、会話が止まります。B の拒否トピックは話題を拒否するもので、PII の置き換えはしません。D はログを止めるだけで、応答の PII は残ります。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はCです。C が正しく、ANONYMIZE は検出した PII を {PHONE} などに置き換えるので、会話を続けながら番号を伏せられます。A の BLOCK は応答の代わりに定型文を返し、会話が止まります。B の拒否トピックは話題を拒否するもので、PII の置き換えはしません。D はログを止めるだけで、応答の PII は残ります。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>C が正しく、ANONYMIZE は検出した PII を {PHONE} などに置き換えるので、会話を続けながら番号を伏せられます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（機微情報フィルターで PHONE を BLOCK …）：の BLOCK は応答の代わりに定型文を返し、会話が止まります。</li><li>B（拒否トピックに電話番号を追加する）：の拒否トピックは話題を拒否するもので、PII の置き換えはしません。</li><li>D（モデル呼び出しのログを無効にする）：ログを止めるだけで、応答の PII は残ります。</li></ul><h4>覚えること</h4><ul><li>「PII のマスク」→ 機微情報フィルター</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>ANONYMIZE は検出した PII を {PHONE} などに置き換えるので、会話を続けながら番号を伏せられます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（機微情報フィルターで PHONE を BLOCK …）：BLOCK は応答の代わりに定型文を返し、会話が止まります。</li><li>B（拒否トピックに電話番号を追加する）：拒否トピックは話題を拒否するもので、PII の置き換えはしません。</li><li>D（モデル呼び出しのログを無効にする）：ログを止めるだけで、応答の PII は残ります。</li></ul><h4>覚えること</h4><ul><li>「PII のマスク」→ 機微情報フィルター</li></ul></div><!--/detail-->
 </section>
 
   <!-- 95 -->
@@ -1673,7 +1673,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はAです。A が正しく、bedrock:GuardrailIdentifier の条件キーで、決めたガードレールとバージョンを指定した呼び出しだけを許可できます。違えば AccessDenied です。B のプロンプトの指示は強制になりません。C はガードレールの中身の設定で、付けない呼び出しは防げません。D は記録するだけで、呼び出しは止めません。</div>
     <aside class="notes">正解はAです。A が正しく、bedrock:GuardrailIdentifier の条件キーで、決めたガードレールとバージョンを指定した呼び出しだけを許可できます。違えば AccessDenied です。B のプロンプトの指示は強制になりません。C はガードレールの中身の設定で、付けない呼び出しは防げません。D は記録するだけで、呼び出しは止めません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はAです。A が正しく、bedrock:GuardrailIdentifier の条件キーで、決めたガードレールとバージョンを指定した呼び出しだけを許可できます。違えば AccessDenied です。B のプロンプトの指示は強制になりません。C はガードレールの中身の設定で、付けない呼び出しは防げません。D は記録するだけで、呼び出しは止めません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>A が正しく、bedrock:GuardrailIdentifier の条件キーで、決めたガードレールとバージョンを指定した呼び出しだけを許可できます。</li><li>違えば AccessDenied です。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（システムプロンプトでガードレールを使うよう指示する）：のプロンプトの指示は強制になりません。</li><li>C（ガードレールの単語フィルターを増やす）：ガードレールの中身の設定で、付けない呼び出しは防げません。</li><li>D（CloudTrail のデータイベントを有効にする）：記録するだけで、呼び出しは止めません。</li></ul><h4>覚えること</h4><ul><li>「PII のマスク」→ 機微情報フィルター</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>bedrock:GuardrailIdentifier の条件キーで、決めたガードレールとバージョンを指定した呼び出しだけを許可できます。</li><li>違えば AccessDenied です。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（システムプロンプトでガードレールを使うよう指示する）：プロンプトの指示は強制になりません。</li><li>C（ガードレールの単語フィルターを増やす）：ガードレールの中身の設定で、付けない呼び出しは防げません。</li><li>D（CloudTrail のデータイベントを有効にする）：記録するだけで、呼び出しは止めません。</li></ul><h4>覚えること</h4><ul><li>「PII のマスク」→ 機微情報フィルター</li></ul></div><!--/detail-->
 </section>
 
   <!-- 96 -->

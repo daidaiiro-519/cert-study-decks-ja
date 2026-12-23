@@ -740,7 +740,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>ケース1の確認です。ルートユーザーを使うのは、ルートユーザーにしかできない作業のときだけです。</div>
     <aside class="notes">ケース1の確認です。ルートユーザーを使うのは、ルートユーザーにしかできない作業のときだけです。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：ケース1の確認です。ルートユーザーを使うのは、ルートユーザーにしかできない作業のときだけです。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>ルートユーザーはすべての操作ができ、権限を絞れない。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（ルートユーザーのアクセスキーを作り、全員で使う）：長期のキーを全員で持つことになる。</li><li>C（ルートユーザーを削除する）：のルートユーザーは削除できない。</li><li>D（ルートユーザーのパスワードを長くして、全員で使う）：誰が操作したかが分からないまま。</li></ul><h4>覚えること</h4><ul><li>「ルートユーザーの使用を避ける」「誰が操作したか追いたい」→ ユーザーごとの ID ＋ ルートに MFA</li><li>ルートユーザーを使うのは、ルートユーザーにしかできない作業のときだけです。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>ルートユーザーはすべての操作ができ、権限を絞れない。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（ルートユーザーのアクセスキーを作り、全員で使う）：長期のキーを全員で持つことになる。</li><li>C（ルートユーザーを削除する）：ルートユーザーは削除できない。</li><li>D（ルートユーザーのパスワードを長くして、全員で使う）：誰が操作したかが分からないまま。</li></ul><h4>覚えること</h4><ul><li>「ルートユーザーの使用を避ける」「誰が操作したか追いたい」→ ユーザーごとの ID ＋ ルートに MFA</li><li>ルートユーザーを使うのは、ルートユーザーにしかできない作業のときだけです。</li></ul></div><!--/detail-->
 </section>
 <section data-anchor="q2" data-case="1.1 ケース1" class="slide" data-slug="QA1" data-section="確認問題 2" data-part="1.1 アクセス">
     <h2>確認問題 2</h2>
@@ -752,7 +752,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>リージョンは地理的に離れた地域、AZ はその中の独立したデータセンター群です。停止しない設計の基本は、複数の AZ に分けて置くことです。</div>
     <aside class="notes">リージョンは地理的に離れた地域、AZ はその中の独立したデータセンター群です。停止しない設計の基本は、複数の AZ に分けて置くことです。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：リージョンは地理的に離れた地域、AZ はその中の独立したデータセンター群です。停止しない設計の基本は、複数の AZ に分けて置くことです。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>AZ は電源とネットワークが独立した、1つ以上のデータセンター。</li><li>複数の AZ に分ければ、1つが停止しても続く。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（同じ AZ に EC2 を2台置く）：同じ AZ の障害で両方停止する。</li><li>C（エッジロケーションに EC2 を置く）：のエッジロケーションは CloudFront などの配信の拠点。</li><li>D（1台の EC2 を大きいインスタンスタイプにする）：1台のままなので停止する。</li></ul><h4>覚えること</h4><ul><li>「ルートユーザーの使用を避ける」「誰が操作したか追いたい」→ ユーザーごとの ID ＋ ルートに MFA</li><li>リージョンは地理的に離れた地域、AZ はその中の独立したデータセンター群です。</li><li>停止しない設計の基本は、複数の AZ に分けて置くことです。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>AZ は電源とネットワークが独立した、1つ以上のデータセンター。</li><li>複数の AZ に分ければ、1つが停止しても続く。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（同じ AZ に EC2 を2台置く）：同じ AZ の障害で両方停止する。</li><li>C（エッジロケーションに EC2 を置く）：エッジロケーションは CloudFront などの配信の拠点。</li><li>D（1台の EC2 を大きいインスタンスタイプにする）：1台のままなので停止する。</li></ul><h4>覚えること</h4><ul><li>「ルートユーザーの使用を避ける」「誰が操作したか追いたい」→ ユーザーごとの ID ＋ ルートに MFA</li><li>リージョンは地理的に離れた地域、AZ はその中の独立したデータセンター群です。</li><li>停止しない設計の基本は、複数の AZ に分けて置くことです。</li></ul></div><!--/detail-->
 </section>
 <section data-anchor="q3" data-case="1.1 ケース1" class="slide" data-slug="QA2" data-section="確認問題 3" data-part="1.1 アクセス">
     <h2>確認問題 3</h2>
@@ -1001,7 +1001,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>「だれであっても」「すべてのアカウント」は SCP のサインです。検出（Config）と予防（SCP）の違いも問われます。</div>
     <aside class="notes">「だれであっても」「すべてのアカウント」は SCP のサインです。検出（Config）と予防（SCP）の違いも問われます。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：「だれであっても」「すべてのアカウント」は SCP のサインです。検出（Config）と予防（SCP）の違いも問われます。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>SCP はアカウントのルートユーザーを含む全員の上限になる。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（各アカウントの IAM ユーザーに、リージョンを絞…）：付け忘れや管理者による変更で抜ける。</li><li>C（AWS Config ルールで、別リージョンのリソ…）：作られたあとに見つけるだけ。</li><li>D（各アカウントのルートユーザーを削除する）：のルートユーザーは削除できない。</li></ul><h4>覚えること</h4><ul><li>「すべてのアカウントで禁止」「管理者でもできないように」→ Organizations の SCP</li><li>「だれであっても」「すべてのアカウント」は SCP のサインです。</li><li>検出（Config）と予防（SCP）の違いも問われます。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>SCP はアカウントのルートユーザーを含む全員の上限になる。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（各アカウントの IAM ユーザーに、リージョンを絞…）：付け忘れや管理者による変更で抜ける。</li><li>C（AWS Config ルールで、別リージョンのリソ…）：作られたあとに見つけるだけ。</li><li>D（各アカウントのルートユーザーを削除する）：ルートユーザーは削除できない。</li></ul><h4>覚えること</h4><ul><li>「すべてのアカウントで禁止」「管理者でもできないように」→ Organizations の SCP</li><li>「だれであっても」「すべてのアカウント」は SCP のサインです。</li><li>検出（Config）と予防（SCP）の違いも問われます。</li></ul></div><!--/detail-->
 </section>
 <section data-anchor="c1-1-7" data-case="1.1 ケース7" class="slide episode cmpnew big awsmerged" data-slug="41" data-section="タスク 1.1 のケース7 ・ 完成図の⑦" data-subj="1" data-part="1.1 アクセス">
     <h2 style="font-size:48px">ケース7：<span class="accent">IAM Identity Center で社内の ID を使いサインインする</span></h2>
@@ -1149,7 +1149,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>ケース1の確認です。「中から外へだけ」は NAT ゲートウェイです。</div>
     <aside class="notes">ケース1の確認です。「中から外へだけ」は NAT ゲートウェイです。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：ケース1の確認です。「中から外へだけ」は NAT ゲートウェイです。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>NAT ゲートウェイは中からアウトバウンドの経路で、外部から内部へは接続できない。</li><li>B と C は外部からも到達できるようになる。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>D（S3 のゲートウェイ型エンドポイントを作る）： S3 への経路で、決済の API には到達できない。</li></ul><h4>覚えること</h4><ul><li>「DB をインターネットから見せない」「中から外へだけ出たい」→ プライベートサブネット ＋ NAT ゲートウェイ</li><li>「中から外へだけ」は NAT ゲートウェイです。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>NAT ゲートウェイは中からアウトバウンドの経路で、外部から内部へは接続できない。</li><li>B と C は外部からも到達できるようになる。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>D（S3 のゲートウェイ型エンドポイントを作る）：S3 への経路で、決済の API には到達できない。</li></ul><h4>覚えること</h4><ul><li>「DB をインターネットから見せない」「中から外へだけ出たい」→ プライベートサブネット ＋ NAT ゲートウェイ</li><li>「中から外へだけ」は NAT ゲートウェイです。</li></ul></div><!--/detail-->
 </section>
 <section data-anchor="c1-2-2" data-case="1.2 ケース2" class="slide episode cmpnew big awsmerged" data-slug="58" data-section="タスク 1.2 のケース2 ・ 完成図の②" data-subj="1" data-part="1.2 ネットワーク">
     <h2 style="font-size:46px">ケース2：<span class="accent">セキュリティグループの参照でアプリからだけ DB に接続させる</span></h2>
@@ -1341,7 +1341,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>止める（WAF）と、見つける（GuardDuty）の違いも狙われます。</div>
     <aside class="notes">止める（WAF）と、見つける（GuardDuty）の違いも狙われます。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：止める（WAF）と、見つける（GuardDuty）の違いも狙われます。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>リクエストの内容を見て止めるのは WAF。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（ALB のセキュリティグループで 443 番ポート…）：正規の利用者もアクセスできなくなる。</li><li>C（Shield Standard を有効にする）： L3/L4 の DDoS 用。</li><li>D（GuardDuty を有効にする）：脅威を検出するだけで止めない。</li></ul><h4>覚えること</h4><ul><li>「SQL インジェクション・XSS」→ WAF ／ 「DDoS」→ Shield ／ 「全アカウントに同じ保護」→ Firewall Manager</li><li>止める（WAF）と、見つける（GuardDuty）の違いも狙われます。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>リクエストの内容を見て止めるのは WAF。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（ALB のセキュリティグループで 443 番ポート…）：正規の利用者もアクセスできなくなる。</li><li>C（Shield Standard を有効にする）：L3/L4 の DDoS 用。</li><li>D（GuardDuty を有効にする）：脅威を検出するだけで止めない。</li></ul><h4>覚えること</h4><ul><li>「SQL インジェクション・XSS」→ WAF ／ 「DDoS」→ Shield ／ 「全アカウントに同じ保護」→ Firewall Manager</li><li>止める（WAF）と、見つける（GuardDuty）の違いも狙われます。</li></ul></div><!--/detail-->
 </section>
 <section data-anchor="q16" data-case="1.2 ケース5" class="slide" data-slug="QA5" data-section="確認問題 16" data-part="1.2 ネットワーク">
     <h2>確認問題 16</h2>
@@ -1353,7 +1353,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>DDoS には Shield、SQL インジェクションのようなアプリへの攻撃には WAF を使います。</div>
     <aside class="notes">DDoS には Shield、SQL インジェクションのようなアプリへの攻撃には WAF を使います。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：DDoS には Shield、SQL インジェクションのようなアプリへの攻撃には WAF を使います。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>Shield Standard は、すべての利用者に追加料金なしで自動で付く基本の DDoS 対策。</li><li>SRT の支援や利用料の補償は Shield Advanced の機能。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>C（セキュリティグループで、攻撃元の IP を拒否する）：のセキュリティグループには拒否のルールがない。</li><li>D（Amazon GuardDuty を有効にする）：脅威の検出で、DDoS は防がない。</li></ul><h4>覚えること</h4><ul><li>「SQL インジェクション・XSS」→ WAF ／ 「DDoS」→ Shield ／ 「全アカウントに同じ保護」→ Firewall Manager</li><li>DDoS には Shield、SQL インジェクションのようなアプリへの攻撃には WAF を使います。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>Shield Standard は、すべての利用者に追加料金なしで自動で付く基本の DDoS 対策。</li><li>SRT の支援や利用料の補償は Shield Advanced の機能。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>C（セキュリティグループで、攻撃元の IP を拒否する）：セキュリティグループには拒否のルールがない。</li><li>D（Amazon GuardDuty を有効にする）：脅威の検出で、DDoS は防がない。</li></ul><h4>覚えること</h4><ul><li>「SQL インジェクション・XSS」→ WAF ／ 「DDoS」→ Shield ／ 「全アカウントに同じ保護」→ Firewall Manager</li><li>DDoS には Shield、SQL インジェクションのようなアプリへの攻撃には WAF を使います。</li></ul></div><!--/detail-->
 </section>
 <section data-anchor="c1-2-6" data-case="1.2 ケース6" class="slide episode cmpnew big awsmerged" data-slug="77" data-section="タスク 1.2 のケース6 ・ 完成図の⑥" data-subj="1" data-part="1.2 ネットワーク">
     <h2 style="font-size:52px">ケース6：<span class="accent">Cognito と Secrets Manager で認証情報を管理する</span></h2>
@@ -1487,7 +1487,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>「安定」は Direct Connect、「暗号化」は VPN か MACsec。両方なら組み合わせです。</div>
     <aside class="notes">「安定」は Direct Connect、「暗号化」は VPN か MACsec。両方なら組み合わせです。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：「安定」は Direct Connect、「暗号化」は VPN か MACsec。両方なら組み合わせです。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>Direct Connect は帯域が安定するが、既定では暗号化しない。</li><li>VPN はインターネット経由で暗号化するが帯域は安定しない。</li><li>両方の要件なら組み合わせる。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>D（VPC ピアリングを使う）： VPC どうしの接続。</li></ul><h4>覚えること</h4><ul><li>「会社のネットワークと接続する」→ Site-to-Site VPN ／ 「社員1人1人」→ Client VPN ／ 「安定した帯域」→ Direct Connect</li><li>「安定」は Direct Connect、「暗号化」は VPN か MACsec。</li><li>両方なら組み合わせです。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>Direct Connect は帯域が安定するが、既定では暗号化しない。</li><li>VPN はインターネット経由で暗号化するが帯域は安定しない。</li><li>両方の要件なら組み合わせる。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>D（VPC ピアリングを使う）：VPC どうしの接続。</li></ul><h4>覚えること</h4><ul><li>「会社のネットワークと接続する」→ Site-to-Site VPN ／ 「社員1人1人」→ Client VPN ／ 「安定した帯域」→ Direct Connect</li><li>「安定」は Direct Connect、「暗号化」は VPN か MACsec。</li><li>両方なら組み合わせです。</li></ul></div><!--/detail-->
 </section>
 <section data-case="1.2 ケース8" class="slide mech episode" data-slug="90" data-section="ケース8 の続き ・ タスク 1.2 ・ 選び方" data-subj="1" data-part="1.2 ネットワーク">
     <h2>22 番を開けずに <span class="accent"><span class="tip" tabindex="0" data-tip="Session Manager：Systems Manager の機能。ポートを開けずにサーバーに接続できる">Session Manager</span></span> で接続する</h2>
@@ -1651,7 +1651,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>保存時の暗号化は、作るときに KMS のキーを指定するのが基本です。EBS では、アカウントで既定の暗号化を有効にしておくと、新しいボリュームが自動で暗号化されます。</div>
     <aside class="notes">保存時の暗号化は、作るときに KMS のキーを指定するのが基本です。EBS では、アカウントで既定の暗号化を有効にしておくと、新しいボリュームが自動で暗号化されます。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：保存時の暗号化は、作るときに KMS のキーを指定するのが基本です。EBS では、アカウントで既定の暗号化を有効にしておくと、新しいボリュームが自動で暗号化されます。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>RDS の暗号化は、作るときにしか指定できない。</li><li>暗号化していないスナップショットを、KMS のキーを指定してコピーすると暗号化され、そこから復元した DB は暗号化される。</li><li>A と B ではできない。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>C（S3 の既定の暗号化を有効にする）： S3 の設定で、RDS とは関係ない。</li></ul><h4>覚えること</h4><ul><li>「保存時の暗号化」→ KMS ／ 「キーの利用者を制限する」→ キーポリシー ／ 「専用の HSM」→ CloudHSM</li><li>保存時の暗号化は、作るときに KMS のキーを指定するのが基本です。</li><li>EBS では、アカウントで既定の暗号化を有効にしておくと、新しいボリュームが自動で暗号化されます。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>RDS の暗号化は、作るときにしか指定できない。</li><li>暗号化していないスナップショットを、KMS のキーを指定してコピーすると暗号化され、そこから復元した DB は暗号化される。</li><li>A と B ではできない。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>C（S3 の既定の暗号化を有効にする）：S3 の設定で、RDS とは関係ない。</li></ul><h4>覚えること</h4><ul><li>「保存時の暗号化」→ KMS ／ 「キーの利用者を制限する」→ キーポリシー ／ 「専用の HSM」→ CloudHSM</li><li>保存時の暗号化は、作るときに KMS のキーを指定するのが基本です。</li><li>EBS では、アカウントで既定の暗号化を有効にしておくと、新しいボリュームが自動で暗号化されます。</li></ul></div><!--/detail-->
 </section>
 <section data-anchor="c1-3-2" data-case="1.3 ケース2" class="slide episode cmpnew big awsmerged" data-slug="104" data-section="タスク 1.3 のケース2 ・ 完成図の②" data-subj="1" data-part="1.3 データ">
     <h2 style="font-size:45px">ケース2：<span class="accent">バケットポリシーの aws:SecureTransport で HTTP を拒否する</span></h2>
@@ -1877,7 +1877,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>データの復旧は、バックアップを取るだけでなく、別の場所にもコピーを持ち、復元できることを確認するまでが設計です。</div>
     <aside class="notes">データの復旧は、バックアップを取るだけでなく、別の場所にもコピーを持ち、復元できることを確認するまでが設計です。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：データの復旧は、バックアップを取るだけでなく、別の場所にもコピーを持ち、復元できることを確認するまでが設計です。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>AWS Backup は、複数のサービスのバックアップを、プラン（頻度・保持期間・コピー先）でまとめて管理する。</li><li>別のリージョンやアカウントへのコピーもプランで指定できる。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（サービスごとに、Lambda でスナップショットを…）：作って保守する手間が大きい。</li><li>B（S3 のライフサイクルルールを使う）： S3 のオブジェクトの移動と削除。</li><li>D（CloudTrail のログを大阪リージョンに送る）：操作の記録で、データは復元できない。</li></ul><h4>覚えること</h4><ul><li>「別のリージョンに自動で複製」→ S3 のレプリケーション（両方でバージョニング）／ 「まとめてバックアップ」→ AWS Backup</li><li>データの復旧は、バックアップを取るだけでなく、別の場所にもコピーを持ち、復元できることを確認するまでが設計です。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>AWS Backup は、複数のサービスのバックアップを、プラン（頻度・保持期間・コピー先）でまとめて管理する。</li><li>別のリージョンやアカウントへのコピーもプランで指定できる。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（サービスごとに、Lambda でスナップショットを…）：作って保守する手間が大きい。</li><li>B（S3 のライフサイクルルールを使う）：S3 のオブジェクトの移動と削除。</li><li>D（CloudTrail のログを大阪リージョンに送る）：操作の記録で、データは復元できない。</li></ul><h4>覚えること</h4><ul><li>「別のリージョンに自動で複製」→ S3 のレプリケーション（両方でバージョニング）／ 「まとめてバックアップ」→ AWS Backup</li><li>データの復旧は、バックアップを取るだけでなく、別の場所にもコピーを持ち、復元できることを確認するまでが設計です。</li></ul></div><!--/detail-->
 </section>
 <section data-anchor="c1-3-7" data-case="1.3 ケース7" class="slide episode cmpnew big awsmerged" data-slug="125" data-section="タスク 1.3 のケース7 ・ 完成図の⑦" data-subj="1" data-part="1.3 データ">
     <h2 style="font-size:52px">ケース7：<span class="accent">Artifact・Config・CloudTrail で監査の証跡を示す</span></h2>

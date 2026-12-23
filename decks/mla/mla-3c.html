@@ -734,7 +734,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はBです。B が正しく、AWS CodeConnections の接続で、GitHub のリポジトリを CodePipeline のソースにでき、push でパイプラインが動きます。A は手作業を自動化しただけで、push のたびには動かず遅れも出ます。C の CodeDeploy はデプロイのサービスで、パイプラインのソースではありません。D は手で開始するので今の問題が残ります。</div>
     <aside class="notes">正解はBです。B が正しく、AWS CodeConnections の接続で、GitHub のリポジトリを CodePipeline のソースにでき、push でパイプラインが動きます。A は手作業を自動化しただけで、push のたびには動かず遅れも出ます。C の CodeDeploy はデプロイのサービスで、パイプラインのソースではありません。D は手で開始するので今の問題が残ります。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はBです。B が正しく、AWS CodeConnections の接続で、GitHub のリポジトリを CodePipeline のソースにでき、push でパイプラインが動きます。A は手作業を自動化しただけで、push のたびには動かず遅れも出ます。C の CodeDeploy はデプロイのサービスで、パイプラインのソースではありません。D は手で開始するので今の問題が残ります。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>B が正しく、AWS CodeConnections の接続で、GitHub のリポジトリを CodePipeline のソースにでき、push でパイプラインが動きます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（GitHub のコードを毎晩 cron で S3 …）：手作業を自動化しただけで、push のたびには動かず遅れも出ます。</li><li>C（CodeDeploy のアプリケーションに Git…）：の CodeDeploy はデプロイのサービスで、パイプラインのソースではありません。</li><li>D（CodeBuild のプロジェクトだけを作り、手で…）：手で開始するので今の問題が残ります。</li></ul><h4>覚えること</h4><ul><li>「GitHub への push で起動」→ 接続</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>AWS CodeConnections の接続で、GitHub のリポジトリを CodePipeline のソースにでき、push でパイプラインが動きます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（GitHub のコードを毎晩 cron で S3 …）：手作業を自動化しただけで、push のたびには動かず遅れも出ます。</li><li>C（CodeDeploy のアプリケーションに Git…）：CodeDeploy はデプロイのサービスで、パイプラインのソースではありません。</li><li>D（CodeBuild のプロジェクトだけを作り、手で…）：手で開始するので今の問題が残ります。</li></ul><h4>覚えること</h4><ul><li>「GitHub への push で起動」→ 接続</li></ul></div><!--/detail-->
 </section>
 
   <!-- 16 -->
@@ -748,7 +748,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はDです。D が正しく、CLI や CloudFormation で作った接続は PENDING の状態で作られ、コンソールで保留中の接続を更新して GitHub での認可を終えると AVAILABLE になります。A のパイプラインの種類は接続の状態に関係しません。B の CodeBuild のロールはソースの接続に関係しません。C は作り直しても再び PENDING になります。</div>
     <aside class="notes">正解はDです。D が正しく、CLI や CloudFormation で作った接続は PENDING の状態で作られ、コンソールで保留中の接続を更新して GitHub での認可を終えると AVAILABLE になります。A のパイプラインの種類は接続の状態に関係しません。B の CodeBuild のロールはソースの接続に関係しません。C は作り直しても再び PENDING になります。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はDです。D が正しく、CLI や CloudFormation で作った接続は PENDING の状態で作られ、コンソールで保留中の接続を更新して GitHub での認可を終えると AVAILABLE になります。A のパイプラインの種類は接続の状態に関係しません。B の CodeBuild のロールはソースの接続に関係しません。C は作り直しても再び PENDING になります。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>D が正しく、CLI や CloudFormation で作った接続は PENDING の状態で作られ、コンソールで保留中の接続を更新して GitHub での認可を終えると AVAILABLE になります。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（パイプラインを V1 から V2 に変える）：のパイプラインの種類は接続の状態に関係しません。</li><li>B（CodeBuild のロールに S3 の権限を足す）：の CodeBuild のロールはソースの接続に関係しません。</li><li>C（スタックを削除して同じテンプレートで作り直す）：作り直しても再び PENDING になります。</li></ul><h4>覚えること</h4><ul><li>「GitHub への push で起動」→ 接続</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>CLI や CloudFormation で作った接続は PENDING の状態で作られ、コンソールで保留中の接続を更新して GitHub での認可を終えると AVAILABLE になります。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（パイプラインを V1 から V2 に変える）：パイプラインの種類は接続の状態に関係しません。</li><li>B（CodeBuild のロールに S3 の権限を足す）：CodeBuild のロールはソースの接続に関係しません。</li><li>C（スタックを削除して同じテンプレートで作り直す）：作り直しても再び PENDING になります。</li></ul><h4>覚えること</h4><ul><li>「GitHub への push で起動」→ 接続</li></ul></div><!--/detail-->
 </section>
 
   <!-- 17 -->
@@ -816,7 +816,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はAです。A が正しく、on-failure を CONTINUE にすると、フェーズで失敗しても次のフェーズに進みます。ABORT にするとビルドを中止します。B の post_build は build の後に実行されます。C の reports はテストの結果をレポートにする設定です。D の pytest はコマンドとして実行できます。</div>
     <aside class="notes">正解はAです。A が正しく、on-failure を CONTINUE にすると、フェーズで失敗しても次のフェーズに進みます。ABORT にするとビルドを中止します。B の post_build は build の後に実行されます。C の reports はテストの結果をレポートにする設定です。D の pytest はコマンドとして実行できます。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はAです。A が正しく、on-failure を CONTINUE にすると、フェーズで失敗しても次のフェーズに進みます。ABORT にするとビルドを中止します。B の post_build は build の後に実行されます。C の reports はテストの結果をレポートにする設定です。D の pytest はコマンドとして実行できます。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>A が正しく、on-failure を CONTINUE にすると、フェーズで失敗しても次のフェーズに進みます。</li><li>ABORT にするとビルドを中止します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（post_build は常に build より先に…）：の post_build は build の後に実行されます。</li><li>C（reports がないとテストが実行されない）：の reports はテストの結果をレポートにする設定です。</li><li>D（pytest は CodeBuild で実行できない）：の pytest はコマンドとして実行できます。</li></ul><h4>覚えること</h4><ul><li>「変更のたびにテスト」→ buildspec</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>on-failure を CONTINUE にすると、フェーズで失敗しても次のフェーズに進みます。</li><li>ABORT にするとビルドを中止します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（post_build は常に build より先に…）：post_build は build の後に実行されます。</li><li>C（reports がないとテストが実行されない）：reports はテストの結果をレポートにする設定です。</li><li>D（pytest は CodeBuild で実行できない）：pytest はコマンドとして実行できます。</li></ul><h4>覚えること</h4><ul><li>「変更のたびにテスト」→ buildspec</li></ul></div><!--/detail-->
 </section>
 
   <!-- 23 -->
@@ -830,7 +830,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はCです。C が正しく、シャドウテストは本番稼働用バリアントへの要求のコピーをシャドウのバリアントに送り、応答は本番稼働用バリアントだけが返します。A のカナリアは一部のお客様に新しいモデルの応答を返します。B の単体テストは本番環境のトラフィックを使いません。D のバッチ変換は過去のデータで、今のトラフィックではありません。</div>
     <aside class="notes">正解はCです。C が正しく、シャドウテストは本番稼働用バリアントへの要求のコピーをシャドウのバリアントに送り、応答は本番稼働用バリアントだけが返します。A のカナリアは一部のお客様に新しいモデルの応答を返します。B の単体テストは本番環境のトラフィックを使いません。D のバッチ変換は過去のデータで、今のトラフィックではありません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はCです。C が正しく、シャドウテストは本番稼働用バリアントへの要求のコピーをシャドウのバリアントに送り、応答は本番稼働用バリアントだけが返します。A のカナリアは一部のお客様に新しいモデルの応答を返します。B の単体テストは本番環境のトラフィックを使いません。D のバッチ変換は過去のデータで、今のトラフィックではありません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>C が正しく、シャドウテストは本番稼働用バリアントへの要求のコピーをシャドウのバリアントに送り、応答は本番稼働用バリアントだけが返します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（カナリアのデプロイで 10% をすぐに新しいモデル…）：のカナリアは一部のお客様に新しいモデルの応答を返します。</li><li>B（CodeBuild の単体テストに推論のテストを足す）：の単体テストは本番環境のトラフィックを使いません。</li><li>D（バッチ変換で過去のデータを採点する）：のバッチ変換は過去のデータで、今のトラフィックではありません。</li></ul><h4>覚えること</h4><ul><li>「変更のたびにテスト」→ buildspec</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>シャドウテストは本番稼働用バリアントへの要求のコピーをシャドウのバリアントに送り、応答は本番稼働用バリアントだけが返します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（カナリアのデプロイで 10% をすぐに新しいモデル…）：カナリアは一部のお客様に新しいモデルの応答を返します。</li><li>B（CodeBuild の単体テストに推論のテストを足す）：単体テストは本番環境のトラフィックを使いません。</li><li>D（バッチ変換で過去のデータを採点する）：バッチ変換は過去のデータで、今のトラフィックではありません。</li></ul><h4>覚えること</h4><ul><li>「変更のたびにテスト」→ buildspec</li></ul></div><!--/detail-->
 </section>
 
   <!-- 24 -->
@@ -898,7 +898,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はDです。D が正しく、SageMaker Pipelines はステップを DAG として定義し、前のステップの出力を次の入力に渡し、Condition のステップで評価の値により分岐します。A の時刻の起動は前のジョブの完了を待たず、出力も渡しません。B の CodeDeploy はアプリケーションのデプロイのサービスです。C は今の問題そのものです。</div>
     <aside class="notes">正解はDです。D が正しく、SageMaker Pipelines はステップを DAG として定義し、前のステップの出力を次の入力に渡し、Condition のステップで評価の値により分岐します。A の時刻の起動は前のジョブの完了を待たず、出力も渡しません。B の CodeDeploy はアプリケーションのデプロイのサービスです。C は今の問題そのものです。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はDです。D が正しく、SageMaker Pipelines はステップを DAG として定義し、前のステップの出力を次の入力に渡し、Condition のステップで評価の値により分岐します。A の時刻の起動は前のジョブの完了を待たず、出力も渡しません。B の CodeDeploy はアプリケーションのデプロイのサービスです。C は今の問題そのものです。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>D が正しく、SageMaker Pipelines はステップを DAG として定義し、前のステップの出力を次の入力に渡し、Condition のステップで評価の値により分岐します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（各ジョブを cron で決まった時刻に起動する）：の時刻の起動は前のジョブの完了を待たず、出力も渡しません。</li><li>B（CodeDeploy のデプロイグループに各ジョブ…）：の CodeDeploy はアプリケーションのデプロイのサービスです。</li><li>C（ノートブックのセルを上から順に手で実行する）：今の問題そのものです。</li></ul><h4>覚えること</h4><ul><li>「前処理から登録まで」→ Pipelines</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>SageMaker Pipelines はステップを DAG として定義し、前のステップの出力を次の入力に渡し、Condition のステップで評価の値により分岐します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（各ジョブを cron で決まった時刻に起動する）：時刻の起動は前のジョブの完了を待たず、出力も渡しません。</li><li>B（CodeDeploy のデプロイグループに各ジョブ…）：CodeDeploy はアプリケーションのデプロイのサービスです。</li><li>C（ノートブックのセルを上から順に手で実行する）：今の問題そのものです。</li></ul><h4>覚えること</h4><ul><li>「前処理から登録まで」→ Pipelines</li></ul></div><!--/detail-->
 </section>
 
   <!-- 30 -->
@@ -912,7 +912,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はCです。C が正しく、パイプラインのパラメータにすると、同じ定義のまま、実行の開始時に値を変えられます。A は定義が 2 つになり、変更の漏れが起こります。B はパラメータの仕組みを使わずにコードに分岐を埋め込み、管理しにくくなります。D の Condition は、前のステップの結果で分岐するステップで、ジョブの設定を渡す仕組みではありません。</div>
     <aside class="notes">正解はCです。C が正しく、パイプラインのパラメータにすると、同じ定義のまま、実行の開始時に値を変えられます。A は定義が 2 つになり、変更の漏れが起こります。B はパラメータの仕組みを使わずにコードに分岐を埋め込み、管理しにくくなります。D の Condition は、前のステップの結果で分岐するステップで、ジョブの設定を渡す仕組みではありません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はCです。C が正しく、パイプラインのパラメータにすると、同じ定義のまま、実行の開始時に値を変えられます。A は定義が 2 つになり、変更の漏れが起こります。B はパラメータの仕組みを使わずにコードに分岐を埋め込み、管理しにくくなります。D の Condition は、前のステップの結果で分岐するステップで、ジョブの設定を渡す仕組みではありません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>C が正しく、パイプラインのパラメータにすると、同じ定義のまま、実行の開始時に値を変えられます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（検証と本番環境で別のパイプラインを作る）：定義が 2 つになり、変更の漏れが起こります。</li><li>B（ステップのコードの中でアカウント ID を見て種類…）：パラメータの仕組みを使わずにコードに分岐を埋め込み、管理しにくくなります。</li><li>D（Condition のステップでインスタンスの種類…）：の Condition は、前のステップの結果で分岐するステップで、ジョブの設定を渡す仕組みではありません。</li></ul><h4>覚えること</h4><ul><li>「前処理から登録まで」→ Pipelines</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>パイプラインのパラメータにすると、同じ定義のまま、実行の開始時に値を変えられます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（検証と本番環境で別のパイプラインを作る）：定義が 2 つになり、変更の漏れが起こります。</li><li>B（ステップのコードの中でアカウント ID を見て種類…）：パラメータの仕組みを使わずにコードに分岐を埋め込み、管理しにくくなります。</li><li>D（Condition のステップでインスタンスの種類…）：Condition は、前のステップの結果で分岐するステップで、ジョブの設定を渡す仕組みではありません。</li></ul><h4>覚えること</h4><ul><li>「前処理から登録まで」→ Pipelines</li></ul></div><!--/detail-->
 </section>
 
   <!-- 31 -->
@@ -980,7 +980,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はBです。B が正しく、Model Registry は、モデルのバージョンごとにイメージ・アーティファクト・メトリクス・承認の状態を記録し、系統も追えます。A のファイル名では承認や学習の条件を記録できません。C のログはジョブの出力で、モデルのバージョンの管理ではありません。D のイメージのタグはコンテナのバージョンで、モデルの承認を記録しません。</div>
     <aside class="notes">正解はBです。B が正しく、Model Registry は、モデルのバージョンごとにイメージ・アーティファクト・メトリクス・承認の状態を記録し、系統も追えます。A のファイル名では承認や学習の条件を記録できません。C のログはジョブの出力で、モデルのバージョンの管理ではありません。D のイメージのタグはコンテナのバージョンで、モデルの承認を記録しません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はBです。B が正しく、Model Registry は、モデルのバージョンごとにイメージ・アーティファクト・メトリクス・承認の状態を記録し、系統も追えます。A のファイル名では承認や学習の条件を記録できません。C のログはジョブの出力で、モデルのバージョンの管理ではありません。D のイメージのタグはコンテナのバージョンで、モデルの承認を記録しません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>B が正しく、Model Registry は、モデルのバージョンごとにイメージ・アーティファクト・メトリクス・承認の状態を記録し、系統も追えます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（S3 のファイル名に日付と精度を入れる）：のファイル名では承認や学習の条件を記録できません。</li><li>C（CloudWatch Logs に学習のログを保存…）：のログはジョブの出力で、モデルのバージョンの管理ではありません。</li><li>D（ECR のイメージにタグを付ける）：のイメージのタグはコンテナのバージョンで、モデルの承認を記録しません。</li></ul><h4>覚えること</h4><ul><li>「どのバージョンが本番環境か」→ Registry</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>Model Registry は、モデルのバージョンごとにイメージ・アーティファクト・メトリクス・承認の状態を記録し、系統も追えます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（S3 のファイル名に日付と精度を入れる）：ファイル名では承認や学習の条件を記録できません。</li><li>C（CloudWatch Logs に学習のログを保存…）：ログはジョブの出力で、モデルのバージョンの管理ではありません。</li><li>D（ECR のイメージにタグを付ける）：イメージのタグはコンテナのバージョンで、モデルの承認を記録しません。</li></ul><h4>覚えること</h4><ul><li>「どのバージョンが本番環境か」→ Registry</li></ul></div><!--/detail-->
 </section>
 
   <!-- 37 -->
@@ -994,7 +994,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はAです。A が正しく、SageMaker AI のマネージド MLflow は、MLflow Model Registry のモデルを SageMaker AI の Model Registry に自動で登録でき、承認とデプロイに使えます。B は記録を失います。C のコピーではバージョンと承認を管理できません。D のサーバーのサイズは処理の量の設定で、モデルの登録とは関係ありません。</div>
     <aside class="notes">正解はAです。A が正しく、SageMaker AI のマネージド MLflow は、MLflow Model Registry のモデルを SageMaker AI の Model Registry に自動で登録でき、承認とデプロイに使えます。B は記録を失います。C のコピーではバージョンと承認を管理できません。D のサーバーのサイズは処理の量の設定で、モデルの登録とは関係ありません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はAです。A が正しく、SageMaker AI のマネージド MLflow は、MLflow Model Registry のモデルを SageMaker AI の Model Registry に自動で登録でき、承認とデプロイに使えます。B は記録を失います。C のコピーではバージョンと承認を管理できません。D のサーバーのサイズは処理の量の設定で、モデルの登録とは関係ありません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>A が正しく、SageMaker AI のマネージド MLflow は、MLflow Model Registry のモデルを SageMaker AI の Model Registry に自動で登録でき、承認とデプロイに使えます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（MLflow の追跡をやめて手でメモする）：記録を失います。</li><li>C（MLflow のアーティファクトを別のバケットにコ…）：のコピーではバージョンと承認を管理できません。</li><li>D（トラッキングサーバーを Large に変える）：のサーバーのサイズは処理の量の設定で、モデルの登録とは関係ありません。</li></ul><h4>覚えること</h4><ul><li>「どのバージョンが本番環境か」→ Registry</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>SageMaker AI のマネージド MLflow は、MLflow Model Registry のモデルを SageMaker AI の Model Registry に自動で登録でき、承認とデプロイに使えます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（MLflow の追跡をやめて手でメモする）：記録を失います。</li><li>C（MLflow のアーティファクトを別のバケットにコ…）：コピーではバージョンと承認を管理できません。</li><li>D（トラッキングサーバーを Large に変える）：サーバーのサイズは処理の量の設定で、モデルの登録とは関係ありません。</li></ul><h4>覚えること</h4><ul><li>「どのバージョンが本番環境か」→ Registry</li></ul></div><!--/detail-->
 </section>
 
   <!-- 38 -->
@@ -1062,7 +1062,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はDです。D が正しく、承認の状態が変わると EventBridge にイベントが送られ、ModelApprovalStatus が Approved のルールで CodePipeline を起動できます。A は承認していない最新のバージョンも出してしまいます。B は承認を通らずにデプロイされます。C は手作業が残り、デプロイが遅れます。</div>
     <aside class="notes">正解はDです。D が正しく、承認の状態が変わると EventBridge にイベントが送られ、ModelApprovalStatus が Approved のルールで CodePipeline を起動できます。A は承認していない最新のバージョンも出してしまいます。B は承認を通らずにデプロイされます。C は手作業が残り、デプロイが遅れます。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はDです。D が正しく、承認の状態が変わると EventBridge にイベントが送られ、ModelApprovalStatus が Approved のルールで CodePipeline を起動できます。A は承認していない最新のバージョンも出してしまいます。B は承認を通らずにデプロイされます。C は手作業が残り、デプロイが遅れます。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>D が正しく、承認の状態が変わると EventBridge にイベントが送られ、ModelApprovalStatus が Approved のルールで CodePipeline を起動できます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（CodePipeline を 1 時間ごとに起動し…）：承認していない最新のバージョンも出してしまいます。</li><li>B（学習が終わったら、すぐにエンドポイントを更新する）：承認を通らずにデプロイされます。</li><li>C（CloudTrail のログを毎日読んで手でデプロ…）：手作業が残り、デプロイが遅れます。</li></ul><h4>覚えること</h4><ul><li>「承認したらデプロイ」→ EventBridge</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>承認の状態が変わると EventBridge にイベントが送られ、ModelApprovalStatus が Approved のルールで CodePipeline を起動できます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（CodePipeline を 1 時間ごとに起動し…）：承認していない最新のバージョンも出してしまいます。</li><li>B（学習が終わったら、すぐにエンドポイントを更新する）：承認を通らずにデプロイされます。</li><li>C（CloudTrail のログを毎日読んで手でデプロ…）：手作業が残り、デプロイが遅れます。</li></ul><h4>覚えること</h4><ul><li>「承認したらデプロイ」→ EventBridge</li></ul></div><!--/detail-->
 </section>
 
   <!-- 44 -->
@@ -1076,7 +1076,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はCです。C が正しく、Lambda の定義済みの設定 Canary10Percent5Minutes は、最初に 10% を移し、5 分後に残りの 90% を移します。A の OneAtATime は EC2 とオンプレミスの設定です。B の AllAtOnce はすべてを一度に移します。D のデプロイガードレールは SageMaker AI のエンドポイントの機能で、Lambda 関数のデプロイには使いません。</div>
     <aside class="notes">正解はCです。C が正しく、Lambda の定義済みの設定 Canary10Percent5Minutes は、最初に 10% を移し、5 分後に残りの 90% を移します。A の OneAtATime は EC2 とオンプレミスの設定です。B の AllAtOnce はすべてを一度に移します。D のデプロイガードレールは SageMaker AI のエンドポイントの機能で、Lambda 関数のデプロイには使いません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はCです。C が正しく、Lambda の定義済みの設定 Canary10Percent5Minutes は、最初に 10% を移し、5 分後に残りの 90% を移します。A の OneAtATime は EC2 とオンプレミスの設定です。B の AllAtOnce はすべてを一度に移します。D のデプロイガードレールは SageMaker AI のエンドポイントの機能で、Lambda 関数のデプロイには使いません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>C が正しく、Lambda の定義済みの設定 Canary10Percent5Minutes は、最初に 10% を移し、5 分後に残りの 90% を移します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（CodeDeploy の OneAtATime を…）：の OneAtATime は EC2 とオンプレミスの設定です。</li><li>B（CodeDeploy の LambdaAllAtO…）：の AllAtOnce はすべてを一度に移します。</li><li>D（SageMaker AI のデプロイガードレールを…）：のデプロイガードレールは SageMaker AI のエンドポイントの機能で、Lambda 関数のデプロイには使いません。</li></ul><h4>覚えること</h4><ul><li>「承認したらデプロイ」→ EventBridge</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>Lambda の定義済みの設定 Canary10Percent5Minutes は、最初に 10% を移し、5 分後に残りの 90% を移します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（CodeDeploy の OneAtATime を…）：OneAtATime は EC2 とオンプレミスの設定です。</li><li>B（CodeDeploy の LambdaAllAtO…）：AllAtOnce はすべてを一度に移します。</li><li>D（SageMaker AI のデプロイガードレールを…）：デプロイガードレールは SageMaker AI のエンドポイントの機能で、Lambda 関数のデプロイには使いません。</li></ul><h4>覚えること</h4><ul><li>「承認したらデプロイ」→ EventBridge</li></ul></div><!--/detail-->
 </section>
 
   <!-- 45 -->
@@ -1144,7 +1144,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はBです。B が正しく、デプロイガードレールの CANARY は、一部のキャパシティに移してベイキング期間にアラームを監視し、発火したらすべてのトラフィックを元のフリートに戻します。A は手作業で、自動で戻りません。C は全部のお客様に影響してから戻すことになります。D の台数は負荷への対応で、モデルの問題を抑えません。</div>
     <aside class="notes">正解はBです。B が正しく、デプロイガードレールの CANARY は、一部のキャパシティに移してベイキング期間にアラームを監視し、発火したらすべてのトラフィックを元のフリートに戻します。A は手作業で、自動で戻りません。C は全部のお客様に影響してから戻すことになります。D の台数は負荷への対応で、モデルの問題を抑えません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はBです。B が正しく、デプロイガードレールの CANARY は、一部のキャパシティに移してベイキング期間にアラームを監視し、発火したらすべてのトラフィックを元のフリートに戻します。A は手作業で、自動で戻りません。C は全部のお客様に影響してから戻すことになります。D の台数は負荷への対応で、モデルの問題を抑えません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>B が正しく、デプロイガードレールの CANARY は、一部のキャパシティに移してベイキング期間にアラームを監視し、発火したらすべてのトラフィックを元のフリートに戻します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（新しいエンドポイントを作り、アプリの設定を手で切り…）：手作業で、自動で戻りません。</li><li>C（ALL_AT_ONCE で更新し、問題があれば前の…）：全部のお客様に影響してから戻すことになります。</li><li>D（エンドポイントの自動スケーリングの最大台数を増やす）：の台数は負荷への対応で、モデルの問題を抑えません。</li></ul><h4>覚えること</h4><ul><li>「一部に出してアラームで戻す」→ ガードレール</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>デプロイガードレールの CANARY は、一部のキャパシティに移してベイキング期間にアラームを監視し、発火したらすべてのトラフィックを元のフリートに戻します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（新しいエンドポイントを作り、アプリの設定を手で切り…）：手作業で、自動で戻りません。</li><li>C（ALL_AT_ONCE で更新し、問題があれば前の…）：全部のお客様に影響してから戻すことになります。</li><li>D（エンドポイントの自動スケーリングの最大台数を増やす）：台数は負荷への対応で、モデルの問題を抑えません。</li></ul><h4>覚えること</h4><ul><li>「一部に出してアラームで戻す」→ ガードレール</li></ul></div><!--/detail-->
 </section>
 
   <!-- 51 -->
@@ -1158,7 +1158,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はAです。A が正しく、CANARY の CanarySize は全体のキャパシティの 50% 以下にします。B の WaitIntervalInSeconds は 0〜3600 秒なので 600 は有効です。C の CANARY では CanarySize で最初の段を指定します。D の LINEAR は別の移し方で、CANARY を使えない理由はありません。</div>
     <aside class="notes">正解はAです。A が正しく、CANARY の CanarySize は全体のキャパシティの 50% 以下にします。B の WaitIntervalInSeconds は 0〜3600 秒なので 600 は有効です。C の CANARY では CanarySize で最初の段を指定します。D の LINEAR は別の移し方で、CANARY を使えない理由はありません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はAです。A が正しく、CANARY の CanarySize は全体のキャパシティの 50% 以下にします。B の WaitIntervalInSeconds は 0〜3600 秒なので 600 は有効です。C の CANARY では CanarySize で最初の段を指定します。D の LINEAR は別の移し方で、CANARY を使えない理由はありません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>A が正しく、CANARY の CanarySize は全体のキャパシティの 50% 以下にします。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（WaitIntervalInSeconds の最大…）：の WaitIntervalInSeconds は 0〜3600 秒なので 600 は有効です。</li><li>C（CANARY では CanarySize を指定で…）：の CANARY では CanarySize で最初の段を指定します。</li><li>D（Type を LINEAR にする必要がある）：の LINEAR は別の移し方で、CANARY を使えない理由はありません。</li></ul><h4>覚えること</h4><ul><li>「一部に出してアラームで戻す」→ ガードレール</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>CANARY の CanarySize は全体のキャパシティの 50% 以下にします。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（WaitIntervalInSeconds の最大…）：WaitIntervalInSeconds は 0〜3600 秒なので 600 は有効です。</li><li>C（CANARY では CanarySize を指定で…）：CANARY では CanarySize で最初の段を指定します。</li><li>D（Type を LINEAR にする必要がある）：LINEAR は別の移し方で、CANARY を使えない理由はありません。</li></ul><h4>覚えること</h4><ul><li>「一部に出してアラームで戻す」→ ガードレール</li></ul></div><!--/detail-->
 </section>
 
   <!-- 52 -->
@@ -1226,7 +1226,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はBです。B が正しく、Model Monitor のメトリクスに CloudWatch アラームを設定し、アラームの状態の変化に合う EventBridge のルールのターゲットに SageMaker AI のパイプラインを指定すると、ドリフトで再学習が始まります。A は監視の頻度で、再学習は起動しません。C の大きさはドリフトに関係しません。D は手作業が残ります。</div>
     <aside class="notes">正解はBです。B が正しく、Model Monitor のメトリクスに CloudWatch アラームを設定し、アラームの状態の変化に合う EventBridge のルールのターゲットに SageMaker AI のパイプラインを指定すると、ドリフトで再学習が始まります。A は監視の頻度で、再学習は起動しません。C の大きさはドリフトに関係しません。D は手作業が残ります。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はBです。B が正しく、Model Monitor のメトリクスに CloudWatch アラームを設定し、アラームの状態の変化に合う EventBridge のルールのターゲットに SageMaker AI のパイプラインを指定すると、ドリフトで再学習が始まります。A は監視の頻度で、再学習は起動しません。C の大きさはドリフトに関係しません。D は手作業が残ります。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>B が正しく、Model Monitor のメトリクスに CloudWatch アラームを設定し、アラームの状態の変化に合う EventBridge のルールのターゲットに SageMaker AI のパイプラインを指定すると、ドリフトで再学習が始まります。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（Model Monitor のスケジュールを 1 …）：監視の頻度で、再学習は起動しません。</li><li>C（エンドポイントのインスタンスを大きくする）：の大きさはドリフトに関係しません。</li><li>D（ドリフトのレポートを毎月メールで受け取る）：手作業が残ります。</li></ul><h4>覚えること</h4><ul><li>「ドリフトで再学習」→ アラームとルール</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>Model Monitor のメトリクスに CloudWatch アラームを設定し、アラームの状態の変化に合う EventBridge のルールのターゲットに SageMaker AI のパイプラインを指定すると、ドリフトで再学習が始まります。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（Model Monitor のスケジュールを 1 …）：監視の頻度で、再学習は起動しません。</li><li>C（エンドポイントのインスタンスを大きくする）：大きさはドリフトに関係しません。</li><li>D（ドリフトのレポートを毎月メールで受け取る）：手作業が残ります。</li></ul><h4>覚えること</h4><ul><li>「ドリフトで再学習」→ アラームとルール</li></ul></div><!--/detail-->
 </section>
 
   <!-- 58 -->
@@ -1240,7 +1240,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はAです。A が正しく、EventBridge のルールがパイプラインを起動するには、ルールのロールに StartPipelineExecution の権限が必要です。B の Condition はパイプラインの中の分岐で、開始とは関係ありません。C の承認の状態はデプロイの起点で、再学習の開始には関係ありません。D のデプロイガードレールはエンドポイントの更新の設定です。</div>
     <aside class="notes">正解はAです。A が正しく、EventBridge のルールがパイプラインを起動するには、ルールのロールに StartPipelineExecution の権限が必要です。B の Condition はパイプラインの中の分岐で、開始とは関係ありません。C の承認の状態はデプロイの起点で、再学習の開始には関係ありません。D のデプロイガードレールはエンドポイントの更新の設定です。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はAです。A が正しく、EventBridge のルールがパイプラインを起動するには、ルールのロールに StartPipelineExecution の権限が必要です。B の Condition はパイプラインの中の分岐で、開始とは関係ありません。C の承認の状態はデプロイの起点で、再学習の開始には関係ありません。D のデプロイガードレールはエンドポイントの更新の設定です。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>A が正しく、EventBridge のルールがパイプラインを起動するには、ルールのロールに StartPipelineExecution の権限が必要です。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（パイプラインに Condition のステップがない）：の Condition はパイプラインの中の分岐で、開始とは関係ありません。</li><li>C（Model Registry の承認の状態が Ap…）：の承認の状態はデプロイの起点で、再学習の開始には関係ありません。</li><li>D（エンドポイントにデプロイガードレールがない）：のデプロイガードレールはエンドポイントの更新の設定です。</li></ul><h4>覚えること</h4><ul><li>「ドリフトで再学習」→ アラームとルール</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>EventBridge のルールがパイプラインを起動するには、ルールのロールに StartPipelineExecution の権限が必要です。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（パイプラインに Condition のステップがない）：Condition はパイプラインの中の分岐で、開始とは関係ありません。</li><li>C（Model Registry の承認の状態が Ap…）：承認の状態はデプロイの起点で、再学習の開始には関係ありません。</li><li>D（エンドポイントにデプロイガードレールがない）：デプロイガードレールはエンドポイントの更新の設定です。</li></ul><h4>覚えること</h4><ul><li>「ドリフトで再学習」→ アラームとルール</li></ul></div><!--/detail-->
 </section>
 
   <!-- 59 -->
@@ -1308,7 +1308,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はDです。D が正しく、プロンプトマネジメントで保存したプロンプトのバージョンは不変のスナップショットで、Converse の modelId にその ARN を指定して呼べます。A は変数を変えるとデプロイが要り、モデルの設定も管理されません。B と C はバージョンの管理を自分で作ることになり、モデルや推論の設定と一緒に管理できません。</div>
     <aside class="notes">正解はDです。D が正しく、プロンプトマネジメントで保存したプロンプトのバージョンは不変のスナップショットで、Converse の modelId にその ARN を指定して呼べます。A は変数を変えるとデプロイが要り、モデルの設定も管理されません。B と C はバージョンの管理を自分で作ることになり、モデルや推論の設定と一緒に管理できません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はDです。D が正しく、プロンプトマネジメントで保存したプロンプトのバージョンは不変のスナップショットで、Converse の modelId にその ARN を指定して呼べます。A は変数を変えるとデプロイが要り、モデルの設定も管理されません。B と C はバージョンの管理を自分で作ることになり、モデルや推論の設定と一緒に管理できません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>D が正しく、プロンプトマネジメントで保存したプロンプトのバージョンは不変のスナップショットで、Converse の modelId にその ARN を指定して呼べます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（プロンプトをアプリの環境変数に書く）：変数を変えるとデプロイが要り、モデルの設定も管理されません。B と C はバージョンの管理を自分で作ることになり、モデルや推論の設定と一緒に管理できません。</li></ul><h4>覚えること</h4><ul><li>「プロンプトをバージョンで管理」→ バージョン</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>プロンプトマネジメントで保存したプロンプトのバージョンは不変のスナップショットで、Converse の modelId にその ARN を指定して呼べます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（プロンプトをアプリの環境変数に書く）：変数を変えるとデプロイが要り、モデルの設定も管理されません。B と C はバージョンの管理を自分で作ることになり、モデルや推論の設定と一緒に管理できません。</li></ul><h4>覚えること</h4><ul><li>「プロンプトをバージョンで管理」→ バージョン</li></ul></div><!--/detail-->
 </section>
 
   <!-- 65 -->
@@ -1322,7 +1322,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はCです。C が正しく、プロンプトのバージョンの ARN で呼ぶと、保存したモデルと推論の設定が使われ、inferenceConfig や system は指定できません。A の promptVariables は {&quot;text&quot;: 値} の形で渡します。B の ARN の指定は正しい使い方です。D の Converse はプロンプトの ARN に対応しています。</div>
     <aside class="notes">正解はCです。C が正しく、プロンプトのバージョンの ARN で呼ぶと、保存したモデルと推論の設定が使われ、inferenceConfig や system は指定できません。A の promptVariables は {"text": 値} の形で渡します。B の ARN の指定は正しい使い方です。D の Converse はプロンプトの ARN に対応しています。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はCです。C が正しく、プロンプトのバージョンの ARN で呼ぶと、保存したモデルと推論の設定が使われ、inferenceConfig や system は指定できません。A の promptVariables は {&quot;text&quot;: 値} の形で渡します。B の ARN の指定は正しい使い方です。D の Converse はプロンプトの ARN に対応しています。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>C が正しく、プロンプトのバージョンの ARN で呼ぶと、保存したモデルと推論の設定が使われ、inferenceConfig や system は指定できません。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（promptVariables は文字列で直接渡す）：の promptVariables は {"text": 値} の形で渡します。</li><li>B（modelId にプロンプトの ARN は指定でき…）：の ARN の指定は正しい使い方です。</li><li>D（invoke_model を使う必要がある）：の Converse はプロンプトの ARN に対応しています。</li></ul><h4>覚えること</h4><ul><li>「プロンプトをバージョンで管理」→ バージョン</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>プロンプトのバージョンの ARN で呼ぶと、保存したモデルと推論の設定が使われ、inferenceConfig や system は指定できません。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（promptVariables は文字列で直接渡す）：promptVariables は {"text": 値} の形で渡します。</li><li>B（modelId にプロンプトの ARN は指定でき…）：ARN の指定は正しい使い方です。</li><li>D（invoke_model を使う必要がある）：Converse はプロンプトの ARN に対応しています。</li></ul><h4>覚えること</h4><ul><li>「プロンプトをバージョンで管理」→ バージョン</li></ul></div><!--/detail-->
 </section>
 
   <!-- 66 -->
@@ -1390,7 +1390,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はCです。C が正しく、モデルをジャッジにした評価では、別の LLM が回答の正しさや丁寧さなどの質を採点し、人が全件を読む必要がありません。A の有害性は質の一部しか測りません。B の人による評価は毎回の変更ごとには手間がかかりすぎます。D の呼び出しの数は利用量で、回答の質を表しません。</div>
     <aside class="notes">正解はCです。C が正しく、モデルをジャッジにした評価では、別の LLM が回答の正しさや丁寧さなどの質を採点し、人が全件を読む必要がありません。A の有害性は質の一部しか測りません。B の人による評価は毎回の変更ごとには手間がかかりすぎます。D の呼び出しの数は利用量で、回答の質を表しません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はCです。C が正しく、モデルをジャッジにした評価では、別の LLM が回答の正しさや丁寧さなどの質を採点し、人が全件を読む必要がありません。A の有害性は質の一部しか測りません。B の人による評価は毎回の変更ごとには手間がかかりすぎます。D の呼び出しの数は利用量で、回答の質を表しません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>C が正しく、モデルをジャッジにした評価では、別の LLM が回答の正しさや丁寧さなどの質を採点し、人が全件を読む必要がありません。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（プログラムによる自動評価の有害性だけを使う）：の有害性は質の一部しか測りません。</li><li>B（人による評価で作業チームが毎回全件を採点する）：の人による評価は毎回の変更ごとには手間がかかりすぎます。</li><li>D（CloudWatch の呼び出しの数を比べる）：の呼び出しの数は利用量で、回答の質を表しません。</li></ul><h4>覚えること</h4><ul><li>「質が落ちないか」→ 評価ジョブ</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>モデルをジャッジにした評価では、別の LLM が回答の正しさや丁寧さなどの質を採点し、人が全件を読む必要がありません。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（プログラムによる自動評価の有害性だけを使う）：有害性は質の一部しか測りません。</li><li>B（人による評価で作業チームが毎回全件を採点する）：人による評価は毎回の変更ごとには手間がかかりすぎます。</li><li>D（CloudWatch の呼び出しの数を比べる）：呼び出しの数は利用量で、回答の質を表しません。</li></ul><h4>覚えること</h4><ul><li>「質が落ちないか」→ 評価ジョブ</li></ul></div><!--/detail-->
 </section>
 
   <!-- 72 -->
@@ -1404,7 +1404,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はAです。A が正しく、自前で生成した回答は、データセットの各行の modelResponses に response と modelIdentifier を書いて評価します。B の referenceResponse は比べる基準の正解で、評価される回答ではありません。C の category は集計の分類です。D のような指定の方法はなく、回答はデータセットの中に書きます。</div>
     <aside class="notes">正解はAです。A が正しく、自前で生成した回答は、データセットの各行の modelResponses に response と modelIdentifier を書いて評価します。B の referenceResponse は比べる基準の正解で、評価される回答ではありません。C の category は集計の分類です。D のような指定の方法はなく、回答はデータセットの中に書きます。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はAです。A が正しく、自前で生成した回答は、データセットの各行の modelResponses に response と modelIdentifier を書いて評価します。B の referenceResponse は比べる基準の正解で、評価される回答ではありません。C の category は集計の分類です。D のような指定の方法はなく、回答はデータセットの中に書きます。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>A が正しく、自前で生成した回答は、データセットの各行の modelResponses に response と modelIdentifier を書いて評価します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（各行に referenceResponse だけを…）：の referenceResponse は比べる基準の正解で、評価される回答ではありません。</li><li>C（各行に category だけを書く）：の category は集計の分類です。</li><li>D（回答を別のバケットに置いてジョブの名前で指定する）：のような指定の方法はなく、回答はデータセットの中に書きます。</li></ul><h4>覚えること</h4><ul><li>「質が落ちないか」→ 評価ジョブ</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>自前で生成した回答は、データセットの各行の modelResponses に response と modelIdentifier を書いて評価します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（各行に referenceResponse だけを…）：referenceResponse は比べる基準の正解で、評価される回答ではありません。</li><li>C（各行に category だけを書く）：category は集計の分類です。</li><li>D（回答を別のバケットに置いてジョブの名前で指定する）：ような指定の方法はなく、回答はデータセットの中に書きます。</li></ul><h4>覚えること</h4><ul><li>「質が落ちないか」→ 評価ジョブ</li></ul></div><!--/detail-->
 </section>
 
   <!-- 73 -->
@@ -1472,7 +1472,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はDです。D が正しく、対象のカスタムモデルは CreateCustomModelDeployment でデプロイを作ると、その ARN を modelId に指定してオンデマンドで推論できます。A のカスタムモデルの ARN だけでは推論できません。B の元の基盤モデルではファインチューニングの結果が使われません。C は Bedrock のカスタムモデルの使い方ではありません。</div>
     <aside class="notes">正解はDです。D が正しく、対象のカスタムモデルは CreateCustomModelDeployment でデプロイを作ると、その ARN を modelId に指定してオンデマンドで推論できます。A のカスタムモデルの ARN だけでは推論できません。B の元の基盤モデルではファインチューニングの結果が使われません。C は Bedrock のカスタムモデルの使い方ではありません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はDです。D が正しく、対象のカスタムモデルは CreateCustomModelDeployment でデプロイを作ると、その ARN を modelId に指定してオンデマンドで推論できます。A のカスタムモデルの ARN だけでは推論できません。B の元の基盤モデルではファインチューニングの結果が使われません。C は Bedrock のカスタムモデルの使い方ではありません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>D が正しく、対象のカスタムモデルは CreateCustomModelDeployment でデプロイを作ると、その ARN を modelId に指定してオンデマンドで推論できます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（カスタムモデルの ARN をそのまま modelI…）：のカスタムモデルの ARN だけでは推論できません。</li><li>B（元の基盤モデルの ID を modelId に指定…）：の元の基盤モデルではファインチューニングの結果が使われません。</li><li>C（SageMaker AI のサーバーレス推論にデプ…）： Bedrock のカスタムモデルの使い方ではありません。</li></ul><h4>覚えること</h4><ul><li>「カスタムモデルをオンデマンド」→ デプロイ</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>対象のカスタムモデルは CreateCustomModelDeployment でデプロイを作ると、その ARN を modelId に指定してオンデマンドで推論できます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（カスタムモデルの ARN をそのまま modelI…）：カスタムモデルの ARN だけでは推論できません。</li><li>B（元の基盤モデルの ID を modelId に指定…）：元の基盤モデルではファインチューニングの結果が使われません。</li><li>C（SageMaker AI のサーバーレス推論にデプ…）：Bedrock のカスタムモデルの使い方ではありません。</li></ul><h4>覚えること</h4><ul><li>「カスタムモデルをオンデマンド」→ デプロイ</li></ul></div><!--/detail-->
 </section>
 
   <!-- 79 -->
@@ -1486,7 +1486,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はBです。B が正しく、カスタムモデルに関連付けた PT は、UpdateProvisionedModelThroughput で元の基盤モデルか、同じ基盤モデルから作った別のカスタムモデルにだけ切り替えられます。A は誤りで、desiredModelId で変えられます。C はカスタムモデルも指定できます。D のモデルユニットの数は、切り替えの可否に関係しません。</div>
     <aside class="notes">正解はBです。B が正しく、カスタムモデルに関連付けた PT は、UpdateProvisionedModelThroughput で元の基盤モデルか、同じ基盤モデルから作った別のカスタムモデルにだけ切り替えられます。A は誤りで、desiredModelId で変えられます。C はカスタムモデルも指定できます。D のモデルユニットの数は、切り替えの可否に関係しません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はBです。B が正しく、カスタムモデルに関連付けた PT は、UpdateProvisionedModelThroughput で元の基盤モデルか、同じ基盤モデルから作った別のカスタムモデルにだけ切り替えられます。A は誤りで、desiredModelId で変えられます。C はカスタムモデルも指定できます。D のモデルユニットの数は、切り替えの可否に関係しません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>B が正しく、カスタムモデルに関連付けた PT は、UpdateProvisionedModelThroughput で元の基盤モデルか、同じ基盤モデルから作った別のカスタムモデルにだけ切り替えられます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（PT のモデルは一度決めたら変えられない）：誤りで、desiredModelId で変えられます。</li><li>C（desiredModelId には基盤モデルしか指…）：カスタムモデルも指定できます。</li><li>D（PT のモデルユニットを増やす必要がある）：のモデルユニットの数は、切り替えの可否に関係しません。</li></ul><h4>覚えること</h4><ul><li>「カスタムモデルをオンデマンド」→ デプロイ</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>カスタムモデルに関連付けた PT は、UpdateProvisionedModelThroughput で元の基盤モデルか、同じ基盤モデルから作った別のカスタムモデルにだけ切り替えられます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（PT のモデルは一度決めたら変えられない）：誤りで、desiredModelId で変えられます。</li><li>C（desiredModelId には基盤モデルしか指…）：カスタムモデルも指定できます。</li><li>D（PT のモデルユニットを増やす必要がある）：モデルユニットの数は、切り替えの可否に関係しません。</li></ul><h4>覚えること</h4><ul><li>「カスタムモデルをオンデマンド」→ デプロイ</li></ul></div><!--/detail-->
 </section>
 
   <!-- 80 -->
@@ -1554,7 +1554,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はCです。C が正しく、DEFAULT のエンドポイントは常に最新のバージョンを指しますが、カスタムのエンドポイントは update_agent_runtime_endpoint で明示的に指すバージョンを変えるまで同じバージョンを指します。A の DEFAULT は削除する対象ではありません。B は頻度を下げるだけで未検証のバージョンが出ます。D は手作業が増えます。</div>
     <aside class="notes">正解はCです。C が正しく、DEFAULT のエンドポイントは常に最新のバージョンを指しますが、カスタムのエンドポイントは update_agent_runtime_endpoint で明示的に指すバージョンを変えるまで同じバージョンを指します。A の DEFAULT は削除する対象ではありません。B は頻度を下げるだけで未検証のバージョンが出ます。D は手作業が増えます。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はCです。C が正しく、DEFAULT のエンドポイントは常に最新のバージョンを指しますが、カスタムのエンドポイントは update_agent_runtime_endpoint で明示的に指すバージョンを変えるまで同じバージョンを指します。A の DEFAULT は削除する対象ではありません。B は頻度を下げるだけで未検証のバージョンが出ます。D は手作業が増えます。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>C が正しく、DEFAULT のエンドポイントは常に最新のバージョンを指しますが、カスタムのエンドポイントは update_agent_runtime_endpoint で明示的に指すバージョンを変えるまで同じバージョンを指します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（Runtime を更新するたびに DEFAULT …）：の DEFAULT は削除する対象ではありません。</li><li>B（更新の回数を月に 1 回に減らす）：頻度を下げるだけで未検証のバージョンが出ます。</li><li>D（別の Runtime を作り、アプリの設定を毎回書…）：手作業が増えます。</li></ul><h4>覚えること</h4><ul><li>「検証した版だけ」→ カスタムのエンドポイント</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>DEFAULT のエンドポイントは常に最新のバージョンを指しますが、カスタムのエンドポイントは update_agent_runtime_endpoint で明示的に指すバージョンを変えるまで同じバージョンを指します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（Runtime を更新するたびに DEFAULT …）：DEFAULT は削除する対象ではありません。</li><li>B（更新の回数を月に 1 回に減らす）：頻度を下げるだけで未検証のバージョンが出ます。</li><li>D（別の Runtime を作り、アプリの設定を毎回書…）：手作業が増えます。</li></ul><h4>覚えること</h4><ul><li>「検証した版だけ」→ カスタムのエンドポイント</li></ul></div><!--/detail-->
 </section>
 
   <!-- 86 -->
@@ -1568,7 +1568,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はBです。B が正しく、このコードは prod のエンドポイントが指すバージョンを 6 に変えるので、prod を呼ぶアプリは変えずにロールバックできます。A のバージョンは不変で削除されず、DEFAULT は最新を指したままです。C のエンドポイントの更新では新しいバージョンは作られません。D の staging は別のエンドポイントで影響を受けません。</div>
     <aside class="notes">正解はBです。B が正しく、このコードは prod のエンドポイントが指すバージョンを 6 に変えるので、prod を呼ぶアプリは変えずにロールバックできます。A のバージョンは不変で削除されず、DEFAULT は最新を指したままです。C のエンドポイントの更新では新しいバージョンは作られません。D の staging は別のエンドポイントで影響を受けません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はBです。B が正しく、このコードは prod のエンドポイントが指すバージョンを 6 に変えるので、prod を呼ぶアプリは変えずにロールバックできます。A のバージョンは不変で削除されず、DEFAULT は最新を指したままです。C のエンドポイントの更新では新しいバージョンは作られません。D の staging は別のエンドポイントで影響を受けません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>B が正しく、このコードは prod のエンドポイントが指すバージョンを 6 に変えるので、prod を呼ぶアプリは変えずにロールバックできます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（V7 が削除され、DEFAULT も V6 を指す）：のバージョンは不変で削除されず、DEFAULT は最新を指したままです。</li><li>C（V6 の内容で新しいバージョン 8 が作られる）：のエンドポイントの更新では新しいバージョンは作られません。</li><li>D（staging のエンドポイントも V6 を指す）：の staging は別のエンドポイントで影響を受けません。</li></ul><h4>覚えること</h4><ul><li>「検証した版だけ」→ カスタムのエンドポイント</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>このコードは prod のエンドポイントが指すバージョンを 6 に変えるので、prod を呼ぶアプリは変えずにロールバックできます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（V7 が削除され、DEFAULT も V6 を指す）：バージョンは不変で削除されず、DEFAULT は最新を指したままです。</li><li>C（V6 の内容で新しいバージョン 8 が作られる）：エンドポイントの更新では新しいバージョンは作られません。</li><li>D（staging のエンドポイントも V6 を指す）：staging は別のエンドポイントで影響を受けません。</li></ul><h4>覚えること</h4><ul><li>「検証した版だけ」→ カスタムのエンドポイント</li></ul></div><!--/detail-->
 </section>
 
   <!-- 87 -->
@@ -1633,7 +1633,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はAです。A が正しく、S3 のイベントを EventBridge で受け、Lambda や Step Functions から StartIngestionJob を呼ぶと、変更した文書だけを増分で同期できます。B は手作業で、反映が遅れます。C の作り直しはすべての文書を埋め込み直し、時間と料金がかかります。D は指示を長くするだけで、検索の対象は古いままです。</div>
     <aside class="notes">正解はAです。A が正しく、S3 のイベントを EventBridge で受け、Lambda や Step Functions から StartIngestionJob を呼ぶと、変更した文書だけを増分で同期できます。B は手作業で、反映が遅れます。C の作り直しはすべての文書を埋め込み直し、時間と料金がかかります。D は指示を長くするだけで、検索の対象は古いままです。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はAです。A が正しく、S3 のイベントを EventBridge で受け、Lambda や Step Functions から StartIngestionJob を呼ぶと、変更した文書だけを増分で同期できます。B は手作業で、反映が遅れます。C の作り直しはすべての文書を埋め込み直し、時間と料金がかかります。D は指示を長くするだけで、検索の対象は古いままです。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>A が正しく、S3 のイベントを EventBridge で受け、Lambda や Step Functions から StartIngestionJob を呼ぶと、変更した文書だけを増分で同期できます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（開発担当が毎朝コンソールで同期する）：手作業で、反映が遅れます。</li><li>C（ナレッジベースを毎回作り直す）：の作り直しはすべての文書を埋め込み直し、時間と料金がかかります。</li><li>D（エージェントの指示に最新のマニュアルの文を書く）：指示を長くするだけで、検索の対象は古いままです。</li></ul><h4>覚えること</h4><ul><li>「文書の変更を自動で反映」→ StartIngestionJob</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>S3 のイベントを EventBridge で受け、Lambda や Step Functions から StartIngestionJob を呼ぶと、変更した文書だけを増分で同期できます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（開発担当が毎朝コンソールで同期する）：手作業で、反映が遅れます。</li><li>C（ナレッジベースを毎回作り直す）：作り直しはすべての文書を埋め込み直し、時間と料金がかかります。</li><li>D（エージェントの指示に最新のマニュアルの文を書く）：指示を長くするだけで、検索の対象は古いままです。</li></ul><h4>覚えること</h4><ul><li>「文書の変更を自動で反映」→ StartIngestionJob</li></ul></div><!--/detail-->
 </section>
 
   <!-- 93 -->
@@ -1647,7 +1647,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はDです。D が正しく、取り込みのジョブはナレッジベースごとに同時に 1 つで、StartIngestionJob は 10 秒に 1 回までなので、続けて呼ぶと失敗します。変更をまとめ、完了を待ってから開始します。A のバージョニングは同期の可否に関係しません。B の埋め込みのモデルの種類は呼び出しの失敗の原因ではありません。C のフィルターは検索の設定です。</div>
     <aside class="notes">正解はDです。D が正しく、取り込みのジョブはナレッジベースごとに同時に 1 つで、StartIngestionJob は 10 秒に 1 回までなので、続けて呼ぶと失敗します。変更をまとめ、完了を待ってから開始します。A のバージョニングは同期の可否に関係しません。B の埋め込みのモデルの種類は呼び出しの失敗の原因ではありません。C のフィルターは検索の設定です。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はDです。D が正しく、取り込みのジョブはナレッジベースごとに同時に 1 つで、StartIngestionJob は 10 秒に 1 回までなので、続けて呼ぶと失敗します。変更をまとめ、完了を待ってから開始します。A のバージョニングは同期の可否に関係しません。B の埋め込みのモデルの種類は呼び出しの失敗の原因ではありません。C のフィルターは検索の設定です。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>D が正しく、取り込みのジョブはナレッジベースごとに同時に 1 つで、StartIngestionJob は 10 秒に 1 回までなので、続けて呼ぶと失敗します。</li><li>変更をまとめ、完了を待ってから開始します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（S3 のバケットのバージョニングが無効だった）：のバージョニングは同期の可否に関係しません。</li><li>B（埋め込みのモデルが Titan ではなかった）：の埋め込みのモデルの種類は呼び出しの失敗の原因ではありません。</li><li>C（ナレッジベースにメタデータのフィルターがなかった）：のフィルターは検索の設定です。</li></ul><h4>覚えること</h4><ul><li>「文書の変更を自動で反映」→ StartIngestionJob</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>取り込みのジョブはナレッジベースごとに同時に 1 つで、StartIngestionJob は 10 秒に 1 回までなので、続けて呼ぶと失敗します。</li><li>変更をまとめ、完了を待ってから開始します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（S3 のバケットのバージョニングが無効だった）：バージョニングは同期の可否に関係しません。</li><li>B（埋め込みのモデルが Titan ではなかった）：埋め込みのモデルの種類は呼び出しの失敗の原因ではありません。</li><li>C（ナレッジベースにメタデータのフィルターがなかった）：フィルターは検索の設定です。</li></ul><h4>覚えること</h4><ul><li>「文書の変更を自動で反映」→ StartIngestionJob</li></ul></div><!--/detail-->
 </section>
 
   <!-- 94 -->

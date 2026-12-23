@@ -608,7 +608,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>タスク2.1「ML と AI のソリューションに適したモデリングアプローチを選択する」です。FM の評価、モデルとアルゴリズム、AI サービス、カスタムとマネージドの比較、FM のカスタマイズ、RAG、学習と推論のトレードオフを扱います。</div>
     <aside class="notes">タスク2.1「ML と AI のソリューションに適したモデリングアプローチを選択する」です。FM の評価、モデルとアルゴリズム、AI サービス、カスタムとマネージドの比較、FM のカスタマイズ、RAG、学習と推論のトレードオフを扱います。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：タスク2.1「ML と AI のソリューションに適したモデリングアプローチを選択する」です。FM の評価、モデルとアルゴリズム、AI サービス、カスタムとマネージドの比較、FM のカスタマイズ、RAG、学習と推論のトレードオフを扱います。">詳しく</span>
-  <div class="detail" hidden><h4>この章で学ぶこと</h4><ul><li>ケース1：FM は評価ジョブで比べる</li><li>ケース2：理由が要るなら単純なモデル</li><li>ケース3：時系列の予測は DeepAR</li><li>ケース4：請求書は Textract で読む</li><li>ケース5：音声は Transcribe で文字に</li><li>ケース6：画像のラベルは Rekognition</li><li>ケース7：定番の課題は JumpStart から</li><li>ケース8：FM の調整は段階で選ぶ</li><li>ケース9：RAG はデータの形で選ぶ</li><li>ケース10：学習のコストはスポットで下げる</li><li>ケース11：推論は小さいモデルとキャッシュ</li></ul><h4>読み方</h4><ul><li>タスク2.1「ML と AI のソリューションに適したモデリングアプローチを選択する」です。</li><li>FM の評価、モデルとアルゴリズム、AI サービス、カスタムとマネージドの比較、FM のカスタマイズ、RAG、学習と推論のトレードオフを扱います。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>この章で学ぶこと</h4><ul><li>ケース1：Bedrock のモデル評価ジョブで FM を比べる</li><li>ケース2：予測の理由が必要なら解釈しやすいモデルを選ぶ</li><li>ケース3：DeepAR で多くの商品の需要をまとめて予測する</li><li>ケース4：Textract で請求書の値を抽出する</li><li>ケース5：Transcribe と Comprehend で通話を分析する</li><li>ケース6：Rekognition で画像にラベルを付ける</li><li>ケース7：JumpStart の学習済みモデルから始める</li><li>ケース8：FM のカスタマイズを費用の小さい方法から選ぶ</li><li>ケース9：データの構造に合う RAG の方法を選ぶ</li><li>ケース10：マネージドスポットトレーニングで学習の費用を下げる</li><li>ケース11：小さいモデルとキャッシュで推論の費用を下げる</li></ul><h4>読み方</h4><ul><li>タスク2.1「ML と AI のソリューションに適したモデリングアプローチを選択する」です。</li><li>FM の評価、モデルとアルゴリズム、AI サービス、カスタムとマネージドの比較、FM のカスタマイズ、RAG、学習と推論のトレードオフを扱います。</li></ul></div><!--/detail-->
 </section>
 
   <!-- 05 -->
@@ -677,7 +677,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>分野1で、みなと商店は学習データを集め、変換し、品質を確かめました。次に、問い合わせに答える AI チャットを作ることになり、開発担当は「大きいほど賢いはず」と考えて、Bedrock でいちばん大きな FM を選びました。応答は遅く、料金も予想の 5 倍になりました。 左がよくある間違い（いちばん大きな FM）、右が正しい設計（モデル評価ジョブ）です。求められていることは「AI チャットに合う FM を、根拠をもって選びたい」です。FM は、自社のデータで評価して選びます。</div>
     <aside class="notes">分野1で、みなと商店は学習データを集め、変換し、品質を確かめました。次に、問い合わせに答える AI チャットを作ることになり、開発担当は「大きいほど賢いはず」と考えて、Bedrock でいちばん大きな FM を選びました。応答は遅く、料金も予想の 5 倍になりました。 左がよくある間違い（いちばん大きな FM）、右が正しい設計（モデル評価ジョブ）です。求められていることは「AI チャットに合う FM を、根拠をもって選びたい」です。FM は、自社のデータで評価して選びます。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：分野1で、みなと商店は学習データを集め、変換し、品質を確かめました。次に、問い合わせに答える AI チャットを作ることになり、開発担当は「大きいほど賢いはず」と考えて、Bedrock でいちばん大きな FM を選びました。応答は遅く、料金も予想の 5 倍になりました。 左がよくある間違い（いちばん大きな FM）、右が正しい設計（モデル評価ジョブ）です。求められていることは「AI チャットに合う FM を、根拠をもって選びたい」です。FM は、自社のデータで評価して選びます。">詳しく</span>
-  <div class="detail" hidden><h4>場面</h4><ul><li>分野1で、みなと商店は学習データを集め、変換し、品質を確かめました。</li><li>次に、問い合わせに答える AI チャットを作ることになり、開発担当は「大きいほど賢いはず」と考えて、Bedrock でいちばん大きな FM を選びました。</li><li>応答は遅く、料金も予想の 5 倍になりました。</li><li>求められていることは「AI チャットに合う FM を、根拠をもって選びたい」です。</li><li>FM は、自社のデータで評価して選びます。</li></ul><h4>試験での問われ方</h4><ul><li>「FM を比べて選ぶ・自社のデータ」→ モデル評価ジョブ</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>場面</h4><ul><li>分野1で、みなと商店は学習データを集め、変換し、品質を確かめました。</li><li>次に、問い合わせに答える AI チャットを作ることになり、開発担当は「大きいほど賢いはず」と考えて、Bedrock でいちばん大きな FM を選びました。</li><li>応答は遅く、料金も予想の 5 倍になりました。</li><li>求められていることは「AI チャットに合う FM を、根拠をもって選びたい」です。</li><li>FM は、自社のデータで評価して選びます。</li></ul><h4>ほかの選択肢との違い</h4><ul><li>自動評価はプログラムのメトリクス、LLM-as-a-judge は評価用のモデル、人による評価は主観的な基準に使います。</li></ul><h4>試験での問われ方</h4><ul><li>「FM を比べて選ぶ・自社のデータ」→ モデル評価ジョブ</li></ul></div><!--/detail-->
 </section>
 
   <!-- 11 -->
@@ -687,7 +687,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>Bedrock のモデル評価ジョブでは、同じプロンプトのデータセットで候補のモデルを評価し、結果を比べます。自動の評価は正確性・頑健性・有害性のメトリクスを計算し、LLM-as-a-judge は 2 つ目の LLM が応答を採点して理由を付けます。人の評価では、自社の従業員や専門家が応答を評価します。</div>
     <aside class="notes">Bedrock のモデル評価ジョブでは、同じプロンプトのデータセットで候補のモデルを評価し、結果を比べます。自動の評価は正確性・頑健性・有害性のメトリクスを計算し、LLM-as-a-judge は 2 つ目の LLM が応答を採点して理由を付けます。人の評価では、自社の従業員や専門家が応答を評価します。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：Bedrock のモデル評価ジョブでは、同じプロンプトのデータセットで候補のモデルを評価し、結果を比べます。自動の評価は正確性・頑健性・有害性のメトリクスを計算し、LLM-as-a-judge は 2 つ目の LLM が応答を採点して理由を付けます。人の評価では、自社の従業員や専門家が応答を評価します。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>Bedrock のモデル評価ジョブでは、同じプロンプトのデータセットで候補のモデルを評価し、結果を比べます。</li><li>自動の評価は正確性・頑健性・有害性のメトリクスを計算し、LLM-as-a-judge は 2 つ目の LLM が応答を採点して理由を付けます。</li><li>人の評価では、自社の従業員や専門家が応答を評価します。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>自社のプロンプトのデータセットを使い、同じ条件で複数のモデルの精度、頑健性、有害性などを採点します。</li></ul><h4>注意</h4><ul><li>評価の間も、モデルの推論の料金がかかります。少ない件数で候補を絞ってから、全件を評価します。</li></ul></div><!--/detail-->
 </section>
 
   <!-- 12 -->
@@ -724,7 +724,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はDです。D が正しく、モデル評価ジョブでは、自社のデータセットで正確性・頑健性・有害性を計算して比べられます。A のモデルの大きさは、用途への合い方を示しません。B の料金だけでは品質が分かりません。C の印象では数値で比べられません。</div>
     <aside class="notes">正解はDです。D が正しく、モデル評価ジョブでは、自社のデータセットで正確性・頑健性・有害性を計算して比べられます。A のモデルの大きさは、用途への合い方を示しません。B の料金だけでは品質が分かりません。C の印象では数値で比べられません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はDです。D が正しく、モデル評価ジョブでは、自社のデータセットで正確性・頑健性・有害性を計算して比べられます。A のモデルの大きさは、用途への合い方を示しません。B の料金だけでは品質が分かりません。C の印象では数値で比べられません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>D が正しく、モデル評価ジョブでは、自社のデータセットで正確性・頑健性・有害性を計算して比べられます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（パラメータの数がいちばん大きい FM を選ぶ）：のモデルの大きさは、用途への合い方を示しません。</li><li>B（料金がいちばん安い FM を選ぶ）：の料金だけでは品質が分かりません。</li><li>C（開発担当が数回試して、印象で選ぶ）：の印象では数値で比べられません。</li></ul><h4>覚えること</h4><ul><li>「FM を比べて選ぶ・自社のデータ」→ モデル評価ジョブ</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>モデル評価ジョブでは、自社のデータセットで正確性・頑健性・有害性を計算して比べられます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（パラメータの数がいちばん大きい FM を選ぶ）：モデルの大きさは、用途への合い方を示しません。</li><li>B（料金がいちばん安い FM を選ぶ）：料金だけでは品質が分かりません。</li><li>C（開発担当が数回試して、印象で選ぶ）：印象では数値で比べられません。</li></ul><h4>覚えること</h4><ul><li>「FM を比べて選ぶ・自社のデータ」→ モデル評価ジョブ</li></ul></div><!--/detail-->
 </section>
 
   <!-- 15 -->
@@ -738,7 +738,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はBです。B が正しく、metricNames に Builtin.Robustness がないので、頑健性は計算されません。A の正確性は Builtin.Accuracy で、質問と回答のタスクとして計算されます。C の有害性は Builtin.Toxicity で計算されます。D は誤りで、指定していないメトリクスは計算されません。</div>
     <aside class="notes">正解はBです。B が正しく、metricNames に Builtin.Robustness がないので、頑健性は計算されません。A の正確性は Builtin.Accuracy で、質問と回答のタスクとして計算されます。C の有害性は Builtin.Toxicity で計算されます。D は誤りで、指定していないメトリクスは計算されません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はBです。B が正しく、metricNames に Builtin.Robustness がないので、頑健性は計算されません。A の正確性は Builtin.Accuracy で、質問と回答のタスクとして計算されます。C の有害性は Builtin.Toxicity で計算されます。D は誤りで、指定していないメトリクスは計算されません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>B が正しく、metricNames に Builtin.Robustness がないので、頑健性は計算されません。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（正確性（Accuracy））：の正確性は Builtin.Accuracy で、質問と回答のタスクとして計算されます。</li><li>C（有害性（Toxicity））：の有害性は Builtin.Toxicity で計算されます。</li><li>D（すべて計算される）：誤りで、指定していないメトリクスは計算されません。</li></ul><h4>覚えること</h4><ul><li>「FM を比べて選ぶ・自社のデータ」→ モデル評価ジョブ</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>metricNames に Builtin.Robustness がないので、頑健性は計算されません。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（正確性（Accuracy））：正確性は Builtin.Accuracy で、質問と回答のタスクとして計算されます。</li><li>C（有害性（Toxicity））：有害性は Builtin.Toxicity で計算されます。</li><li>D（すべて計算される）：誤りで、指定していないメトリクスは計算されません。</li></ul><h4>覚えること</h4><ul><li>「FM を比べて選ぶ・自社のデータ」→ モデル評価ジョブ</li></ul></div><!--/detail-->
 </section>
 
   <!-- 16 -->
@@ -749,7 +749,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>前のケースで、FM を評価ジョブで比べて選びました。次に、通販の後払いの審査をモデルで自動にすることになり、ML 担当は精度だけを見て大きなニューラルネットワークを選びました。審査に落ちたお客様から理由を聞かれても、答えられませんでした。 左がよくある間違い（理由を説明できない）、右が正しい設計（解釈しやすいモデル）です。求められていることは「後払いの審査の理由を、お客様に説明したい」です。理由が求められるなら、解釈しやすいモデルを選びます。</div>
     <aside class="notes">前のケースで、FM を評価ジョブで比べて選びました。次に、通販の後払いの審査をモデルで自動にすることになり、ML 担当は精度だけを見て大きなニューラルネットワークを選びました。審査に落ちたお客様から理由を聞かれても、答えられませんでした。 左がよくある間違い（理由を説明できない）、右が正しい設計（解釈しやすいモデル）です。求められていることは「後払いの審査の理由を、お客様に説明したい」です。理由が求められるなら、解釈しやすいモデルを選びます。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：前のケースで、FM を評価ジョブで比べて選びました。次に、通販の後払いの審査をモデルで自動にすることになり、ML 担当は精度だけを見て大きなニューラルネットワークを選びました。審査に落ちたお客様から理由を聞かれても、答えられませんでした。 左がよくある間違い（理由を説明できない）、右が正しい設計（解釈しやすいモデル）です。求められていることは「後払いの審査の理由を、お客様に説明したい」です。理由が求められるなら、解釈しやすいモデルを選びます。">詳しく</span>
-  <div class="detail" hidden><h4>場面</h4><ul><li>前のケースで、FM を評価ジョブで比べて選びました。</li><li>次に、通販の後払いの審査をモデルで自動にすることになり、ML 担当は精度だけを見て大きなニューラルネットワークを選びました。</li><li>審査に落ちたお客様から理由を聞かれても、答えられませんでした。</li><li>求められていることは「後払いの審査の理由を、お客様に説明したい」です。</li><li>理由が求められるなら、解釈しやすいモデルを選びます。</li></ul><h4>試験での問われ方</h4><ul><li>「理由を説明する・規制」→ 線形モデル・係数</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>場面</h4><ul><li>前のケースで、FM を評価ジョブで比べて選びました。</li><li>次に、通販の後払いの審査をモデルで自動にすることになり、ML 担当は精度だけを見て大きなニューラルネットワークを選びました。</li><li>審査に落ちたお客様から理由を聞かれても、答えられませんでした。</li><li>求められていることは「後払いの審査の理由を、お客様に説明したい」です。</li><li>理由が求められるなら、解釈しやすいモデルを選びます。</li></ul><h4>ほかの選択肢との違い</h4><ul><li>ニューラルネットワークや大きなアンサンブルは精度が高くても、理由の説明に SHAP などの後付けの方法が必要です。</li></ul><h4>試験での問われ方</h4><ul><li>「理由を説明する・規制」→ 線形モデル・係数</li></ul></div><!--/detail-->
 </section>
 
   <!-- 17 -->
@@ -759,7 +759,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>単純なモデルほど、入力の特徴量が出力に与える影響を理解しやすく、解釈しやすいとされます。線形回帰では係数の大きさが特徴量の重要度になります。理由の説明が求められる審査では、Linear Learner のような単純なモデルや、特徴量の寄与を示せるモデルを選び、精度との釣り合いを確かめます。</div>
     <aside class="notes">単純なモデルほど、入力の特徴量が出力に与える影響を理解しやすく、解釈しやすいとされます。線形回帰では係数の大きさが特徴量の重要度になります。理由の説明が求められる審査では、Linear Learner のような単純なモデルや、特徴量の寄与を示せるモデルを選び、精度との釣り合いを確かめます。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：単純なモデルほど、入力の特徴量が出力に与える影響を理解しやすく、解釈しやすいとされます。線形回帰では係数の大きさが特徴量の重要度になります。理由の説明が求められる審査では、Linear Learner のような単純なモデルや、特徴量の寄与を示せるモデルを選び、精度との釣り合いを確かめます。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>単純なモデルほど、入力の特徴量が出力に与える影響を理解しやすく、解釈しやすいとされます。</li><li>線形回帰では係数の大きさが特徴量の重要度になります。</li><li>理由の説明が求められる審査では、Linear Learner のような単純なモデルや、特徴量の寄与を示せるモデルを選び、精度との釣り合いを確かめます。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>線形回帰とロジスティック回帰は係数が、決定木は分岐が、そのまま予測の理由になります。</li></ul><h4>注意</h4><ul><li>規制で「判断の根拠を示す」ことが求められるなら、精度が少し低くても、解釈しやすいモデルを選びます。</li></ul></div><!--/detail-->
 </section>
 
   <!-- 18 -->
@@ -796,7 +796,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はCです。C が正しく、線形モデルは係数の大きさで特徴量の重要度を示せるので、理由を説明しやすくなります。A のニューラルネットワークは解釈しにくいモデルです。B のアンサンブルも複雑で、理由を示しにくくなります。D は理由を示せません。</div>
     <aside class="notes">正解はCです。C が正しく、線形モデルは係数の大きさで特徴量の重要度を示せるので、理由を説明しやすくなります。A のニューラルネットワークは解釈しにくいモデルです。B のアンサンブルも複雑で、理由を示しにくくなります。D は理由を示せません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はCです。C が正しく、線形モデルは係数の大きさで特徴量の重要度を示せるので、理由を説明しやすくなります。A のニューラルネットワークは解釈しにくいモデルです。B のアンサンブルも複雑で、理由を示しにくくなります。D は理由を示せません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>C が正しく、線形モデルは係数の大きさで特徴量の重要度を示せるので、理由を説明しやすくなります。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（層の多いニューラルネットワーク）：のニューラルネットワークは解釈しにくいモデルです。</li><li>B（いちばん精度の高い、多数のモデルのアンサンブル）：のアンサンブルも複雑で、理由を示しにくくなります。</li><li>D（理由を出力しない外部の API）：理由を示せません。</li></ul><h4>覚えること</h4><ul><li>「理由を説明する・規制」→ 線形モデル・係数</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>線形モデルは係数の大きさで特徴量の重要度を示せるので、理由を説明しやすくなります。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（層の多いニューラルネットワーク）：ニューラルネットワークは解釈しにくいモデルです。</li><li>B（いちばん精度の高い、多数のモデルのアンサンブル）：アンサンブルも複雑で、理由を示しにくくなります。</li><li>D（理由を出力しない外部の API）：理由を示せません。</li></ul><h4>覚えること</h4><ul><li>「理由を説明する・規制」→ 線形モデル・係数</li></ul></div><!--/detail-->
 </section>
 
   <!-- 21 -->
@@ -810,7 +810,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はAです。A が正しく、l1 は L1 正則化の強さで、効かない特徴量の係数を 0 に近づけ、理由を少ない項目で示せます。B の多クラスは predictor_type で指定します。C の学習率は別のハイパーパラメータです。D の正規化は normalize_data です。</div>
     <aside class="notes">正解はAです。A が正しく、l1 は L1 正則化の強さで、効かない特徴量の係数を 0 に近づけ、理由を少ない項目で示せます。B の多クラスは predictor_type で指定します。C の学習率は別のハイパーパラメータです。D の正規化は normalize_data です。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はAです。A が正しく、l1 は L1 正則化の強さで、効かない特徴量の係数を 0 に近づけ、理由を少ない項目で示せます。B の多クラスは predictor_type で指定します。C の学習率は別のハイパーパラメータです。D の正規化は normalize_data です。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>A が正しく、l1 は L1 正則化の強さで、効かない特徴量の係数を 0 に近づけ、理由を少ない項目で示せます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（多クラスの分類にする）：の多クラスは predictor_type で指定します。</li><li>C（学習率を下げる）：の学習率は別のハイパーパラメータです。</li><li>D（データを正規化する）：の正規化は normalize_data です。</li></ul><h4>覚えること</h4><ul><li>「理由を説明する・規制」→ 線形モデル・係数</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>l1 は L1 正則化の強さで、効かない特徴量の係数を 0 に近づけ、理由を少ない項目で示せます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（多クラスの分類にする）：多クラスは predictor_type で指定します。</li><li>C（学習率を下げる）：学習率は別のハイパーパラメータです。</li><li>D（データを正規化する）：正規化は normalize_data です。</li></ul><h4>覚えること</h4><ul><li>「理由を説明する・規制」→ 線形モデル・係数</li></ul></div><!--/detail-->
 </section>
 
   <!-- 22 -->
@@ -821,7 +821,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>前のケースで、審査には理由を説明しやすいモデルを選びました。次に、3 店舗と通販の商品ごとの需要予測で、ML 担当が RNN を自分でコードから作り始めましたが、商品の数が多く、開発と調整に何か月もかかっていました。 左がよくある間違い（自作の RNN）、右が正しい設計（組み込みの DeepAR）です。求められていることは「3 店舗と通販の需要を、少ない手間で予測したい」です。課題の種類で、組み込みのアルゴリズムを選びます。</div>
     <aside class="notes">前のケースで、審査には理由を説明しやすいモデルを選びました。次に、3 店舗と通販の商品ごとの需要予測で、ML 担当が RNN を自分でコードから作り始めましたが、商品の数が多く、開発と調整に何か月もかかっていました。 左がよくある間違い（自作の RNN）、右が正しい設計（組み込みの DeepAR）です。求められていることは「3 店舗と通販の需要を、少ない手間で予測したい」です。課題の種類で、組み込みのアルゴリズムを選びます。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：前のケースで、審査には理由を説明しやすいモデルを選びました。次に、3 店舗と通販の商品ごとの需要予測で、ML 担当が RNN を自分でコードから作り始めましたが、商品の数が多く、開発と調整に何か月もかかっていました。 左がよくある間違い（自作の RNN）、右が正しい設計（組み込みの DeepAR）です。求められていることは「3 店舗と通販の需要を、少ない手間で予測したい」です。課題の種類で、組み込みのアルゴリズムを選びます。">詳しく</span>
-  <div class="detail" hidden><h4>場面</h4><ul><li>前のケースで、審査には理由を説明しやすいモデルを選びました。</li><li>次に、3 店舗と通販の商品ごとの需要予測で、ML 担当が RNN を自分でコードから作り始めましたが、商品の数が多く、開発と調整に何か月もかかっていました。</li><li>求められていることは「3 店舗と通販の需要を、少ない手間で予測したい」です。</li><li>課題の種類で、組み込みのアルゴリズムを選びます。</li></ul><h4>試験での問われ方</h4><ul><li>「多くの商品の時系列」→ DeepAR</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>場面</h4><ul><li>前のケースで、審査には理由を説明しやすいモデルを選びました。</li><li>次に、3 店舗と通販の商品ごとの需要予測で、ML 担当が RNN を自分でコードから作り始めましたが、商品の数が多く、開発と調整に何か月もかかっていました。</li><li>求められていることは「3 店舗と通販の需要を、少ない手間で予測したい」です。</li><li>課題の種類で、組み込みのアルゴリズムを選びます。</li></ul><h4>ほかの選択肢との違い</h4><ul><li>表形式の分類と回帰は XGBoost、グループ分けは K-Means、異常の検出は Random Cut Forest です。</li></ul><h4>試験での問われ方</h4><ul><li>「多くの商品の時系列」→ DeepAR</li></ul></div><!--/detail-->
 </section>
 
   <!-- 23 -->
@@ -831,7 +831,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>SageMaker AI には、課題の種類ごとの組み込みのアルゴリズムがあります。表形式の分類と回帰は XGBoost や Linear Learner、時系列の予測は DeepAR、異常検出は Random Cut Forest、クラスタリングは K-Means、画像は画像分類や物体検出です。DeepAR は、多くの関連する時系列をまとめて学習します。</div>
     <aside class="notes">SageMaker AI には、課題の種類ごとの組み込みのアルゴリズムがあります。表形式の分類と回帰は XGBoost や Linear Learner、時系列の予測は DeepAR、異常検出は Random Cut Forest、クラスタリングは K-Means、画像は画像分類や物体検出です。DeepAR は、多くの関連する時系列をまとめて学習します。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：SageMaker AI には、課題の種類ごとの組み込みのアルゴリズムがあります。表形式の分類と回帰は XGBoost や Linear Learner、時系列の予測は DeepAR、異常検出は Random Cut Forest、クラスタリングは K-Means、画像は画像分類や物体検出です。DeepAR は、多くの関連する時系列をまとめて学習します。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>SageMaker AI には、課題の種類ごとの組み込みのアルゴリズムがあります。</li><li>表形式の分類と回帰は XGBoost や Linear Learner、時系列の予測は DeepAR、異常検出は Random Cut Forest、クラスタリングは K-Means、画像は画像分類や物体検出です。</li><li>DeepAR は、多くの関連する時系列をまとめて学習します。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>DeepAR は RNN を使い、関連する多数の時系列を 1 つのモデルで学習します。結果は確率の範囲で返ります。</li></ul><h4>注意</h4><ul><li>時系列が少ない（1 つなど）ときは、ARIMA や ETS などの古典的な手法のほうが合うことがあります。</li></ul></div><!--/detail-->
 </section>
 
   <!-- 24 -->
@@ -868,7 +868,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はDです。D が正しく、DeepAR は RNN を使う組み込みの時系列の予測のアルゴリズムで、多くの関連する時系列を 1 つのモデルで学習します。A の自作は手間が大きくなります。B の商品ごとのモデルは管理が増えます。C は画像の課題です。</div>
     <aside class="notes">正解はDです。D が正しく、DeepAR は RNN を使う組み込みの時系列の予測のアルゴリズムで、多くの関連する時系列を 1 つのモデルで学習します。A の自作は手間が大きくなります。B の商品ごとのモデルは管理が増えます。C は画像の課題です。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はDです。D が正しく、DeepAR は RNN を使う組み込みの時系列の予測のアルゴリズムで、多くの関連する時系列を 1 つのモデルで学習します。A の自作は手間が大きくなります。B の商品ごとのモデルは管理が増えます。C は画像の課題です。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>D が正しく、DeepAR は RNN を使う組み込みの時系列の予測のアルゴリズムで、多くの関連する時系列を 1 つのモデルで学習します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（RNN を自分でコードから作る）：の自作は手間が大きくなります。</li><li>B（商品ごとに別々の線形回帰を手で作る）：の商品ごとのモデルは管理が増えます。</li><li>C（画像分類のアルゴリズムを使う）：画像の課題です。</li></ul><h4>覚えること</h4><ul><li>「多くの商品の時系列」→ DeepAR</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>DeepAR は RNN を使う組み込みの時系列の予測のアルゴリズムで、多くの関連する時系列を 1 つのモデルで学習します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（RNN を自分でコードから作る）：自作は手間が大きくなります。</li><li>B（商品ごとに別々の線形回帰を手で作る）：商品ごとのモデルは管理が増えます。</li><li>C（画像分類のアルゴリズムを使う）：画像の課題です。</li></ul><h4>覚えること</h4><ul><li>「多くの商品の時系列」→ DeepAR</li></ul></div><!--/detail-->
 </section>
 
   <!-- 27 -->
@@ -882,7 +882,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はAです。A が正しく、DeepAR の必須のハイパーパラメータは time_freq・context_length・prediction_length・epochs の 4 つで、prediction_length が足りません。B の likelihood、C の num_cells、D の num_layers は既定値のある任意の項目です。</div>
     <aside class="notes">正解はAです。A が正しく、DeepAR の必須のハイパーパラメータは time_freq・context_length・prediction_length・epochs の 4 つで、prediction_length が足りません。B の likelihood、C の num_cells、D の num_layers は既定値のある任意の項目です。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はAです。A が正しく、DeepAR の必須のハイパーパラメータは time_freq・context_length・prediction_length・epochs の 4 つで、prediction_length が足りません。B の likelihood、C の num_cells、D の num_layers は既定値のある任意の項目です。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>A が正しく、DeepAR の必須のハイパーパラメータは time_freq・context_length・prediction_length・epochs の 4 つで、prediction_length が足りません。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（likelihood）：の likelihood、C の num_cells、D の num_layers は既定値のある任意の項目です。</li></ul><h4>覚えること</h4><ul><li>「多くの商品の時系列」→ DeepAR</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>DeepAR の必須のハイパーパラメータは time_freq・context_length・prediction_length・epochs の 4 つで、prediction_length が足りません。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（likelihood）：likelihood、C の num_cells、D の num_layers は既定値のある任意の項目です。</li></ul><h4>覚えること</h4><ul><li>「多くの商品の時系列」→ DeepAR</li></ul></div><!--/detail-->
 </section>
 
   <!-- 28 -->
@@ -893,7 +893,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>前のケースで、需要予測に組み込みの DeepAR を使うようになりました。次に、海外の仕入れ先から届く英語の請求書の金額と支払期日を入力する作業を減らすため、ML 担当が文字を読むモデルを自分で学習させようとしていました。 左がよくある間違い（自作の OCR）、右が正しい設計（Textract）です。求められていることは「海外の仕入れ先の英語の請求書を自動で入力したい」です。書類は、学習済みの AI サービスで読みます。</div>
     <aside class="notes">前のケースで、需要予測に組み込みの DeepAR を使うようになりました。次に、海外の仕入れ先から届く英語の請求書の金額と支払期日を入力する作業を減らすため、ML 担当が文字を読むモデルを自分で学習させようとしていました。 左がよくある間違い（自作の OCR）、右が正しい設計（Textract）です。求められていることは「海外の仕入れ先の英語の請求書を自動で入力したい」です。書類は、学習済みの AI サービスで読みます。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：前のケースで、需要予測に組み込みの DeepAR を使うようになりました。次に、海外の仕入れ先から届く英語の請求書の金額と支払期日を入力する作業を減らすため、ML 担当が文字を読むモデルを自分で学習させようとしていました。 左がよくある間違い（自作の OCR）、右が正しい設計（Textract）です。求められていることは「海外の仕入れ先の英語の請求書を自動で入力したい」です。書類は、学習済みの AI サービスで読みます。">詳しく</span>
-  <div class="detail" hidden><h4>場面</h4><ul><li>前のケースで、需要予測に組み込みの DeepAR を使うようになりました。</li><li>次に、海外の仕入れ先から届く英語の請求書の金額と支払期日を入力する作業を減らすため、ML 担当が文字を読むモデルを自分で学習させようとしていました。</li><li>求められていることは「海外の仕入れ先の英語の請求書を自動で入力したい」です。</li><li>書類は、学習済みの AI サービスで読みます。</li></ul><h4>試験での問われ方</h4><ul><li>「請求書の値」→ Textract の QUERIES・AnalyzeExpense</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>場面</h4><ul><li>前のケースで、需要予測に組み込みの DeepAR を使うようになりました。</li><li>次に、海外の仕入れ先から届く英語の請求書の金額と支払期日を入力する作業を減らすため、ML 担当が文字を読むモデルを自分で学習させようとしていました。</li><li>求められていることは「海外の仕入れ先の英語の請求書を自動で入力したい」です。</li><li>書類は、学習済みの AI サービスで読みます。</li></ul><h4>ほかの選択肢との違い</h4><ul><li>画像の中の短い文字なら Rekognition の <code>DetectText</code>、文書の構造まで読むなら Textract です。</li></ul><h4>試験での問われ方</h4><ul><li>「請求書の値」→ Textract の QUERIES・AnalyzeExpense</li></ul></div><!--/detail-->
 </section>
 
   <!-- 29 -->
@@ -903,7 +903,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>Textract は、書類の画像から文字・表・フォームのキーと値を抽出する、学習済みの AI サービスです。QUERIES では「請求金額は？」のような質問で必要な値を取り出せます。請求書と領収書には専用の分析があります。QUERIES と請求書の分析は英語だけで、日本語は文字の検出・表・レイアウトに対応します。モデルを自分で学習させる必要はありません。</div>
     <aside class="notes">Textract は、書類の画像から文字・表・フォームのキーと値を抽出する、学習済みの AI サービスです。QUERIES では「請求金額は？」のような質問で必要な値を取り出せます。請求書と領収書には専用の分析があります。QUERIES と請求書の分析は英語だけで、日本語は文字の検出・表・レイアウトに対応します。モデルを自分で学習させる必要はありません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：Textract は、書類の画像から文字・表・フォームのキーと値を抽出する、学習済みの AI サービスです。QUERIES では「請求金額は？」のような質問で必要な値を取り出せます。請求書と領収書には専用の分析があります。QUERIES と請求書の分析は英語だけで、日本語は文字の検出・表・レイアウトに対応します。モデルを自分で学習させる必要はありません。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>Textract は、書類の画像から文字・表・フォームのキーと値を抽出する、学習済みの AI サービスです。</li><li>QUERIES では「請求金額は？」のような質問で必要な値を取り出せます。</li><li>請求書と領収書には専用の分析があります。</li><li>QUERIES と請求書の分析は英語だけで、日本語は文字の検出・表・レイアウトに対応します。</li><li>モデルを自分で学習させる必要はありません。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li><code>AnalyzeDocument</code> は、フォーム、表、署名、QUERIES（質問の形での抽出）に対応します。請求書とレシートには、専用の <code>AnalyzeExpense</code> があります。</li></ul><h4>注意</h4><ul><li>対応する言語が限られます。日本語の文書では、使う機能が対応しているかを先に確認します。</li></ul></div><!--/detail-->
 </section>
 
   <!-- 30 -->
@@ -940,7 +940,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はBです。B が正しく、Textract は学習済みの AI サービスで、請求書の項目や質問の答えを抽出できます。A は学習データと手間が必要です。C の DetectLabels は物体や場面のラベルを返します。D の Comprehend はテキストを分析し、画像は読みません。</div>
     <aside class="notes">正解はBです。B が正しく、Textract は学習済みの AI サービスで、請求書の項目や質問の答えを抽出できます。A は学習データと手間が必要です。C の DetectLabels は物体や場面のラベルを返します。D の Comprehend はテキストを分析し、画像は読みません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はBです。B が正しく、Textract は学習済みの AI サービスで、請求書の項目や質問の答えを抽出できます。A は学習データと手間が必要です。C の DetectLabels は物体や場面のラベルを返します。D の Comprehend はテキストを分析し、画像は読みません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>B が正しく、Textract は学習済みの AI サービスで、請求書の項目や質問の答えを抽出できます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（文字を読むモデルを自分で学習させる）：学習データと手間が必要です。</li><li>C（Amazon Rekognition の Dete…）：の DetectLabels は物体や場面のラベルを返します。</li><li>D（Amazon Comprehend で画像を分析する）：の Comprehend はテキストを分析し、画像は読みません。</li></ul><h4>覚えること</h4><ul><li>「請求書の値」→ Textract の QUERIES・AnalyzeExpense</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>Textract は学習済みの AI サービスで、請求書の項目や質問の答えを抽出できます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（文字を読むモデルを自分で学習させる）：学習データと手間が必要です。</li><li>C（Amazon Rekognition の Dete…）：DetectLabels は物体や場面のラベルを返します。</li><li>D（Amazon Comprehend で画像を分析する）：Comprehend はテキストを分析し、画像は読みません。</li></ul><h4>覚えること</h4><ul><li>「請求書の値」→ Textract の QUERIES・AnalyzeExpense</li></ul></div><!--/detail-->
 </section>
 
   <!-- 33 -->
@@ -954,7 +954,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はCです。C が正しく、QUERIES の質問の答えは QUERY_RESULT のブロックで返り、QUERY のブロックと Alias で結び付けます。A の TABLE は TABLES を指定したときの表です。B の KEY_VALUE_SET は FORMS の結果です。D の LINE は文字の行です。</div>
     <aside class="notes">正解はCです。C が正しく、QUERIES の質問の答えは QUERY_RESULT のブロックで返り、QUERY のブロックと Alias で結び付けます。A の TABLE は TABLES を指定したときの表です。B の KEY_VALUE_SET は FORMS の結果です。D の LINE は文字の行です。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はCです。C が正しく、QUERIES の質問の答えは QUERY_RESULT のブロックで返り、QUERY のブロックと Alias で結び付けます。A の TABLE は TABLES を指定したときの表です。B の KEY_VALUE_SET は FORMS の結果です。D の LINE は文字の行です。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>C が正しく、QUERIES の質問の答えは QUERY_RESULT のブロックで返り、QUERY のブロックと Alias で結び付けます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（TABLE のブロック）：の TABLE は TABLES を指定したときの表です。</li><li>B（KEY_VALUE_SET のブロックだけ）：の KEY_VALUE_SET は FORMS の結果です。</li><li>D（LINE のブロックだけ）：の LINE は文字の行です。</li></ul><h4>覚えること</h4><ul><li>「請求書の値」→ Textract の QUERIES・AnalyzeExpense</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>QUERIES の質問の答えは QUERY_RESULT のブロックで返り、QUERY のブロックと Alias で結び付けます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（TABLE のブロック）：TABLE は TABLES を指定したときの表です。</li><li>B（KEY_VALUE_SET のブロックだけ）：KEY_VALUE_SET は FORMS の結果です。</li><li>D（LINE のブロックだけ）：LINE は文字の行です。</li></ul><h4>覚えること</h4><ul><li>「請求書の値」→ Textract の QUERIES・AnalyzeExpense</li></ul></div><!--/detail-->
 </section>
 
   <!-- 34 -->
@@ -965,7 +965,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>前のケースで、請求書を Textract で読むようになりました。次に、電話の問い合わせの内容を集計したいのですが、担当者が録音を 1 件ずつ聞き直して、表に手で書き込んでいました。 左がよくある間違い（録音を聞き直す）、右が正しい設計（Transcribe と Comprehend）です。求められていることは「電話の問い合わせの内容と感情を集計したい」です。音声は、文字にしてから分析します。</div>
     <aside class="notes">前のケースで、請求書を Textract で読むようになりました。次に、電話の問い合わせの内容を集計したいのですが、担当者が録音を 1 件ずつ聞き直して、表に手で書き込んでいました。 左がよくある間違い（録音を聞き直す）、右が正しい設計（Transcribe と Comprehend）です。求められていることは「電話の問い合わせの内容と感情を集計したい」です。音声は、文字にしてから分析します。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：前のケースで、請求書を Textract で読むようになりました。次に、電話の問い合わせの内容を集計したいのですが、担当者が録音を 1 件ずつ聞き直して、表に手で書き込んでいました。 左がよくある間違い（録音を聞き直す）、右が正しい設計（Transcribe と Comprehend）です。求められていることは「電話の問い合わせの内容と感情を集計したい」です。音声は、文字にしてから分析します。">詳しく</span>
-  <div class="detail" hidden><h4>場面</h4><ul><li>前のケースで、請求書を Textract で読むようになりました。</li><li>次に、電話の問い合わせの内容を集計したいのですが、担当者が録音を 1 件ずつ聞き直して、表に手で書き込んでいました。</li><li>求められていることは「電話の問い合わせの内容と感情を集計したい」です。</li><li>音声は、文字にしてから分析します。</li></ul><h4>試験での問われ方</h4><ul><li>「通話・感情」→ Transcribe ＋ Comprehend</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>場面</h4><ul><li>前のケースで、請求書を Textract で読むようになりました。</li><li>次に、電話の問い合わせの内容を集計したいのですが、担当者が録音を 1 件ずつ聞き直して、表に手で書き込んでいました。</li><li>求められていることは「電話の問い合わせの内容と感情を集計したい」です。</li><li>音声は、文字にしてから分析します。</li></ul><h4>ほかの選択肢との違い</h4><ul><li>コールセンターの通話なら、感情と要約まで行う Transcribe の Call Analytics もあります。</li></ul><h4>試験での問われ方</h4><ul><li>「通話・感情」→ Transcribe ＋ Comprehend</li></ul></div><!--/detail-->
 </section>
 
   <!-- 35 -->
@@ -975,7 +975,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>Transcribe は音声をテキストに変換します。話者ダイアライゼーションで担当者とお客様の発言を分け、カスタム語彙で商品名を正しく認識させ、文字起こしの PII を編集できます。できたテキストを Comprehend に渡すと、感情やエンティティを分析できます。通話の分析には Call Analytics もあります。</div>
     <aside class="notes">Transcribe は音声をテキストに変換します。話者ダイアライゼーションで担当者とお客様の発言を分け、カスタム語彙で商品名を正しく認識させ、文字起こしの PII を編集できます。できたテキストを Comprehend に渡すと、感情やエンティティを分析できます。通話の分析には Call Analytics もあります。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：Transcribe は音声をテキストに変換します。話者ダイアライゼーションで担当者とお客様の発言を分け、カスタム語彙で商品名を正しく認識させ、文字起こしの PII を編集できます。できたテキストを Comprehend に渡すと、感情やエンティティを分析できます。通話の分析には Call Analytics もあります。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>Transcribe は音声をテキストに変換します。</li><li>話者ダイアライゼーションで担当者とお客様の発言を分け、カスタム語彙で商品名を正しく認識させ、文字起こしの PII を編集できます。</li><li>できたテキストを Comprehend に渡すと、感情やエンティティを分析できます。</li><li>通話の分析には Call Analytics もあります。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>Transcribe が録音を文字にし、Comprehend が感情、キーフレーズ、エンティティを抽出します。</li></ul><h4>注意</h4><ul><li>商品名などの固有の語は、カスタム語彙に登録すると認識の精度が上がります。</li></ul></div><!--/detail-->
 </section>
 
   <!-- 36 -->
@@ -1012,7 +1012,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はAです。A が正しく、Transcribe で音声をテキストにし、Comprehend でそのテキストの感情を分析します。B の Comprehend はテキストを受け取り、音声は扱いません。C の Rekognition は画像と動画、D の Textract は書類を扱います。</div>
     <aside class="notes">正解はAです。A が正しく、Transcribe で音声をテキストにし、Comprehend でそのテキストの感情を分析します。B の Comprehend はテキストを受け取り、音声は扱いません。C の Rekognition は画像と動画、D の Textract は書類を扱います。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はAです。A が正しく、Transcribe で音声をテキストにし、Comprehend でそのテキストの感情を分析します。B の Comprehend はテキストを受け取り、音声は扱いません。C の Rekognition は画像と動画、D の Textract は書類を扱います。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>A が正しく、Transcribe で音声をテキストにし、Comprehend でそのテキストの感情を分析します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（Comprehend に音声のファイルを直接渡す）：の Comprehend はテキストを受け取り、音声は扱いません。</li><li>C（Rekognition で録音を分析する）：の Rekognition は画像と動画、D の Textract は書類を扱います。</li></ul><h4>覚えること</h4><ul><li>「通話・感情」→ Transcribe ＋ Comprehend</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>Transcribe で音声をテキストにし、Comprehend でそのテキストの感情を分析します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（Comprehend に音声のファイルを直接渡す）：Comprehend はテキストを受け取り、音声は扱いません。</li><li>C（Rekognition で録音を分析する）：Rekognition は画像と動画、D の Textract は書類を扱います。</li></ul><h4>覚えること</h4><ul><li>「通話・感情」→ Transcribe ＋ Comprehend</li></ul></div><!--/detail-->
 </section>
 
   <!-- 39 -->
@@ -1026,7 +1026,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はDです。D が正しく、ShowSpeakerLabels で話者ダイアライゼーションを有効にし、最大 2 人の話者を spk_0・spk_1 で分けます。A の翻訳は Transcribe の機能ではありません。B の PII の編集は別の設定で、日本語は対象外です。C の感情は Comprehend で分析します。</div>
     <aside class="notes">正解はDです。D が正しく、ShowSpeakerLabels で話者ダイアライゼーションを有効にし、最大 2 人の話者を spk_0・spk_1 で分けます。A の翻訳は Transcribe の機能ではありません。B の PII の編集は別の設定で、日本語は対象外です。C の感情は Comprehend で分析します。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はDです。D が正しく、ShowSpeakerLabels で話者ダイアライゼーションを有効にし、最大 2 人の話者を spk_0・spk_1 で分けます。A の翻訳は Transcribe の機能ではありません。B の PII の編集は別の設定で、日本語は対象外です。C の感情は Comprehend で分析します。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>D が正しく、ShowSpeakerLabels で話者ダイアライゼーションを有効にし、最大 2 人の話者を spk_0・spk_1 で分けます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（発言が英語に翻訳される）：の翻訳は Transcribe の機能ではありません。</li><li>B（音声の PII が編集される）：の PII の編集は別の設定で、日本語は対象外です。</li><li>C（感情のスコアが付く）：の感情は Comprehend で分析します。</li></ul><h4>覚えること</h4><ul><li>「通話・感情」→ Transcribe ＋ Comprehend</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>ShowSpeakerLabels で話者ダイアライゼーションを有効にし、最大 2 人の話者を spk_0・spk_1 で分けます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（発言が英語に翻訳される）：翻訳は Transcribe の機能ではありません。</li><li>B（音声の PII が編集される）：PII の編集は別の設定で、日本語は対象外です。</li><li>C（感情のスコアが付く）：感情は Comprehend で分析します。</li></ul><h4>覚えること</h4><ul><li>「通話・感情」→ Transcribe ＋ Comprehend</li></ul></div><!--/detail-->
 </section>
 
   <!-- 40 -->
@@ -1037,7 +1037,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>前のケースで、問い合わせの録音を Transcribe と Comprehend で分析するようになりました。次に、通販サイトの検索のため、2 万枚の商品画像に「干物」「魚」「箱」のようなラベルを担当者が手で付けていました。 左がよくある間違い（手でタグ付け）、右が正しい設計（Rekognition）です。求められていることは「商品画像に、検索用のラベルを自動で付けたい」です。一般のラベルは、学習済みのモデルで付けます。</div>
     <aside class="notes">前のケースで、問い合わせの録音を Transcribe と Comprehend で分析するようになりました。次に、通販サイトの検索のため、2 万枚の商品画像に「干物」「魚」「箱」のようなラベルを担当者が手で付けていました。 左がよくある間違い（手でタグ付け）、右が正しい設計（Rekognition）です。求められていることは「商品画像に、検索用のラベルを自動で付けたい」です。一般のラベルは、学習済みのモデルで付けます。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：前のケースで、問い合わせの録音を Transcribe と Comprehend で分析するようになりました。次に、通販サイトの検索のため、2 万枚の商品画像に「干物」「魚」「箱」のようなラベルを担当者が手で付けていました。 左がよくある間違い（手でタグ付け）、右が正しい設計（Rekognition）です。求められていることは「商品画像に、検索用のラベルを自動で付けたい」です。一般のラベルは、学習済みのモデルで付けます。">詳しく</span>
-  <div class="detail" hidden><h4>場面</h4><ul><li>前のケースで、問い合わせの録音を Transcribe と Comprehend で分析するようになりました。</li><li>次に、通販サイトの検索のため、2 万枚の商品画像に「干物」「魚」「箱」のようなラベルを担当者が手で付けていました。</li><li>求められていることは「商品画像に、検索用のラベルを自動で付けたい」です。</li><li>一般のラベルは、学習済みのモデルで付けます。</li></ul><h4>試験での問われ方</h4><ul><li>「一般のラベル」→ DetectLabels ／ 「独自のラベル」→ Custom Labels</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>場面</h4><ul><li>前のケースで、問い合わせの録音を Transcribe と Comprehend で分析するようになりました。</li><li>次に、通販サイトの検索のため、2 万枚の商品画像に「干物」「魚」「箱」のようなラベルを担当者が手で付けていました。</li><li>求められていることは「商品画像に、検索用のラベルを自動で付けたい」です。</li><li>一般のラベルは、学習済みのモデルで付けます。</li></ul><h4>ほかの選択肢との違い</h4><ul><li>自社の商品名のような独自のラベルなら、少ない画像で学習できる Custom Labels です。</li></ul><h4>試験での問われ方</h4><ul><li>「一般のラベル」→ DetectLabels ／ 「独自のラベル」→ Custom Labels</li></ul></div><!--/detail-->
 </section>
 
   <!-- 41 -->
@@ -1047,7 +1047,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>Rekognition の DetectLabels は、学習済みのモデルで画像の物体や場面のラベルを返します。「魚」「箱」のような一般のラベルなら、学習は不要です。自社の干物の種類のような独自のラベルが必要なときは、Custom Labels で少ない画像からモデルを学習させます。2026 年 4 月 30 日から、ストリーミングビデオと一括の画像分析は新規のお客様には提供されません。</div>
     <aside class="notes">Rekognition の DetectLabels は、学習済みのモデルで画像の物体や場面のラベルを返します。「魚」「箱」のような一般のラベルなら、学習は不要です。自社の干物の種類のような独自のラベルが必要なときは、Custom Labels で少ない画像からモデルを学習させます。2026 年 4 月 30 日から、ストリーミングビデオと一括の画像分析は新規のお客様には提供されません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：Rekognition の DetectLabels は、学習済みのモデルで画像の物体や場面のラベルを返します。「魚」「箱」のような一般のラベルなら、学習は不要です。自社の干物の種類のような独自のラベルが必要なときは、Custom Labels で少ない画像からモデルを学習させます。2026 年 4 月 30 日から、ストリーミングビデオと一括の画像分析は新規のお客様には提供されません。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>Rekognition の DetectLabels は、学習済みのモデルで画像の物体や場面のラベルを返します。</li><li>「魚」「箱」のような一般のラベルなら、学習は不要です。</li><li>自社の干物の種類のような独自のラベルが必要なときは、Custom Labels で少ない画像からモデルを学習させます。</li><li>2026 年 4 月 30 日から、ストリーミングビデオと一括の画像分析は新規のお客様には提供されません。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li><code>DetectLabels</code> は、物体や場面のラベルを信頼度のスコアと一緒に返します。学習は不要です。</li></ul><h4>注意</h4><ul><li>使うスコアの下限は <code>MinConfidence</code> で決めます。低くすると誤ったラベルが増えます。</li></ul></div><!--/detail-->
 </section>
 
   <!-- 42 -->
@@ -1084,7 +1084,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はCです。C が正しく、自社に固有のラベルは、Custom Labels でラベル付きの画像から学習します。A の MaxLabels は返す数を増やすだけです。B の MinConfidence を下げても、学習済みのラベルにない種類は返りません。D の Textract は書類の文字を読みます。</div>
     <aside class="notes">正解はCです。C が正しく、自社に固有のラベルは、Custom Labels でラベル付きの画像から学習します。A の MaxLabels は返す数を増やすだけです。B の MinConfidence を下げても、学習済みのラベルにない種類は返りません。D の Textract は書類の文字を読みます。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はCです。C が正しく、自社に固有のラベルは、Custom Labels でラベル付きの画像から学習します。A の MaxLabels は返す数を増やすだけです。B の MinConfidence を下げても、学習済みのラベルにない種類は返りません。D の Textract は書類の文字を読みます。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>C が正しく、自社に固有のラベルは、Custom Labels でラベル付きの画像から学習します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（DetectLabels の MaxLabels …）：の MaxLabels は返す数を増やすだけです。</li><li>B（DetectLabels の MinConfide…）：の MinConfidence を下げても、学習済みのラベルにない種類は返りません。</li><li>D（Textract で画像を分析する）：の Textract は書類の文字を読みます。</li></ul><h4>覚えること</h4><ul><li>「一般のラベル」→ DetectLabels ／ 「独自のラベル」→ Custom Labels</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>自社に固有のラベルは、Custom Labels でラベル付きの画像から学習します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（DetectLabels の MaxLabels …）：MaxLabels は返す数を増やすだけです。</li><li>B（DetectLabels の MinConfide…）：MinConfidence を下げても、学習済みのラベルにない種類は返りません。</li><li>D（Textract で画像を分析する）：Textract は書類の文字を読みます。</li></ul><h4>覚えること</h4><ul><li>「一般のラベル」→ DetectLabels ／ 「独自のラベル」→ Custom Labels</li></ul></div><!--/detail-->
 </section>
 
   <!-- 45 -->
@@ -1098,7 +1098,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はBです。B が正しく、MinConfidence は返すラベルの確信度の下限、MaxLabels は最大の数です。A の 55 は MinConfidence を指定しないときの既定値です。C は 2 つの引数を取り違えています。D は Custom Labels のモデルの結果です。</div>
     <aside class="notes">正解はBです。B が正しく、MinConfidence は返すラベルの確信度の下限、MaxLabels は最大の数です。A の 55 は MinConfidence を指定しないときの既定値です。C は 2 つの引数を取り違えています。D は Custom Labels のモデルの結果です。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はBです。B が正しく、MinConfidence は返すラベルの確信度の下限、MaxLabels は最大の数です。A の 55 は MinConfidence を指定しないときの既定値です。C は 2 つの引数を取り違えています。D は Custom Labels のモデルの結果です。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>B が正しく、MinConfidence は返すラベルの確信度の下限、MaxLabels は最大の数です。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（確信度 55 以上のラベルがすべて返る）：の 55 は MinConfidence を指定しないときの既定値です。</li><li>C（確信度 10 以上のラベルが 80 個返る）： 2 つの引数を取り違えています。</li><li>D（自社のラベルで学習したモデルの結果が返る）： Custom Labels のモデルの結果です。</li></ul><h4>覚えること</h4><ul><li>「一般のラベル」→ DetectLabels ／ 「独自のラベル」→ Custom Labels</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>MinConfidence は返すラベルの確信度の下限、MaxLabels は最大の数です。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（確信度 55 以上のラベルがすべて返る）：55 は MinConfidence を指定しないときの既定値です。</li><li>C（確信度 10 以上のラベルが 80 個返る）：2 つの引数を取り違えています。</li><li>D（自社のラベルで学習したモデルの結果が返る）：Custom Labels のモデルの結果です。</li></ul><h4>覚えること</h4><ul><li>「一般のラベル」→ DetectLabels ／ 「独自のラベル」→ Custom Labels</li></ul></div><!--/detail-->
 </section>
 
   <!-- 46 -->
@@ -1109,7 +1109,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>前のケースで、画像のラベルを Rekognition で付けるようになりました。次に、会員の解約予測を作ることになり、ML 担当がデータの処理からデプロイまでのコードを、すべてゼロから書き始めました。 左がよくある間違い（ゼロから開発）、右が正しい設計（JumpStart）です。求められていることは「解約予測のような定番の課題を早く始めたい」です。既製のモデルとテンプレートから始めます。</div>
     <aside class="notes">前のケースで、画像のラベルを Rekognition で付けるようになりました。次に、会員の解約予測を作ることになり、ML 担当がデータの処理からデプロイまでのコードを、すべてゼロから書き始めました。 左がよくある間違い（ゼロから開発）、右が正しい設計（JumpStart）です。求められていることは「解約予測のような定番の課題を早く始めたい」です。既製のモデルとテンプレートから始めます。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：前のケースで、画像のラベルを Rekognition で付けるようになりました。次に、会員の解約予測を作ることになり、ML 担当がデータの処理からデプロイまでのコードを、すべてゼロから書き始めました。 左がよくある間違い（ゼロから開発）、右が正しい設計（JumpStart）です。求められていることは「解約予測のような定番の課題を早く始めたい」です。既製のモデルとテンプレートから始めます。">詳しく</span>
-  <div class="detail" hidden><h4>場面</h4><ul><li>前のケースで、画像のラベルを Rekognition で付けるようになりました。</li><li>次に、会員の解約予測を作ることになり、ML 担当がデータの処理からデプロイまでのコードを、すべてゼロから書き始めました。</li><li>求められていることは「解約予測のような定番の課題を早く始めたい」です。</li><li>既製のモデルとテンプレートから始めます。</li></ul><h4>試験での問われ方</h4><ul><li>「定番の課題・早く始める」→ JumpStart</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>場面</h4><ul><li>前のケースで、画像のラベルを Rekognition で付けるようになりました。</li><li>次に、会員の解約予測を作ることになり、ML 担当がデータの処理からデプロイまでのコードを、すべてゼロから書き始めました。</li><li>求められていることは「解約予測のような定番の課題を早く始めたい」です。</li><li>既製のモデルとテンプレートから始めます。</li></ul><h4>ほかの選択肢との違い</h4><ul><li>API を呼ぶだけで済むなら Bedrock や AI サービス、モデルの環境まで自分で決めるなら JumpStart です。</li></ul><h4>試験での問われ方</h4><ul><li>「定番の課題・早く始める」→ JumpStart</li></ul></div><!--/detail-->
 </section>
 
   <!-- 47 -->
@@ -1119,7 +1119,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>SageMaker JumpStart には、事前トレーニング済みのモデルと FM があり、そのままデプロイするか、自社のデータでファインチューニングできます。ソリューションテンプレートは、需要予測・不正検出・解約予測などの定番の課題を、データの処理からデプロイまでまとめて用意したものです。ソリューションは Studio Classic だけで使えます。</div>
     <aside class="notes">SageMaker JumpStart には、事前トレーニング済みのモデルと FM があり、そのままデプロイするか、自社のデータでファインチューニングできます。ソリューションテンプレートは、需要予測・不正検出・解約予測などの定番の課題を、データの処理からデプロイまでまとめて用意したものです。ソリューションは Studio Classic だけで使えます。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：SageMaker JumpStart には、事前トレーニング済みのモデルと FM があり、そのままデプロイするか、自社のデータでファインチューニングできます。ソリューションテンプレートは、需要予測・不正検出・解約予測などの定番の課題を、データの処理からデプロイまでまとめて用意したものです。ソリューションは Studio Classic だけで使えます。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>SageMaker JumpStart には、事前トレーニング済みのモデルと FM があり、そのままデプロイするか、自社のデータでファインチューニングできます。</li><li>ソリューションテンプレートは、需要予測・不正検出・解約予測などの定番の課題を、データの処理からデプロイまでまとめて用意したものです。</li><li>ソリューションは Studio Classic だけで使えます。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>学習済みのモデルを選び、そのままデプロイするか、自社のデータでファインチューニングします。</li></ul><h4>注意</h4><ul><li>JumpStart のモデルは SageMaker AI のエンドポイントで動くので、削除するまで料金がかかります。</li></ul></div><!--/detail-->
 </section>
 
   <!-- 48 -->
@@ -1153,7 +1153,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はDです。D が正しく、JumpStart のソリューションは、解約予測などの定番の課題を、データの処理からデプロイまでまとめて用意します。A は手間が最も大きくなります。B は書類の分析です。C は FM に専門分野の知識を加える方法です。</div>
     <aside class="notes">正解はDです。D が正しく、JumpStart のソリューションは、解約予測などの定番の課題を、データの処理からデプロイまでまとめて用意します。A は手間が最も大きくなります。B は書類の分析です。C は FM に専門分野の知識を加える方法です。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はDです。D が正しく、JumpStart のソリューションは、解約予測などの定番の課題を、データの処理からデプロイまでまとめて用意します。A は手間が最も大きくなります。B は書類の分析です。C は FM に専門分野の知識を加える方法です。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>D が正しく、JumpStart のソリューションは、解約予測などの定番の課題を、データの処理からデプロイまでまとめて用意します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（すべてのコードをゼロから書く）：手間が最も大きくなります。</li><li>B（Amazon Textract を使う）：書類の分析です。</li><li>C（Bedrock の継続的な事前トレーニングを使う）： FM に専門分野の知識を加える方法です。</li></ul><h4>覚えること</h4><ul><li>「定番の課題・早く始める」→ JumpStart</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>JumpStart のソリューションは、解約予測などの定番の課題を、データの処理からデプロイまでまとめて用意します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（すべてのコードをゼロから書く）：手間が最も大きくなります。</li><li>B（Amazon Textract を使う）：書類の分析です。</li><li>C（Bedrock の継続的な事前トレーニングを使う）：FM に専門分野の知識を加える方法です。</li></ul><h4>覚えること</h4><ul><li>「定番の課題・早く始める」→ JumpStart</li></ul></div><!--/detail-->
 </section>
 
   <!-- 51 -->
@@ -1167,7 +1167,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はCです。C が正しく、独自の特徴量やアルゴリズムが必要で既製のものでは足りない課題は、カスタムのモデルで作ります。A は Textract、B は Rekognition の DetectLabels、D は Transcribe で、学習済みの AI サービスで解決できます。</div>
     <aside class="notes">正解はCです。C が正しく、独自の特徴量やアルゴリズムが必要で既製のものでは足りない課題は、カスタムのモデルで作ります。A は Textract、B は Rekognition の DetectLabels、D は Transcribe で、学習済みの AI サービスで解決できます。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はCです。C が正しく、独自の特徴量やアルゴリズムが必要で既製のものでは足りない課題は、カスタムのモデルで作ります。A は Textract、B は Rekognition の DetectLabels、D は Transcribe で、学習済みの AI サービスで解決できます。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>C が正しく、独自の特徴量やアルゴリズムが必要で既製のものでは足りない課題は、カスタムのモデルで作ります。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（請求書の金額を読む）： Textract、B は Rekognition の DetectLabels、D は Transcribe で、学習済みの AI サービスで解決できます。</li></ul><h4>覚えること</h4><ul><li>「定番の課題・早く始める」→ JumpStart</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>独自の特徴量やアルゴリズムが必要で既製のものでは足りない課題は、カスタムのモデルで作ります。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（請求書の金額を読む）：Textract、B は Rekognition の DetectLabels、D は Transcribe で、学習済みの AI サービスで解決できます。</li></ul><h4>覚えること</h4><ul><li>「定番の課題・早く始める」→ JumpStart</li></ul></div><!--/detail-->
 </section>
 
   <!-- 52 -->
@@ -1178,7 +1178,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>前のケースで、定番の課題は JumpStart のモデルから始めるようになりました。次に、AI チャットが「みりん干し」や「一夜干し」のような専門用語を知らないため、開発担当はすぐに FM の継続的な事前トレーニングを始めようとしました。 左がよくある間違い（いきなり追加学習）、右が正しい設計（段階で選ぶ）です。求められていることは「干物の専門用語と店の口調を FM に覚えさせたい」です。FM の調整は、データと費用で選びます。</div>
     <aside class="notes">前のケースで、定番の課題は JumpStart のモデルから始めるようになりました。次に、AI チャットが「みりん干し」や「一夜干し」のような専門用語を知らないため、開発担当はすぐに FM の継続的な事前トレーニングを始めようとしました。 左がよくある間違い（いきなり追加学習）、右が正しい設計（段階で選ぶ）です。求められていることは「干物の専門用語と店の口調を FM に覚えさせたい」です。FM の調整は、データと費用で選びます。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：前のケースで、定番の課題は JumpStart のモデルから始めるようになりました。次に、AI チャットが「みりん干し」や「一夜干し」のような専門用語を知らないため、開発担当はすぐに FM の継続的な事前トレーニングを始めようとしました。 左がよくある間違い（いきなり追加学習）、右が正しい設計（段階で選ぶ）です。求められていることは「干物の専門用語と店の口調を FM に覚えさせたい」です。FM の調整は、データと費用で選びます。">詳しく</span>
-  <div class="detail" hidden><h4>場面</h4><ul><li>前のケースで、定番の課題は JumpStart のモデルから始めるようになりました。</li><li>次に、AI チャットが「みりん干し」や「一夜干し」のような専門用語を知らないため、開発担当はすぐに FM の継続的な事前トレーニングを始めようとしました。</li><li>求められていることは「干物の専門用語と店の口調を FM に覚えさせたい」です。</li><li>FM の調整は、データと費用で選びます。</li></ul><h4>試験での問われ方</h4><ul><li>「ラベルのない文書」→ 継続的な事前トレーニング ／ 「例の組」→ ファインチューニング</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>場面</h4><ul><li>前のケースで、定番の課題は JumpStart のモデルから始めるようになりました。</li><li>次に、AI チャットが「みりん干し」や「一夜干し」のような専門用語を知らないため、開発担当はすぐに FM の継続的な事前トレーニングを始めようとしました。</li><li>求められていることは「干物の専門用語と店の口調を FM に覚えさせたい」です。</li><li>FM の調整は、データと費用で選びます。</li></ul><h4>ほかの選択肢との違い</h4><ul><li>最新の社内の知識で答えるなら RAG、話し方や形式を変えるならファインチューニング、専門分野の文書を大量に学ばせるなら継続的な事前トレーニングです。</li></ul><h4>試験での問われ方</h4><ul><li>「ラベルのない文書」→ 継続的な事前トレーニング ／ 「例の組」→ ファインチューニング</li></ul></div><!--/detail-->
 </section>
 
   <!-- 53 -->
@@ -1188,7 +1188,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>FM の調整は、プロンプトの工夫、RAG、ファインチューニング、継続的な事前トレーニングの順に、費用と手間が大きくなります。教材としては、小さい方法から試すことを勧めます。ラベルのある質問と回答の組ならファインチューニング、ラベルのない社内の文書で専門用語を覚えさせるなら継続的な事前トレーニングです。</div>
     <aside class="notes">FM の調整は、プロンプトの工夫、RAG、ファインチューニング、継続的な事前トレーニングの順に、費用と手間が大きくなります。教材としては、小さい方法から試すことを勧めます。ラベルのある質問と回答の組ならファインチューニング、ラベルのない社内の文書で専門用語を覚えさせるなら継続的な事前トレーニングです。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：FM の調整は、プロンプトの工夫、RAG、ファインチューニング、継続的な事前トレーニングの順に、費用と手間が大きくなります。教材としては、小さい方法から試すことを勧めます。ラベルのある質問と回答の組ならファインチューニング、ラベルのない社内の文書で専門用語を覚えさせるなら継続的な事前トレーニングです。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>FM の調整は、プロンプトの工夫、RAG、ファインチューニング、継続的な事前トレーニングの順に、費用と手間が大きくなります。</li><li>教材としては、小さい方法から試すことを勧めます。</li><li>ラベルのある質問と回答の組ならファインチューニング、ラベルのない社内の文書で専門用語を覚えさせるなら継続的な事前トレーニングです。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>プロンプトの工夫、RAG、ファインチューニング、継続的な事前トレーニングの順に、費用と手間が増えます。</li></ul><h4>注意</h4><ul><li>ファインチューニングでは、よく変わる情報は覚えさせません。変わるたびに学習し直すことになります。</li></ul></div><!--/detail-->
 </section>
 
   <!-- 54 -->
@@ -1225,7 +1225,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はAです。A が正しく、継続的な事前トレーニングはラベルのないデータでドメインの知識を加えます。B の教師ありファインチューニングはラベルのあるプロンプトと応答の組が必要です。C は報酬関数で採点します。D は大きいモデルの知識を小さいモデルに移します。</div>
     <aside class="notes">正解はAです。A が正しく、継続的な事前トレーニングはラベルのないデータでドメインの知識を加えます。B の教師ありファインチューニングはラベルのあるプロンプトと応答の組が必要です。C は報酬関数で採点します。D は大きいモデルの知識を小さいモデルに移します。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はAです。A が正しく、継続的な事前トレーニングはラベルのないデータでドメインの知識を加えます。B の教師ありファインチューニングはラベルのあるプロンプトと応答の組が必要です。C は報酬関数で採点します。D は大きいモデルの知識を小さいモデルに移します。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>A が正しく、継続的な事前トレーニングはラベルのないデータでドメインの知識を加えます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（教師ありファインチューニング）：の教師ありファインチューニングはラベルのあるプロンプトと応答の組が必要です。</li><li>C（強化ファインチューニング）：報酬関数で採点します。</li><li>D（モデル蒸留）：大きいモデルの知識を小さいモデルに移します。</li></ul><h4>覚えること</h4><ul><li>「ラベルのない文書」→ 継続的な事前トレーニング ／ 「例の組」→ ファインチューニング</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>継続的な事前トレーニングはラベルのないデータでドメインの知識を加えます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（教師ありファインチューニング）：教師ありファインチューニングはラベルのあるプロンプトと応答の組が必要です。</li><li>C（強化ファインチューニング）：報酬関数で採点します。</li><li>D（モデル蒸留）：大きいモデルの知識を小さいモデルに移します。</li></ul><h4>覚えること</h4><ul><li>「ラベルのない文書」→ 継続的な事前トレーニング ／ 「例の組」→ ファインチューニング</li></ul></div><!--/detail-->
 </section>
 
   <!-- 57 -->
@@ -1239,7 +1239,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はBです。B が正しく、lora_alpha は一般に lora_r の 2〜4 倍なので、lora_r が 8 なら 16〜32 です。A の 1 は lora_r より小さい値です。C の 2〜4 は倍率で、値ではありません。D の 800 は目安から大きく外れています。</div>
     <aside class="notes">正解はBです。B が正しく、lora_alpha は一般に lora_r の 2〜4 倍なので、lora_r が 8 なら 16〜32 です。A の 1 は lora_r より小さい値です。C の 2〜4 は倍率で、値ではありません。D の 800 は目安から大きく外れています。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はBです。B が正しく、lora_alpha は一般に lora_r の 2〜4 倍なので、lora_r が 8 なら 16〜32 です。A の 1 は lora_r より小さい値です。C の 2〜4 は倍率で、値ではありません。D の 800 は目安から大きく外れています。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>B が正しく、lora_alpha は一般に lora_r の 2〜4 倍なので、lora_r が 8 なら 16〜32 です。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（1）：の 1 は lora_r より小さい値です。</li><li>C（2〜4）：の 2〜4 は倍率で、値ではありません。</li><li>D（800）：の 800 は目安から大きく外れています。</li></ul><h4>覚えること</h4><ul><li>「ラベルのない文書」→ 継続的な事前トレーニング ／ 「例の組」→ ファインチューニング</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>lora_alpha は一般に lora_r の 2〜4 倍なので、lora_r が 8 なら 16〜32 です。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（1）：1 は lora_r より小さい値です。</li><li>C（2〜4）：2〜4 は倍率で、値ではありません。</li><li>D（800）：800 は目安から大きく外れています。</li></ul><h4>覚えること</h4><ul><li>「ラベルのない文書」→ 継続的な事前トレーニング ／ 「例の組」→ ファインチューニング</li></ul></div><!--/detail-->
 </section>
 
   <!-- 58 -->
@@ -1250,7 +1250,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>前のケースで、FM の調整を段階で選び、マニュアルは RAG で答えるようにしました。次に、売上の数字と、取引先と商品の関係にも AI チャットで答えたくなり、開発担当は売上の表も取引先の一覧も、すべて文書にしてベクトル検索に入れました。 左がよくある間違い（すべてをベクトル検索）、右が正しい設計（データの形で選ぶ）です。求められていることは「マニュアルと売上と取引先の関係に、AI チャットで答えたい」です。RAG は、データの形でパターンを選びます。</div>
     <aside class="notes">前のケースで、FM の調整を段階で選び、マニュアルは RAG で答えるようにしました。次に、売上の数字と、取引先と商品の関係にも AI チャットで答えたくなり、開発担当は売上の表も取引先の一覧も、すべて文書にしてベクトル検索に入れました。 左がよくある間違い（すべてをベクトル検索）、右が正しい設計（データの形で選ぶ）です。求められていることは「マニュアルと売上と取引先の関係に、AI チャットで答えたい」です。RAG は、データの形でパターンを選びます。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：前のケースで、FM の調整を段階で選び、マニュアルは RAG で答えるようにしました。次に、売上の数字と、取引先と商品の関係にも AI チャットで答えたくなり、開発担当は売上の表も取引先の一覧も、すべて文書にしてベクトル検索に入れました。 左がよくある間違い（すべてをベクトル検索）、右が正しい設計（データの形で選ぶ）です。求められていることは「マニュアルと売上と取引先の関係に、AI チャットで答えたい」です。RAG は、データの形でパターンを選びます。">詳しく</span>
-  <div class="detail" hidden><h4>場面</h4><ul><li>前のケースで、FM の調整を段階で選び、マニュアルは RAG で答えるようにしました。</li><li>次に、売上の数字と、取引先と商品の関係にも AI チャットで答えたくなり、開発担当は売上の表も取引先の一覧も、すべて文書にしてベクトル検索に入れました。</li><li>求められていることは「マニュアルと売上と取引先の関係に、AI チャットで答えたい」です。</li><li>RAG は、データの形でパターンを選びます。</li></ul><h4>試験での問われ方</h4><ul><li>「構造化データ」→ Redshift ／ 「関係」→ GraphRAG</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>場面</h4><ul><li>前のケースで、FM の調整を段階で選び、マニュアルは RAG で答えるようにしました。</li><li>次に、売上の数字と、取引先と商品の関係にも AI チャットで答えたくなり、開発担当は売上の表も取引先の一覧も、すべて文書にしてベクトル検索に入れました。</li><li>求められていることは「マニュアルと売上と取引先の関係に、AI チャットで答えたい」です。</li><li>RAG は、データの形でパターンを選びます。</li></ul><h4>ほかの選択肢との違い</h4><ul><li>数の集計はベクトル検索では正しく答えられません。SQL で計算する方法を選びます。</li></ul><h4>試験での問われ方</h4><ul><li>「構造化データ」→ Redshift ／ 「関係」→ GraphRAG</li></ul></div><!--/detail-->
 </section>
 
   <!-- 59 -->
@@ -1260,7 +1260,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>ナレッジベースは、文書のような非構造化データをチャンクに分けて埋め込み、ベクトルストアで検索します。売上のような構造化データは、Redshift のクエリエンジンで自然言語の質問を SQL に変換して答え、埋め込みは不要です。取引先と商品のような関係は、Neptune Analytics のグラフを使う GraphRAG でたどります。</div>
     <aside class="notes">ナレッジベースは、文書のような非構造化データをチャンクに分けて埋め込み、ベクトルストアで検索します。売上のような構造化データは、Redshift のクエリエンジンで自然言語の質問を SQL に変換して答え、埋め込みは不要です。取引先と商品のような関係は、Neptune Analytics のグラフを使う GraphRAG でたどります。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：ナレッジベースは、文書のような非構造化データをチャンクに分けて埋め込み、ベクトルストアで検索します。売上のような構造化データは、Redshift のクエリエンジンで自然言語の質問を SQL に変換して答え、埋め込みは不要です。取引先と商品のような関係は、Neptune Analytics のグラフを使う GraphRAG でたどります。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>ナレッジベースは、文書のような非構造化データをチャンクに分けて埋め込み、ベクトルストアで検索します。</li><li>売上のような構造化データは、Redshift のクエリエンジンで自然言語の質問を SQL に変換して答え、埋め込みは不要です。</li><li>取引先と商品のような関係は、Neptune Analytics のグラフを使う GraphRAG でたどります。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>文書はベクトル検索、Redshift などの表は自然言語から SQL を作る構造化データの検索、関係をたどる質問は Neptune Analytics の GraphRAG です。</li></ul><h4>注意</h4><ul><li>構造化データの検索では、生成された SQL が読める範囲を、DB の権限で制限します。</li></ul></div><!--/detail-->
 </section>
 
   <!-- 60 -->
@@ -1297,7 +1297,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はDです。D が正しく、構造化データのナレッジベースは、自然言語の質問を SQL に変換して Redshift で実行し、埋め込みは不要です。A と B は集計を正しくしません。C の売上は毎日変わるので、ファインチューニングでは最新の数字に答えられません。</div>
     <aside class="notes">正解はDです。D が正しく、構造化データのナレッジベースは、自然言語の質問を SQL に変換して Redshift で実行し、埋め込みは不要です。A と B は集計を正しくしません。C の売上は毎日変わるので、ファインチューニングでは最新の数字に答えられません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はDです。D が正しく、構造化データのナレッジベースは、自然言語の質問を SQL に変換して Redshift で実行し、埋め込みは不要です。A と B は集計を正しくしません。C の売上は毎日変わるので、ファインチューニングでは最新の数字に答えられません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>D が正しく、構造化データのナレッジベースは、自然言語の質問を SQL に変換して Redshift で実行し、埋め込みは不要です。</li><li>A と B は集計を正しくしません。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>C（FM をファインチューニングして売上を覚えさせる）：の売上は毎日変わるので、ファインチューニングでは最新の数字に答えられません。</li></ul><h4>覚えること</h4><ul><li>「構造化データ」→ Redshift ／ 「関係」→ GraphRAG</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>構造化データのナレッジベースは、自然言語の質問を SQL に変換して Redshift で実行し、埋め込みは不要です。</li><li>A と B は集計を正しくしません。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>C（FM をファインチューニングして売上を覚えさせる）：売上は毎日変わるので、ファインチューニングでは最新の数字に答えられません。</li></ul><h4>覚えること</h4><ul><li>「構造化データ」→ Redshift ／ 「関係」→ GraphRAG</li></ul></div><!--/detail-->
 </section>
 
   <!-- 63 -->
@@ -1311,7 +1311,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はBです。B が正しく、GraphRAG は Neptune Analytics のグラフで、エンティティの関係をたどって答えます。A のベクトル検索は似た文書を探すので、複数の関係をたどるのは苦手です。C は表の集計に向きます。D はプロンプトが長くなり、コストも増えます。</div>
     <aside class="notes">正解はBです。B が正しく、GraphRAG は Neptune Analytics のグラフで、エンティティの関係をたどって答えます。A のベクトル検索は似た文書を探すので、複数の関係をたどるのは苦手です。C は表の集計に向きます。D はプロンプトが長くなり、コストも増えます。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はBです。B が正しく、GraphRAG は Neptune Analytics のグラフで、エンティティの関係をたどって答えます。A のベクトル検索は似た文書を探すので、複数の関係をたどるのは苦手です。C は表の集計に向きます。D はプロンプトが長くなり、コストも増えます。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>B が正しく、GraphRAG は Neptune Analytics のグラフで、エンティティの関係をたどって答えます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（文書だけのベクトル検索）：のベクトル検索は似た文書を探すので、複数の関係をたどるのは苦手です。</li><li>C（Redshift の構造化データのナレッジベース）：表の集計に向きます。</li><li>D（プロンプトに全取引先の一覧を貼る）：プロンプトが長くなり、コストも増えます。</li></ul><h4>覚えること</h4><ul><li>「構造化データ」→ Redshift ／ 「関係」→ GraphRAG</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>GraphRAG は Neptune Analytics のグラフで、エンティティの関係をたどって答えます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（文書だけのベクトル検索）：ベクトル検索は似た文書を探すので、複数の関係をたどるのは苦手です。</li><li>C（Redshift の構造化データのナレッジベース）：表の集計に向きます。</li><li>D（プロンプトに全取引先の一覧を貼る）：プロンプトが長くなり、コストも増えます。</li></ul><h4>覚えること</h4><ul><li>「構造化データ」→ Redshift ／ 「関係」→ GraphRAG</li></ul></div><!--/detail-->
 </section>
 
   <!-- 64 -->
@@ -1322,7 +1322,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>前のケースで、データの形に合わせて RAG のパターンを選びました。一方、需要予測と解約予測のモデルは毎週再学習しており、ML 担当は毎回、大きなオンデマンドのインスタンスで学習していたため、学習の費用が増え続けていました。 左がよくある間違い（毎回オンデマンド）、右が正しい設計（マネージドスポット）です。求められていることは「毎週の再学習のコストを下げたい」です。急がない学習は、スポットで安くします。</div>
     <aside class="notes">前のケースで、データの形に合わせて RAG のパターンを選びました。一方、需要予測と解約予測のモデルは毎週再学習しており、ML 担当は毎回、大きなオンデマンドのインスタンスで学習していたため、学習の費用が増え続けていました。 左がよくある間違い（毎回オンデマンド）、右が正しい設計（マネージドスポット）です。求められていることは「毎週の再学習のコストを下げたい」です。急がない学習は、スポットで安くします。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：前のケースで、データの形に合わせて RAG のパターンを選びました。一方、需要予測と解約予測のモデルは毎週再学習しており、ML 担当は毎回、大きなオンデマンドのインスタンスで学習していたため、学習の費用が増え続けていました。 左がよくある間違い（毎回オンデマンド）、右が正しい設計（マネージドスポット）です。求められていることは「毎週の再学習のコストを下げたい」です。急がない学習は、スポットで安くします。">詳しく</span>
-  <div class="detail" hidden><h4>場面</h4><ul><li>前のケースで、データの形に合わせて RAG のパターンを選びました。</li><li>一方、需要予測と解約予測のモデルは毎週再学習しており、ML 担当は毎回、大きなオンデマンドのインスタンスで学習していたため、学習の費用が増え続けていました。</li><li>求められていることは「毎週の再学習のコストを下げたい」です。</li><li>急がない学習は、スポットで安くします。</li></ul><h4>試験での問われ方</h4><ul><li>「中断してよい・コストを下げる」→ スポットとチェックポイント</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>場面</h4><ul><li>前のケースで、データの形に合わせて RAG のパターンを選びました。</li><li>一方、需要予測と解約予測のモデルは毎週再学習しており、ML 担当は毎回、大きなオンデマンドのインスタンスで学習していたため、学習の費用が増え続けていました。</li><li>求められていることは「毎週の再学習のコストを下げたい」です。</li><li>急がない学習は、スポットで安くします。</li></ul><h4>ほかの選択肢との違い</h4><ul><li>期限が決まった大きな GPU の学習なら、容量を予約するトレーニングプランです。</li></ul><h4>試験での問われ方</h4><ul><li>「中断してよい・コストを下げる」→ スポットとチェックポイント</li></ul></div><!--/detail-->
 </section>
 
   <!-- 65 -->
@@ -1332,7 +1332,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>マネージドスポットトレーニングは、空いている EC2 の容量で学習し、オンデマンドより最大 90% コストを下げます。中断されることがあるので、チェックポイントを S3 に保存し、再開のときに続きから学習します。MaxWaitTimeInSeconds は MaxRuntimeInSeconds 以上にします。スポットの容量がないとき、オンデマンドには切り替わりません。</div>
     <aside class="notes">マネージドスポットトレーニングは、空いている EC2 の容量で学習し、オンデマンドより最大 90% コストを下げます。中断されることがあるので、チェックポイントを S3 に保存し、再開のときに続きから学習します。MaxWaitTimeInSeconds は MaxRuntimeInSeconds 以上にします。スポットの容量がないとき、オンデマンドには切り替わりません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：マネージドスポットトレーニングは、空いている EC2 の容量で学習し、オンデマンドより最大 90% コストを下げます。中断されることがあるので、チェックポイントを S3 に保存し、再開のときに続きから学習します。MaxWaitTimeInSeconds は MaxRuntimeInSeconds 以上にします。スポットの容量がないとき、オンデマンドには切り替わりません。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>マネージドスポットトレーニングは、空いている EC2 の容量で学習し、オンデマンドより最大 90% コストを下げます。</li><li>中断されることがあるので、チェックポイントを S3 に保存し、再開のときに続きから学習します。</li><li>MaxWaitTimeInSeconds は MaxRuntimeInSeconds 以上にします。</li><li>スポットの容量がないとき、オンデマンドには切り替わりません。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>EC2 の空き容量を使い、オンデマンドより最大 90% 安く学習します。中断すると、容量が戻ってから自動で再開します。</li></ul><h4>注意</h4><ul><li>チェックポイントを S3 に保存しないと、中断のたびに最初からやり直します。最大の待ち時間（<code>MaxWaitTimeInSeconds</code>）も設定します。</li></ul></div><!--/detail-->
 </section>
 
   <!-- 66 -->
@@ -1369,7 +1369,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はAです。A が正しく、マネージドスポットトレーニングはオンデマンドより最大 90% コストを下げ、チェックポイントで中断から再開できます。B は時間あたりの料金が上がります。C はモデルの性能が下がるおそれがあります。D のエンドポイントは推論の費用です。</div>
     <aside class="notes">正解はAです。A が正しく、マネージドスポットトレーニングはオンデマンドより最大 90% コストを下げ、チェックポイントで中断から再開できます。B は時間あたりの料金が上がります。C はモデルの性能が下がるおそれがあります。D のエンドポイントは推論の費用です。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はAです。A が正しく、マネージドスポットトレーニングはオンデマンドより最大 90% コストを下げ、チェックポイントで中断から再開できます。B は時間あたりの料金が上がります。C はモデルの性能が下がるおそれがあります。D のエンドポイントは推論の費用です。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>A が正しく、マネージドスポットトレーニングはオンデマンドより最大 90% コストを下げ、チェックポイントで中断から再開できます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（より大きいオンデマンドのインスタンスにする）：時間あたりの料金が上がります。</li><li>C（学習のデータを半分にする）：モデルの性能が下がるおそれがあります。</li><li>D（エンドポイントを常に起動しておく）：のエンドポイントは推論の費用です。</li></ul><h4>覚えること</h4><ul><li>「中断してよい・コストを下げる」→ スポットとチェックポイント</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>マネージドスポットトレーニングはオンデマンドより最大 90% コストを下げ、チェックポイントで中断から再開できます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（より大きいオンデマンドのインスタンスにする）：時間あたりの料金が上がります。</li><li>C（学習のデータを半分にする）：モデルの性能が下がるおそれがあります。</li><li>D（エンドポイントを常に起動しておく）：エンドポイントは推論の費用です。</li></ul><h4>覚えること</h4><ul><li>「中断してよい・コストを下げる」→ スポットとチェックポイント</li></ul></div><!--/detail-->
 </section>
 
   <!-- 69 -->
@@ -1383,7 +1383,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はCです。C が正しく、max_wait は待ち時間を含む上限なので、max_run 以上にする必要があります。A のチェックポイントは推奨ですが、なくても検証のエラーにはなりません。B の 1 つのインスタンスでも使えます。D のオンデマンドへの切り替えはありません。</div>
     <aside class="notes">正解はCです。C が正しく、max_wait は待ち時間を含む上限なので、max_run 以上にする必要があります。A のチェックポイントは推奨ですが、なくても検証のエラーにはなりません。B の 1 つのインスタンスでも使えます。D のオンデマンドへの切り替えはありません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はCです。C が正しく、max_wait は待ち時間を含む上限なので、max_run 以上にする必要があります。A のチェックポイントは推奨ですが、なくても検証のエラーにはなりません。B の 1 つのインスタンスでも使えます。D のオンデマンドへの切り替えはありません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>C が正しく、max_wait は待ち時間を含む上限なので、max_run 以上にする必要があります。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（チェックポイントの場所を指定していない）：のチェックポイントは推奨ですが、なくても検証のエラーにはなりません。</li><li>B（インスタンスの数が 1 つである）：の 1 つのインスタンスでも使えます。</li><li>D（オンデマンドに切り替える設定がない）：のオンデマンドへの切り替えはありません。</li></ul><h4>覚えること</h4><ul><li>「中断してよい・コストを下げる」→ スポットとチェックポイント</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>max_wait は待ち時間を含む上限なので、max_run 以上にする必要があります。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（チェックポイントの場所を指定していない）：チェックポイントは推奨ですが、なくても検証のエラーにはなりません。</li><li>B（インスタンスの数が 1 つである）：1 つのインスタンスでも使えます。</li><li>D（オンデマンドに切り替える設定がない）：オンデマンドへの切り替えはありません。</li></ul><h4>覚えること</h4><ul><li>「中断してよい・コストを下げる」→ スポットとチェックポイント</li></ul></div><!--/detail-->
 </section>
 
   <!-- 70 -->
@@ -1394,7 +1394,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>前のケースで、学習のコストをマネージドスポットトレーニングで下げました。最後に、AI チャットの利用者が増えると、毎回同じ長いマニュアルを大きな FM に送っていたため、応答が遅く、推論の料金も増えていました。 左がよくある間違い（大きなモデルを毎回）、右が正しい設計（小さいモデルとキャッシュ）です。求められていることは「AI チャットの応答を速く、安くしたい」です。推論は、レイテンシーとコストを釣り合わせます。</div>
     <aside class="notes">前のケースで、学習のコストをマネージドスポットトレーニングで下げました。最後に、AI チャットの利用者が増えると、毎回同じ長いマニュアルを大きな FM に送っていたため、応答が遅く、推論の料金も増えていました。 左がよくある間違い（大きなモデルを毎回）、右が正しい設計（小さいモデルとキャッシュ）です。求められていることは「AI チャットの応答を速く、安くしたい」です。推論は、レイテンシーとコストを釣り合わせます。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：前のケースで、学習のコストをマネージドスポットトレーニングで下げました。最後に、AI チャットの利用者が増えると、毎回同じ長いマニュアルを大きな FM に送っていたため、応答が遅く、推論の料金も増えていました。 左がよくある間違い（大きなモデルを毎回）、右が正しい設計（小さいモデルとキャッシュ）です。求められていることは「AI チャットの応答を速く、安くしたい」です。推論は、レイテンシーとコストを釣り合わせます。">詳しく</span>
-  <div class="detail" hidden><h4>場面</h4><ul><li>前のケースで、学習のコストをマネージドスポットトレーニングで下げました。</li><li>最後に、AI チャットの利用者が増えると、毎回同じ長いマニュアルを大きな FM に送っていたため、応答が遅く、推論の料金も増えていました。</li><li>求められていることは「AI チャットの応答を速く、安くしたい」です。</li><li>推論は、レイテンシーとコストを釣り合わせます。</li></ul><h4>試験での問われ方</h4><ul><li>「同じ前置き」→ キャッシュ ／ 「小さく速く」→ 蒸留</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>場面</h4><ul><li>前のケースで、学習のコストをマネージドスポットトレーニングで下げました。</li><li>最後に、AI チャットの利用者が増えると、毎回同じ長いマニュアルを大きな FM に送っていたため、応答が遅く、推論の料金も増えていました。</li><li>求められていることは「AI チャットの応答を速く、安くしたい」です。</li><li>推論は、レイテンシーとコストを釣り合わせます。</li></ul><h4>ほかの選択肢との違い</h4><ul><li>急がない処理はバッチ推論、質問ごとに難しさが違うなら Intelligent Prompt Routing です。</li></ul><h4>試験での問われ方</h4><ul><li>「同じ前置き」→ キャッシュ ／ 「小さく速く」→ 蒸留</li></ul></div><!--/detail-->
 </section>
 
   <!-- 71 -->
@@ -1404,7 +1404,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>Bedrock では、推論の性能・レイテンシー・コストを釣り合わせる方法がいくつかあります。モデル蒸留で小さいモデルにする、同じ前置きのプロンプトをキャッシュする、レイテンシー最適化の推論を使う、急がない処理はバッチ推論にする、Intelligent Prompt Routing で質問ごとにモデルを選ぶ、などです。</div>
     <aside class="notes">Bedrock では、推論の性能・レイテンシー・コストを釣り合わせる方法がいくつかあります。モデル蒸留で小さいモデルにする、同じ前置きのプロンプトをキャッシュする、レイテンシー最適化の推論を使う、急がない処理はバッチ推論にする、Intelligent Prompt Routing で質問ごとにモデルを選ぶ、などです。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：Bedrock では、推論の性能・レイテンシー・コストを釣り合わせる方法がいくつかあります。モデル蒸留で小さいモデルにする、同じ前置きのプロンプトをキャッシュする、レイテンシー最適化の推論を使う、急がない処理はバッチ推論にする、Intelligent Prompt Routing で質問ごとにモデルを選ぶ、などです。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>Bedrock では、推論の性能・レイテンシー・コストを釣り合わせる方法がいくつかあります。</li><li>モデル蒸留で小さいモデルにする、同じ前置きのプロンプトをキャッシュする、レイテンシー最適化の推論を使う、急がない処理はバッチ推論にする、Intelligent Prompt Routing で質問ごとにモデルを選ぶ、などです。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>プロンプトキャッシュは、繰り返す前半の部分を保存して、入力の費用と待ち時間を減らします。蒸留は、大きなモデルの応答で小さなモデルを学習します。</li></ul><h4>注意</h4><ul><li>キャッシュが効くのは、先頭から完全に同じ部分だけです。変わる内容は、後ろに置きます。</li></ul></div><!--/detail-->
 </section>
 
   <!-- 72 -->
@@ -1441,7 +1441,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はAです。A が正しく、プロンプトキャッシュは同じ前置きを再利用し、対応するモデルでコストを最大 90%、レイテンシーを最大 85% 下げます。B は遅く高くなります。C はトークンが増えます。D のスポットは学習のコストを下げる方法で、推論には使いません。</div>
     <aside class="notes">正解はAです。A が正しく、プロンプトキャッシュは同じ前置きを再利用し、対応するモデルでコストを最大 90%、レイテンシーを最大 85% 下げます。B は遅く高くなります。C はトークンが増えます。D のスポットは学習のコストを下げる方法で、推論には使いません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はAです。A が正しく、プロンプトキャッシュは同じ前置きを再利用し、対応するモデルでコストを最大 90%、レイテンシーを最大 85% 下げます。B は遅く高くなります。C はトークンが増えます。D のスポットは学習のコストを下げる方法で、推論には使いません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>A が正しく、プロンプトキャッシュは同じ前置きを再利用し、対応するモデルでコストを最大 90%、レイテンシーを最大 85% 下げます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（さらに大きいモデルに変える）：遅く高くなります。</li><li>C（マニュアルをプロンプトに 2 回入れる）：トークンが増えます。</li><li>D（マネージドスポットトレーニングを使う）：のスポットは学習のコストを下げる方法で、推論には使いません。</li></ul><h4>覚えること</h4><ul><li>「同じ前置き」→ キャッシュ ／ 「小さく速く」→ 蒸留</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>プロンプトキャッシュは同じ前置きを再利用し、対応するモデルでコストを最大 90%、レイテンシーを最大 85% 下げます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（さらに大きいモデルに変える）：遅く高くなります。</li><li>C（マニュアルをプロンプトに 2 回入れる）：トークンが増えます。</li><li>D（マネージドスポットトレーニングを使う）：スポットは学習のコストを下げる方法で、推論には使いません。</li></ul><h4>覚えること</h4><ul><li>「同じ前置き」→ キャッシュ ／ 「小さく速く」→ 蒸留</li></ul></div><!--/detail-->
 </section>
 
   <!-- 75 -->
@@ -1455,7 +1455,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はDです。D が正しく、バッチ推論は急がない大量の処理に向き、一部のモデルでオンデマンドより 50% 安くなります。A は応答の速さのための方法です。B の Priority は料金が 75% 増しです。C は今と同じで、コストは下がりません。</div>
     <aside class="notes">正解はDです。D が正しく、バッチ推論は急がない大量の処理に向き、一部のモデルでオンデマンドより 50% 安くなります。A は応答の速さのための方法です。B の Priority は料金が 75% 増しです。C は今と同じで、コストは下がりません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はDです。D が正しく、バッチ推論は急がない大量の処理に向き、一部のモデルでオンデマンドより 50% 安くなります。A は応答の速さのための方法です。B の Priority は料金が 75% 増しです。C は今と同じで、コストは下がりません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>D が正しく、バッチ推論は急がない大量の処理に向き、一部のモデルでオンデマンドより 50% 安くなります。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（レイテンシー最適化の推論を使う）：応答の速さのための方法です。</li><li>B（Priority の階層を使う）：の Priority は料金が 75% 増しです。</li><li>C（1 件ずつオンデマンドで同期的に呼ぶ）：今と同じで、コストは下がりません。</li></ul><h4>覚えること</h4><ul><li>「同じ前置き」→ キャッシュ ／ 「小さく速く」→ 蒸留</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>バッチ推論は急がない大量の処理に向き、一部のモデルでオンデマンドより 50% 安くなります。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（レイテンシー最適化の推論を使う）：応答の速さのための方法です。</li><li>B（Priority の階層を使う）：Priority は料金が 75% 増しです。</li><li>C（1 件ずつオンデマンドで同期的に呼ぶ）：今と同じで、コストは下がりません。</li></ul><h4>覚えること</h4><ul><li>「同じ前置き」→ キャッシュ ／ 「小さく速く」→ 蒸留</li></ul></div><!--/detail-->
 </section>
 
   <!-- 76 -->

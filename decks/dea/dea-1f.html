@@ -977,7 +977,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>左がよくある間違い（小さな CSV に Spark）、右が正しい設計（Python シェルで）です。取引先から届く CSV は、1 日に 5 MB です。ジョブは 10 ワーカーの Spark で動き、処理は pandas で足りるのに、Spark の起動の時間も払っていました。</div>
     <aside class="notes">左がよくある間違い（小さな CSV に Spark）、右が正しい設計（Python シェルで）です。取引先から届く CSV は、1 日に 5 MB です。ジョブは 10 ワーカーの Spark で動き、処理は pandas で足りるのに、Spark の起動の時間も払っていました。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：左がよくある間違い（小さな CSV に Spark）、右が正しい設計（Python シェルで）です。取引先から届く CSV は、1 日に 5 MB です。ジョブは 10 ワーカーの Spark で動き、処理は pandas で足りるのに、Spark の起動の時間も払っていました。">詳しく</span>
-  <div class="detail" hidden><h4>場面</h4><ul><li>取引先から届く CSV は、1 日に 5 MB です。</li><li>ジョブは 10 ワーカーの Spark で動き、処理は pandas で足りるのに、Spark の起動の時間も払っていました。</li></ul><h4>ほかの選択肢との違い</h4><ul><li>15 分以内なら Lambda、それより長い小さな処理は Python シェル、大量のデータは Spark です。</li></ul><h4>試験での問われ方</h4><ul><li>「Spark の不要な小さな処理を、1 台の Python で動かす」→ Glue の Python シェル</li><li>「Spark が不要な小さなデータ」「15 分を超える」と出たら、Python シェルです。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>場面</h4><ul><li>取引先から届く CSV は、1 日に 5 MB です。</li><li>ジョブは 10 ワーカーの Spark で動き、処理は pandas で足りるのに、Spark の起動の時間も払っていました。</li></ul><h4>ほかの選択肢との違い</h4><ul><li>30 分以内なら Lambda、それより長い小さな処理は Python シェル、大量のデータは Spark です。</li></ul><h4>試験での問われ方</h4><ul><li>「Spark の不要な小さな処理を、1 台の Python で動かす」→ Glue の Python シェル</li><li>「Spark が不要な小さなデータ」「Lambda の時間の上限を超える」と出たら、Python シェルです。</li></ul></div><!--/detail-->
 </section>
 <section data-case="1.4 ケース6" class="slide figfill mech" data-slug="43" data-section="ケース6 の続き ・ 構成と流れ" data-subj="1" data-part="1.4 プログラミングの考え方">
     <h2 style="font-size:54px">小さなデータの処理には、Glue の Python シェルジョブを使う</h2>
@@ -1004,7 +1004,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>Python シェルのライブラリのセット analytics には、pandas・numpy・boto3・awswrangler などが入っています。どちらを選ぶかの目安（データが小さければ Python シェル）は、この資料のまとめです。</div>
     <aside class="notes">Python シェルのライブラリのセット analytics には、pandas・numpy・boto3・awswrangler などが入っています。どちらを選ぶかの目安（データが小さければ Python シェル）は、この資料のまとめです。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：Python シェルのライブラリのセット analytics には、pandas・numpy・boto3・awswrangler などが入っています。どちらを選ぶかの目安（データが小さければ Python シェル）は、この資料のまとめです。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>Python シェルのライブラリのセット analytics には、pandas・numpy・boto3・awswrangler などが入っています。</li><li>どちらを選ぶかの目安（データが小さければ Python シェル）は、この資料のまとめです。</li></ul><h4>試験での問われ方</h4><ul><li>「Spark が不要な小さなデータ」「15 分を超える」と出たら、Python シェルです。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>Python シェルのライブラリのセット analytics には、pandas・numpy・boto3・awswrangler などが入っています。</li><li>どちらを選ぶかの目安（データが小さければ Python シェル）は、この資料のまとめです。</li></ul><h4>試験での問われ方</h4><ul><li>「Spark が不要な小さなデータ」「Lambda の時間の上限を超える」と出たら、Python シェルです。</li></ul></div><!--/detail-->
 </section>
 <section data-case="1.4 ケース6" class="slide" data-slug="46" data-section="ケース6 の続き ・ データエンジニアリング ・ 言語の選び方" data-subj="1" data-part="1.4 プログラミングの考え方">
     <h2 style="font-size:56px">データ処理のプログラミング言語は、実行環境に合わせて選ぶ</h2>
@@ -1012,7 +1012,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>この表は、この資料のまとめです。データを DWH の外に出さずに済むなら SQL で、ファイルや API を扱うなら Python で、のように、データのある場所と動かす場所で選びます。</div>
     <aside class="notes">この表は、この資料のまとめです。データを DWH の外に出さずに済むなら SQL で、ファイルや API を扱うなら Python で、のように、データのある場所と動かす場所で選びます。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：この表は、この資料のまとめです。データを DWH の外に出さずに済むなら SQL で、ファイルや API を扱うなら Python で、のように、データのある場所と動かす場所で選びます。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>この表は、この資料のまとめです。</li><li>データを DWH の外に出さずに済むなら SQL で、ファイルや API を扱うなら Python で、のように、データのある場所と動かす場所で選びます。</li></ul><h4>試験での問われ方</h4><ul><li>「Spark が不要な小さなデータ」「15 分を超える」と出たら、Python シェルです。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>この表は、この資料のまとめです。</li><li>データを DWH の外に出さずに済むなら SQL で、ファイルや API を扱うなら Python で、のように、データのある場所と動かす場所で選びます。</li></ul><h4>試験での問われ方</h4><ul><li>「Spark が不要な小さなデータ」「Lambda の時間の上限を超える」と出たら、Python シェルです。</li></ul></div><!--/detail-->
 </section>
 <section data-anchor="q11" data-case="1.4 ケース6" class="slide" data-slug="47" data-section="確認問題 11" data-part="1.4 プログラミングの考え方">
     <h2>確認問題 11</h2>

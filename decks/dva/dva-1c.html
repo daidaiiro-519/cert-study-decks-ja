@@ -695,7 +695,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はCです。C が正しく、ElastiCache はマイクロ秒で応答するインメモリのデータストアで、セッションの保存に向いています。A の S3 Glacier はアーカイブ用で、データの取得に時間がかかります。B のリードレプリカは RDS の読み取りを分散するだけです。D の Redshift は分析用のデータウェアハウスです。</div>
     <aside class="notes">正解はCです。C が正しく、ElastiCache はマイクロ秒で応答するインメモリのデータストアで、セッションの保存に向いています。A の S3 Glacier はアーカイブ用で、データの取得に時間がかかります。B のリードレプリカは RDS の読み取りを分散するだけです。D の Redshift は分析用のデータウェアハウスです。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はCです。C が正しく、ElastiCache はマイクロ秒で応答するインメモリのデータストアで、セッションの保存に向いています。A の S3 Glacier はアーカイブ用で、データの取得に時間がかかります。B のリードレプリカは RDS の読み取りを分散するだけです。D の Redshift は分析用のデータウェアハウスです。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>C が正しく、ElastiCache はマイクロ秒で応答するインメモリのデータストアで、セッションの保存に向いています。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（Amazon S3 Glacier）：の S3 Glacier はアーカイブ用で、データの取得に時間がかかります。</li><li>B（Amazon RDS のリードレプリカ）：のリードレプリカは RDS の読み取りを分散するだけです。</li><li>D（Amazon Redshift）：の Redshift は分析用のデータウェアハウスです。</li></ul><h4>覚えること</h4><ul><li>「結合・トランザクション」→ RDS ／ 「キーで読み書き・大量」→ DynamoDB ／ 「マイクロ秒・セッション」→ ElastiCache</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>ElastiCache はマイクロ秒で応答するインメモリのデータストアで、セッションの保存に向いています。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（Amazon S3 Glacier）：S3 Glacier はアーカイブ用で、データの取得に時間がかかります。</li><li>B（Amazon RDS のリードレプリカ）：リードレプリカは RDS の読み取りを分散するだけです。</li><li>D（Amazon Redshift）：Redshift は分析用のデータウェアハウスです。</li></ul><h4>覚えること</h4><ul><li>「結合・トランザクション」→ RDS ／ 「キーで読み書き・大量」→ DynamoDB ／ 「マイクロ秒・セッション」→ ElastiCache</li></ul></div><!--/detail-->
 </section>
 
   <!-- 13 -->
@@ -709,7 +709,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はBです。B が正しく、表の結合と ACID トランザクションが必要なデータには、リレーショナルデータベースの RDS を使います。A の S3 はオブジェクトストレージです。C の ElastiCache はキャッシュ用のインメモリデータストアです。D の Kinesis Data Streams はストリーミングデータ用です。</div>
     <aside class="notes">正解はBです。B が正しく、表の結合と ACID トランザクションが必要なデータには、リレーショナルデータベースの RDS を使います。A の S3 はオブジェクトストレージです。C の ElastiCache はキャッシュ用のインメモリデータストアです。D の Kinesis Data Streams はストリーミングデータ用です。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はBです。B が正しく、表の結合と ACID トランザクションが必要なデータには、リレーショナルデータベースの RDS を使います。A の S3 はオブジェクトストレージです。C の ElastiCache はキャッシュ用のインメモリデータストアです。D の Kinesis Data Streams はストリーミングデータ用です。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>B が正しく、表の結合と ACID トランザクションが必要なデータには、リレーショナルデータベースの RDS を使います。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（Amazon S3）：の S3 はオブジェクトストレージです。</li><li>C（Amazon ElastiCache）：の ElastiCache はキャッシュ用のインメモリデータストアです。</li><li>D（Amazon Kinesis Data Strea…）：の Kinesis Data Streams はストリーミングデータ用です。</li></ul><h4>覚えること</h4><ul><li>「結合・トランザクション」→ RDS ／ 「キーで読み書き・大量」→ DynamoDB ／ 「マイクロ秒・セッション」→ ElastiCache</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>表の結合と ACID トランザクションが必要なデータには、リレーショナルデータベースの RDS を使います。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（Amazon S3）：S3 はオブジェクトストレージです。</li><li>C（Amazon ElastiCache）：ElastiCache はキャッシュ用のインメモリデータストアです。</li><li>D（Amazon Kinesis Data Strea…）：Kinesis Data Streams はストリーミングデータ用です。</li></ul><h4>覚えること</h4><ul><li>「結合・トランザクション」→ RDS ／ 「キーで読み書き・大量」→ DynamoDB ／ 「マイクロ秒・セッション」→ ElastiCache</li></ul></div><!--/detail-->
 </section>
 
   <!-- 14 -->
@@ -767,7 +767,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はAです。A が正しく、遅延読み込みは、キャッシュミスのときだけデータベースから読み取り、キャッシュに書き込みます。B のライトスルーは、書き込みのたびにキャッシュも更新します。C の TTL は期限を設定する機能で、戦略そのものではありません。D のファンアウトはメッセージの配信のパターンです。</div>
     <aside class="notes">正解はAです。A が正しく、遅延読み込みは、キャッシュミスのときだけデータベースから読み取り、キャッシュに書き込みます。B のライトスルーは、書き込みのたびにキャッシュも更新します。C の TTL は期限を設定する機能で、戦略そのものではありません。D のファンアウトはメッセージの配信のパターンです。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はAです。A が正しく、遅延読み込みは、キャッシュミスのときだけデータベースから読み取り、キャッシュに書き込みます。B のライトスルーは、書き込みのたびにキャッシュも更新します。C の TTL は期限を設定する機能で、戦略そのものではありません。D のファンアウトはメッセージの配信のパターンです。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>A が正しく、遅延読み込みは、キャッシュミスのときだけデータベースから読み取り、キャッシュに書き込みます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（ライトスルー）：のライトスルーは、書き込みのたびにキャッシュも更新します。</li><li>C（TTL）：の TTL は期限を設定する機能で、戦略そのものではありません。</li><li>D（ファンアウト）：のファンアウトはメッセージの配信のパターンです。</li></ul><h4>覚えること</h4><ul><li>「よく読まれる・読み取りを高速化」→ ElastiCache と遅延読み込み</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>遅延読み込みは、キャッシュミスのときだけデータベースから読み取り、キャッシュに書き込みます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（ライトスルー）：ライトスルーは、書き込みのたびにキャッシュも更新します。</li><li>C（TTL）：TTL は期限を設定する機能で、戦略そのものではありません。</li><li>D（ファンアウト）：ファンアウトはメッセージの配信のパターンです。</li></ul><h4>覚えること</h4><ul><li>「よく読まれる・読み取りを高速化」→ ElastiCache と遅延読み込み</li></ul></div><!--/detail-->
 </section>
 
   <!-- 19 -->
@@ -781,7 +781,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はDです。D が正しく、キャッシュミスのときは、キャッシュの読み取り・データベースの読み取り・キャッシュへの書き込みの 3 回のやり取りになります。A はライトスルーの動作です。B のように自動で全件を読み込む機能はありません。C のようにエラーは返さず、データベースから読み取ります。</div>
     <aside class="notes">正解はDです。D が正しく、キャッシュミスのときは、キャッシュの読み取り・データベースの読み取り・キャッシュへの書き込みの 3 回のやり取りになります。A はライトスルーの動作です。B のように自動で全件を読み込む機能はありません。C のようにエラーは返さず、データベースから読み取ります。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はDです。D が正しく、キャッシュミスのときは、キャッシュの読み取り・データベースの読み取り・キャッシュへの書き込みの 3 回のやり取りになります。A はライトスルーの動作です。B のように自動で全件を読み込む機能はありません。C のようにエラーは返さず、データベースから読み取ります。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>D が正しく、キャッシュミスのときは、キャッシュの読み取り・データベースの読み取り・キャッシュへの書き込みの 3 回のやり取りになります。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（DB に書き込むたびにキャッシュも更新する）：ライトスルーの動作です。</li><li>B（キャッシュが自動で DB の全件を読み込む）：のように自動で全件を読み込む機能はありません。</li><li>C（エラーを返す）：のようにエラーは返さず、データベースから読み取ります。</li></ul><h4>覚えること</h4><ul><li>「よく読まれる・読み取りを高速化」→ ElastiCache と遅延読み込み</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>キャッシュミスのときは、キャッシュの読み取り・データベースの読み取り・キャッシュへの書き込みの 3 回のやり取りになります。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（DB に書き込むたびにキャッシュも更新する）：ライトスルーの動作です。</li><li>B（キャッシュが自動で DB の全件を読み込む）：ように自動で全件を読み込む機能はありません。</li><li>C（エラーを返す）：ようにエラーは返さず、データベースから読み取ります。</li></ul><h4>覚えること</h4><ul><li>「よく読まれる・読み取りを高速化」→ ElastiCache と遅延読み込み</li></ul></div><!--/detail-->
 </section>
 
   <!-- 20 -->
@@ -829,7 +829,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はCです。C が正しく、ライトスルーはデータベースへの書き込みのたびにキャッシュも更新し、TTL で読み取られない値を破棄します。A の遅延読み込みだけでは、キャッシュの価格が古いまま残ります。B の期限をなくすと、古い値がさらに残ります。D のキャッシュの廃止では、読み取りが遅くなります。</div>
     <aside class="notes">正解はCです。C が正しく、ライトスルーはデータベースへの書き込みのたびにキャッシュも更新し、TTL で読み取られない値を破棄します。A の遅延読み込みだけでは、キャッシュの価格が古いまま残ります。B の期限をなくすと、古い値がさらに残ります。D のキャッシュの廃止では、読み取りが遅くなります。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はCです。C が正しく、ライトスルーはデータベースへの書き込みのたびにキャッシュも更新し、TTL で読み取られない値を破棄します。A の遅延読み込みだけでは、キャッシュの価格が古いまま残ります。B の期限をなくすと、古い値がさらに残ります。D のキャッシュの廃止では、読み取りが遅くなります。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>C が正しく、ライトスルーはデータベースへの書き込みのたびにキャッシュも更新し、TTL で読み取られない値を破棄します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（遅延読み込みだけにする）：の遅延読み込みだけでは、キャッシュの価格が古いまま残ります。</li><li>B（キャッシュの期限をなくす）：の期限をなくすと、古い値がさらに残ります。</li><li>D（キャッシュを使わない）：のキャッシュの廃止では、読み取りが遅くなります。</li></ul><h4>覚えること</h4><ul><li>「キャッシュの値が古い」→ ライトスルー ／ 「古い値を一定時間で破棄」→ TTL</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>ライトスルーはデータベースへの書き込みのたびにキャッシュも更新し、TTL で読み取られない値を破棄します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（遅延読み込みだけにする）：遅延読み込みだけでは、キャッシュの価格が古いまま残ります。</li><li>B（キャッシュの期限をなくす）：期限をなくすと、古い値がさらに残ります。</li><li>D（キャッシュを使わない）：キャッシュの廃止では、読み取りが遅くなります。</li></ul><h4>覚えること</h4><ul><li>「キャッシュの値が古い」→ ライトスルー ／ 「古い値を一定時間で破棄」→ TTL</li></ul></div><!--/detail-->
 </section>
 
   <!-- 24 -->
@@ -884,7 +884,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はBです。B が正しく、値の種類が多く分散する属性をパーティションキーにすると、書き込みが多くのパーティションに分散します。A のソートキーの変更では、パーティションの偏りは解消しません。C の強い整合性は読み取りの設定です。D の TTL は期限切れの項目を削除する機能です。</div>
     <aside class="notes">正解はBです。B が正しく、値の種類が多く分散する属性をパーティションキーにすると、書き込みが多くのパーティションに分散します。A のソートキーの変更では、パーティションの偏りは解消しません。C の強い整合性は読み取りの設定です。D の TTL は期限切れの項目を削除する機能です。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はBです。B が正しく、値の種類が多く分散する属性をパーティションキーにすると、書き込みが多くのパーティションに分散します。A のソートキーの変更では、パーティションの偏りは解消しません。C の強い整合性は読み取りの設定です。D の TTL は期限切れの項目を削除する機能です。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>B が正しく、値の種類が多く分散する属性をパーティションキーにすると、書き込みが多くのパーティションに分散します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（状態をソートキーに変更する）：のソートキーの変更では、パーティションの偏りは解消しません。</li><li>C（読み取りを強い整合性にする）：の強い整合性は読み取りの設定です。</li><li>D（TTL を有効にする）：の TTL は期限切れの項目を削除する機能です。</li></ul><h4>覚えること</h4><ul><li>「特定のキーに集中・スロットリング」→ 値が多く偏らないパーティションキー</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>値の種類が多く分散する属性をパーティションキーにすると、書き込みが多くのパーティションに分散します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（状態をソートキーに変更する）：ソートキーの変更では、パーティションの偏りは解消しません。</li><li>C（読み取りを強い整合性にする）：強い整合性は読み取りの設定です。</li><li>D（TTL を有効にする）：TTL は期限切れの項目を削除する機能です。</li></ul><h4>覚えること</h4><ul><li>「特定のキーに集中・スロットリング」→ 値が多く偏らないパーティションキー</li></ul></div><!--/detail-->
 </section>
 
   <!-- 29 -->
@@ -898,7 +898,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はDです。D が正しく、読み取りは 4 KB 単位で切り上げるため、3 KB の項目は 4 KB として数え、強い整合性では 1 読み取り単位を消費します。A の 0.5 は結果整合性の場合です。B の 3 は KB の数をそのまま使った誤りです。C の 4 も KB の数で、単位の数ではありません。</div>
     <aside class="notes">正解はDです。D が正しく、読み取りは 4 KB 単位で切り上げるため、3 KB の項目は 4 KB として数え、強い整合性では 1 読み取り単位を消費します。A の 0.5 は結果整合性の場合です。B の 3 は KB の数をそのまま使った誤りです。C の 4 も KB の数で、単位の数ではありません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はDです。D が正しく、読み取りは 4 KB 単位で切り上げるため、3 KB の項目は 4 KB として数え、強い整合性では 1 読み取り単位を消費します。A の 0.5 は結果整合性の場合です。B の 3 は KB の数をそのまま使った誤りです。C の 4 も KB の数で、単位の数ではありません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>D が正しく、読み取りは 4 KB 単位で切り上げるため、3 KB の項目は 4 KB として数え、強い整合性では 1 読み取り単位を消費します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（0.5）：の 0.5 は結果整合性の場合です。</li><li>B（3）：の 3 は KB の数をそのまま使った誤りです。</li><li>C（4）：の 4 も KB の数で、単位の数ではありません。</li></ul><h4>覚えること</h4><ul><li>「特定のキーに集中・スロットリング」→ 値が多く偏らないパーティションキー</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>読み取りは 4 KB 単位で切り上げるため、3 KB の項目は 4 KB として数え、強い整合性では 1 読み取り単位を消費します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（0.5）：0.5 は結果整合性の場合です。</li><li>B（3）：3 は KB の数をそのまま使った誤りです。</li><li>C（4）：4 も KB の数で、単位の数ではありません。</li></ul><h4>覚えること</h4><ul><li>「特定のキーに集中・スロットリング」→ 値が多く偏らないパーティションキー</li></ul></div><!--/detail-->
 </section>
 
   <!-- 30 -->
@@ -956,7 +956,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はAです。A が正しく、ConsistentRead を true にすると、成功したすべての書き込みが反映された値を返します。B の false は既定の結果整合性です。C の Limit は評価する項目数の上限です。D の ProjectionExpression は、読み取る属性を指定する式です。</div>
     <aside class="notes">正解はAです。A が正しく、ConsistentRead を true にすると、成功したすべての書き込みが反映された値を返します。B の false は既定の結果整合性です。C の Limit は評価する項目数の上限です。D の ProjectionExpression は、読み取る属性を指定する式です。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はAです。A が正しく、ConsistentRead を true にすると、成功したすべての書き込みが反映された値を返します。B の false は既定の結果整合性です。C の Limit は評価する項目数の上限です。D の ProjectionExpression は、読み取る属性を指定する式です。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>A が正しく、ConsistentRead を true にすると、成功したすべての書き込みが反映された値を返します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（ConsistentRead を false にする）：の false は既定の結果整合性です。</li><li>C（Limit を 1 にする）：の Limit は評価する項目数の上限です。</li><li>D（ProjectionExpression を指定する）：の ProjectionExpression は、読み取る属性を指定する式です。</li></ul><h4>覚えること</h4><ul><li>「書き込み直後に最新の値を読む」→ ConsistentRead を true（テーブルと LSI のみ）</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>ConsistentRead を true にすると、成功したすべての書き込みが反映された値を返します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（ConsistentRead を false にする）：false は既定の結果整合性です。</li><li>C（Limit を 1 にする）：Limit は評価する項目数の上限です。</li><li>D（ProjectionExpression を指定する）：ProjectionExpression は、読み取る属性を指定する式です。</li></ul><h4>覚えること</h4><ul><li>「書き込み直後に最新の値を読む」→ ConsistentRead を true（テーブルと LSI のみ）</li></ul></div><!--/detail-->
 </section>
 
   <!-- 35 -->
@@ -970,7 +970,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はCです。C が正しく、GSI は結果整合性の読み取りだけに対応しているため、強い整合性が必要ならテーブルか LSI から読み取ります。A の GSI への ConsistentRead は指定できません。B の容量を増やしても整合性は変わりません。D の LSI はテーブルの作成時にしか作れません。</div>
     <aside class="notes">正解はCです。C が正しく、GSI は結果整合性の読み取りだけに対応しているため、強い整合性が必要ならテーブルか LSI から読み取ります。A の GSI への ConsistentRead は指定できません。B の容量を増やしても整合性は変わりません。D の LSI はテーブルの作成時にしか作れません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はCです。C が正しく、GSI は結果整合性の読み取りだけに対応しているため、強い整合性が必要ならテーブルか LSI から読み取ります。A の GSI への ConsistentRead は指定できません。B の容量を増やしても整合性は変わりません。D の LSI はテーブルの作成時にしか作れません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>C が正しく、GSI は結果整合性の読み取りだけに対応しているため、強い整合性が必要ならテーブルか LSI から読み取ります。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（GSI に ConsistentRead を tr…）：の GSI への ConsistentRead は指定できません。</li><li>B（GSI の容量を増やす）：の容量を増やしても整合性は変わりません。</li><li>D（GSI をいつでも LSI に変更できる）：の LSI はテーブルの作成時にしか作れません。</li></ul><h4>覚えること</h4><ul><li>「書き込み直後に最新の値を読む」→ ConsistentRead を true（テーブルと LSI のみ）</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>GSI は結果整合性の読み取りだけに対応しているため、強い整合性が必要ならテーブルか LSI から読み取ります。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（GSI に ConsistentRead を tr…）：GSI への ConsistentRead は指定できません。</li><li>B（GSI の容量を増やす）：容量を増やしても整合性は変わりません。</li><li>D（GSI をいつでも LSI に変更できる）：LSI はテーブルの作成時にしか作れません。</li></ul><h4>覚えること</h4><ul><li>「書き込み直後に最新の値を読む」→ ConsistentRead を true（テーブルと LSI のみ）</li></ul></div><!--/detail-->
 </section>
 
   <!-- 36 -->
@@ -1038,7 +1038,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はDです。D が正しく、customerId をパーティションキーにした GSI を作れば、Query でその顧客の注文だけを読み取れます。A の Scan はテーブル全体を読み、除外した項目の分も容量を消費します。B の LSI はテーブルの作成時にしか作れません。C の強い整合性は読み取りの設定です。</div>
     <aside class="notes">正解はDです。D が正しく、customerId をパーティションキーにした GSI を作れば、Query でその顧客の注文だけを読み取れます。A の Scan はテーブル全体を読み、除外した項目の分も容量を消費します。B の LSI はテーブルの作成時にしか作れません。C の強い整合性は読み取りの設定です。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はDです。D が正しく、customerId をパーティションキーにした GSI を作れば、Query でその顧客の注文だけを読み取れます。A の Scan はテーブル全体を読み、除外した項目の分も容量を消費します。B の LSI はテーブルの作成時にしか作れません。C の強い整合性は読み取りの設定です。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>D が正しく、customerId をパーティションキーにした GSI を作れば、Query でその顧客の注文だけを読み取れます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（テーブルを Scan し、フィルター式で顧客を絞り…）：の Scan はテーブル全体を読み、除外した項目の分も容量を消費します。</li><li>B（LSI を後から追加する）：の LSI はテーブルの作成時にしか作れません。</li><li>C（読み取りを強い整合性にする）：の強い整合性は読み取りの設定です。</li></ul><h4>覚えること</h4><ul><li>「キー以外の属性で検索」→ GSI に Query ／ 「Scan は全件を読み取る」</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>customerId をパーティションキーにした GSI を作れば、Query でその顧客の注文だけを読み取れます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（テーブルを Scan し、フィルター式で顧客を絞り…）：Scan はテーブル全体を読み、除外した項目の分も容量を消費します。</li><li>B（LSI を後から追加する）：LSI はテーブルの作成時にしか作れません。</li><li>C（読み取りを強い整合性にする）：強い整合性は読み取りの設定です。</li></ul><h4>覚えること</h4><ul><li>「キー以外の属性で検索」→ GSI に Query ／ 「Scan は全件を読み取る」</li></ul></div><!--/detail-->
 </section>
 
   <!-- 42 -->
@@ -1052,7 +1052,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はAです。A が正しく、フィルター式は読み取ったあとに適用されるため、読み取った 1,000 件分の容量を消費します。B のように、返された件数だけで計算されることはありません。C のように容量を消費しないことはありません。D のようにフィルター式で 2 倍になることもありません。</div>
     <aside class="notes">正解はAです。A が正しく、フィルター式は読み取ったあとに適用されるため、読み取った 1,000 件分の容量を消費します。B のように、返された件数だけで計算されることはありません。C のように容量を消費しないことはありません。D のようにフィルター式で 2 倍になることもありません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はAです。A が正しく、フィルター式は読み取ったあとに適用されるため、読み取った 1,000 件分の容量を消費します。B のように、返された件数だけで計算されることはありません。C のように容量を消費しないことはありません。D のようにフィルター式で 2 倍になることもありません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>A が正しく、フィルター式は読み取ったあとに適用されるため、読み取った 1,000 件分の容量を消費します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（返された 10 件分だけを消費する）：のように、返された件数だけで計算されることはありません。</li><li>C（容量を消費しない）：のように容量を消費しないことはありません。</li><li>D（フィルター式により 2 倍を消費する）：のようにフィルター式で 2 倍になることもありません。</li></ul><h4>覚えること</h4><ul><li>「キー以外の属性で検索」→ GSI に Query ／ 「Scan は全件を読み取る」</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>フィルター式は読み取ったあとに適用されるため、読み取った 1,000 件分の容量を消費します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（返された 10 件分だけを消費する）：ように、返された件数だけで計算されることはありません。</li><li>C（容量を消費しない）：ように容量を消費しないことはありません。</li><li>D（フィルター式により 2 倍を消費する）：ようにフィルター式で 2 倍になることもありません。</li></ul><h4>覚えること</h4><ul><li>「キー以外の属性で検索」→ GSI に Query ／ 「Scan は全件を読み取る」</li></ul></div><!--/detail-->
 </section>
 
   <!-- 43 -->
@@ -1107,7 +1107,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はBです。B が正しく、DAX は DynamoDB 専用のキャッシュで、同じ API のままアプリケーションの変更を最小限にできます。A の ElastiCache でも速くできますが、キャッシュを読み書きするコードが必要です。C の S3 はオブジェクトストレージです。D の DynamoDB Streams は変更を記録する機能です。</div>
     <aside class="notes">正解はBです。B が正しく、DAX は DynamoDB 専用のキャッシュで、同じ API のままアプリケーションの変更を最小限にできます。A の ElastiCache でも速くできますが、キャッシュを読み書きするコードが必要です。C の S3 はオブジェクトストレージです。D の DynamoDB Streams は変更を記録する機能です。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はBです。B が正しく、DAX は DynamoDB 専用のキャッシュで、同じ API のままアプリケーションの変更を最小限にできます。A の ElastiCache でも速くできますが、キャッシュを読み書きするコードが必要です。C の S3 はオブジェクトストレージです。D の DynamoDB Streams は変更を記録する機能です。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>B が正しく、DAX は DynamoDB 専用のキャッシュで、同じ API のままアプリケーションの変更を最小限にできます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（Amazon ElastiCache に遅延読み込…）：の ElastiCache でも速くできますが、キャッシュを読み書きするコードが必要です。</li><li>C（Amazon S3）：の S3 はオブジェクトストレージです。</li><li>D（DynamoDB Streams）：の DynamoDB Streams は変更を記録する機能です。</li></ul><h4>覚えること</h4><ul><li>「DynamoDB の読み取りを、コードをほとんど変えずに高速化」→ DAX</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>DAX は DynamoDB 専用のキャッシュで、同じ API のままアプリケーションの変更を最小限にできます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（Amazon ElastiCache に遅延読み込…）：ElastiCache でも速くできますが、キャッシュを読み書きするコードが必要です。</li><li>C（Amazon S3）：S3 はオブジェクトストレージです。</li><li>D（DynamoDB Streams）：DynamoDB Streams は変更を記録する機能です。</li></ul><h4>覚えること</h4><ul><li>「DynamoDB の読み取りを、コードをほとんど変えずに高速化」→ DAX</li></ul></div><!--/detail-->
 </section>
 
   <!-- 48 -->
@@ -1121,7 +1121,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はCです。C が正しく、強い整合性の読み取りは、DAX が DynamoDB に転送し、結果はキャッシュしません。A のようにキャッシュの値は返しません。B のようにエラーにはなりません。D のように TTL が変わることもありません。</div>
     <aside class="notes">正解はCです。C が正しく、強い整合性の読み取りは、DAX が DynamoDB に転送し、結果はキャッシュしません。A のようにキャッシュの値は返しません。B のようにエラーにはなりません。D のように TTL が変わることもありません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はCです。C が正しく、強い整合性の読み取りは、DAX が DynamoDB に転送し、結果はキャッシュしません。A のようにキャッシュの値は返しません。B のようにエラーにはなりません。D のように TTL が変わることもありません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>C が正しく、強い整合性の読み取りは、DAX が DynamoDB に転送し、結果はキャッシュしません。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（キャッシュの値を返す）：のようにキャッシュの値は返しません。</li><li>B（エラーを返す）：のようにエラーにはなりません。</li><li>D（キャッシュの TTL を 0 にする）：のように TTL が変わることもありません。</li></ul><h4>覚えること</h4><ul><li>「DynamoDB の読み取りを、コードをほとんど変えずに高速化」→ DAX</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>強い整合性の読み取りは、DAX が DynamoDB に転送し、結果はキャッシュしません。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（キャッシュの値を返す）：ようにキャッシュの値は返しません。</li><li>B（エラーを返す）：ようにエラーにはなりません。</li><li>D（キャッシュの TTL を 0 にする）：ように TTL が変わることもありません。</li></ul><h4>覚えること</h4><ul><li>「DynamoDB の読み取りを、コードをほとんど変えずに高速化」→ DAX</li></ul></div><!--/detail-->
 </section>
 
   <!-- 49 -->
@@ -1179,7 +1179,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はBです。B が正しく、TTL は期限を過ぎた項目を書き込み容量を消費せずに削除し、期限は Unix エポックの秒数を Number 型で設定します。A の Scan と DeleteItem は容量を消費します。C の文字列の期限は TTL の対象になりません。D の Streams は変更を記録する機能です。</div>
     <aside class="notes">正解はBです。B が正しく、TTL は期限を過ぎた項目を書き込み容量を消費せずに削除し、期限は Unix エポックの秒数を Number 型で設定します。A の Scan と DeleteItem は容量を消費します。C の文字列の期限は TTL の対象になりません。D の Streams は変更を記録する機能です。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はBです。B が正しく、TTL は期限を過ぎた項目を書き込み容量を消費せずに削除し、期限は Unix エポックの秒数を Number 型で設定します。A の Scan と DeleteItem は容量を消費します。C の文字列の期限は TTL の対象になりません。D の Streams は変更を記録する機能です。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>B が正しく、TTL は期限を過ぎた項目を書き込み容量を消費せずに削除し、期限は Unix エポックの秒数を Number 型で設定します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（毎晩 Scan し、期限切れの項目を Delete…）：の Scan と DeleteItem は容量を消費します。</li><li>C（期限を「2026-12-07」のような文字列で設定…）：の文字列の期限は TTL の対象になりません。</li><li>D（DynamoDB Streams を有効にする）：の Streams は変更を記録する機能です。</li></ul><h4>覚えること</h4><ul><li>「期限切れの項目を、書き込み容量を消費せずに削除」→ DynamoDB の TTL</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>TTL は期限を過ぎた項目を書き込み容量を消費せずに削除し、期限は Unix エポックの秒数を Number 型で設定します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（毎晩 Scan し、期限切れの項目を Delete…）：Scan と DeleteItem は容量を消費します。</li><li>C（期限を「2026-12-07」のような文字列で設定…）：文字列の期限は TTL の対象になりません。</li><li>D（DynamoDB Streams を有効にする）：Streams は変更を記録する機能です。</li></ul><h4>覚えること</h4><ul><li>「期限切れの項目を、書き込み容量を消費せずに削除」→ DynamoDB の TTL</li></ul></div><!--/detail-->
 </section>
 
   <!-- 54 -->
@@ -1193,7 +1193,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はDです。D が正しく、TTL による削除は期限から通常数日以内に行われるため、それまではフィルター式で期限切れの項目を除外します。A の TTL の無効化では削除されなくなります。B の強い整合性は削除の時期と関係ありません。C のテーブルの再作成は不要です。</div>
     <aside class="notes">正解はDです。D が正しく、TTL による削除は期限から通常数日以内に行われるため、それまではフィルター式で期限切れの項目を除外します。A の TTL の無効化では削除されなくなります。B の強い整合性は削除の時期と関係ありません。C のテーブルの再作成は不要です。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はDです。D が正しく、TTL による削除は期限から通常数日以内に行われるため、それまではフィルター式で期限切れの項目を除外します。A の TTL の無効化では削除されなくなります。B の強い整合性は削除の時期と関係ありません。C のテーブルの再作成は不要です。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>D が正しく、TTL による削除は期限から通常数日以内に行われるため、それまではフィルター式で期限切れの項目を除外します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（TTL を無効にする）：の TTL の無効化では削除されなくなります。</li><li>B（ConsistentRead を true にする）：の強い整合性は削除の時期と関係ありません。</li><li>C（テーブルを作り直す）：のテーブルの再作成は不要です。</li></ul><h4>覚えること</h4><ul><li>「期限切れの項目を、書き込み容量を消費せずに削除」→ DynamoDB の TTL</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>TTL による削除は期限から通常数日以内に行われるため、それまではフィルター式で期限切れの項目を除外します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（TTL を無効にする）：TTL の無効化では削除されなくなります。</li><li>B（ConsistentRead を true にする）：強い整合性は削除の時期と関係ありません。</li><li>C（テーブルを作り直す）：テーブルの再作成は不要です。</li></ul><h4>覚えること</h4><ul><li>「期限切れの項目を、書き込み容量を消費せずに削除」→ DynamoDB の TTL</li></ul></div><!--/detail-->
 </section>
 
   <!-- 55 -->
@@ -1251,7 +1251,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はAです。A が正しく、ライフサイクルのルールで、日数を指定して移行（Transition）と失効（Expiration）を設定します。B の Lambda 関数による削除は、コードの実行と保守が必要です。C のバージョニングはオブジェクトを保持する設定です。D の Event Notifications は通知の機能です。</div>
     <aside class="notes">正解はAです。A が正しく、ライフサイクルのルールで、日数を指定して移行（Transition）と失効（Expiration）を設定します。B の Lambda 関数による削除は、コードの実行と保守が必要です。C のバージョニングはオブジェクトを保持する設定です。D の Event Notifications は通知の機能です。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はAです。A が正しく、ライフサイクルのルールで、日数を指定して移行（Transition）と失効（Expiration）を設定します。B の Lambda 関数による削除は、コードの実行と保守が必要です。C のバージョニングはオブジェクトを保持する設定です。D の Event Notifications は通知の機能です。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>A が正しく、ライフサイクルのルールで、日数を指定して移行（Transition）と失効（Expiration）を設定します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（毎晩 Lambda 関数でバケット全体を確認して削…）：の Lambda 関数による削除は、コードの実行と保守が必要です。</li><li>C（バケットのバージョニングを有効にする）：のバージョニングはオブジェクトを保持する設定です。</li><li>D（S3 Event Notifications で通…）：の Event Notifications は通知の機能です。</li></ul><h4>覚えること</h4><ul><li>「古いオブジェクトを低コストのストレージクラスへ・自動で削除」→ S3 のライフサイクル（移行と失効）</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>ライフサイクルのルールで、日数を指定して移行（Transition）と失効（Expiration）を設定します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（毎晩 Lambda 関数でバケット全体を確認して削…）：Lambda 関数による削除は、コードの実行と保守が必要です。</li><li>C（バケットのバージョニングを有効にする）：バージョニングはオブジェクトを保持する設定です。</li><li>D（S3 Event Notifications で通…）：Event Notifications は通知の機能です。</li></ul><h4>覚えること</h4><ul><li>「古いオブジェクトを低コストのストレージクラスへ・自動で削除」→ S3 のライフサイクル（移行と失効）</li></ul></div><!--/detail-->
 </section>
 
   <!-- 60 -->
@@ -1265,7 +1265,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はBです。B が正しく、AbortIncompleteMultipartUpload で、開始からの日数を指定して未完了のアップロードを削除します。A の NoncurrentVersionExpiration は以前のバージョンを失効させます。C の Transition はストレージクラスを移行します。D のタグによる絞り込みだけでは削除されません。</div>
     <aside class="notes">正解はBです。B が正しく、AbortIncompleteMultipartUpload で、開始からの日数を指定して未完了のアップロードを削除します。A の NoncurrentVersionExpiration は以前のバージョンを失効させます。C の Transition はストレージクラスを移行します。D のタグによる絞り込みだけでは削除されません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はBです。B が正しく、AbortIncompleteMultipartUpload で、開始からの日数を指定して未完了のアップロードを削除します。A の NoncurrentVersionExpiration は以前のバージョンを失効させます。C の Transition はストレージクラスを移行します。D のタグによる絞り込みだけでは削除されません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>B が正しく、AbortIncompleteMultipartUpload で、開始からの日数を指定して未完了のアップロードを削除します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（NoncurrentVersionExpirati…）：の NoncurrentVersionExpiration は以前のバージョンを失効させます。</li><li>C（Transition）：の Transition はストレージクラスを移行します。</li><li>D（タグによる絞り込みだけ）：のタグによる絞り込みだけでは削除されません。</li></ul><h4>覚えること</h4><ul><li>「古いオブジェクトを低コストのストレージクラスへ・自動で削除」→ S3 のライフサイクル（移行と失効）</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>AbortIncompleteMultipartUpload で、開始からの日数を指定して未完了のアップロードを削除します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（NoncurrentVersionExpirati…）：NoncurrentVersionExpiration は以前のバージョンを失効させます。</li><li>C（Transition）：Transition はストレージクラスを移行します。</li><li>D（タグによる絞り込みだけ）：タグによる絞り込みだけでは削除されません。</li></ul><h4>覚えること</h4><ul><li>「古いオブジェクトを低コストのストレージクラスへ・自動で削除」→ S3 のライフサイクル（移行と失効）</li></ul></div><!--/detail-->
 </section>
 
   <!-- 61 -->
@@ -1323,7 +1323,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はAです。A が正しく、CloudWatch Logs のログは既定では失効しないため、ロググループの保持期間を 30 日に設定します。B のように既定で削除されることはありません。C のタイムアウトは関数の実行時間の上限です。D の S3 のライフサイクルは、CloudWatch Logs のログには適用されません。</div>
     <aside class="notes">正解はAです。A が正しく、CloudWatch Logs のログは既定では失効しないため、ロググループの保持期間を 30 日に設定します。B のように既定で削除されることはありません。C のタイムアウトは関数の実行時間の上限です。D の S3 のライフサイクルは、CloudWatch Logs のログには適用されません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はAです。A が正しく、CloudWatch Logs のログは既定では失効しないため、ロググループの保持期間を 30 日に設定します。B のように既定で削除されることはありません。C のタイムアウトは関数の実行時間の上限です。D の S3 のライフサイクルは、CloudWatch Logs のログには適用されません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>A が正しく、CloudWatch Logs のログは既定では失効しないため、ロググループの保持期間を 30 日に設定します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（何もしない（既定で 30 日後に削除される））：のように既定で削除されることはありません。</li><li>C（Lambda 関数のタイムアウトを短くする）：のタイムアウトは関数の実行時間の上限です。</li><li>D（S3 のライフサイクルでログを削除する）：の S3 のライフサイクルは、CloudWatch Logs のログには適用されません。</li></ul><h4>覚えること</h4><ul><li>「ログを決めた期間だけ保持する」→ CloudWatch Logs のロググループの保持期間</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>CloudWatch Logs のログは既定では失効しないため、ロググループの保持期間を 30 日に設定します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（何もしない（既定で 30 日後に削除される））：ように既定で削除されることはありません。</li><li>C（Lambda 関数のタイムアウトを短くする）：タイムアウトは関数の実行時間の上限です。</li><li>D（S3 のライフサイクルでログを削除する）：S3 のライフサイクルは、CloudWatch Logs のログには適用されません。</li></ul><h4>覚えること</h4><ul><li>「ログを決めた期間だけ保持する」→ CloudWatch Logs のロググループの保持期間</li></ul></div><!--/detail-->
 </section>
 
   <!-- 66 -->

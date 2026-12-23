@@ -733,7 +733,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はBです。B が正しく、RDS のスナップショットのエクスポートはバックグラウンドで実行されて稼働中の DB に影響せず、DynamoDB のエクスポートは RCU を消費しません。A は本番環境の DB に毎回負荷をかけます。C の Scan は読み込みキャパシティーを消費します。D の手作業のコピーは繰り返せず、誤りが入りやすい方法です。</div>
     <aside class="notes">正解はBです。B が正しく、RDS のスナップショットのエクスポートはバックグラウンドで実行されて稼働中の DB に影響せず、DynamoDB のエクスポートは RCU を消費しません。A は本番環境の DB に毎回負荷をかけます。C の Scan は読み込みキャパシティーを消費します。D の手作業のコピーは繰り返せず、誤りが入りやすい方法です。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はBです。B が正しく、RDS のスナップショットのエクスポートはバックグラウンドで実行されて稼働中の DB に影響せず、DynamoDB のエクスポートは RCU を消費しません。A は本番環境の DB に毎回負荷をかけます。C の Scan は読み込みキャパシティーを消費します。D の手作業のコピーは繰り返せず、誤りが入りやすい方法です。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>B が正しく、RDS のスナップショットのエクスポートはバックグラウンドで実行されて稼働中の DB に影響せず、DynamoDB のエクスポートは RCU を消費しません。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（ノートブックから本番環境の DB に毎回 SELE…）：本番環境の DB に毎回負荷をかけます。</li><li>C（DynamoDB のテーブルを Scan で全件読む）：の Scan は読み込みキャパシティーを消費します。</li><li>D（担当者が毎朝 CSV を手作業でコピーする）：の手作業のコピーは繰り返せず、誤りが入りやすい方法です。</li></ul><h4>覚えること</h4><ul><li>「本番環境に影響させずに」→ RDS のスナップショットのエクスポート・DynamoDB の S3 へのエクスポート</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>RDS のスナップショットのエクスポートはバックグラウンドで実行されて稼働中の DB に影響せず、DynamoDB のエクスポートは RCU を消費しません。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（ノートブックから本番環境の DB に毎回 SELE…）：本番環境の DB に毎回負荷をかけます。</li><li>C（DynamoDB のテーブルを Scan で全件読む）：Scan は読み込みキャパシティーを消費します。</li><li>D（担当者が毎朝 CSV を手作業でコピーする）：手作業のコピーは繰り返せず、誤りが入りやすい方法です。</li></ul><h4>覚えること</h4><ul><li>「本番環境に影響させずに」→ RDS のスナップショットのエクスポート・DynamoDB の S3 へのエクスポート</li></ul></div><!--/detail-->
 </section>
 
   <!-- 16 -->
@@ -747,7 +747,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はDです。D が正しく、DynamoDB の S3 へのエクスポートは、テーブルのポイントインタイムリカバリ（PITR）を有効にしないと使えません。A のストリームは変更を流す機能で、エクスポートの条件ではありません。B の TTL は項目を自動で削除する設定です。C のオンデマンドモードはキャパシティーの設定で、エクスポートには関係しません。</div>
     <aside class="notes">正解はDです。D が正しく、DynamoDB の S3 へのエクスポートは、テーブルのポイントインタイムリカバリ（PITR）を有効にしないと使えません。A のストリームは変更を流す機能で、エクスポートの条件ではありません。B の TTL は項目を自動で削除する設定です。C のオンデマンドモードはキャパシティーの設定で、エクスポートには関係しません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はDです。D が正しく、DynamoDB の S3 へのエクスポートは、テーブルのポイントインタイムリカバリ（PITR）を有効にしないと使えません。A のストリームは変更を流す機能で、エクスポートの条件ではありません。B の TTL は項目を自動で削除する設定です。C のオンデマンドモードはキャパシティーの設定で、エクスポートには関係しません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>D が正しく、DynamoDB の S3 へのエクスポートは、テーブルのポイントインタイムリカバリ（PITR）を有効にしないと使えません。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（DynamoDB Streams が有効か）：のストリームは変更を流す機能で、エクスポートの条件ではありません。</li><li>B（TTL が有効か）：の TTL は項目を自動で削除する設定です。</li><li>C（オンデマンドキャパシティーモードか）：のオンデマンドモードはキャパシティーの設定で、エクスポートには関係しません。</li></ul><h4>覚えること</h4><ul><li>「本番環境に影響させずに」→ RDS のスナップショットのエクスポート・DynamoDB の S3 へのエクスポート</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>DynamoDB の S3 へのエクスポートは、テーブルのポイントインタイムリカバリ（PITR）を有効にしないと使えません。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（DynamoDB Streams が有効か）：ストリームは変更を流す機能で、エクスポートの条件ではありません。</li><li>B（TTL が有効か）：TTL は項目を自動で削除する設定です。</li><li>C（オンデマンドキャパシティーモードか）：オンデマンドモードはキャパシティーの設定で、エクスポートには関係しません。</li></ul><h4>覚えること</h4><ul><li>「本番環境に影響させずに」→ RDS のスナップショットのエクスポート・DynamoDB の S3 へのエクスポート</li></ul></div><!--/detail-->
 </section>
 
   <!-- 17 -->
@@ -805,7 +805,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はAです。A が正しく、Parquet は列指向の形式で、必要な列だけを読み、列ごとに圧縮されます。日付でパーティションに分ければ、対象の期間だけを読めます。B の JSON と D の CSV は行指向で、行ごとに全部の列を読みます。C の圧縮した CSV も、展開すれば全部の列を読むことに変わりはありません。</div>
     <aside class="notes">正解はAです。A が正しく、Parquet は列指向の形式で、必要な列だけを読み、列ごとに圧縮されます。日付でパーティションに分ければ、対象の期間だけを読めます。B の JSON と D の CSV は行指向で、行ごとに全部の列を読みます。C の圧縮した CSV も、展開すれば全部の列を読むことに変わりはありません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はAです。A が正しく、Parquet は列指向の形式で、必要な列だけを読み、列ごとに圧縮されます。日付でパーティションに分ければ、対象の期間だけを読めます。B の JSON と D の CSV は行指向で、行ごとに全部の列を読みます。C の圧縮した CSV も、展開すれば全部の列を読むことに変わりはありません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>A が正しく、Parquet は列指向の形式で、必要な列だけを読み、列ごとに圧縮されます。</li><li>日付でパーティションに分ければ、対象の期間だけを読めます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（JSON にする）：の JSON と D の CSV は行指向で、行ごとに全部の列を読みます。</li><li>C（CSV を gzip で圧縮する）：の圧縮した CSV も、展開すれば全部の列を読むことに変わりはありません。</li></ul><h4>覚えること</h4><ul><li>「一部の列だけ・読み取りを速く」→ Parquet・ORC と日付のパーティション</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>Parquet は列指向の形式で、必要な列だけを読み、列ごとに圧縮されます。</li><li>日付でパーティションに分ければ、対象の期間だけを読めます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（JSON にする）：JSON と D の CSV は行指向で、行ごとに全部の列を読みます。</li><li>C（CSV を gzip で圧縮する）：圧縮した CSV も、展開すれば全部の列を読むことに変わりはありません。</li></ul><h4>覚えること</h4><ul><li>「一部の列だけ・読み取りを速く」→ Parquet・ORC と日付のパーティション</li></ul></div><!--/detail-->
 </section>
 
   <!-- 22 -->
@@ -819,7 +819,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はCです。C が正しく、Firehose は JSON を Parquet か ORC に変換して S3 に配信でき、変換には Glue の Data Catalog のスキーマが必要です。A の Lambda は CSV などを JSON にする前処理に使います。B の CSV は行指向です。D の変換は、配信の前に Firehose の中で行えるので、毎晩の別ジョブは不要です。</div>
     <aside class="notes">正解はCです。C が正しく、Firehose は JSON を Parquet か ORC に変換して S3 に配信でき、変換には Glue の Data Catalog のスキーマが必要です。A の Lambda は CSV などを JSON にする前処理に使います。B の CSV は行指向です。D の変換は、配信の前に Firehose の中で行えるので、毎晩の別ジョブは不要です。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はCです。C が正しく、Firehose は JSON を Parquet か ORC に変換して S3 に配信でき、変換には Glue の Data Catalog のスキーマが必要です。A の Lambda は CSV などを JSON にする前処理に使います。B の CSV は行指向です。D の変換は、配信の前に Firehose の中で行えるので、毎晩の別ジョブは不要です。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>C が正しく、Firehose は JSON を Parquet か ORC に変換して S3 に配信でき、変換には Glue の Data Catalog のスキーマが必要です。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（Lambda で JSON を CSV に変換する）：の Lambda は CSV などを JSON にする前処理に使います。</li><li>B（出力を CSV にする）：の CSV は行指向です。</li><li>D（毎晩、別のジョブで S3 の JSON を変換する）：の変換は、配信の前に Firehose の中で行えるので、毎晩の別ジョブは不要です。</li></ul><h4>覚えること</h4><ul><li>「一部の列だけ・読み取りを速く」→ Parquet・ORC と日付のパーティション</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>Firehose は JSON を Parquet か ORC に変換して S3 に配信でき、変換には Glue の Data Catalog のスキーマが必要です。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（Lambda で JSON を CSV に変換する）：Lambda は CSV などを JSON にする前処理に使います。</li><li>B（出力を CSV にする）：CSV は行指向です。</li><li>D（毎晩、別のジョブで S3 の JSON を変換する）：変換は、配信の前に Firehose の中で行えるので、毎晩の別ジョブは不要です。</li></ul><h4>覚えること</h4><ul><li>「一部の列だけ・読み取りを速く」→ Parquet・ORC と日付のパーティション</li></ul></div><!--/detail-->
 </section>
 
   <!-- 23 -->
@@ -877,7 +877,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はDです。D が正しく、Glue はサーバーレスのデータ統合サービスで、クローラーで Data Catalog にスキーマを登録し、Spark の ETL ジョブで結合できます。A は PC のメモリに収まらず、自動化もできません。B の Athena はクエリのサービスで、毎日の結合の書き込みは ETL ジョブが向きます。C の DataBrew は視覚的なデータ準備ツールで、この場面の最適解ではありません。</div>
     <aside class="notes">正解はDです。D が正しく、Glue はサーバーレスのデータ統合サービスで、クローラーで Data Catalog にスキーマを登録し、Spark の ETL ジョブで結合できます。A は PC のメモリに収まらず、自動化もできません。B の Athena はクエリのサービスで、毎日の結合の書き込みは ETL ジョブが向きます。C の DataBrew は視覚的なデータ準備ツールで、この場面の最適解ではありません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はDです。D が正しく、Glue はサーバーレスのデータ統合サービスで、クローラーで Data Catalog にスキーマを登録し、Spark の ETL ジョブで結合できます。A は PC のメモリに収まらず、自動化もできません。B の Athena はクエリのサービスで、毎日の結合の書き込みは ETL ジョブが向きます。C の DataBrew は視覚的なデータ準備ツールで、この場面の最適解ではありません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>D が正しく、Glue はサーバーレスのデータ統合サービスで、クローラーで Data Catalog にスキーマを登録し、Spark の ETL ジョブで結合できます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（毎朝 PC にダウンロードして pandas で結…）： PC のメモリに収まらず、自動化もできません。</li><li>B（Athena で毎回 SELECT を手動で実行する）：の Athena はクエリのサービスで、毎日の結合の書き込みは ETL ジョブが向きます。</li><li>C（Glue DataBrew のプロジェクトで手作業…）：の DataBrew は視覚的なデータ準備ツールで、この場面の最適解ではありません。</li></ul><h4>覚えること</h4><ul><li>「複数のソースを結合・サーバーレス・毎日」→ Glue のクローラーと ETL ジョブ</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>Glue はサーバーレスのデータ統合サービスで、クローラーで Data Catalog にスキーマを登録し、Spark の ETL ジョブで結合できます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（毎朝 PC にダウンロードして pandas で結…）：PC のメモリに収まらず、自動化もできません。</li><li>B（Athena で毎回 SELECT を手動で実行する）：Athena はクエリのサービスで、毎日の結合の書き込みは ETL ジョブが向きます。</li><li>C（Glue DataBrew のプロジェクトで手作業…）：DataBrew は視覚的なデータ準備ツールで、この場面の最適解ではありません。</li></ul><h4>覚えること</h4><ul><li>「複数のソースを結合・サーバーレス・毎日」→ Glue のクローラーと ETL ジョブ</li></ul></div><!--/detail-->
 </section>
 
   <!-- 28 -->
@@ -891,7 +891,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はCです。C が正しく、Glue のクローラーはデータストアを読み取ってスキーマを推測し、Data Catalog にテーブルとして登録します。A の Athena の手動の CREATE TABLE は、変わるたびに書き直しが必要です。B の Firehose は配信のサービスです。D の S3 インベントリはオブジェクトの一覧で、列のスキーマは推測しません。</div>
     <aside class="notes">正解はCです。C が正しく、Glue のクローラーはデータストアを読み取ってスキーマを推測し、Data Catalog にテーブルとして登録します。A の Athena の手動の CREATE TABLE は、変わるたびに書き直しが必要です。B の Firehose は配信のサービスです。D の S3 インベントリはオブジェクトの一覧で、列のスキーマは推測しません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はCです。C が正しく、Glue のクローラーはデータストアを読み取ってスキーマを推測し、Data Catalog にテーブルとして登録します。A の Athena の手動の CREATE TABLE は、変わるたびに書き直しが必要です。B の Firehose は配信のサービスです。D の S3 インベントリはオブジェクトの一覧で、列のスキーマは推測しません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>C が正しく、Glue のクローラーはデータストアを読み取ってスキーマを推測し、Data Catalog にテーブルとして登録します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（Athena の CREATE TABLE を毎回…）：の Athena の手動の CREATE TABLE は、変わるたびに書き直しが必要です。</li><li>B（Amazon Data Firehose）：の Firehose は配信のサービスです。</li><li>D（S3 インベントリ）：の S3 インベントリはオブジェクトの一覧で、列のスキーマは推測しません。</li></ul><h4>覚えること</h4><ul><li>「複数のソースを結合・サーバーレス・毎日」→ Glue のクローラーと ETL ジョブ</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>Glue のクローラーはデータストアを読み取ってスキーマを推測し、Data Catalog にテーブルとして登録します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（Athena の CREATE TABLE を毎回…）：Athena の手動の CREATE TABLE は、変わるたびに書き直しが必要です。</li><li>B（Amazon Data Firehose）：Firehose は配信のサービスです。</li><li>D（S3 インベントリ）：S3 インベントリはオブジェクトの一覧で、列のスキーマは推測しません。</li></ul><h4>覚えること</h4><ul><li>「複数のソースを結合・サーバーレス・毎日」→ Glue のクローラーと ETL ジョブ</li></ul></div><!--/detail-->
 </section>
 
   <!-- 29 -->
@@ -946,7 +946,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はAです。A が正しく、年に 1 回しか読まず、取得に数時間かかってよいデータは、Glacier Deep Archive が最も安く、ライフサイクルで自動で移行できます。B の Standard-IA は月に 1 回程度読むデータ向けです。C の Glacier Instant Retrieval はミリ秒で読む必要がある場合です。D は保存のコストが下がりません。</div>
     <aside class="notes">正解はAです。A が正しく、年に 1 回しか読まず、取得に数時間かかってよいデータは、Glacier Deep Archive が最も安く、ライフサイクルで自動で移行できます。B の Standard-IA は月に 1 回程度読むデータ向けです。C の Glacier Instant Retrieval はミリ秒で読む必要がある場合です。D は保存のコストが下がりません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はAです。A が正しく、年に 1 回しか読まず、取得に数時間かかってよいデータは、Glacier Deep Archive が最も安く、ライフサイクルで自動で移行できます。B の Standard-IA は月に 1 回程度読むデータ向けです。C の Glacier Instant Retrieval はミリ秒で読む必要がある場合です。D は保存のコストが下がりません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>A が正しく、年に 1 回しか読まず、取得に数時間かかってよいデータは、Glacier Deep Archive が最も安く、ライフサイクルで自動で移行できます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（S3 Standard-IA に移行する）：の Standard-IA は月に 1 回程度読むデータ向けです。</li><li>C（S3 Glacier Instant Retrie…）：の Glacier Instant Retrieval はミリ秒で読む必要がある場合です。</li><li>D（S3 Standard のままにする）：保存のコストが下がりません。</li></ul><h4>覚えること</h4><ul><li>「アクセスの頻度が不明」→ Intelligent-Tiering ／ 「年に 1 回」→ Glacier Deep Archive</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>年に 1 回しか読まず、取得に数時間かかってよいデータは、Glacier Deep Archive が最も安く、ライフサイクルで自動で移行できます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（S3 Standard-IA に移行する）：Standard-IA は月に 1 回程度読むデータ向けです。</li><li>C（S3 Glacier Instant Retrie…）：Glacier Instant Retrieval はミリ秒で読む必要がある場合です。</li><li>D（S3 Standard のままにする）：保存のコストが下がりません。</li></ul><h4>覚えること</h4><ul><li>「アクセスの頻度が不明」→ Intelligent-Tiering ／ 「年に 1 回」→ Glacier Deep Archive</li></ul></div><!--/detail-->
 </section>
 
   <!-- 34 -->
@@ -960,7 +960,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はBです。B が正しく、Intelligent-Tiering は、30 日アクセスがないと低頻度アクセス階層に、90 日で Archive Instant Access 階層に自動で移し、取得料金もかかりません。A の Standard-IA は取得料金がかかります。C の Deep Archive は復元に時間がかかり、すぐには読めません。D の One Zone-IA は 1 つの AZ だけに保存します。</div>
     <aside class="notes">正解はBです。B が正しく、Intelligent-Tiering は、30 日アクセスがないと低頻度アクセス階層に、90 日で Archive Instant Access 階層に自動で移し、取得料金もかかりません。A の Standard-IA は取得料金がかかります。C の Deep Archive は復元に時間がかかり、すぐには読めません。D の One Zone-IA は 1 つの AZ だけに保存します。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はBです。B が正しく、Intelligent-Tiering は、30 日アクセスがないと低頻度アクセス階層に、90 日で Archive Instant Access 階層に自動で移し、取得料金もかかりません。A の Standard-IA は取得料金がかかります。C の Deep Archive は復元に時間がかかり、すぐには読めません。D の One Zone-IA は 1 つの AZ だけに保存します。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>B が正しく、Intelligent-Tiering は、30 日アクセスがないと低頻度アクセス階層に、90 日で Archive Instant Access 階層に自動で移し、取得料金もかかりません。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（S3 Standard-IA）：の Standard-IA は取得料金がかかります。</li><li>C（S3 Glacier Deep Archive）：の Deep Archive は復元に時間がかかり、すぐには読めません。</li><li>D（S3 One Zone-IA）：の One Zone-IA は 1 つの AZ だけに保存します。</li></ul><h4>覚えること</h4><ul><li>「アクセスの頻度が不明」→ Intelligent-Tiering ／ 「年に 1 回」→ Glacier Deep Archive</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>Intelligent-Tiering は、30 日アクセスがないと低頻度アクセス階層に、90 日で Archive Instant Access 階層に自動で移し、取得料金もかかりません。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（S3 Standard-IA）：Standard-IA は取得料金がかかります。</li><li>C（S3 Glacier Deep Archive）：Deep Archive は復元に時間がかかり、すぐには読めません。</li><li>D（S3 One Zone-IA）：One Zone-IA は 1 つの AZ だけに保存します。</li></ul><h4>覚えること</h4><ul><li>「アクセスの頻度が不明」→ Intelligent-Tiering ／ 「年に 1 回」→ Glacier Deep Archive</li></ul></div><!--/detail-->
 </section>
 
   <!-- 35 -->
@@ -1018,7 +1018,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はDです。D が正しく、ファイルモードは全量をダウンロードしてから始めるため、全量が入る容量が必要です。高速ファイルモードは読むときに S3 から取得するので、全量が入る容量は不要です。A のエポックを減らしても、ダウンロードの量は変わりません。B のインスタンスを増やしても、各インスタンスに全量をダウンロードします。C の別リージョンのバケットは読めません。</div>
     <aside class="notes">正解はDです。D が正しく、ファイルモードは全量をダウンロードしてから始めるため、全量が入る容量が必要です。高速ファイルモードは読むときに S3 から取得するので、全量が入る容量は不要です。A のエポックを減らしても、ダウンロードの量は変わりません。B のインスタンスを増やしても、各インスタンスに全量をダウンロードします。C の別リージョンのバケットは読めません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はDです。D が正しく、ファイルモードは全量をダウンロードしてから始めるため、全量が入る容量が必要です。高速ファイルモードは読むときに S3 から取得するので、全量が入る容量は不要です。A のエポックを減らしても、ダウンロードの量は変わりません。B のインスタンスを増やしても、各インスタンスに全量をダウンロードします。C の別リージョンのバケットは読めません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>D が正しく、ファイルモードは全量をダウンロードしてから始めるため、全量が入る容量が必要です。</li><li>高速ファイルモードは読むときに S3 から取得するので、全量が入る容量は不要です。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（エポックの数を減らす）：のエポックを減らしても、ダウンロードの量は変わりません。</li><li>B（トレーニングインスタンスの数を増やす）：のインスタンスを増やしても、各インスタンスに全量をダウンロードします。</li><li>C（学習データを別のリージョンのバケットに移す）：の別リージョンのバケットは読めません。</li></ul><h4>覚えること</h4><ul><li>「開始が遅い・容量不足・大きなデータ」→ 高速ファイルモード ／ 「最高のスループット」→ FSx for Lustre</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>ファイルモードは全量をダウンロードしてから始めるため、全量が入る容量が必要です。</li><li>高速ファイルモードは読むときに S3 から取得するので、全量が入る容量は不要です。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（エポックの数を減らす）：エポックを減らしても、ダウンロードの量は変わりません。</li><li>B（トレーニングインスタンスの数を増やす）：インスタンスを増やしても、各インスタンスに全量をダウンロードします。</li><li>C（学習データを別のリージョンのバケットに移す）：別リージョンのバケットは読めません。</li></ul><h4>覚えること</h4><ul><li>「開始が遅い・容量不足・大きなデータ」→ 高速ファイルモード ／ 「最高のスループット」→ FSx for Lustre</li></ul></div><!--/detail-->
 </section>
 
   <!-- 40 -->
@@ -1032,7 +1032,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はAです。A が正しく、FSx for Lustre は数百 GB/秒のスループットと数百万 IOPS に拡張でき、マウントはデータの量によらず速く終わります。トレーニングジョブを VPC に接続する必要があります。B のファイルモードはダウンロードを待ちます。C の EFS は、データがすでに EFS にある場合に使います。D の別のリージョンのデータは、トレーニングジョブから読めません。</div>
     <aside class="notes">正解はAです。A が正しく、FSx for Lustre は数百 GB/秒のスループットと数百万 IOPS に拡張でき、マウントはデータの量によらず速く終わります。トレーニングジョブを VPC に接続する必要があります。B のファイルモードはダウンロードを待ちます。C の EFS は、データがすでに EFS にある場合に使います。D の別のリージョンのデータは、トレーニングジョブから読めません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はAです。A が正しく、FSx for Lustre は数百 GB/秒のスループットと数百万 IOPS に拡張でき、マウントはデータの量によらず速く終わります。トレーニングジョブを VPC に接続する必要があります。B のファイルモードはダウンロードを待ちます。C の EFS は、データがすでに EFS にある場合に使います。D の別のリージョンのデータは、トレーニングジョブから読めません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>A が正しく、FSx for Lustre は数百 GB/秒のスループットと数百万 IOPS に拡張でき、マウントはデータの量によらず速く終わります。</li><li>トレーニングジョブを VPC に接続する必要があります。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（S3 からファイルモードで読む）：のファイルモードはダウンロードを待ちます。</li><li>C（Amazon EFS に新しくコピーする）：の EFS は、データがすでに EFS にある場合に使います。</li><li>D（別のリージョンの S3 バケット）：の別のリージョンのデータは、トレーニングジョブから読めません。</li></ul><h4>覚えること</h4><ul><li>「開始が遅い・容量不足・大きなデータ」→ 高速ファイルモード ／ 「最高のスループット」→ FSx for Lustre</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>FSx for Lustre は数百 GB/秒のスループットと数百万 IOPS に拡張でき、マウントはデータの量によらず速く終わります。</li><li>トレーニングジョブを VPC に接続する必要があります。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（S3 からファイルモードで読む）：ファイルモードはダウンロードを待ちます。</li><li>C（Amazon EFS に新しくコピーする）：EFS は、データがすでに EFS にある場合に使います。</li><li>D（別のリージョンの S3 バケット）：別のリージョンのデータは、トレーニングジョブから読めません。</li></ul><h4>覚えること</h4><ul><li>「開始が遅い・容量不足・大きなデータ」→ 高速ファイルモード ／ 「最高のスループット」→ FSx for Lustre</li></ul></div><!--/detail-->
 </section>
 
   <!-- 41 -->
@@ -1077,7 +1077,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はCです。C が正しく、Kinesis Data Streams でクリックを受け取り、Firehose で S3 に配信すると、数秒から数分で取り込めます。A の 1 時間ごとのアップロードは、今の遅れのままです。B の RDS は、大量のクリックの取り込み先として向きません。D の Glue のジョブを 1 時間ごとに動かしても、ストリーミングにはなりません。</div>
     <aside class="notes">正解はCです。C が正しく、Kinesis Data Streams でクリックを受け取り、Firehose で S3 に配信すると、数秒から数分で取り込めます。A の 1 時間ごとのアップロードは、今の遅れのままです。B の RDS は、大量のクリックの取り込み先として向きません。D の Glue のジョブを 1 時間ごとに動かしても、ストリーミングにはなりません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はCです。C が正しく、Kinesis Data Streams でクリックを受け取り、Firehose で S3 に配信すると、数秒から数分で取り込めます。A の 1 時間ごとのアップロードは、今の遅れのままです。B の RDS は、大量のクリックの取り込み先として向きません。D の Glue のジョブを 1 時間ごとに動かしても、ストリーミングにはなりません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>C が正しく、Kinesis Data Streams でクリックを受け取り、Firehose で S3 に配信すると、数秒から数分で取り込めます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（アップロードを 1 時間ごとのまま続ける）：の 1 時間ごとのアップロードは、今の遅れのままです。</li><li>B（クリックを RDS に書き込む）：の RDS は、大量のクリックの取り込み先として向きません。</li><li>D（Glue のジョブを 1 時間ごとに実行する）：の Glue のジョブを 1 時間ごとに動かしても、ストリーミングにはなりません。</li></ul><h4>覚えること</h4><ul><li>「数秒で取り込む・ストリーミング」→ Kinesis Data Streams と Firehose ／ 「Kafka」→ MSK</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>Kinesis Data Streams でクリックを受け取り、Firehose で S3 に配信すると、数秒から数分で取り込めます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（アップロードを 1 時間ごとのまま続ける）：1 時間ごとのアップロードは、今の遅れのままです。</li><li>B（クリックを RDS に書き込む）：RDS は、大量のクリックの取り込み先として向きません。</li><li>D（Glue のジョブを 1 時間ごとに実行する）：Glue のジョブを 1 時間ごとに動かしても、ストリーミングにはなりません。</li></ul><h4>覚えること</h4><ul><li>「数秒で取り込む・ストリーミング」→ Kinesis Data Streams と Firehose ／ 「Kafka」→ MSK</li></ul></div><!--/detail-->
 </section>
 
   <!-- 45 -->
@@ -1091,7 +1091,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はBです。B が正しく、Amazon MSK は Apache Kafka を使うアプリケーションを動かすフルマネージドサービスで、既存の Kafka の仕組みをそのまま使えます。A の Firehose は Kafka のクラスターではありません。C の SQS はメッセージキューで、Kafka の API とは別のものです。D の EC2 の自前の運用は、マネージドではありません。</div>
     <aside class="notes">正解はBです。B が正しく、Amazon MSK は Apache Kafka を使うアプリケーションを動かすフルマネージドサービスで、既存の Kafka の仕組みをそのまま使えます。A の Firehose は Kafka のクラスターではありません。C の SQS はメッセージキューで、Kafka の API とは別のものです。D の EC2 の自前の運用は、マネージドではありません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はBです。B が正しく、Amazon MSK は Apache Kafka を使うアプリケーションを動かすフルマネージドサービスで、既存の Kafka の仕組みをそのまま使えます。A の Firehose は Kafka のクラスターではありません。C の SQS はメッセージキューで、Kafka の API とは別のものです。D の EC2 の自前の運用は、マネージドではありません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>B が正しく、Amazon MSK は Apache Kafka を使うアプリケーションを動かすフルマネージドサービスで、既存の Kafka の仕組みをそのまま使えます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（Amazon Data Firehose だけ）：の Firehose は Kafka のクラスターではありません。</li><li>C（Amazon SQS）：の SQS はメッセージキューで、Kafka の API とは別のものです。</li><li>D（EC2 に Kafka を自分で入れる）：の EC2 の自前の運用は、マネージドではありません。</li></ul><h4>覚えること</h4><ul><li>「数秒で取り込む・ストリーミング」→ Kinesis Data Streams と Firehose ／ 「Kafka」→ MSK</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>Amazon MSK は Apache Kafka を使うアプリケーションを動かすフルマネージドサービスで、既存の Kafka の仕組みをそのまま使えます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（Amazon Data Firehose だけ）：Firehose は Kafka のクラスターではありません。</li><li>C（Amazon SQS）：SQS はメッセージキューで、Kafka の API とは別のものです。</li><li>D（EC2 に Kafka を自分で入れる）：EC2 の自前の運用は、マネージドではありません。</li></ul><h4>覚えること</h4><ul><li>「数秒で取り込む・ストリーミング」→ Kinesis Data Streams と Firehose ／ 「Kafka」→ MSK</li></ul></div><!--/detail-->
 </section>
 
   <!-- 46 -->
@@ -1146,7 +1146,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はCです。C が正しく、2 シャードの書き込みの上限は毎秒 2 MB で、3 MB を書くと超えます。オンデマンドモードにすると、トラフィックに合わせて書き込みの容量が自動で増えます。A の保持期間は書き込みの量に関係しません。B の読み取りの数を減らしても、書き込みの上限は変わりません。D のレコードを大きくしても、毎秒の量は同じです。</div>
     <aside class="notes">正解はCです。C が正しく、2 シャードの書き込みの上限は毎秒 2 MB で、3 MB を書くと超えます。オンデマンドモードにすると、トラフィックに合わせて書き込みの容量が自動で増えます。A の保持期間は書き込みの量に関係しません。B の読み取りの数を減らしても、書き込みの上限は変わりません。D のレコードを大きくしても、毎秒の量は同じです。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はCです。C が正しく、2 シャードの書き込みの上限は毎秒 2 MB で、3 MB を書くと超えます。オンデマンドモードにすると、トラフィックに合わせて書き込みの容量が自動で増えます。A の保持期間は書き込みの量に関係しません。B の読み取りの数を減らしても、書き込みの上限は変わりません。D のレコードを大きくしても、毎秒の量は同じです。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>C が正しく、2 シャードの書き込みの上限は毎秒 2 MB で、3 MB を書くと超えます。</li><li>オンデマンドモードにすると、トラフィックに合わせて書き込みの容量が自動で増えます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（データの保持期間を延ばす）：の保持期間は書き込みの量に関係しません。</li><li>B（読み取りのアプリの数を減らす）：の読み取りの数を減らしても、書き込みの上限は変わりません。</li><li>D（レコードを大きくまとめて送る）：のレコードを大きくしても、毎秒の量は同じです。</li></ul><h4>覚えること</h4><ul><li>「ProvisionedThroughputExceededException・急増」→ オンデマンドモードかシャードの追加</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>2 シャードの書き込みの上限は毎秒 2 MB で、3 MB を書くと超えます。</li><li>オンデマンドモードにすると、トラフィックに合わせて書き込みの容量が自動で増えます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（データの保持期間を延ばす）：保持期間は書き込みの量に関係しません。</li><li>B（読み取りのアプリの数を減らす）：読み取りの数を減らしても、書き込みの上限は変わりません。</li><li>D（レコードを大きくまとめて送る）：レコードを大きくしても、毎秒の量は同じです。</li></ul><h4>覚えること</h4><ul><li>「ProvisionedThroughputExceededException・急増」→ オンデマンドモードかシャードの追加</li></ul></div><!--/detail-->
 </section>
 
   <!-- 51 -->
@@ -1160,7 +1160,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はDです。D が正しく、ProvisionedThroughputExceededException は書き込みの上限の超過を示し、FailedRecordCount の 1 件が失敗しています。A は、失敗したレコードがあります。B の権限の不足なら AccessDenied になります。C は、1 件の失敗で後続の処理は止まりません。</div>
     <aside class="notes">正解はDです。D が正しく、ProvisionedThroughputExceededException は書き込みの上限の超過を示し、FailedRecordCount の 1 件が失敗しています。A は、失敗したレコードがあります。B の権限の不足なら AccessDenied になります。C は、1 件の失敗で後続の処理は止まりません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はDです。D が正しく、ProvisionedThroughputExceededException は書き込みの上限の超過を示し、FailedRecordCount の 1 件が失敗しています。A は、失敗したレコードがあります。B の権限の不足なら AccessDenied になります。C は、1 件の失敗で後続の処理は止まりません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>D が正しく、ProvisionedThroughputExceededException は書き込みの上限の超過を示し、FailedRecordCount の 1 件が失敗しています。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（すべてのレコードが成功した）：失敗したレコードがあります。</li><li>B（IAM の権限が不足している）：の権限の不足なら AccessDenied になります。</li><li>C（1 件の失敗で、後続のレコードの処理が止まった）：1 件の失敗で後続の処理は止まりません。</li></ul><h4>覚えること</h4><ul><li>「ProvisionedThroughputExceededException・急増」→ オンデマンドモードかシャードの追加</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>ProvisionedThroughputExceededException は書き込みの上限の超過を示し、FailedRecordCount の 1 件が失敗しています。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（すべてのレコードが成功した）：失敗したレコードがあります。</li><li>B（IAM の権限が不足している）：権限の不足なら AccessDenied になります。</li><li>C（1 件の失敗で、後続のレコードの処理が止まった）：1 件の失敗で後続の処理は止まりません。</li></ul><h4>覚えること</h4><ul><li>「ProvisionedThroughputExceededException・急増」→ オンデマンドモードかシャードの追加</li></ul></div><!--/detail-->
 </section>
 
   <!-- 52 -->
@@ -1205,7 +1205,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はBです。B が正しく、画像のようなファイルは S3 にオブジェクトとして保存し、商品 ID などのメタデータを別に管理すると、トレーニングジョブから読めます。A の BLOB は DB を大きくし、学習のたびに DB に負荷をかけます。C の EBS は 1 つのインスタンスにアタッチするボリュームです。D の Base64 の文字列は、サイズが増えます。</div>
     <aside class="notes">正解はBです。B が正しく、画像のようなファイルは S3 にオブジェクトとして保存し、商品 ID などのメタデータを別に管理すると、トレーニングジョブから読めます。A の BLOB は DB を大きくし、学習のたびに DB に負荷をかけます。C の EBS は 1 つのインスタンスにアタッチするボリュームです。D の Base64 の文字列は、サイズが増えます。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はBです。B が正しく、画像のようなファイルは S3 にオブジェクトとして保存し、商品 ID などのメタデータを別に管理すると、トレーニングジョブから読めます。A の BLOB は DB を大きくし、学習のたびに DB に負荷をかけます。C の EBS は 1 つのインスタンスにアタッチするボリュームです。D の Base64 の文字列は、サイズが増えます。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>B が正しく、画像のようなファイルは S3 にオブジェクトとして保存し、商品 ID などのメタデータを別に管理すると、トレーニングジョブから読めます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（DB の BLOB のままにする）：の BLOB は DB を大きくし、学習のたびに DB に負荷をかけます。</li><li>C（1 つの EBS ボリュームにまとめる）：の EBS は 1 つのインスタンスにアタッチするボリュームです。</li><li>D（Base64 の文字列にして DB に入れる）：の Base64 の文字列は、サイズが増えます。</li></ul><h4>覚えること</h4><ul><li>「画像・音声・テキスト」→ S3 のオブジェクト ／ 「音声をテキストに」→ Transcribe</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>画像のようなファイルは S3 にオブジェクトとして保存し、商品 ID などのメタデータを別に管理すると、トレーニングジョブから読めます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（DB の BLOB のままにする）：BLOB は DB を大きくし、学習のたびに DB に負荷をかけます。</li><li>C（1 つの EBS ボリュームにまとめる）：EBS は 1 つのインスタンスにアタッチするボリュームです。</li><li>D（Base64 の文字列にして DB に入れる）：Base64 の文字列は、サイズが増えます。</li></ul><h4>覚えること</h4><ul><li>「画像・音声・テキスト」→ S3 のオブジェクト ／ 「音声をテキストに」→ Transcribe</li></ul></div><!--/detail-->
 </section>
 
   <!-- 56 -->
@@ -1219,7 +1219,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はAです。A が正しく、Amazon Transcribe は音声をテキストに変換するサービスで、変換したテキストを学習データにできます。B の Textract は文書の画像から文字や表を抽出します。C の Translate は言語を翻訳するサービスです。D の Polly はテキストを音声にするサービスで、逆の向きです。</div>
     <aside class="notes">正解はAです。A が正しく、Amazon Transcribe は音声をテキストに変換するサービスで、変換したテキストを学習データにできます。B の Textract は文書の画像から文字や表を抽出します。C の Translate は言語を翻訳するサービスです。D の Polly はテキストを音声にするサービスで、逆の向きです。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はAです。A が正しく、Amazon Transcribe は音声をテキストに変換するサービスで、変換したテキストを学習データにできます。B の Textract は文書の画像から文字や表を抽出します。C の Translate は言語を翻訳するサービスです。D の Polly はテキストを音声にするサービスで、逆の向きです。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>A が正しく、Amazon Transcribe は音声をテキストに変換するサービスで、変換したテキストを学習データにできます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（Amazon Textract）：の Textract は文書の画像から文字や表を抽出します。</li><li>C（Amazon Translate）：の Translate は言語を翻訳するサービスです。</li><li>D（Amazon Polly）：の Polly はテキストを音声にするサービスで、逆の向きです。</li></ul><h4>覚えること</h4><ul><li>「画像・音声・テキスト」→ S3 のオブジェクト ／ 「音声をテキストに」→ Transcribe</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>Amazon Transcribe は音声をテキストに変換するサービスで、変換したテキストを学習データにできます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（Amazon Textract）：Textract は文書の画像から文字や表を抽出します。</li><li>C（Amazon Translate）：Translate は言語を翻訳するサービスです。</li><li>D（Amazon Polly）：Polly はテキストを音声にするサービスで、逆の向きです。</li></ul><h4>覚えること</h4><ul><li>「画像・音声・テキスト」→ S3 のオブジェクト ／ 「音声をテキストに」→ Transcribe</li></ul></div><!--/detail-->
 </section>
 
   <!-- 57 -->
@@ -1277,7 +1277,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はAです。A が正しく、Feature Store の特徴量グループは、オンラインストアで最新のレコードを低レイテンシーで返し、オフラインストアに履歴を保存するので、学習と推論で同じ特徴量を使えます。B は今と同じで、値がずれます。C の S3 だけでは低レイテンシーの読み取りができません。D の環境変数は特徴量の保存に使いません。</div>
     <aside class="notes">正解はAです。A が正しく、Feature Store の特徴量グループは、オンラインストアで最新のレコードを低レイテンシーで返し、オフラインストアに履歴を保存するので、学習と推論で同じ特徴量を使えます。B は今と同じで、値がずれます。C の S3 だけでは低レイテンシーの読み取りができません。D の環境変数は特徴量の保存に使いません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はAです。A が正しく、Feature Store の特徴量グループは、オンラインストアで最新のレコードを低レイテンシーで返し、オフラインストアに履歴を保存するので、学習と推論で同じ特徴量を使えます。B は今と同じで、値がずれます。C の S3 だけでは低レイテンシーの読み取りができません。D の環境変数は特徴量の保存に使いません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>A が正しく、Feature Store の特徴量グループは、オンラインストアで最新のレコードを低レイテンシーで返し、オフラインストアに履歴を保存するので、学習と推論で同じ特徴量を使えます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（学習と推論で別々に特徴量を計算する）：今と同じで、値がずれます。</li><li>C（特徴量を S3 の CSV にだけ保存する）：の S3 だけでは低レイテンシーの読み取りができません。</li><li>D（特徴量をアプリの環境変数に入れる）：の環境変数は特徴量の保存に使いません。</li></ul><h4>覚えること</h4><ul><li>「学習と推論で同じ特徴量・低レイテンシー」→ Feature Store のオンラインストアとオフラインストア</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>Feature Store の特徴量グループは、オンラインストアで最新のレコードを低レイテンシーで返し、オフラインストアに履歴を保存するので、学習と推論で同じ特徴量を使えます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（学習と推論で別々に特徴量を計算する）：今と同じで、値がずれます。</li><li>C（特徴量を S3 の CSV にだけ保存する）：S3 だけでは低レイテンシーの読み取りができません。</li><li>D（特徴量をアプリの環境変数に入れる）：環境変数は特徴量の保存に使いません。</li></ul><h4>覚えること</h4><ul><li>「学習と推論で同じ特徴量・低レイテンシー」→ Feature Store のオンラインストアとオフラインストア</li></ul></div><!--/detail-->
 </section>
 
   <!-- 62 -->
@@ -1291,7 +1291,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はBです。B が正しく、オンラインストアは、レコード識別子（customer_id）ごとに、イベント時間（event_time）が最新のレコードだけを保持します。A のすべての履歴はオフラインストアに保存されます。C の最初のレコードは残りません。D は、EnableOnlineStore が true なのでオンラインストアがあります。</div>
     <aside class="notes">正解はBです。B が正しく、オンラインストアは、レコード識別子（customer_id）ごとに、イベント時間（event_time）が最新のレコードだけを保持します。A のすべての履歴はオフラインストアに保存されます。C の最初のレコードは残りません。D は、EnableOnlineStore が true なのでオンラインストアがあります。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はBです。B が正しく、オンラインストアは、レコード識別子（customer_id）ごとに、イベント時間（event_time）が最新のレコードだけを保持します。A のすべての履歴はオフラインストアに保存されます。C の最初のレコードは残りません。D は、EnableOnlineStore が true なのでオンラインストアがあります。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>B が正しく、オンラインストアは、レコード識別子（customer_id）ごとに、イベント時間（event_time）が最新のレコードだけを保持します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（すべての履歴のレコード）：のすべての履歴はオフラインストアに保存されます。</li><li>C（customer_id ごとに最初のレコード）：の最初のレコードは残りません。</li><li>D（オンラインストアは作成されない）：EnableOnlineStore が true なのでオンラインストアがあります。</li></ul><h4>覚えること</h4><ul><li>「学習と推論で同じ特徴量・低レイテンシー」→ Feature Store のオンラインストアとオフラインストア</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>オンラインストアは、レコード識別子（customer_id）ごとに、イベント時間（event_time）が最新のレコードだけを保持します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（すべての履歴のレコード）：すべての履歴はオフラインストアに保存されます。</li><li>C（customer_id ごとに最初のレコード）：最初のレコードは残りません。</li><li>D（オンラインストアは作成されない）：EnableOnlineStore が true なのでオンラインストアがあります。</li></ul><h4>覚えること</h4><ul><li>「学習と推論で同じ特徴量・低レイテンシー」→ Feature Store のオンラインストアとオフラインストア</li></ul></div><!--/detail-->
 </section>
 
   <!-- 63 -->
@@ -1349,7 +1349,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はCです。C が正しく、OpenSearch Service は k-NN のベクトル検索で低レイテンシーの類似検索ができ、ハイブリッド検索にも対応します。A の DynamoDB の Scan は、全件を読んでアプリで計算するので遅くなります。B の RDS for MySQL は pgvector を使えません。D の Athena は対話型の分析で、ミリ秒単位の検索には向きません。</div>
     <aside class="notes">正解はCです。C が正しく、OpenSearch Service は k-NN のベクトル検索で低レイテンシーの類似検索ができ、ハイブリッド検索にも対応します。A の DynamoDB の Scan は、全件を読んでアプリで計算するので遅くなります。B の RDS for MySQL は pgvector を使えません。D の Athena は対話型の分析で、ミリ秒単位の検索には向きません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はCです。C が正しく、OpenSearch Service は k-NN のベクトル検索で低レイテンシーの類似検索ができ、ハイブリッド検索にも対応します。A の DynamoDB の Scan は、全件を読んでアプリで計算するので遅くなります。B の RDS for MySQL は pgvector を使えません。D の Athena は対話型の分析で、ミリ秒単位の検索には向きません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>C が正しく、OpenSearch Service は k-NN のベクトル検索で低レイテンシーの類似検索ができ、ハイブリッド検索にも対応します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（DynamoDB の属性に保存して Scan する）：の DynamoDB の Scan は、全件を読んでアプリで計算するので遅くなります。</li><li>B（RDS for MySQL に保存する）：の RDS for MySQL は pgvector を使えません。</li><li>D（Athena でクエリを実行する）：の Athena は対話型の分析で、ミリ秒単位の検索には向きません。</li></ul><h4>覚えること</h4><ul><li>「類似検索・低レイテンシー」→ OpenSearch Service ／ 「大量・低コスト」→ S3 Vectors ／ 「PostgreSQL」→ pgvector</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>OpenSearch Service は k-NN のベクトル検索で低レイテンシーの類似検索ができ、ハイブリッド検索にも対応します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（DynamoDB の属性に保存して Scan する）：DynamoDB の Scan は、全件を読んでアプリで計算するので遅くなります。</li><li>B（RDS for MySQL に保存する）：RDS for MySQL は pgvector を使えません。</li><li>D（Athena でクエリを実行する）：Athena は対話型の分析で、ミリ秒単位の検索には向きません。</li></ul><h4>覚えること</h4><ul><li>「類似検索・低レイテンシー」→ OpenSearch Service ／ 「大量・低コスト」→ S3 Vectors ／ 「PostgreSQL」→ pgvector</li></ul></div><!--/detail-->
 </section>
 
   <!-- 68 -->
@@ -1363,7 +1363,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はDです。D が正しく、S3 Vectors は 1 つのインデックスに最大 20 億のベクトルを保存でき、アップロード・保存・クエリのコストを最大 90% 減らせます。頻度の低いクエリは 1 秒未満で返ります。A は低頻度の検索に高いコストがかかります。B の Scan は検索のたびに全件を読みます。C の EBS は検索の機能を持ちません。</div>
     <aside class="notes">正解はDです。D が正しく、S3 Vectors は 1 つのインデックスに最大 20 億のベクトルを保存でき、アップロード・保存・クエリのコストを最大 90% 減らせます。頻度の低いクエリは 1 秒未満で返ります。A は低頻度の検索に高いコストがかかります。B の Scan は検索のたびに全件を読みます。C の EBS は検索の機能を持ちません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はDです。D が正しく、S3 Vectors は 1 つのインデックスに最大 20 億のベクトルを保存でき、アップロード・保存・クエリのコストを最大 90% 減らせます。頻度の低いクエリは 1 秒未満で返ります。A は低頻度の検索に高いコストがかかります。B の Scan は検索のたびに全件を読みます。C の EBS は検索の機能を持ちません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>D が正しく、S3 Vectors は 1 つのインデックスに最大 20 億のベクトルを保存でき、アップロード・保存・クエリのコストを最大 90% 減らせます。</li><li>頻度の低いクエリは 1 秒未満で返ります。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（大きなインスタンスの OpenSearch Ser…）：低頻度の検索に高いコストがかかります。</li><li>B（DynamoDB の属性に入れて Scan する）：の Scan は検索のたびに全件を読みます。</li><li>C（EBS ボリューム）：の EBS は検索の機能を持ちません。</li></ul><h4>覚えること</h4><ul><li>「類似検索・低レイテンシー」→ OpenSearch Service ／ 「大量・低コスト」→ S3 Vectors ／ 「PostgreSQL」→ pgvector</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>S3 Vectors は 1 つのインデックスに最大 20 億のベクトルを保存でき、アップロード・保存・クエリのコストを最大 90% 減らせます。</li><li>頻度の低いクエリは 1 秒未満で返ります。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（大きなインスタンスの OpenSearch Ser…）：低頻度の検索に高いコストがかかります。</li><li>B（DynamoDB の属性に入れて Scan する）：Scan は検索のたびに全件を読みます。</li><li>C（EBS ボリューム）：EBS は検索の機能を持ちません。</li></ul><h4>覚えること</h4><ul><li>「類似検索・低レイテンシー」→ OpenSearch Service ／ 「大量・低コスト」→ S3 Vectors ／ 「PostgreSQL」→ pgvector</li></ul></div><!--/detail-->
 </section>
 
   <!-- 69 -->

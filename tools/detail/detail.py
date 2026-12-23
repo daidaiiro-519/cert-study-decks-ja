@@ -45,7 +45,7 @@ def quiz(b, key):
     right = [k for k, v in opts.items() if v[1]]
     for s in sents(ans):
         m = re.match(r'([A-F](?:[・、と][A-F])*)\s*(?:は|の|だと|では|も)[、]?', s)
-        if m: ng.append((m[1], s[m.end():] if s[m.end() - 1] in 'は、' else s[len(m[1]):].strip()))
+        if m: ng.append((m[1], s[m.end():].strip()))   # 「C の Scan は…」は「C（…）：Scan は…」にする
         elif ng and not ok: ok.append(s)
         elif ng: ng[-1] = (ng[-1][0], ng[-1][1] + s)
         else: ok.append(s)
@@ -54,6 +54,7 @@ def quiz(b, key):
         ks = re.findall('[A-F]', k); q = opts.get(ks[0], ('', 0))[0]
         lines.append('%s：%s' % ('%s（%s）' % (ks[0], q if len(q) <= 26 else q[:25] + '…') if len(ks) == 1 else '・'.join(ks), s))
     extra = [s for s in sents(note(b)) if not s.startswith('正解は') and s not in ans and not re.match(r'ケース\s?\d+ ?の確認', s)]
+    if ok: ok[0] = re.sub(r'^[A-F](?:[・、と][A-F])* ?が(?:正しく|正解で)、', '', ok[0])
     return [('正解の理由', ['正解は %s です。' % '・'.join(right)] + ok), ('ほかの選択肢が違う理由', lines), ('覚えること', ([key] if key else []) + extra)]
 
 

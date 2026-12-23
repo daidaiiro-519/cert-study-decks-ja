@@ -614,7 +614,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>タスク1.2「データ変換、特徴量エンジニアリング、前処理を実行する」です。変換のツール、特徴量エンジニアリング、Feature Store、ストリーミング変換、テキストの前処理、埋め込み、RAG のドキュメント、PII、FM のカスタマイズのデータを扱います。</div>
     <aside class="notes">タスク1.2「データ変換、特徴量エンジニアリング、前処理を実行する」です。変換のツール、特徴量エンジニアリング、Feature Store、ストリーミング変換、テキストの前処理、埋め込み、RAG のドキュメント、PII、FM のカスタマイズのデータを扱います。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：タスク1.2「データ変換、特徴量エンジニアリング、前処理を実行する」です。変換のツール、特徴量エンジニアリング、Feature Store、ストリーミング変換、テキストの前処理、埋め込み、RAG のドキュメント、PII、FM のカスタマイズのデータを扱います。">詳しく</span>
-  <div class="detail" hidden><h4>この章で学ぶこと</h4><ul><li>ケース1：前処理は Data Wrangler</li><li>ケース2：偏った値はログ変換とビニング</li><li>ケース3：コードなしの整形は DataBrew</li><li>ケース4：大量の変換は EMR の Spark</li><li>ケース5：特徴量は 1 つのグループに取り込む</li><li>ケース6：ストリームのまま変換する</li><li>ケース7：テキストはトークン化してそろえる</li><li>ケース8：意味は埋め込みモデルで表す</li><li>ケース9：RAG はチャンキングとメタデータ</li><li>ケース10：PII はマスキングと編集</li><li>ケース11：FM のデータは JSONL で用意</li></ul><h4>読み方</h4><ul><li>タスク1.2「データ変換、特徴量エンジニアリング、前処理を実行する」です。</li><li>変換のツール、特徴量エンジニアリング、Feature Store、ストリーミング変換、テキストの前処理、埋め込み、RAG のドキュメント、PII、FM のカスタマイズのデータを扱います。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>この章で学ぶこと</h4><ul><li>ケース1：Data Wrangler で前処理の手順を再利用する</li><li>ケース2：偏った特徴量をログ変換とスケーリングで整える</li><li>ケース3：DataBrew のレシピでコードを書かずに変換する</li><li>ケース4：EMR Serverless の Spark で大量のデータを変換する</li><li>ケース5：Feature Processor で特徴量グループに取り込む</li><li>ケース6：Glue のストリーミング ETL で直近の値を集計する</li><li>ケース7：テキストをトークン化して語形をそろえる</li><li>ケース8：Titan の埋め込みモデルで意味の近さを検索する</li><li>ケース9：RAG の文書を階層チャンキングとメタデータで準備する</li><li>ケース10：Glue の Detect PII で個人情報を編集する</li><li>ケース11：FM のカスタマイズ用のデータを JSONL で用意する</li></ul><h4>読み方</h4><ul><li>タスク1.2「データ変換、特徴量エンジニアリング、前処理を実行する」です。</li><li>変換のツール、特徴量エンジニアリング、Feature Store、ストリーミング変換、テキストの前処理、埋め込み、RAG のドキュメント、PII、FM のカスタマイズのデータを扱います。</li></ul></div><!--/detail-->
 </section>
 
   <!-- 05 -->
@@ -683,7 +683,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>タスク1.1で、注文と在庫を結合した学習データが S3 にそろいました。ML 担当は、欠損値の補完や外れ値の処理をノートブックで毎回書いており、どの手順で作った学習データなのか分からなくなりました。 左がよくある間違い（ノートブックで毎回手作業）、右が正しい設計（Data Wrangler のデータフロー）です。求められていることは「前処理の手順を残し、全データに同じ変換を適用したい」です。ML の前処理は、Data Wrangler のデータフローに残します。</div>
     <aside class="notes">タスク1.1で、注文と在庫を結合した学習データが S3 にそろいました。ML 担当は、欠損値の補完や外れ値の処理をノートブックで毎回書いており、どの手順で作った学習データなのか分からなくなりました。 左がよくある間違い（ノートブックで毎回手作業）、右が正しい設計（Data Wrangler のデータフロー）です。求められていることは「前処理の手順を残し、全データに同じ変換を適用したい」です。ML の前処理は、Data Wrangler のデータフローに残します。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：タスク1.1で、注文と在庫を結合した学習データが S3 にそろいました。ML 担当は、欠損値の補完や外れ値の処理をノートブックで毎回書いており、どの手順で作った学習データなのか分からなくなりました。 左がよくある間違い（ノートブックで毎回手作業）、右が正しい設計（Data Wrangler のデータフロー）です。求められていることは「前処理の手順を残し、全データに同じ変換を適用したい」です。ML の前処理は、Data Wrangler のデータフローに残します。">詳しく</span>
-  <div class="detail" hidden><h4>場面</h4><ul><li>タスク1.1で、注文と在庫を結合した学習データが S3 にそろいました。</li><li>ML 担当は、欠損値の補完や外れ値の処理をノートブックで毎回書いており、どの手順で作った学習データなのか分からなくなりました。</li><li>求められていることは「前処理の手順を残し、全データに同じ変換を適用したい」です。</li><li>ML の前処理は、Data Wrangler のデータフローに残します。</li></ul><h4>試験での問われ方</h4><ul><li>「手順を残す・全データに適用・Pipelines」→ Data Wrangler のデータフロー</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>場面</h4><ul><li>タスク1.1で、注文と在庫を結合した学習データが S3 にそろいました。</li><li>ML 担当は、欠損値の補完や外れ値の処理をノートブックで毎回書いており、どの手順で作った学習データなのか分からなくなりました。</li><li>求められていることは「前処理の手順を残し、全データに同じ変換を適用したい」です。</li><li>ML の前処理は、Data Wrangler のデータフローに残します。</li></ul><h4>ほかの選択肢との違い</h4><ul><li>コードを書かないデータ担当者の整形なら DataBrew、大規模な Spark の処理なら EMR か Glue です。</li></ul><h4>試験での問われ方</h4><ul><li>「手順を残す・全データに適用・Pipelines」→ Data Wrangler のデータフロー</li></ul></div><!--/detail-->
 </section>
 
   <!-- 11 -->
@@ -693,7 +693,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>Data Wrangler では、サンプリングしたデータで変換を試し、変換を追加するたびにデータフローにステップが増えます。ステップが決まったら、データフローを全データセットに適用するジョブを実行します。データフローは S3 か Feature Store にエクスポートでき、SageMaker Pipelines や Python のスクリプトにして、同じ前処理を自動化できます。</div>
     <aside class="notes">Data Wrangler では、サンプリングしたデータで変換を試し、変換を追加するたびにデータフローにステップが増えます。ステップが決まったら、データフローを全データセットに適用するジョブを実行します。データフローは S3 か Feature Store にエクスポートでき、SageMaker Pipelines や Python のスクリプトにして、同じ前処理を自動化できます。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：Data Wrangler では、サンプリングしたデータで変換を試し、変換を追加するたびにデータフローにステップが増えます。ステップが決まったら、データフローを全データセットに適用するジョブを実行します。データフローは S3 か Feature Store にエクスポートでき、SageMaker Pipelines や Python のスクリプトにして、同じ前処理を自動化できます。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>Data Wrangler では、サンプリングしたデータで変換を試し、変換を追加するたびにデータフローにステップが増えます。</li><li>ステップが決まったら、データフローを全データセットに適用するジョブを実行します。</li><li>データフローは S3 か Feature Store にエクスポートでき、SageMaker Pipelines や Python のスクリプトにして、同じ前処理を自動化できます。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>データフローに変換を順に記録します。サンプルで確認した後、処理ジョブとして全データに適用でき、Pipelines にもエクスポートできます。</li></ul><h4>注意</h4><ul><li>画面の結果はサンプルのものです。まれな値は、全データで実行して初めて見つかることがあります。</li></ul></div><!--/detail-->
 </section>
 
   <!-- 12 -->
@@ -727,7 +727,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はDです。D が正しく、Data Wrangler は変換をデータフローのステップとして残し、サンプルで決めた変換を全データにジョブで適用できます。Pipelines にもエクスポートできます。A は今と同じで手順が残りません。B の Athena の SELECT は結果を残すだけで、前処理の手順を管理しません。C の手作業のコピーは繰り返せません。</div>
     <aside class="notes">正解はDです。D が正しく、Data Wrangler は変換をデータフローのステップとして残し、サンプルで決めた変換を全データにジョブで適用できます。Pipelines にもエクスポートできます。A は今と同じで手順が残りません。B の Athena の SELECT は結果を残すだけで、前処理の手順を管理しません。C の手作業のコピーは繰り返せません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はDです。D が正しく、Data Wrangler は変換をデータフローのステップとして残し、サンプルで決めた変換を全データにジョブで適用できます。Pipelines にもエクスポートできます。A は今と同じで手順が残りません。B の Athena の SELECT は結果を残すだけで、前処理の手順を管理しません。C の手作業のコピーは繰り返せません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>D が正しく、Data Wrangler は変換をデータフローのステップとして残し、サンプルで決めた変換を全データにジョブで適用できます。</li><li>Pipelines にもエクスポートできます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（ノートブックのまま、毎回コードを書き直す）：今と同じで手順が残りません。</li><li>B（Athena の SELECT の結果だけを保存する）：の Athena の SELECT は結果を残すだけで、前処理の手順を管理しません。</li><li>C（担当者が毎朝 CSV を手作業でコピーする）：の手作業のコピーは繰り返せません。</li></ul><h4>覚えること</h4><ul><li>「手順を残す・全データに適用・Pipelines」→ Data Wrangler のデータフロー</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>Data Wrangler は変換をデータフローのステップとして残し、サンプルで決めた変換を全データにジョブで適用できます。</li><li>Pipelines にもエクスポートできます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（ノートブックのまま、毎回コードを書き直す）：今と同じで手順が残りません。</li><li>B（Athena の SELECT の結果だけを保存する）：Athena の SELECT は結果を残すだけで、前処理の手順を管理しません。</li><li>C（担当者が毎朝 CSV を手作業でコピーする）：手作業のコピーは繰り返せません。</li></ul><h4>覚えること</h4><ul><li>「手順を残す・全データに適用・Pipelines」→ Data Wrangler のデータフロー</li></ul></div><!--/detail-->
 </section>
 
   <!-- 15 -->
@@ -741,7 +741,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はAです。A が正しく、Impute missing は、カテゴリのデータの欠損を列の最頻値で補完します。数値のデータでは平均値か中央値を選べます。B の平均値と C の中央値は、数値の列で選ぶ方法です。D の任意の文字列で埋めたい場合は、Fill missing の変換を使います。</div>
     <aside class="notes">正解はAです。A が正しく、Impute missing は、カテゴリのデータの欠損を列の最頻値で補完します。数値のデータでは平均値か中央値を選べます。B の平均値と C の中央値は、数値の列で選ぶ方法です。D の任意の文字列で埋めたい場合は、Fill missing の変換を使います。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はAです。A が正しく、Impute missing は、カテゴリのデータの欠損を列の最頻値で補完します。数値のデータでは平均値か中央値を選べます。B の平均値と C の中央値は、数値の列で選ぶ方法です。D の任意の文字列で埋めたい場合は、Fill missing の変換を使います。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>A が正しく、Impute missing は、カテゴリのデータの欠損を列の最頻値で補完します。</li><li>数値のデータでは平均値か中央値を選べます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（列の平均値）：の平均値と C の中央値は、数値の列で選ぶ方法です。</li><li>D（任意に指定した文字列）：の任意の文字列で埋めたい場合は、Fill missing の変換を使います。</li></ul><h4>覚えること</h4><ul><li>「手順を残す・全データに適用・Pipelines」→ Data Wrangler のデータフロー</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>Impute missing は、カテゴリのデータの欠損を列の最頻値で補完します。</li><li>数値のデータでは平均値か中央値を選べます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（列の平均値）：平均値と C の中央値は、数値の列で選ぶ方法です。</li><li>D（任意に指定した文字列）：任意の文字列で埋めたい場合は、Fill missing の変換を使います。</li></ul><h4>覚えること</h4><ul><li>「手順を残す・全データに適用・Pipelines」→ Data Wrangler のデータフロー</li></ul></div><!--/detail-->
 </section>
 
   <!-- 16 -->
@@ -752,7 +752,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>前のケースで、前処理を Data Wrangler のデータフローにまとめました。次に、購入金額と年齢をそのまま特徴量にしたところ、購入金額は一部の大口の注文で大きく偏り、値の範囲も特徴量ごとにばらばらでした。 左がよくある間違い（金額をそのまま使う）、右が正しい設計（ログ変換とスケーリング）です。求められていることは「値の範囲と偏りをそろえて学習したい」です。数値の特徴量は、分布に合わせて変換します。</div>
     <aside class="notes">前のケースで、前処理を Data Wrangler のデータフローにまとめました。次に、購入金額と年齢をそのまま特徴量にしたところ、購入金額は一部の大口の注文で大きく偏り、値の範囲も特徴量ごとにばらばらでした。 左がよくある間違い（金額をそのまま使う）、右が正しい設計（ログ変換とスケーリング）です。求められていることは「値の範囲と偏りをそろえて学習したい」です。数値の特徴量は、分布に合わせて変換します。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：前のケースで、前処理を Data Wrangler のデータフローにまとめました。次に、購入金額と年齢をそのまま特徴量にしたところ、購入金額は一部の大口の注文で大きく偏り、値の範囲も特徴量ごとにばらばらでした。 左がよくある間違い（金額をそのまま使う）、右が正しい設計（ログ変換とスケーリング）です。求められていることは「値の範囲と偏りをそろえて学習したい」です。数値の特徴量は、分布に合わせて変換します。">詳しく</span>
-  <div class="detail" hidden><h4>場面</h4><ul><li>前のケースで、前処理を Data Wrangler のデータフローにまとめました。</li><li>次に、購入金額と年齢をそのまま特徴量にしたところ、購入金額は一部の大口の注文で大きく偏り、値の範囲も特徴量ごとにばらばらでした。</li><li>求められていることは「値の範囲と偏りをそろえて学習したい」です。</li><li>数値の特徴量は、分布に合わせて変換します。</li></ul><h4>試験での問われ方</h4><ul><li>「偏った分布」→ ログ変換 ／ 「外れ値」→ Robust Scaler ／ 「区間」→ ビニング</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>場面</h4><ul><li>前のケースで、前処理を Data Wrangler のデータフローにまとめました。</li><li>次に、購入金額と年齢をそのまま特徴量にしたところ、購入金額は一部の大口の注文で大きく偏り、値の範囲も特徴量ごとにばらばらでした。</li><li>求められていることは「値の範囲と偏りをそろえて学習したい」です。</li><li>数値の特徴量は、分布に合わせて変換します。</li></ul><h4>ほかの選択肢との違い</h4><ul><li>標準化は平均 0・分散 1、Min-Max は 0～1 にそろえます。外れ値が多いなら、中央値と四分位範囲を使う Robust Scaler です。</li></ul><h4>試験での問われ方</h4><ul><li>「偏った分布」→ ログ変換 ／ 「外れ値」→ Robust Scaler ／ 「区間」→ ビニング</li></ul></div><!--/detail-->
 </section>
 
   <!-- 17 -->
@@ -762,7 +762,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>購入金額のように一部の値が大きく偏った列は、ログ変換で分布の偏りを小さくします。値の範囲が特徴量ごとに違う列は、スケーリングや標準化で範囲をそろえます。年齢のように区切りに意味がある列は、ビニングで区間のカテゴリにします。注文の日時のように 1 つの列に複数の情報がある列は、特徴量分割で曜日や時刻の列に分けます。</div>
     <aside class="notes">購入金額のように一部の値が大きく偏った列は、ログ変換で分布の偏りを小さくします。値の範囲が特徴量ごとに違う列は、スケーリングや標準化で範囲をそろえます。年齢のように区切りに意味がある列は、ビニングで区間のカテゴリにします。注文の日時のように 1 つの列に複数の情報がある列は、特徴量分割で曜日や時刻の列に分けます。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：購入金額のように一部の値が大きく偏った列は、ログ変換で分布の偏りを小さくします。値の範囲が特徴量ごとに違う列は、スケーリングや標準化で範囲をそろえます。年齢のように区切りに意味がある列は、ビニングで区間のカテゴリにします。注文の日時のように 1 つの列に複数の情報がある列は、特徴量分割で曜日や時刻の列に分けます。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>購入金額のように一部の値が大きく偏った列は、ログ変換で分布の偏りを小さくします。</li><li>値の範囲が特徴量ごとに違う列は、スケーリングや標準化で範囲をそろえます。</li><li>年齢のように区切りに意味がある列は、ビニングで区間のカテゴリにします。</li><li>注文の日時のように 1 つの列に複数の情報がある列は、特徴量分割で曜日や時刻の列に分けます。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>ログ変換は大きな値を縮めて、右に長い分布を対称に近づけます。ビニングは、連続した値を区間のカテゴリに変えます。</li></ul><h4>注意</h4><ul><li>スケーリングの平均や最大は、学習データだけで計算し、同じ値を検証データと推論にも使います。決定木の系統（XGBoost など）には、スケーリングはほぼ不要です。</li></ul></div><!--/detail-->
 </section>
 
   <!-- 18 -->
@@ -822,7 +822,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はCです。C が正しく、外れ値の影響を受けにくい統計を使う Robust Scaler でスケーリングし、偏りはログ変換で小さくします。A の Min Max Scaler は最小値と最大値を使うので、大口の注文で範囲が広がります。B の one-hot エンコーディングはカテゴリの列に使います。D の外れ値を残したままの学習は、今の状態と同じです。</div>
     <aside class="notes">正解はCです。C が正しく、外れ値の影響を受けにくい統計を使う Robust Scaler でスケーリングし、偏りはログ変換で小さくします。A の Min Max Scaler は最小値と最大値を使うので、大口の注文で範囲が広がります。B の one-hot エンコーディングはカテゴリの列に使います。D の外れ値を残したままの学習は、今の状態と同じです。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はCです。C が正しく、外れ値の影響を受けにくい統計を使う Robust Scaler でスケーリングし、偏りはログ変換で小さくします。A の Min Max Scaler は最小値と最大値を使うので、大口の注文で範囲が広がります。B の one-hot エンコーディングはカテゴリの列に使います。D の外れ値を残したままの学習は、今の状態と同じです。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>C が正しく、外れ値の影響を受けにくい統計を使う Robust Scaler でスケーリングし、偏りはログ変換で小さくします。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（Min Max Scaler だけで 0〜1 にする）：の Min Max Scaler は最小値と最大値を使うので、大口の注文で範囲が広がります。</li><li>B（one-hot エンコーディングを適用する）：の one-hot エンコーディングはカテゴリの列に使います。</li><li>D（外れ値を残したまま、そのまま学習する）：の外れ値を残したままの学習は、今の状態と同じです。</li></ul><h4>覚えること</h4><ul><li>「偏った分布」→ ログ変換 ／ 「外れ値」→ Robust Scaler ／ 「区間」→ ビニング</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>外れ値の影響を受けにくい統計を使う Robust Scaler でスケーリングし、偏りはログ変換で小さくします。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（Min Max Scaler だけで 0〜1 にする）：Min Max Scaler は最小値と最大値を使うので、大口の注文で範囲が広がります。</li><li>B（one-hot エンコーディングを適用する）：one-hot エンコーディングはカテゴリの列に使います。</li><li>D（外れ値を残したまま、そのまま学習する）：外れ値を残したままの学習は、今の状態と同じです。</li></ul><h4>覚えること</h4><ul><li>「偏った分布」→ ログ変換 ／ 「外れ値」→ Robust Scaler ／ 「区間」→ ビニング</li></ul></div><!--/detail-->
 </section>
 
   <!-- 23 -->
@@ -836,7 +836,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はBです。B が正しく、15 は 2 以上 20 未満の区間に入るので Bin2 です。A の Bin1 は 2 未満、C の Bin3 は 20 以上の値です。D の空はなく、-Infinity から Infinity までの値はどれかの区間に入ります。</div>
     <aside class="notes">正解はBです。B が正しく、15 は 2 以上 20 未満の区間に入るので Bin2 です。A の Bin1 は 2 未満、C の Bin3 は 20 以上の値です。D の空はなく、-Infinity から Infinity までの値はどれかの区間に入ります。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はBです。B が正しく、15 は 2 以上 20 未満の区間に入るので Bin2 です。A の Bin1 は 2 未満、C の Bin3 は 20 以上の値です。D の空はなく、-Infinity から Infinity までの値はどれかの区間に入ります。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>B が正しく、15 は 2 以上 20 未満の区間に入るので Bin2 です。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（Bin1）：の Bin1 は 2 未満、C の Bin3 は 20 以上の値です。</li><li>D（空（どのバケットにも入らない））：の空はなく、-Infinity から Infinity までの値はどれかの区間に入ります。</li></ul><h4>覚えること</h4><ul><li>「偏った分布」→ ログ変換 ／ 「外れ値」→ Robust Scaler ／ 「区間」→ ビニング</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>15 は 2 以上 20 未満の区間に入るので Bin2 です。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（Bin1）：Bin1 は 2 未満、C の Bin3 は 20 以上の値です。</li><li>D（空（どのバケットにも入らない））：空はなく、-Infinity から Infinity までの値はどれかの区間に入ります。</li></ul><h4>覚えること</h4><ul><li>「偏った分布」→ ログ変換 ／ 「外れ値」→ Robust Scaler ／ 「区間」→ ビニング</li></ul></div><!--/detail-->
 </section>
 
   <!-- 24 -->
@@ -847,7 +847,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>前のケースで、購入金額にログ変換とビニングを適用しました。店舗の担当者も POS の CSV を整えて需要予測に使いたいと考えましたが、コードを書けないため、毎週の整形の依頼が ML 担当に集中しました。 左がよくある間違い（ML 担当に依頼が集中）、右が正しい設計（DataBrew のレシピとジョブ）です。求められていることは「店舗の担当者が自分で POS のデータを整えたい」です。コードを書かない担当者は、DataBrew でデータを整えます。</div>
     <aside class="notes">前のケースで、購入金額にログ変換とビニングを適用しました。店舗の担当者も POS の CSV を整えて需要予測に使いたいと考えましたが、コードを書けないため、毎週の整形の依頼が ML 担当に集中しました。 左がよくある間違い（ML 担当に依頼が集中）、右が正しい設計（DataBrew のレシピとジョブ）です。求められていることは「店舗の担当者が自分で POS のデータを整えたい」です。コードを書かない担当者は、DataBrew でデータを整えます。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：前のケースで、購入金額にログ変換とビニングを適用しました。店舗の担当者も POS の CSV を整えて需要予測に使いたいと考えましたが、コードを書けないため、毎週の整形の依頼が ML 担当に集中しました。 左がよくある間違い（ML 担当に依頼が集中）、右が正しい設計（DataBrew のレシピとジョブ）です。求められていることは「店舗の担当者が自分で POS のデータを整えたい」です。コードを書かない担当者は、DataBrew でデータを整えます。">詳しく</span>
-  <div class="detail" hidden><h4>場面</h4><ul><li>前のケースで、購入金額にログ変換とビニングを適用しました。</li><li>店舗の担当者も POS の CSV を整えて需要予測に使いたいと考えましたが、コードを書けないため、毎週の整形の依頼が ML 担当に集中しました。</li><li>求められていることは「店舗の担当者が自分で POS のデータを整えたい」です。</li><li>コードを書かない担当者は、DataBrew でデータを整えます。</li></ul><h4>試験での問われ方</h4><ul><li>「コードを書かずに・再利用」→ DataBrew のレシピ</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>場面</h4><ul><li>前のケースで、購入金額にログ変換とビニングを適用しました。</li><li>店舗の担当者も POS の CSV を整えて需要予測に使いたいと考えましたが、コードを書けないため、毎週の整形の依頼が ML 担当に集中しました。</li><li>求められていることは「店舗の担当者が自分で POS のデータを整えたい」です。</li><li>コードを書かない担当者は、DataBrew でデータを整えます。</li></ul><h4>ほかの選択肢との違い</h4><ul><li>ML の特徴量まで画面で作るなら Data Wrangler、コードで自由に書くなら Glue の ETL ジョブです。</li></ul><h4>試験での問われ方</h4><ul><li>「コードを書かずに・再利用」→ DataBrew のレシピ</li></ul></div><!--/detail-->
 </section>
 
   <!-- 25 -->
@@ -857,7 +857,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>DataBrew では、プロジェクトでデータセットのサンプルを見ながら変換を選び、変換はレシピのステップとして保存されます。レシピは別のデータセットにも再利用できます。レシピのジョブを実行すると、全データにレシピを適用し、結果を S3 に保存します。プロファイルのジョブは、値の分布や PII の検出の結果を表示します。</div>
     <aside class="notes">DataBrew では、プロジェクトでデータセットのサンプルを見ながら変換を選び、変換はレシピのステップとして保存されます。レシピは別のデータセットにも再利用できます。レシピのジョブを実行すると、全データにレシピを適用し、結果を S3 に保存します。プロファイルのジョブは、値の分布や PII の検出の結果を表示します。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：DataBrew では、プロジェクトでデータセットのサンプルを見ながら変換を選び、変換はレシピのステップとして保存されます。レシピは別のデータセットにも再利用できます。レシピのジョブを実行すると、全データにレシピを適用し、結果を S3 に保存します。プロファイルのジョブは、値の分布や PII の検出の結果を表示します。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>DataBrew では、プロジェクトでデータセットのサンプルを見ながら変換を選び、変換はレシピのステップとして保存されます。</li><li>レシピは別のデータセットにも再利用できます。</li><li>レシピのジョブを実行すると、全データにレシピを適用し、結果を S3 に保存します。</li><li>プロファイルのジョブは、値の分布や PII の検出の結果を表示します。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>プロジェクトの画面で変換を選ぶとレシピに記録され、ジョブが全データに実行します。スケジュールも設定できます。</li></ul><h4>注意</h4><ul><li>レシピはバージョンを発行してから、ほかのデータセットやジョブで使います。</li></ul></div><!--/detail-->
 </section>
 
   <!-- 26 -->
@@ -891,7 +891,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はBです。B が正しく、DataBrew はコードを書かずにデータを整える視覚的なデータ準備ツールで、250 以上の変換をレシピにまとめ、ジョブで全データに適用できます。A の EMR と C の Glue の ETL ジョブは、Spark のコードを書きます。D は今と同じで、依頼が ML 担当に集中したままです。</div>
     <aside class="notes">正解はBです。B が正しく、DataBrew はコードを書かずにデータを整える視覚的なデータ準備ツールで、250 以上の変換をレシピにまとめ、ジョブで全データに適用できます。A の EMR と C の Glue の ETL ジョブは、Spark のコードを書きます。D は今と同じで、依頼が ML 担当に集中したままです。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はBです。B が正しく、DataBrew はコードを書かずにデータを整える視覚的なデータ準備ツールで、250 以上の変換をレシピにまとめ、ジョブで全データに適用できます。A の EMR と C の Glue の ETL ジョブは、Spark のコードを書きます。D は今と同じで、依頼が ML 担当に集中したままです。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>B が正しく、DataBrew はコードを書かずにデータを整える視覚的なデータ準備ツールで、250 以上の変換をレシピにまとめ、ジョブで全データに適用できます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（Amazon EMR の Spark のジョブ）：の EMR と C の Glue の ETL ジョブは、Spark のコードを書きます。</li><li>D（毎週 ML 担当に整形を依頼する）：今と同じで、依頼が ML 担当に集中したままです。</li></ul><h4>覚えること</h4><ul><li>「コードを書かずに・再利用」→ DataBrew のレシピ</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>DataBrew はコードを書かずにデータを整える視覚的なデータ準備ツールで、250 以上の変換をレシピにまとめ、ジョブで全データに適用できます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（Amazon EMR の Spark のジョブ）：EMR と C の Glue の ETL ジョブは、Spark のコードを書きます。</li><li>D（毎週 ML 担当に整形を依頼する）：今と同じで、依頼が ML 担当に集中したままです。</li></ul><h4>覚えること</h4><ul><li>「コードを書かずに・再利用」→ DataBrew のレシピ</li></ul></div><!--/detail-->
 </section>
 
   <!-- 29 -->
@@ -905,7 +905,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はAです。A が正しく、DataBrew のレシピは変換のステップの集まりで、保存して別のデータセットにも再利用でき、ジョブで実行できます。B のプロファイルのジョブは、データの統計や PII の検出の結果を表示するもので、変換はしません。C のプロジェクトは対話的に変換を選ぶ場所です。D の手作業の再設定は再利用ではありません。</div>
     <aside class="notes">正解はAです。A が正しく、DataBrew のレシピは変換のステップの集まりで、保存して別のデータセットにも再利用でき、ジョブで実行できます。B のプロファイルのジョブは、データの統計や PII の検出の結果を表示するもので、変換はしません。C のプロジェクトは対話的に変換を選ぶ場所です。D の手作業の再設定は再利用ではありません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はAです。A が正しく、DataBrew のレシピは変換のステップの集まりで、保存して別のデータセットにも再利用でき、ジョブで実行できます。B のプロファイルのジョブは、データの統計や PII の検出の結果を表示するもので、変換はしません。C のプロジェクトは対話的に変換を選ぶ場所です。D の手作業の再設定は再利用ではありません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>A が正しく、DataBrew のレシピは変換のステップの集まりで、保存して別のデータセットにも再利用でき、ジョブで実行できます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（プロファイルのジョブを実行する）：のプロファイルのジョブは、データの統計や PII の検出の結果を表示するもので、変換はしません。</li><li>C（新しいプロジェクトで変換を選び直すだけにする）：のプロジェクトは対話的に変換を選ぶ場所です。</li><li>D（画面で同じ変換を手作業で設定し直す）：の手作業の再設定は再利用ではありません。</li></ul><h4>覚えること</h4><ul><li>「コードを書かずに・再利用」→ DataBrew のレシピ</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>DataBrew のレシピは変換のステップの集まりで、保存して別のデータセットにも再利用でき、ジョブで実行できます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（プロファイルのジョブを実行する）：プロファイルのジョブは、データの統計や PII の検出の結果を表示するもので、変換はしません。</li><li>C（新しいプロジェクトで変換を選び直すだけにする）：プロジェクトは対話的に変換を選ぶ場所です。</li><li>D（画面で同じ変換を手作業で設定し直す）：手作業の再設定は再利用ではありません。</li></ul><h4>覚えること</h4><ul><li>「コードを書かずに・再利用」→ DataBrew のレシピ</li></ul></div><!--/detail-->
 </section>
 
   <!-- 30 -->
@@ -916,7 +916,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>前のケースで、店舗の担当者が DataBrew で POS のデータを整えるようになりました。次に、2 年分・数 TB のクリックから顧客ごとの閲覧の特徴量を作ることになりましたが、1 台のノートブックインスタンスでは処理が終わりませんでした。 左がよくある間違い（1 台のノートブックで処理）、右が正しい設計（EMR Serverless の Spark）です。求められていることは「数 TB のクリックを、クラスターを管理せずに変換したい」です。大量のデータの変換は、Spark で分散して行います。</div>
     <aside class="notes">前のケースで、店舗の担当者が DataBrew で POS のデータを整えるようになりました。次に、2 年分・数 TB のクリックから顧客ごとの閲覧の特徴量を作ることになりましたが、1 台のノートブックインスタンスでは処理が終わりませんでした。 左がよくある間違い（1 台のノートブックで処理）、右が正しい設計（EMR Serverless の Spark）です。求められていることは「数 TB のクリックを、クラスターを管理せずに変換したい」です。大量のデータの変換は、Spark で分散して行います。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：前のケースで、店舗の担当者が DataBrew で POS のデータを整えるようになりました。次に、2 年分・数 TB のクリックから顧客ごとの閲覧の特徴量を作ることになりましたが、1 台のノートブックインスタンスでは処理が終わりませんでした。 左がよくある間違い（1 台のノートブックで処理）、右が正しい設計（EMR Serverless の Spark）です。求められていることは「数 TB のクリックを、クラスターを管理せずに変換したい」です。大量のデータの変換は、Spark で分散して行います。">詳しく</span>
-  <div class="detail" hidden><h4>場面</h4><ul><li>前のケースで、店舗の担当者が DataBrew で POS のデータを整えるようになりました。</li><li>次に、2 年分・数 TB のクリックから顧客ごとの閲覧の特徴量を作ることになりましたが、1 台のノートブックインスタンスでは処理が終わりませんでした。</li><li>求められていることは「数 TB のクリックを、クラスターを管理せずに変換したい」です。</li><li>大量のデータの変換は、Spark で分散して行います。</li></ul><h4>試験での問われ方</h4><ul><li>「既存の Spark・クラスターを管理しない」→ EMR Serverless</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>場面</h4><ul><li>前のケースで、店舗の担当者が DataBrew で POS のデータを整えるようになりました。</li><li>次に、2 年分・数 TB のクリックから顧客ごとの閲覧の特徴量を作ることになりましたが、1 台のノートブックインスタンスでは処理が終わりませんでした。</li><li>求められていることは「数 TB のクリックを、クラスターを管理せずに変換したい」です。</li><li>大量のデータの変換は、Spark で分散して行います。</li></ul><h4>ほかの選択肢との違い</h4><ul><li>既存の Spark や Hive のコードをそのまま動かすなら EMR、Data Catalog と組み合わせた ETL なら Glue です。</li></ul><h4>試験での問われ方</h4><ul><li>「既存の Spark・クラスターを管理しない」→ EMR Serverless</li></ul></div><!--/detail-->
 </section>
 
   <!-- 31 -->
@@ -926,7 +926,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>EMR Serverless では、Spark のアプリケーションを作り、ジョブの実行を送信します。EMR Serverless はジョブに必要なリソースを計算してワーカーを用意し、ステージごとに自動で増減し、ジョブが終わると解放します。クラスターの設定や運用は不要です。すぐに応答が必要な場合は、事前初期化済みの容量でワーカーを待機させます。</div>
     <aside class="notes">EMR Serverless では、Spark のアプリケーションを作り、ジョブの実行を送信します。EMR Serverless はジョブに必要なリソースを計算してワーカーを用意し、ステージごとに自動で増減し、ジョブが終わると解放します。クラスターの設定や運用は不要です。すぐに応答が必要な場合は、事前初期化済みの容量でワーカーを待機させます。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：EMR Serverless では、Spark のアプリケーションを作り、ジョブの実行を送信します。EMR Serverless はジョブに必要なリソースを計算してワーカーを用意し、ステージごとに自動で増減し、ジョブが終わると解放します。クラスターの設定や運用は不要です。すぐに応答が必要な場合は、事前初期化済みの容量でワーカーを待機させます。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>EMR Serverless では、Spark のアプリケーションを作り、ジョブの実行を送信します。</li><li>EMR Serverless はジョブに必要なリソースを計算してワーカーを用意し、ステージごとに自動で増減し、ジョブが終わると解放します。</li><li>クラスターの設定や運用は不要です。</li><li>すぐに応答が必要な場合は、事前初期化済みの容量でワーカーを待機させます。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>アプリケーションを作ってジョブを送信すると、必要なワーカーが自動で起動し、終わると減ります。クラスターの管理は不要です。</li></ul><h4>注意</h4><ul><li>起動の待ち時間をなくすには、初期化済みの容量を設定します。その間は、使わなくても料金がかかります。</li></ul></div><!--/detail-->
 </section>
 
   <!-- 32 -->
@@ -963,7 +963,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はCです。C が正しく、EMR Serverless は Spark のジョブを、クラスターの設定・最適化・運用をせずに実行でき、ワーカーは自動で増減します。A の 1 台の大きなノートブックインスタンスは、Spark で分散処理しません。B の EC2 の自前の Spark は、クラスターを管理します。D の DataBrew は、既存の PySpark のコードを実行するツールではありません。</div>
     <aside class="notes">正解はCです。C が正しく、EMR Serverless は Spark のジョブを、クラスターの設定・最適化・運用をせずに実行でき、ワーカーは自動で増減します。A の 1 台の大きなノートブックインスタンスは、Spark で分散処理しません。B の EC2 の自前の Spark は、クラスターを管理します。D の DataBrew は、既存の PySpark のコードを実行するツールではありません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はCです。C が正しく、EMR Serverless は Spark のジョブを、クラスターの設定・最適化・運用をせずに実行でき、ワーカーは自動で増減します。A の 1 台の大きなノートブックインスタンスは、Spark で分散処理しません。B の EC2 の自前の Spark は、クラスターを管理します。D の DataBrew は、既存の PySpark のコードを実行するツールではありません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>C が正しく、EMR Serverless は Spark のジョブを、クラスターの設定・最適化・運用をせずに実行でき、ワーカーは自動で増減します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（1 台の大きなノートブックインスタンス）：の 1 台の大きなノートブックインスタンスは、Spark で分散処理しません。</li><li>B（EC2 に Spark を自分で入れたクラスター）：の EC2 の自前の Spark は、クラスターを管理します。</li><li>D（AWS Glue DataBrew のプロジェクト）：の DataBrew は、既存の PySpark のコードを実行するツールではありません。</li></ul><h4>覚えること</h4><ul><li>「既存の Spark・クラスターを管理しない」→ EMR Serverless</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>EMR Serverless は Spark のジョブを、クラスターの設定・最適化・運用をせずに実行でき、ワーカーは自動で増減します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（1 台の大きなノートブックインスタンス）：1 台の大きなノートブックインスタンスは、Spark で分散処理しません。</li><li>B（EC2 に Spark を自分で入れたクラスター）：EC2 の自前の Spark は、クラスターを管理します。</li><li>D（AWS Glue DataBrew のプロジェクト）：DataBrew は、既存の PySpark のコードを実行するツールではありません。</li></ul><h4>覚えること</h4><ul><li>「既存の Spark・クラスターを管理しない」→ EMR Serverless</li></ul></div><!--/detail-->
 </section>
 
   <!-- 35 -->
@@ -977,7 +977,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はDです。D が正しく、事前初期化済みの容量はワーカーを初期化した状態で待機させ、ジョブを数秒で始められます。A の最大容量の設定は、使えるリソースの上限を決めるもので、起動を速くしません。B のジョブを細かく分けても、ワーカーの準備の時間は残ります。C の別のリージョンは、起動の速さに関係しません。</div>
     <aside class="notes">正解はDです。D が正しく、事前初期化済みの容量はワーカーを初期化した状態で待機させ、ジョブを数秒で始められます。A の最大容量の設定は、使えるリソースの上限を決めるもので、起動を速くしません。B のジョブを細かく分けても、ワーカーの準備の時間は残ります。C の別のリージョンは、起動の速さに関係しません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はDです。D が正しく、事前初期化済みの容量はワーカーを初期化した状態で待機させ、ジョブを数秒で始められます。A の最大容量の設定は、使えるリソースの上限を決めるもので、起動を速くしません。B のジョブを細かく分けても、ワーカーの準備の時間は残ります。C の別のリージョンは、起動の速さに関係しません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>D が正しく、事前初期化済みの容量はワーカーを初期化した状態で待機させ、ジョブを数秒で始められます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（アプリケーションの最大容量を増やす）：の最大容量の設定は、使えるリソースの上限を決めるもので、起動を速くしません。</li><li>B（ジョブを細かく分けて送る）：のジョブを細かく分けても、ワーカーの準備の時間は残ります。</li><li>C（アプリケーションを別のリージョンに作る）：の別のリージョンは、起動の速さに関係しません。</li></ul><h4>覚えること</h4><ul><li>「既存の Spark・クラスターを管理しない」→ EMR Serverless</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>事前初期化済みの容量はワーカーを初期化した状態で待機させ、ジョブを数秒で始められます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（アプリケーションの最大容量を増やす）：最大容量の設定は、使えるリソースの上限を決めるもので、起動を速くしません。</li><li>B（ジョブを細かく分けて送る）：ジョブを細かく分けても、ワーカーの準備の時間は残ります。</li><li>C（アプリケーションを別のリージョンに作る）：別のリージョンは、起動の速さに関係しません。</li></ul><h4>覚えること</h4><ul><li>「既存の Spark・クラスターを管理しない」→ EMR Serverless</li></ul></div><!--/detail-->
 </section>
 
   <!-- 36 -->
@@ -988,7 +988,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>前のケースで、EMR Serverless の Spark で閲覧の特徴量を計算しました。特徴量は S3 の CSV に書き出し、需要予測とおすすめの担当がそれぞれ Feature Store に取り込んだため、同じ特徴量の定義が 2 つでき、更新の時刻もずれました。 左がよくある間違い（CSV を各自で取り込む）、右が正しい設計（Feature Processor で取り込む）です。求められていることは「特徴量の定義を 1 つにして、決まった時刻に更新したい」です。特徴量は、Feature Processor で 1 つの特徴量グループに取り込みます。</div>
     <aside class="notes">前のケースで、EMR Serverless の Spark で閲覧の特徴量を計算しました。特徴量は S3 の CSV に書き出し、需要予測とおすすめの担当がそれぞれ Feature Store に取り込んだため、同じ特徴量の定義が 2 つでき、更新の時刻もずれました。 左がよくある間違い（CSV を各自で取り込む）、右が正しい設計（Feature Processor で取り込む）です。求められていることは「特徴量の定義を 1 つにして、決まった時刻に更新したい」です。特徴量は、Feature Processor で 1 つの特徴量グループに取り込みます。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：前のケースで、EMR Serverless の Spark で閲覧の特徴量を計算しました。特徴量は S3 の CSV に書き出し、需要予測とおすすめの担当がそれぞれ Feature Store に取り込んだため、同じ特徴量の定義が 2 つでき、更新の時刻もずれました。 左がよくある間違い（CSV を各自で取り込む）、右が正しい設計（Feature Processor で取り込む）です。求められていることは「特徴量の定義を 1 つにして、決まった時刻に更新したい」です。特徴量は、Feature Processor で 1 つの特徴量グループに取り込みます。">詳しく</span>
-  <div class="detail" hidden><h4>場面</h4><ul><li>前のケースで、EMR Serverless の Spark で閲覧の特徴量を計算しました。</li><li>特徴量は S3 の CSV に書き出し、需要予測とおすすめの担当がそれぞれ Feature Store に取り込んだため、同じ特徴量の定義が 2 つでき、更新の時刻もずれました。</li><li>求められていることは「特徴量の定義を 1 つにして、決まった時刻に更新したい」です。</li><li>特徴量は、Feature Processor で 1 つの特徴量グループに取り込みます。</li></ul><h4>試験での問われ方</h4><ul><li>「定義を 1 つに・定期的に」→ Feature Processor と特徴量グループ</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>場面</h4><ul><li>前のケースで、EMR Serverless の Spark で閲覧の特徴量を計算しました。</li><li>特徴量は S3 の CSV に書き出し、需要予測とおすすめの担当がそれぞれ Feature Store に取り込んだため、同じ特徴量の定義が 2 つでき、更新の時刻もずれました。</li><li>求められていることは「特徴量の定義を 1 つにして、決まった時刻に更新したい」です。</li><li>特徴量は、Feature Processor で 1 つの特徴量グループに取り込みます。</li></ul><h4>ほかの選択肢との違い</h4><ul><li>1 件ずつの即時の書き込みは <code>PutRecord</code>、大量のデータの定期的な取り込みは Feature Processor です。</li></ul><h4>試験での問われ方</h4><ul><li>「定義を 1 つに・定期的に」→ Feature Processor と特徴量グループ</li></ul></div><!--/detail-->
 </section>
 
   <!-- 37 -->
@@ -998,7 +998,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>Feature Processor SDK の @feature_processor デコレーターで、入力のデータソースと、出力の特徴量グループを指定します。変換の関数は Spark の実行環境で動き、入力と戻り値は Spark の DataFrame です。関数の引数の数は、デコレーターの入力の数と同じにします。パイプラインにして、スケジュールやイベントで実行できます。</div>
     <aside class="notes">Feature Processor SDK の @feature_processor デコレーターで、入力のデータソースと、出力の特徴量グループを指定します。変換の関数は Spark の実行環境で動き、入力と戻り値は Spark の DataFrame です。関数の引数の数は、デコレーターの入力の数と同じにします。パイプラインにして、スケジュールやイベントで実行できます。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：Feature Processor SDK の @feature_processor デコレーターで、入力のデータソースと、出力の特徴量グループを指定します。変換の関数は Spark の実行環境で動き、入力と戻り値は Spark の DataFrame です。関数の引数の数は、デコレーターの入力の数と同じにします。パイプラインにして、スケジュールやイベントで実行できます。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>Feature Processor SDK の @feature_processor デコレーターで、入力のデータソースと、出力の特徴量グループを指定します。</li><li>変換の関数は Spark の実行環境で動き、入力と戻り値は Spark の DataFrame です。</li><li>関数の引数の数は、デコレーターの入力の数と同じにします。</li><li>パイプラインにして、スケジュールやイベントで実行できます。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>Python の関数に <code>@feature_processor</code> を付けると、入力の読み込み、Spark での変換、特徴量グループへの書き込みを行います。</li></ul><h4>注意</h4><ul><li>定期的に実行するには、Pipelines のパイプラインに変換して、スケジュールを設定します。</li></ul></div><!--/detail-->
 </section>
 
   <!-- 38 -->
@@ -1035,7 +1035,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はAです。A が正しく、Feature Processor SDK は、Spark で変換したデータを特徴量グループに取り込み、パイプラインにしてスケジュールで実行できます。B は今と同じで、定義が 2 つになります。C の特徴量をノートブックの変数に置く方法は、共有できません。D の CSV の手作業の取り込みも、更新の時刻がずれます。</div>
     <aside class="notes">正解はAです。A が正しく、Feature Processor SDK は、Spark で変換したデータを特徴量グループに取り込み、パイプラインにしてスケジュールで実行できます。B は今と同じで、定義が 2 つになります。C の特徴量をノートブックの変数に置く方法は、共有できません。D の CSV の手作業の取り込みも、更新の時刻がずれます。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はAです。A が正しく、Feature Processor SDK は、Spark で変換したデータを特徴量グループに取り込み、パイプラインにしてスケジュールで実行できます。B は今と同じで、定義が 2 つになります。C の特徴量をノートブックの変数に置く方法は、共有できません。D の CSV の手作業の取り込みも、更新の時刻がずれます。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>A が正しく、Feature Processor SDK は、Spark で変換したデータを特徴量グループに取り込み、パイプラインにしてスケジュールで実行できます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（担当ごとに別の特徴量グループに取り込み続ける）：今と同じで、定義が 2 つになります。</li><li>C（特徴量をノートブックの変数に置く）：の特徴量をノートブックの変数に置く方法は、共有できません。</li><li>D（毎朝 CSV を手作業で取り込む）：の CSV の手作業の取り込みも、更新の時刻がずれます。</li></ul><h4>覚えること</h4><ul><li>「定義を 1 つに・定期的に」→ Feature Processor と特徴量グループ</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>Feature Processor SDK は、Spark で変換したデータを特徴量グループに取り込み、パイプラインにしてスケジュールで実行できます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（担当ごとに別の特徴量グループに取り込み続ける）：今と同じで、定義が 2 つになります。</li><li>C（特徴量をノートブックの変数に置く）：特徴量をノートブックの変数に置く方法は、共有できません。</li><li>D（毎朝 CSV を手作業で取り込む）：CSV の手作業の取り込みも、更新の時刻がずれます。</li></ul><h4>覚えること</h4><ul><li>「定義を 1 つに・定期的に」→ Feature Processor と特徴量グループ</li></ul></div><!--/detail-->
 </section>
 
   <!-- 41 -->
@@ -1049,7 +1049,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はCです。C が正しく、デコレーターの入力は 2 つですが、関数の引数は 1 つです。変換の関数の引数の数は、デコレーターの入力の数と同じにする必要があります。A の出力の ARN は特徴量グループを指定する正しい書き方です。B の入力と戻り値は Spark の DataFrame です。D の CSV は入力のデータソースとして使えます。</div>
     <aside class="notes">正解はCです。C が正しく、デコレーターの入力は 2 つですが、関数の引数は 1 つです。変換の関数の引数の数は、デコレーターの入力の数と同じにする必要があります。A の出力の ARN は特徴量グループを指定する正しい書き方です。B の入力と戻り値は Spark の DataFrame です。D の CSV は入力のデータソースとして使えます。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はCです。C が正しく、デコレーターの入力は 2 つですが、関数の引数は 1 つです。変換の関数の引数の数は、デコレーターの入力の数と同じにする必要があります。A の出力の ARN は特徴量グループを指定する正しい書き方です。B の入力と戻り値は Spark の DataFrame です。D の CSV は入力のデータソースとして使えます。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>C が正しく、デコレーターの入力は 2 つですが、関数の引数は 1 つです。</li><li>変換の関数の引数の数は、デコレーターの入力の数と同じにする必要があります。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（output に特徴量グループの ARN を指定した）：の出力の ARN は特徴量グループを指定する正しい書き方です。</li><li>B（入力と戻り値が Spark の DataFrame…）：の入力と戻り値は Spark の DataFrame です。</li><li>D（CSV を入力のデータソースにした）：の CSV は入力のデータソースとして使えます。</li></ul><h4>覚えること</h4><ul><li>「定義を 1 つに・定期的に」→ Feature Processor と特徴量グループ</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>デコレーターの入力は 2 つですが、関数の引数は 1 つです。</li><li>変換の関数の引数の数は、デコレーターの入力の数と同じにする必要があります。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（output に特徴量グループの ARN を指定した）：出力の ARN は特徴量グループを指定する正しい書き方です。</li><li>B（入力と戻り値が Spark の DataFrame…）：入力と戻り値は Spark の DataFrame です。</li><li>D（CSV を入力のデータソースにした）：CSV は入力のデータソースとして使えます。</li></ul><h4>覚えること</h4><ul><li>「定義を 1 つに・定期的に」→ Feature Processor と特徴量グループ</li></ul></div><!--/detail-->
 </section>
 
   <!-- 42 -->
@@ -1060,7 +1060,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>前のケースで、Feature Processor で特徴量グループに取り込むようにしました。おすすめのモデルに「直近 30 分の閲覧数」が必要になりましたが、特徴量は毎晩のバッチで計算しているため、日中の行動が反映されませんでした。 左がよくある間違い（毎晩のバッチで集計）、右が正しい設計（ストリーミング ETL で集計）です。求められていることは「直近 30 分の閲覧数を特徴量にしたい」です。ストリーミングデータは、ストリームのまま変換します。</div>
     <aside class="notes">前のケースで、Feature Processor で特徴量グループに取り込むようにしました。おすすめのモデルに「直近 30 分の閲覧数」が必要になりましたが、特徴量は毎晩のバッチで計算しているため、日中の行動が反映されませんでした。 左がよくある間違い（毎晩のバッチで集計）、右が正しい設計（ストリーミング ETL で集計）です。求められていることは「直近 30 分の閲覧数を特徴量にしたい」です。ストリーミングデータは、ストリームのまま変換します。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：前のケースで、Feature Processor で特徴量グループに取り込むようにしました。おすすめのモデルに「直近 30 分の閲覧数」が必要になりましたが、特徴量は毎晩のバッチで計算しているため、日中の行動が反映されませんでした。 左がよくある間違い（毎晩のバッチで集計）、右が正しい設計（ストリーミング ETL で集計）です。求められていることは「直近 30 分の閲覧数を特徴量にしたい」です。ストリーミングデータは、ストリームのまま変換します。">詳しく</span>
-  <div class="detail" hidden><h4>場面</h4><ul><li>前のケースで、Feature Processor で特徴量グループに取り込むようにしました。</li><li>おすすめのモデルに「直近 30 分の閲覧数」が必要になりましたが、特徴量は毎晩のバッチで計算しているため、日中の行動が反映されませんでした。</li><li>求められていることは「直近 30 分の閲覧数を特徴量にしたい」です。</li><li>ストリーミングデータは、ストリームのまま変換します。</li></ul><h4>試験での問われ方</h4><ul><li>「ウィンドウで集計」→ Glue のストリーミング ETL ／ 「1 件ずつ変換」→ Firehose の Lambda</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>場面</h4><ul><li>前のケースで、Feature Processor で特徴量グループに取り込むようにしました。</li><li>おすすめのモデルに「直近 30 分の閲覧数」が必要になりましたが、特徴量は毎晩のバッチで計算しているため、日中の行動が反映されませんでした。</li><li>求められていることは「直近 30 分の閲覧数を特徴量にしたい」です。</li><li>ストリーミングデータは、ストリームのまま変換します。</li></ul><h4>ほかの選択肢との違い</h4><ul><li>1 件ずつの形式の変換だけなら Firehose と Lambda、ミリ秒単位の複雑な処理なら Managed Service for Apache Flink です。</li></ul><h4>試験での問われ方</h4><ul><li>「ウィンドウで集計」→ Glue のストリーミング ETL ／ 「1 件ずつ変換」→ Firehose の Lambda</li></ul></div><!--/detail-->
 </section>
 
   <!-- 43 -->
@@ -1070,7 +1070,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>Firehose のデータ変換は、バッファーしたレコードのまとまりごとに Lambda 関数を同期で呼び出し、1 件ずつ変換します。直近 30 分の閲覧数のように、時間の範囲で集計するには、Glue のストリーミング ETL ジョブ（Spark）で、Kinesis Data Streams を読みます。Glue は既定で 100 秒のウィンドウでデータを処理して書き込みます。</div>
     <aside class="notes">Firehose のデータ変換は、バッファーしたレコードのまとまりごとに Lambda 関数を同期で呼び出し、1 件ずつ変換します。直近 30 分の閲覧数のように、時間の範囲で集計するには、Glue のストリーミング ETL ジョブ（Spark）で、Kinesis Data Streams を読みます。Glue は既定で 100 秒のウィンドウでデータを処理して書き込みます。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：Firehose のデータ変換は、バッファーしたレコードのまとまりごとに Lambda 関数を同期で呼び出し、1 件ずつ変換します。直近 30 分の閲覧数のように、時間の範囲で集計するには、Glue のストリーミング ETL ジョブ（Spark）で、Kinesis Data Streams を読みます。Glue は既定で 100 秒のウィンドウでデータを処理して書き込みます。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>Firehose のデータ変換は、バッファーしたレコードのまとまりごとに Lambda 関数を同期で呼び出し、1 件ずつ変換します。</li><li>直近 30 分の閲覧数のように、時間の範囲で集計するには、Glue のストリーミング ETL ジョブ（Spark）で、Kinesis Data Streams を読みます。</li><li>Glue は既定で 100 秒のウィンドウでデータを処理して書き込みます。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>Kinesis や Kafka から読み、ウィンドウ（一定の時間の区切り）ごとに合計や平均を計算して、S3 などに書き出します。</li></ul><h4>注意</h4><ul><li>遅れて届くデータの扱いは、ウォーターマークで決めます。</li></ul></div><!--/detail-->
 </section>
 
   <!-- 44 -->
@@ -1107,7 +1107,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はDです。D が正しく、Glue のストリーミング ETL ジョブは Kinesis Data Streams を読み続け、Spark でウィンドウの集計ができ、既定では 100 秒のウィンドウで処理します。A の毎晩のバッチは今と同じです。B の Firehose の Lambda の変換は、レコードを 1 件ずつ変換する方法で、時間の範囲の集計には向きません。C の S3 の手作業の集計は遅れます。</div>
     <aside class="notes">正解はDです。D が正しく、Glue のストリーミング ETL ジョブは Kinesis Data Streams を読み続け、Spark でウィンドウの集計ができ、既定では 100 秒のウィンドウで処理します。A の毎晩のバッチは今と同じです。B の Firehose の Lambda の変換は、レコードを 1 件ずつ変換する方法で、時間の範囲の集計には向きません。C の S3 の手作業の集計は遅れます。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はDです。D が正しく、Glue のストリーミング ETL ジョブは Kinesis Data Streams を読み続け、Spark でウィンドウの集計ができ、既定では 100 秒のウィンドウで処理します。A の毎晩のバッチは今と同じです。B の Firehose の Lambda の変換は、レコードを 1 件ずつ変換する方法で、時間の範囲の集計には向きません。C の S3 の手作業の集計は遅れます。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>D が正しく、Glue のストリーミング ETL ジョブは Kinesis Data Streams を読み続け、Spark でウィンドウの集計ができ、既定では 100 秒のウィンドウで処理します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（毎晩のバッチのまま計算を続ける）：の毎晩のバッチは今と同じです。</li><li>B（Firehose の Lambda の変換で 1 …）：の Firehose の Lambda の変換は、レコードを 1 件ずつ変換する方法で、時間の範囲の集計には向きません。</li><li>C（S3 のログを担当者が手作業で集計する）：の S3 の手作業の集計は遅れます。</li></ul><h4>覚えること</h4><ul><li>「ウィンドウで集計」→ Glue のストリーミング ETL ／ 「1 件ずつ変換」→ Firehose の Lambda</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>Glue のストリーミング ETL ジョブは Kinesis Data Streams を読み続け、Spark でウィンドウの集計ができ、既定では 100 秒のウィンドウで処理します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（毎晩のバッチのまま計算を続ける）：毎晩のバッチは今と同じです。</li><li>B（Firehose の Lambda の変換で 1 …）：Firehose の Lambda の変換は、レコードを 1 件ずつ変換する方法で、時間の範囲の集計には向きません。</li><li>C（S3 のログを担当者が手作業で集計する）：S3 の手作業の集計は遅れます。</li></ul><h4>覚えること</h4><ul><li>「ウィンドウで集計」→ Glue のストリーミング ETL ／ 「1 件ずつ変換」→ Firehose の Lambda</li></ul></div><!--/detail-->
 </section>
 
   <!-- 47 -->
@@ -1121,7 +1121,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はBです。B が正しく、応答の recordId は入力と同じ値にする必要があり、違う値は変換の失敗になります。A の Dropped は意図して捨てたレコードで、成功として扱われます。C の data は base64 でエンコードして返します。D の 6 MB は呼び出しのペイロードの上限で、この問題の原因ではありません。</div>
     <aside class="notes">正解はBです。B が正しく、応答の recordId は入力と同じ値にする必要があり、違う値は変換の失敗になります。A の Dropped は意図して捨てたレコードで、成功として扱われます。C の data は base64 でエンコードして返します。D の 6 MB は呼び出しのペイロードの上限で、この問題の原因ではありません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はBです。B が正しく、応答の recordId は入力と同じ値にする必要があり、違う値は変換の失敗になります。A の Dropped は意図して捨てたレコードで、成功として扱われます。C の data は base64 でエンコードして返します。D の 6 MB は呼び出しのペイロードの上限で、この問題の原因ではありません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>B が正しく、応答の recordId は入力と同じ値にする必要があり、違う値は変換の失敗になります。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（ボットのレコードの result を Droppe…）：の Dropped は意図して捨てたレコードで、成功として扱われます。</li><li>C（data を base64 でエンコードした）：の data は base64 でエンコードして返します。</li><li>D（ペイロードの上限が 6 MB である）：の 6 MB は呼び出しのペイロードの上限で、この問題の原因ではありません。</li></ul><h4>覚えること</h4><ul><li>「ウィンドウで集計」→ Glue のストリーミング ETL ／ 「1 件ずつ変換」→ Firehose の Lambda</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>応答の recordId は入力と同じ値にする必要があり、違う値は変換の失敗になります。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（ボットのレコードの result を Droppe…）：Dropped は意図して捨てたレコードで、成功として扱われます。</li><li>C（data を base64 でエンコードした）：data は base64 でエンコードして返します。</li><li>D（ペイロードの上限が 6 MB である）：6 MB は呼び出しのペイロードの上限で、この問題の原因ではありません。</li></ul><h4>覚えること</h4><ul><li>「ウィンドウで集計」→ Glue のストリーミング ETL ／ 「1 件ずつ変換」→ Firehose の Lambda</li></ul></div><!--/detail-->
 </section>
 
   <!-- 48 -->
@@ -1132,7 +1132,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>前のケースで、閲覧数をストリームのまま集計するようにしました。みなと商店は海外向けの英語の通販サイトを始め、英語のレビューを分類するモデルを作りましたが、&quot;fillets&quot; と &quot;fillet&quot; のような表記の違いをそのまま学習に使いました。 左がよくある間違い（表記ゆれのまま学習）、右が正しい設計（トークン化とステミング）です。求められていることは「英語のレビューの表記をそろえて分類したい」です。テキストは、トークン化して語の形をそろえます。</div>
     <aside class="notes">前のケースで、閲覧数をストリームのまま集計するようにしました。みなと商店は海外向けの英語の通販サイトを始め、英語のレビューを分類するモデルを作りましたが、"fillets" と "fillet" のような表記の違いをそのまま学習に使いました。 左がよくある間違い（表記ゆれのまま学習）、右が正しい設計（トークン化とステミング）です。求められていることは「英語のレビューの表記をそろえて分類したい」です。テキストは、トークン化して語の形をそろえます。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：前のケースで、閲覧数をストリームのまま集計するようにしました。みなと商店は海外向けの英語の通販サイトを始め、英語のレビューを分類するモデルを作りましたが、&quot;fillets&quot; と &quot;fillet&quot; のような表記の違いをそのまま学習に使いました。 左がよくある間違い（表記ゆれのまま学習）、右が正しい設計（トークン化とステミング）です。求められていることは「英語のレビューの表記をそろえて分類したい」です。テキストは、トークン化して語の形をそろえます。">詳しく</span>
-  <div class="detail" hidden><h4>場面</h4><ul><li>前のケースで、閲覧数をストリームのまま集計するようにしました。</li><li>みなと商店は海外向けの英語の通販サイトを始め、英語のレビューを分類するモデルを作りましたが、"fillets" と "fillet" のような表記の違いをそのまま学習に使いました。</li><li>求められていることは「英語のレビューの表記をそろえて分類したい」です。</li><li>テキストは、トークン化して語の形をそろえます。</li></ul><h4>試験での問われ方</h4><ul><li>「語形の違い」→ ステミング ／ 「よく出る語」→ ストップワードの除去</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>場面</h4><ul><li>前のケースで、閲覧数をストリームのまま集計するようにしました。</li><li>みなと商店は海外向けの英語の通販サイトを始め、英語のレビューを分類するモデルを作りましたが、"fillets" と "fillet" のような表記の違いをそのまま学習に使いました。</li><li>求められていることは「英語のレビューの表記をそろえて分類したい」です。</li><li>テキストは、トークン化して語の形をそろえます。</li></ul><h4>ほかの選択肢との違い</h4><ul><li>ステミングは語尾を規則で切り、レンマ化は辞書の見出し語に直します。レンマ化のほうが正確で、時間がかかります。</li></ul><h4>試験での問われ方</h4><ul><li>「語形の違い」→ ステミング ／ 「よく出る語」→ ストップワードの除去</li></ul></div><!--/detail-->
 </section>
 
   <!-- 49 -->
@@ -1142,7 +1142,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>テキストの前処理では、まず文をトークン（語）に分けます。次に、the や a のようなストップワードを除き、ステミングで fillets と fillet のような語形の違いをそろえます。DataBrew の TOKENIZATION のステップは、これらを 1 つのステップで行えます。ドメイン固有の拡張では、業界の言い換えで学習データを増やします。</div>
     <aside class="notes">テキストの前処理では、まず文をトークン（語）に分けます。次に、the や a のようなストップワードを除き、ステミングで fillets と fillet のような語形の違いをそろえます。DataBrew の TOKENIZATION のステップは、これらを 1 つのステップで行えます。ドメイン固有の拡張では、業界の言い換えで学習データを増やします。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：テキストの前処理では、まず文をトークン（語）に分けます。次に、the や a のようなストップワードを除き、ステミングで fillets と fillet のような語形の違いをそろえます。DataBrew の TOKENIZATION のステップは、これらを 1 つのステップで行えます。ドメイン固有の拡張では、業界の言い換えで学習データを増やします。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>テキストの前処理では、まず文をトークン（語）に分けます。</li><li>次に、the や a のようなストップワードを除き、ステミングで fillets と fillet のような語形の違いをそろえます。</li><li>DataBrew の TOKENIZATION のステップは、これらを 1 つのステップで行えます。</li><li>ドメイン固有の拡張では、業界の言い換えで学習データを増やします。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>トークン化で語に分け、ステミングかレンマ化で語形をそろえ、ストップワードを除きます。</li></ul><h4>注意</h4><ul><li>FM や Transformer 系のモデルは、専用のトークナイザーで元の文を処理します。ステミングやストップワードの除去は不要です。</li></ul></div><!--/detail-->
 </section>
 
   <!-- 50 -->
@@ -1179,7 +1179,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はBです。B が正しく、ステミングは fillets と fillet のような語形の違いを、同じ語幹にそろえます。DataBrew の TOKENIZATION では、PORTER か LANCASTER を選べます。A のストップワードの除去は、the や a のような語を除く処理です。C の大文字の比率は文字の統計です。D の one-hot エンコーディングは、カテゴリの列に使います。</div>
     <aside class="notes">正解はBです。B が正しく、ステミングは fillets と fillet のような語形の違いを、同じ語幹にそろえます。DataBrew の TOKENIZATION では、PORTER か LANCASTER を選べます。A のストップワードの除去は、the や a のような語を除く処理です。C の大文字の比率は文字の統計です。D の one-hot エンコーディングは、カテゴリの列に使います。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はBです。B が正しく、ステミングは fillets と fillet のような語形の違いを、同じ語幹にそろえます。DataBrew の TOKENIZATION では、PORTER か LANCASTER を選べます。A のストップワードの除去は、the や a のような語を除く処理です。C の大文字の比率は文字の統計です。D の one-hot エンコーディングは、カテゴリの列に使います。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>B が正しく、ステミングは fillets と fillet のような語形の違いを、同じ語幹にそろえます。</li><li>DataBrew の TOKENIZATION では、PORTER か LANCASTER を選べます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（ストップワードの除去）：のストップワードの除去は、the や a のような語を除く処理です。</li><li>C（大文字の比率の計算）：の大文字の比率は文字の統計です。</li><li>D（one-hot エンコーディング）：の one-hot エンコーディングは、カテゴリの列に使います。</li></ul><h4>覚えること</h4><ul><li>「語形の違い」→ ステミング ／ 「よく出る語」→ ストップワードの除去</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>ステミングは fillets と fillet のような語形の違いを、同じ語幹にそろえます。</li><li>DataBrew の TOKENIZATION では、PORTER か LANCASTER を選べます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（ストップワードの除去）：ストップワードの除去は、the や a のような語を除く処理です。</li><li>C（大文字の比率の計算）：大文字の比率は文字の統計です。</li><li>D（one-hot エンコーディング）：one-hot エンコーディングは、カテゴリの列に使います。</li></ul><h4>覚えること</h4><ul><li>「語形の違い」→ ステミング ／ 「よく出る語」→ ストップワードの除去</li></ul></div><!--/detail-->
 </section>
 
   <!-- 53 -->
@@ -1193,7 +1193,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はCです。C が正しく、ENABLED にすると don&#x27;t のような短縮形を do not に展開します。A の除去は stopWordRemovalMode、B の語形は stemmingMode、D の区切り文字は delimiter で設定します。</div>
     <aside class="notes">正解はCです。C が正しく、ENABLED にすると don't のような短縮形を do not に展開します。A の除去は stopWordRemovalMode、B の語形は stemmingMode、D の区切り文字は delimiter で設定します。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はCです。C が正しく、ENABLED にすると don&#x27;t のような短縮形を do not に展開します。A の除去は stopWordRemovalMode、B の語形は stemmingMode、D の区切り文字は delimiter で設定します。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>C が正しく、ENABLED にすると don't のような短縮形を do not に展開します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（the や a のような語が除かれる）：の除去は stopWordRemovalMode、B の語形は stemmingMode、D の区切り文字は delimiter で設定します。</li></ul><h4>覚えること</h4><ul><li>「語形の違い」→ ステミング ／ 「よく出る語」→ ストップワードの除去</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>ENABLED にすると don't のような短縮形を do not に展開します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（the や a のような語が除かれる）：除去は stopWordRemovalMode、B の語形は stemmingMode、D の区切り文字は delimiter で設定します。</li></ul><h4>覚えること</h4><ul><li>「語形の違い」→ ステミング ／ 「よく出る語」→ ストップワードの除去</li></ul></div><!--/detail-->
 </section>
 
   <!-- 54 -->
@@ -1204,7 +1204,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>前のケースで、英語のレビューをトークン化して表記をそろえました。次に、レビューの文と商品画像を似た商品のおすすめに使うことになりましたが、ML 担当は文の単語数と画像のファイル名を特徴量にしており、意味の近さを表せませんでした。 左がよくある間違い（単語数とファイル名を使う）、右が正しい設計（Titan の埋め込みモデル）です。求められていることは「文と画像の意味の近さを数値で表したい」です。意味の近さは、埋め込みモデルのベクトルで表します。</div>
     <aside class="notes">前のケースで、英語のレビューをトークン化して表記をそろえました。次に、レビューの文と商品画像を似た商品のおすすめに使うことになりましたが、ML 担当は文の単語数と画像のファイル名を特徴量にしており、意味の近さを表せませんでした。 左がよくある間違い（単語数とファイル名を使う）、右が正しい設計（Titan の埋め込みモデル）です。求められていることは「文と画像の意味の近さを数値で表したい」です。意味の近さは、埋め込みモデルのベクトルで表します。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：前のケースで、英語のレビューをトークン化して表記をそろえました。次に、レビューの文と商品画像を似た商品のおすすめに使うことになりましたが、ML 担当は文の単語数と画像のファイル名を特徴量にしており、意味の近さを表せませんでした。 左がよくある間違い（単語数とファイル名を使う）、右が正しい設計（Titan の埋め込みモデル）です。求められていることは「文と画像の意味の近さを数値で表したい」です。意味の近さは、埋め込みモデルのベクトルで表します。">詳しく</span>
-  <div class="detail" hidden><h4>場面</h4><ul><li>前のケースで、英語のレビューをトークン化して表記をそろえました。</li><li>次に、レビューの文と商品画像を似た商品のおすすめに使うことになりましたが、ML 担当は文の単語数と画像のファイル名を特徴量にしており、意味の近さを表せませんでした。</li><li>求められていることは「文と画像の意味の近さを数値で表したい」です。</li><li>意味の近さは、埋め込みモデルのベクトルで表します。</li></ul><h4>試験での問われ方</h4><ul><li>「テキストと画像を同じ空間に」→ Titan Multimodal Embeddings</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>場面</h4><ul><li>前のケースで、英語のレビューをトークン化して表記をそろえました。</li><li>次に、レビューの文と商品画像を似た商品のおすすめに使うことになりましたが、ML 担当は文の単語数と画像のファイル名を特徴量にしており、意味の近さを表せませんでした。</li><li>求められていることは「文と画像の意味の近さを数値で表したい」です。</li><li>意味の近さは、埋め込みモデルのベクトルで表します。</li></ul><h4>ほかの選択肢との違い</h4><ul><li>TF-IDF や BM25 は語の一致を数え、埋め込みは意味の近さを比べます。両方を使うのがハイブリッド検索です。</li></ul><h4>試験での問われ方</h4><ul><li>「テキストと画像を同じ空間に」→ Titan Multimodal Embeddings</li></ul></div><!--/detail-->
 </section>
 
   <!-- 55 -->
@@ -1214,7 +1214,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>レビューの文と商品画像を、Bedrock の埋め込みモデルで、決まった次元の数値の配列（ベクトル）にします。意味が近い入力ほど、ベクトルも近くなります。Titan Multimodal Embeddings G1 は、テキストと画像の両方を同じベクトル空間に変換でき、両方を入れると 2 つのベクトルの平均を返します。比べる入力は、同じモデルと同じ次元でベクトルにします。</div>
     <aside class="notes">レビューの文と商品画像を、Bedrock の埋め込みモデルで、決まった次元の数値の配列（ベクトル）にします。意味が近い入力ほど、ベクトルも近くなります。Titan Multimodal Embeddings G1 は、テキストと画像の両方を同じベクトル空間に変換でき、両方を入れると 2 つのベクトルの平均を返します。比べる入力は、同じモデルと同じ次元でベクトルにします。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：レビューの文と商品画像を、Bedrock の埋め込みモデルで、決まった次元の数値の配列（ベクトル）にします。意味が近い入力ほど、ベクトルも近くなります。Titan Multimodal Embeddings G1 は、テキストと画像の両方を同じベクトル空間に変換でき、両方を入れると 2 つのベクトルの平均を返します。比べる入力は、同じモデルと同じ次元でベクトルにします。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>レビューの文と商品画像を、Bedrock の埋め込みモデルで、決まった次元の数値の配列（ベクトル）にします。</li><li>意味が近い入力ほど、ベクトルも近くなります。</li><li>Titan Multimodal Embeddings G1 は、テキストと画像の両方を同じベクトル空間に変換でき、両方を入れると 2 つのベクトルの平均を返します。</li><li>比べる入力は、同じモデルと同じ次元でベクトルにします。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>埋め込みモデルは、意味の近い文や画像を近いベクトルにします。Multimodal Embeddings は、テキストと画像を同じベクトル空間に置きます。</li></ul><h4>注意</h4><ul><li>違うモデルや違う次元のベクトルは、比べられません。</li></ul></div><!--/detail-->
 </section>
 
   <!-- 56 -->
@@ -1251,7 +1251,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はDです。D が正しく、Titan Multimodal Embeddings G1 は、テキストと画像を同じベクトル空間に変換でき、両方を入れると平均のベクトルを返します。A の Titan Text Embeddings V2 はテキストだけを入力にします。B のファイル名の文字数は、画像の意味を表しません。C の TF-IDF はテキストの語の重要度で、画像は扱いません。</div>
     <aside class="notes">正解はDです。D が正しく、Titan Multimodal Embeddings G1 は、テキストと画像を同じベクトル空間に変換でき、両方を入れると平均のベクトルを返します。A の Titan Text Embeddings V2 はテキストだけを入力にします。B のファイル名の文字数は、画像の意味を表しません。C の TF-IDF はテキストの語の重要度で、画像は扱いません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はDです。D が正しく、Titan Multimodal Embeddings G1 は、テキストと画像を同じベクトル空間に変換でき、両方を入れると平均のベクトルを返します。A の Titan Text Embeddings V2 はテキストだけを入力にします。B のファイル名の文字数は、画像の意味を表しません。C の TF-IDF はテキストの語の重要度で、画像は扱いません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>D が正しく、Titan Multimodal Embeddings G1 は、テキストと画像を同じベクトル空間に変換でき、両方を入れると平均のベクトルを返します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（Titan Text Embeddings V2）：の Titan Text Embeddings V2 はテキストだけを入力にします。</li><li>B（画像のファイル名の文字数）：のファイル名の文字数は、画像の意味を表しません。</li><li>C（Data Wrangler の TF-IDF の …）：の TF-IDF はテキストの語の重要度で、画像は扱いません。</li></ul><h4>覚えること</h4><ul><li>「テキストと画像を同じ空間に」→ Titan Multimodal Embeddings</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>Titan Multimodal Embeddings G1 は、テキストと画像を同じベクトル空間に変換でき、両方を入れると平均のベクトルを返します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（Titan Text Embeddings V2）：Titan Text Embeddings V2 はテキストだけを入力にします。</li><li>B（画像のファイル名の文字数）：ファイル名の文字数は、画像の意味を表しません。</li><li>C（Data Wrangler の TF-IDF の …）：TF-IDF はテキストの語の重要度で、画像は扱いません。</li></ul><h4>覚えること</h4><ul><li>「テキストと画像を同じ空間に」→ Titan Multimodal Embeddings</li></ul></div><!--/detail-->
 </section>
 
   <!-- 59 -->
@@ -1265,7 +1265,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はAです。A が正しく、V2 の dimensions は 1024（既定）・512・256 のどれかで、768 は指定できません。B の normalize は既定で true です。C の embeddingTypes は float と binary を指定できます。D の入力は 8,192 トークン・50,000 文字までで、短い文は問題ありません。</div>
     <aside class="notes">正解はAです。A が正しく、V2 の dimensions は 1024（既定）・512・256 のどれかで、768 は指定できません。B の normalize は既定で true です。C の embeddingTypes は float と binary を指定できます。D の入力は 8,192 トークン・50,000 文字までで、短い文は問題ありません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はAです。A が正しく、V2 の dimensions は 1024（既定）・512・256 のどれかで、768 は指定できません。B の normalize は既定で true です。C の embeddingTypes は float と binary を指定できます。D の入力は 8,192 トークン・50,000 文字までで、短い文は問題ありません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>A が正しく、V2 の dimensions は 1024（既定）・512・256 のどれかで、768 は指定できません。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（normalize に true を指定した）：の normalize は既定で true です。</li><li>C（embeddingTypes に float を指…）：の embeddingTypes は float と binary を指定できます。</li><li>D（inputText が短すぎる）：の入力は 8,192 トークン・50,000 文字までで、短い文は問題ありません。</li></ul><h4>覚えること</h4><ul><li>「テキストと画像を同じ空間に」→ Titan Multimodal Embeddings</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>V2 の dimensions は 1024（既定）・512・256 のどれかで、768 は指定できません。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（normalize に true を指定した）：normalize は既定で true です。</li><li>C（embeddingTypes に float を指…）：embeddingTypes は float と binary を指定できます。</li><li>D（inputText が短すぎる）：入力は 8,192 トークン・50,000 文字までで、短い文は問題ありません。</li></ul><h4>覚えること</h4><ul><li>「テキストと画像を同じ空間に」→ Titan Multimodal Embeddings</li></ul></div><!--/detail-->
 </section>
 
   <!-- 60 -->
@@ -1276,7 +1276,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>前のケースで、レビューと画像を埋め込みにしました。次に、AI チャットで商品の保存方法のマニュアルも検索するようにしましたが、既定のチャンキングのまま取り込んだため、解凍の手順の途中でチャンクが区切られ、回答に手順の後半が入りませんでした。 左がよくある間違い（既定のチャンキングのまま）、右が正しい設計（階層チャンキングとメタデータ）です。求められていることは「マニュアルの手順を区切らずに検索したい」です。RAG の文書は、構造に合ったチャンキングとメタデータで準備します。</div>
     <aside class="notes">前のケースで、レビューと画像を埋め込みにしました。次に、AI チャットで商品の保存方法のマニュアルも検索するようにしましたが、既定のチャンキングのまま取り込んだため、解凍の手順の途中でチャンクが区切られ、回答に手順の後半が入りませんでした。 左がよくある間違い（既定のチャンキングのまま）、右が正しい設計（階層チャンキングとメタデータ）です。求められていることは「マニュアルの手順を区切らずに検索したい」です。RAG の文書は、構造に合ったチャンキングとメタデータで準備します。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：前のケースで、レビューと画像を埋め込みにしました。次に、AI チャットで商品の保存方法のマニュアルも検索するようにしましたが、既定のチャンキングのまま取り込んだため、解凍の手順の途中でチャンクが区切られ、回答に手順の後半が入りませんでした。 左がよくある間違い（既定のチャンキングのまま）、右が正しい設計（階層チャンキングとメタデータ）です。求められていることは「マニュアルの手順を区切らずに検索したい」です。RAG の文書は、構造に合ったチャンキングとメタデータで準備します。">詳しく</span>
-  <div class="detail" hidden><h4>場面</h4><ul><li>前のケースで、レビューと画像を埋め込みにしました。</li><li>次に、AI チャットで商品の保存方法のマニュアルも検索するようにしましたが、既定のチャンキングのまま取り込んだため、解凍の手順の途中でチャンクが区切られ、回答に手順の後半が入りませんでした。</li><li>求められていることは「マニュアルの手順を区切らずに検索したい」です。</li><li>RAG の文書は、構造に合ったチャンキングとメタデータで準備します。</li></ul><h4>試験での問われ方</h4><ul><li>「前後の文脈」→ 階層チャンキング ／ 「絞り込み」→ メタデータファイル</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>場面</h4><ul><li>前のケースで、レビューと画像を埋め込みにしました。</li><li>次に、AI チャットで商品の保存方法のマニュアルも検索するようにしましたが、既定のチャンキングのまま取り込んだため、解凍の手順の途中でチャンクが区切られ、回答に手順の後半が入りませんでした。</li><li>求められていることは「マニュアルの手順を区切らずに検索したい」です。</li><li>RAG の文書は、構造に合ったチャンキングとメタデータで準備します。</li></ul><h4>ほかの選択肢との違い</h4><ul><li>固定サイズは均一な文書、セマンティックは話題の変わり目で分けたい文書、チャンキングなしは分割済みの文書に使います。</li></ul><h4>試験での問われ方</h4><ul><li>「前後の文脈」→ 階層チャンキング ／ 「絞り込み」→ メタデータファイル</li></ul></div><!--/detail-->
 </section>
 
   <!-- 61 -->
@@ -1286,7 +1286,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>ナレッジベースは、データソースの文書を解析し、チャンキング戦略に従ってチャンクに分け、埋め込みモデルでベクトルにしてベクトルストアに保存します。階層チャンキングでは、小さな子チャンクで検索し、親チャンクを返します。メタデータファイルの属性は、チャンクと一緒に保存され、検索の絞り込みに使えます。</div>
     <aside class="notes">ナレッジベースは、データソースの文書を解析し、チャンキング戦略に従ってチャンクに分け、埋め込みモデルでベクトルにしてベクトルストアに保存します。階層チャンキングでは、小さな子チャンクで検索し、親チャンクを返します。メタデータファイルの属性は、チャンクと一緒に保存され、検索の絞り込みに使えます。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：ナレッジベースは、データソースの文書を解析し、チャンキング戦略に従ってチャンクに分け、埋め込みモデルでベクトルにしてベクトルストアに保存します。階層チャンキングでは、小さな子チャンクで検索し、親チャンクを返します。メタデータファイルの属性は、チャンクと一緒に保存され、検索の絞り込みに使えます。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>ナレッジベースは、データソースの文書を解析し、チャンキング戦略に従ってチャンクに分け、埋め込みモデルでベクトルにしてベクトルストアに保存します。</li><li>階層チャンキングでは、小さな子チャンクで検索し、親チャンクを返します。</li><li>メタデータファイルの属性は、チャンクと一緒に保存され、検索の絞り込みに使えます。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>階層チャンキングは、小さい子チャンクで検索し、応答には大きい親チャンクを渡します。メタデータは、検索のフィルターに使います。</li></ul><h4>注意</h4><ul><li>チャンキング戦略は、データソースの作成後には変えられません。変えるときは、データソースを作り直します。</li></ul></div><!--/detail-->
 </section>
 
   <!-- 62 -->
@@ -1323,7 +1323,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はBです。B が正しく、階層チャンキングは子チャンクで検索し、親チャンクを返すので、前後の手順も回答に入ります。A はさらに細かく区切られます。C は文書全体が 1 つのチャンクになり、検索の精度が下がります。D のチャンキング戦略は、作成後に変更できません。</div>
     <aside class="notes">正解はBです。B が正しく、階層チャンキングは子チャンクで検索し、親チャンクを返すので、前後の手順も回答に入ります。A はさらに細かく区切られます。C は文書全体が 1 つのチャンクになり、検索の精度が下がります。D のチャンキング戦略は、作成後に変更できません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はBです。B が正しく、階層チャンキングは子チャンクで検索し、親チャンクを返すので、前後の手順も回答に入ります。A はさらに細かく区切られます。C は文書全体が 1 つのチャンクになり、検索の精度が下がります。D のチャンキング戦略は、作成後に変更できません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>B が正しく、階層チャンキングは子チャンクで検索し、親チャンクを返すので、前後の手順も回答に入ります。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（固定サイズの最大トークン数を小さくする）：さらに細かく区切られます。</li><li>C（チャンキングなしで文書を 1 つのチャンクにする）：文書全体が 1 つのチャンクになり、検索の精度が下がります。</li><li>D（既存のデータソースの戦略を変更する）：のチャンキング戦略は、作成後に変更できません。</li></ul><h4>覚えること</h4><ul><li>「前後の文脈」→ 階層チャンキング ／ 「絞り込み」→ メタデータファイル</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>階層チャンキングは子チャンクで検索し、親チャンクを返すので、前後の手順も回答に入ります。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（固定サイズの最大トークン数を小さくする）：さらに細かく区切られます。</li><li>C（チャンキングなしで文書を 1 つのチャンクにする）：文書全体が 1 つのチャンクになり、検索の精度が下がります。</li><li>D（既存のデータソースの戦略を変更する）：チャンキング戦略は、作成後に変更できません。</li></ul><h4>覚えること</h4><ul><li>「前後の文脈」→ 階層チャンキング ／ 「絞り込み」→ メタデータファイル</li></ul></div><!--/detail-->
 </section>
 
   <!-- 65 -->
@@ -1337,7 +1337,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はAです。A が正しく、メタデータファイルは、元のファイル名に .metadata.json を付けた名前で、元のファイルと同じフォルダに置き、10 KB 以下にします。B の includeForEmbedding は、埋め込みに含めるかどうかの設定です。C の STRING は使える型です。D の属性の数ではなく、ファイルの名前と場所が原因です。</div>
     <aside class="notes">正解はAです。A が正しく、メタデータファイルは、元のファイル名に .metadata.json を付けた名前で、元のファイルと同じフォルダに置き、10 KB 以下にします。B の includeForEmbedding は、埋め込みに含めるかどうかの設定です。C の STRING は使える型です。D の属性の数ではなく、ファイルの名前と場所が原因です。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はAです。A が正しく、メタデータファイルは、元のファイル名に .metadata.json を付けた名前で、元のファイルと同じフォルダに置き、10 KB 以下にします。B の includeForEmbedding は、埋め込みに含めるかどうかの設定です。C の STRING は使える型です。D の属性の数ではなく、ファイルの名前と場所が原因です。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>A が正しく、メタデータファイルは、元のファイル名に .metadata.json を付けた名前で、元のファイルと同じフォルダに置き、10 KB 以下にします。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（includeForEmbedding を指定して…）：の includeForEmbedding は、埋め込みに含めるかどうかの設定です。</li><li>C（属性の型に STRING を使った）：の STRING は使える型です。</li><li>D（属性の数が多すぎる）：の属性の数ではなく、ファイルの名前と場所が原因です。</li></ul><h4>覚えること</h4><ul><li>「前後の文脈」→ 階層チャンキング ／ 「絞り込み」→ メタデータファイル</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>メタデータファイルは、元のファイル名に .metadata.json を付けた名前で、元のファイルと同じフォルダに置き、10 KB 以下にします。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（includeForEmbedding を指定して…）：includeForEmbedding は、埋め込みに含めるかどうかの設定です。</li><li>C（属性の型に STRING を使った）：STRING は使える型です。</li><li>D（属性の数が多すぎる）：属性の数ではなく、ファイルの名前と場所が原因です。</li></ul><h4>覚えること</h4><ul><li>「前後の文脈」→ 階層チャンキング ／ 「絞り込み」→ メタデータファイル</li></ul></div><!--/detail-->
 </section>
 
   <!-- 66 -->
@@ -1348,7 +1348,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>前のケースで、マニュアルを階層チャンキングで取り込みました。次に、問い合わせのログで AI チャットを改善することになりましたが、ログには顧客の名前・電話番号・住所が入ったまま、学習データの保存先に置かれていました。 左がよくある間違い（個人情報のまま保存）、右が正しい設計（Detect PII で編集）です。求められていることは「問い合わせのログから個人情報を除いて使いたい」です。個人情報は、保存する前に編集するか匿名化します。</div>
     <aside class="notes">前のケースで、マニュアルを階層チャンキングで取り込みました。次に、問い合わせのログで AI チャットを改善することになりましたが、ログには顧客の名前・電話番号・住所が入ったまま、学習データの保存先に置かれていました。 左がよくある間違い（個人情報のまま保存）、右が正しい設計（Detect PII で編集）です。求められていることは「問い合わせのログから個人情報を除いて使いたい」です。個人情報は、保存する前に編集するか匿名化します。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：前のケースで、マニュアルを階層チャンキングで取り込みました。次に、問い合わせのログで AI チャットを改善することになりましたが、ログには顧客の名前・電話番号・住所が入ったまま、学習データの保存先に置かれていました。 左がよくある間違い（個人情報のまま保存）、右が正しい設計（Detect PII で編集）です。求められていることは「問い合わせのログから個人情報を除いて使いたい」です。個人情報は、保存する前に編集するか匿名化します。">詳しく</span>
-  <div class="detail" hidden><h4>場面</h4><ul><li>前のケースで、マニュアルを階層チャンキングで取り込みました。</li><li>次に、問い合わせのログで AI チャットを改善することになりましたが、ログには顧客の名前・電話番号・住所が入ったまま、学習データの保存先に置かれていました。</li><li>求められていることは「問い合わせのログから個人情報を除いて使いたい」です。</li><li>個人情報は、保存する前に編集するか匿名化します。</li></ul><h4>試験での問われ方</h4><ul><li>「日本語の PII・ETL」→ Glue の Detect PII ／ 「FM の入力と応答」→ ガードレール</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>場面</h4><ul><li>前のケースで、マニュアルを階層チャンキングで取り込みました。</li><li>次に、問い合わせのログで AI チャットを改善することになりましたが、ログには顧客の名前・電話番号・住所が入ったまま、学習データの保存先に置かれていました。</li><li>求められていることは「問い合わせのログから個人情報を除いて使いたい」です。</li><li>個人情報は、保存する前に編集するか匿名化します。</li></ul><h4>ほかの選択肢との違い</h4><ul><li>S3 の中のどこに PII があるかを探すのは Macie、テキストの PII を API で検出するのは Comprehend、FM の入出力はガードレールです。</li></ul><h4>試験での問われ方</h4><ul><li>「日本語の PII・ETL」→ Glue の Detect PII ／ 「FM の入力と応答」→ ガードレール</li></ul></div><!--/detail-->
 </section>
 
   <!-- 67 -->
@@ -1358,7 +1358,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>Glue の Detect PII 変換は、ETL ジョブの中で PII を検出し、編集（指定した文字列に置換）、部分的な編集、SHA-256 のハッシュの適用を行えます。日本の PII の種類にも対応しています。ハッシュにした顧客 ID は、同じ顧客なら同じ値になるので、個人を特定せずに集計や結合に使えます。AI チャットの入力と応答は、Bedrock のガードレールでマスキングします。</div>
     <aside class="notes">Glue の Detect PII 変換は、ETL ジョブの中で PII を検出し、編集（指定した文字列に置換）、部分的な編集、SHA-256 のハッシュの適用を行えます。日本の PII の種類にも対応しています。ハッシュにした顧客 ID は、同じ顧客なら同じ値になるので、個人を特定せずに集計や結合に使えます。AI チャットの入力と応答は、Bedrock のガードレールでマスキングします。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：Glue の Detect PII 変換は、ETL ジョブの中で PII を検出し、編集（指定した文字列に置換）、部分的な編集、SHA-256 のハッシュの適用を行えます。日本の PII の種類にも対応しています。ハッシュにした顧客 ID は、同じ顧客なら同じ値になるので、個人を特定せずに集計や結合に使えます。AI チャットの入力と応答は、Bedrock のガードレールでマスキングします。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>Glue の Detect PII 変換は、ETL ジョブの中で PII を検出し、編集（指定した文字列に置換）、部分的な編集、SHA-256 のハッシュの適用を行えます。</li><li>日本の PII の種類にも対応しています。</li><li>ハッシュにした顧客 ID は、同じ顧客なら同じ値になるので、個人を特定せずに集計や結合に使えます。</li><li>AI チャットの入力と応答は、Bedrock のガードレールでマスキングします。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>ETL ジョブの変換として、名前や電話番号を検出し、置換、ハッシュ化、行の除外のどれかを行います。</li></ul><h4>注意</h4><ul><li>Comprehend の PII の検出は、英語とスペイン語だけです。日本語のデータでは、対応する言語を確認します。</li></ul></div><!--/detail-->
 </section>
 
   <!-- 68 -->
@@ -1405,7 +1405,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はCです。C が正しく、Glue の Detect PII 変換は、日本の PII の種類にも対応し、ETL ジョブの中で検出した値を編集するか、SHA-256 のハッシュにできます。A の Comprehend の PII の検出は英語とスペイン語だけです。B の S3 のバージョニングは、個人情報を除きません。D の手作業の削除は、件数が多いと漏れが出ます。</div>
     <aside class="notes">正解はCです。C が正しく、Glue の Detect PII 変換は、日本の PII の種類にも対応し、ETL ジョブの中で検出した値を編集するか、SHA-256 のハッシュにできます。A の Comprehend の PII の検出は英語とスペイン語だけです。B の S3 のバージョニングは、個人情報を除きません。D の手作業の削除は、件数が多いと漏れが出ます。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はCです。C が正しく、Glue の Detect PII 変換は、日本の PII の種類にも対応し、ETL ジョブの中で検出した値を編集するか、SHA-256 のハッシュにできます。A の Comprehend の PII の検出は英語とスペイン語だけです。B の S3 のバージョニングは、個人情報を除きません。D の手作業の削除は、件数が多いと漏れが出ます。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>C が正しく、Glue の Detect PII 変換は、日本の PII の種類にも対応し、ETL ジョブの中で検出した値を編集するか、SHA-256 のハッシュにできます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（Amazon Comprehend の PII の…）：の Comprehend の PII の検出は英語とスペイン語だけです。</li><li>B（S3 のバージョニングを有効にする）：の S3 のバージョニングは、個人情報を除きません。</li><li>D（担当者が手作業で名前を削除する）：の手作業の削除は、件数が多いと漏れが出ます。</li></ul><h4>覚えること</h4><ul><li>「日本語の PII・ETL」→ Glue の Detect PII ／ 「FM の入力と応答」→ ガードレール</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>Glue の Detect PII 変換は、日本の PII の種類にも対応し、ETL ジョブの中で検出した値を編集するか、SHA-256 のハッシュにできます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（Amazon Comprehend の PII の…）：Comprehend の PII の検出は英語とスペイン語だけです。</li><li>B（S3 のバージョニングを有効にする）：S3 のバージョニングは、個人情報を除きません。</li><li>D（担当者が手作業で名前を削除する）：手作業の削除は、件数が多いと漏れが出ます。</li></ul><h4>覚えること</h4><ul><li>「日本語の PII・ETL」→ Glue の Detect PII ／ 「FM の入力と応答」→ ガードレール</li></ul></div><!--/detail-->
 </section>
 
   <!-- 72 -->
@@ -1419,7 +1419,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はDです。D が正しく、ANONYMIZE はマスキングで、検出した電話番号を {PHONE} のような PII の種類に置き換えます。A のブロックは BLOCK のときの動作です。B の NONE は検出の結果だけを返します。C の呼び出しのログには元の入力がそのまま残るため、ログは CloudWatch Logs のデータ保護で保護します。</div>
     <aside class="notes">正解はDです。D が正しく、ANONYMIZE はマスキングで、検出した電話番号を {PHONE} のような PII の種類に置き換えます。A のブロックは BLOCK のときの動作です。B の NONE は検出の結果だけを返します。C の呼び出しのログには元の入力がそのまま残るため、ログは CloudWatch Logs のデータ保護で保護します。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はDです。D が正しく、ANONYMIZE はマスキングで、検出した電話番号を {PHONE} のような PII の種類に置き換えます。A のブロックは BLOCK のときの動作です。B の NONE は検出の結果だけを返します。C の呼び出しのログには元の入力がそのまま残るため、ログは CloudWatch Logs のデータ保護で保護します。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>D が正しく、ANONYMIZE はマスキングで、検出した電話番号を {PHONE} のような PII の種類に置き換えます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（入力の全体がブロックされる）：のブロックは BLOCK のときの動作です。</li><li>B（検出の結果だけを返し、入力は変わらない）：の NONE は検出の結果だけを返します。</li><li>C（呼び出しのログからも電話番号が消える）：の呼び出しのログには元の入力がそのまま残るため、ログは CloudWatch Logs のデータ保護で保護します。</li></ul><h4>覚えること</h4><ul><li>「日本語の PII・ETL」→ Glue の Detect PII ／ 「FM の入力と応答」→ ガードレール</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>ANONYMIZE はマスキングで、検出した電話番号を {PHONE} のような PII の種類に置き換えます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（入力の全体がブロックされる）：ブロックは BLOCK のときの動作です。</li><li>B（検出の結果だけを返し、入力は変わらない）：NONE は検出の結果だけを返します。</li><li>C（呼び出しのログからも電話番号が消える）：呼び出しのログには元の入力がそのまま残るため、ログは CloudWatch Logs のデータ保護で保護します。</li></ul><h4>覚えること</h4><ul><li>「日本語の PII・ETL」→ Glue の Detect PII ／ 「FM の入力と応答」→ ガードレール</li></ul></div><!--/detail-->
 </section>
 
   <!-- 73 -->
@@ -1430,7 +1430,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>前のケースで、問い合わせのログの個人情報を編集しました。次に、このログと社内の文書で FM をカスタマイズすることになりましたが、ML 担当は質問と回答の CSV と、ラベルのない社内の文書を 1 つのファイルに混ぜていました。 左がよくある間違い（CSV に混ぜて 1 つにする）、右が正しい設計（目的ごとの JSONL）です。求められていることは「ログと社内文書で FM をカスタマイズしたい」です。FM のカスタマイズのデータは、方法ごとの JSONL で用意します。</div>
     <aside class="notes">前のケースで、問い合わせのログの個人情報を編集しました。次に、このログと社内の文書で FM をカスタマイズすることになりましたが、ML 担当は質問と回答の CSV と、ラベルのない社内の文書を 1 つのファイルに混ぜていました。 左がよくある間違い（CSV に混ぜて 1 つにする）、右が正しい設計（目的ごとの JSONL）です。求められていることは「ログと社内文書で FM をカスタマイズしたい」です。FM のカスタマイズのデータは、方法ごとの JSONL で用意します。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：前のケースで、問い合わせのログの個人情報を編集しました。次に、このログと社内の文書で FM をカスタマイズすることになりましたが、ML 担当は質問と回答の CSV と、ラベルのない社内の文書を 1 つのファイルに混ぜていました。 左がよくある間違い（CSV に混ぜて 1 つにする）、右が正しい設計（目的ごとの JSONL）です。求められていることは「ログと社内文書で FM をカスタマイズしたい」です。FM のカスタマイズのデータは、方法ごとの JSONL で用意します。">詳しく</span>
-  <div class="detail" hidden><h4>場面</h4><ul><li>前のケースで、問い合わせのログの個人情報を編集しました。</li><li>次に、このログと社内の文書で FM をカスタマイズすることになりましたが、ML 担当は質問と回答の CSV と、ラベルのない社内の文書を 1 つのファイルに混ぜていました。</li><li>求められていることは「ログと社内文書で FM をカスタマイズしたい」です。</li><li>FM のカスタマイズのデータは、方法ごとの JSONL で用意します。</li></ul><h4>試験での問われ方</h4><ul><li>「ラベルのない文書」→ 継続的な事前トレーニング ／ 「質問と回答」→ ファインチューニング</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>場面</h4><ul><li>前のケースで、問い合わせのログの個人情報を編集しました。</li><li>次に、このログと社内の文書で FM をカスタマイズすることになりましたが、ML 担当は質問と回答の CSV と、ラベルのない社内の文書を 1 つのファイルに混ぜていました。</li><li>求められていることは「ログと社内文書で FM をカスタマイズしたい」です。</li><li>FM のカスタマイズのデータは、方法ごとの JSONL で用意します。</li></ul><h4>ほかの選択肢との違い</h4><ul><li>会話の形式や項目の名前は、モデルによって違います。使うモデルのドキュメントの形式に合わせます。</li></ul><h4>試験での問われ方</h4><ul><li>「ラベルのない文書」→ 継続的な事前トレーニング ／ 「質問と回答」→ ファインチューニング</li></ul></div><!--/detail-->
 </section>
 
   <!-- 74 -->
@@ -1440,7 +1440,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>ファインチューニングは、ラベルのあるデータ（プロンプトと回答の組）で、特定のタスクの精度を上げます。継続的な事前トレーニングは、ラベルのないデータ（社内の文書）で、ドメインの知識を増やします。モデル蒸留は、プロンプトを渡すと、教師モデルが回答を生成し、その回答で生徒モデルをファインチューニングします。どれも JSONL のファイルを S3 に置きます。</div>
     <aside class="notes">ファインチューニングは、ラベルのあるデータ（プロンプトと回答の組）で、特定のタスクの精度を上げます。継続的な事前トレーニングは、ラベルのないデータ（社内の文書）で、ドメインの知識を増やします。モデル蒸留は、プロンプトを渡すと、教師モデルが回答を生成し、その回答で生徒モデルをファインチューニングします。どれも JSONL のファイルを S3 に置きます。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：ファインチューニングは、ラベルのあるデータ（プロンプトと回答の組）で、特定のタスクの精度を上げます。継続的な事前トレーニングは、ラベルのないデータ（社内の文書）で、ドメインの知識を増やします。モデル蒸留は、プロンプトを渡すと、教師モデルが回答を生成し、その回答で生徒モデルをファインチューニングします。どれも JSONL のファイルを S3 に置きます。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>ファインチューニングは、ラベルのあるデータ（プロンプトと回答の組）で、特定のタスクの精度を上げます。</li><li>継続的な事前トレーニングは、ラベルのないデータ（社内の文書）で、ドメインの知識を増やします。</li><li>モデル蒸留は、プロンプトを渡すと、教師モデルが回答を生成し、その回答で生徒モデルをファインチューニングします。</li><li>どれも JSONL のファイルを S3 に置きます。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>ファインチューニングは <code>prompt</code> と <code>completion</code> の組、継続的な事前トレーニングは <code>input</code> だけを、1 行に 1 件ずつ書きます。</li></ul><h4>注意</h4><ul><li>トークン数や件数の上限を超えると、ジョブの検証で失敗します。</li></ul></div><!--/detail-->
 </section>
 
   <!-- 75 -->
@@ -1477,7 +1477,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はCです。C が正しく、継続的な事前トレーニングは、ラベルのないデータでドメインの知識を増やす方法で、JSONL の各行は input のフィールドだけを持ちます。A のファインチューニングはプロンプトと回答の組を使います。B の CSV は使える形式ではありません。D のモデル蒸留は、プロンプトから教師モデルの回答を作る方法です。</div>
     <aside class="notes">正解はCです。C が正しく、継続的な事前トレーニングは、ラベルのないデータでドメインの知識を増やす方法で、JSONL の各行は input のフィールドだけを持ちます。A のファインチューニングはプロンプトと回答の組を使います。B の CSV は使える形式ではありません。D のモデル蒸留は、プロンプトから教師モデルの回答を作る方法です。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はCです。C が正しく、継続的な事前トレーニングは、ラベルのないデータでドメインの知識を増やす方法で、JSONL の各行は input のフィールドだけを持ちます。A のファインチューニングはプロンプトと回答の組を使います。B の CSV は使える形式ではありません。D のモデル蒸留は、プロンプトから教師モデルの回答を作る方法です。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>C が正しく、継続的な事前トレーニングは、ラベルのないデータでドメインの知識を増やす方法で、JSONL の各行は input のフィールドだけを持ちます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（ファインチューニングで、prompt と comp…）：のファインチューニングはプロンプトと回答の組を使います。</li><li>B（CSV のまま S3 に置く）：の CSV は使える形式ではありません。</li><li>D（モデル蒸留で、手順書を回答として使う）：のモデル蒸留は、プロンプトから教師モデルの回答を作る方法です。</li></ul><h4>覚えること</h4><ul><li>「ラベルのない文書」→ 継続的な事前トレーニング ／ 「質問と回答」→ ファインチューニング</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>継続的な事前トレーニングは、ラベルのないデータでドメインの知識を増やす方法で、JSONL の各行は input のフィールドだけを持ちます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（ファインチューニングで、prompt と comp…）：ファインチューニングはプロンプトと回答の組を使います。</li><li>B（CSV のまま S3 に置く）：CSV は使える形式ではありません。</li><li>D（モデル蒸留で、手順書を回答として使う）：モデル蒸留は、プロンプトから教師モデルの回答を作る方法です。</li></ul><h4>覚えること</h4><ul><li>「ラベルのない文書」→ 継続的な事前トレーニング ／ 「質問と回答」→ ファインチューニング</li></ul></div><!--/detail-->
 </section>
 
   <!-- 78 -->
@@ -1491,7 +1491,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はAです。A が正しく、呼び出しのログの回答を使うには、蒸留のジョブの教師モデルと、ログのモデルが同じである必要があり、違うとログは使われません。B のプロンプトの数ではなく、モデルの不一致が原因です。C の JSONL は使える形式です。D の生徒モデルは、教師モデルより小さいモデルを選びます。</div>
     <aside class="notes">正解はAです。A が正しく、呼び出しのログの回答を使うには、蒸留のジョブの教師モデルと、ログのモデルが同じである必要があり、違うとログは使われません。B のプロンプトの数ではなく、モデルの不一致が原因です。C の JSONL は使える形式です。D の生徒モデルは、教師モデルより小さいモデルを選びます。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はAです。A が正しく、呼び出しのログの回答を使うには、蒸留のジョブの教師モデルと、ログのモデルが同じである必要があり、違うとログは使われません。B のプロンプトの数ではなく、モデルの不一致が原因です。C の JSONL は使える形式です。D の生徒モデルは、教師モデルより小さいモデルを選びます。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>A が正しく、呼び出しのログの回答を使うには、蒸留のジョブの教師モデルと、ログのモデルが同じである必要があり、違うとログは使われません。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（プロンプトが 15,000 件より少ない）：のプロンプトの数ではなく、モデルの不一致が原因です。</li><li>C（JSONL の形式を使った）：の JSONL は使える形式です。</li><li>D（生徒モデルに小さいモデルを選んだ）：の生徒モデルは、教師モデルより小さいモデルを選びます。</li></ul><h4>覚えること</h4><ul><li>「ラベルのない文書」→ 継続的な事前トレーニング ／ 「質問と回答」→ ファインチューニング</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>呼び出しのログの回答を使うには、蒸留のジョブの教師モデルと、ログのモデルが同じである必要があり、違うとログは使われません。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（プロンプトが 15,000 件より少ない）：プロンプトの数ではなく、モデルの不一致が原因です。</li><li>C（JSONL の形式を使った）：JSONL は使える形式です。</li><li>D（生徒モデルに小さいモデルを選んだ）：生徒モデルは、教師モデルより小さいモデルを選びます。</li></ul><h4>覚えること</h4><ul><li>「ラベルのない文書」→ 継続的な事前トレーニング ／ 「質問と回答」→ ファインチューニング</li></ul></div><!--/detail-->
 </section>
 
   <!-- 79 -->

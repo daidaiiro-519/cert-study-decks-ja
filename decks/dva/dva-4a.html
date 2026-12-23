@@ -718,7 +718,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はAです。A が正しく、Logs Insights の filter で ERROR を含むイベントに絞り、stats count(*) by bin(5m) で 5 分ごとの件数を集計できます。B は件数が多いと時間がかかり、集計もできません。C のメモリを増やしても、ログの集計とは関係ありません。D の保持期間を延ばすと古いログが残るだけで、件数は集計できません。</div>
     <aside class="notes">正解はAです。A が正しく、Logs Insights の filter で ERROR を含むイベントに絞り、stats count(*) by bin(5m) で 5 分ごとの件数を集計できます。B は件数が多いと時間がかかり、集計もできません。C のメモリを増やしても、ログの集計とは関係ありません。D の保持期間を延ばすと古いログが残るだけで、件数は集計できません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はAです。A が正しく、Logs Insights の filter で ERROR を含むイベントに絞り、stats count(*) by bin(5m) で 5 分ごとの件数を集計できます。B は件数が多いと時間がかかり、集計もできません。C のメモリを増やしても、ログの集計とは関係ありません。D の保持期間を延ばすと古いログが残るだけで、件数は集計できません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>A が正しく、Logs Insights の filter で ERROR を含むイベントに絞り、stats count(*) by bin(5m) で 5 分ごとの件数を集計できます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（ログをすべてダウンロードして目で数える）：件数が多いと時間がかかり、集計もできません。</li><li>C（関数のメモリを増やす）：のメモリを増やしても、ログの集計とは関係ありません。</li><li>D（ロググループの保持期間を延ばす）：の保持期間を延ばすと古いログが残るだけで、件数は集計できません。</li></ul><h4>覚えること</h4><ul><li>「ログを条件で絞る・件数を集計する」→ CloudWatch Logs Insights（filter・stats）</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>Logs Insights の filter で ERROR を含むイベントに絞り、stats count(*) by bin(5m) で 5 分ごとの件数を集計できます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（ログをすべてダウンロードして目で数える）：件数が多いと時間がかかり、集計もできません。</li><li>C（関数のメモリを増やす）：メモリを増やしても、ログの集計とは関係ありません。</li><li>D（ロググループの保持期間を延ばす）：保持期間を延ばすと古いログが残るだけで、件数は集計できません。</li></ul><h4>覚えること</h4><ul><li>「ログを条件で絞る・件数を集計する」→ CloudWatch Logs Insights（filter・stats）</li></ul></div><!--/detail-->
 </section>
 
   <!-- 15 -->
@@ -732,7 +732,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はBです。B が正しく、parse でログの文字列から code の値を取り出してフィールドにすると、stats count(*) by code でコードごとに集計できます。A の sort は結果を並べ替えるだけです。C の limit は返す件数を制限するだけです。D の fields は表示する項目を選ぶだけで、値を取り出して集計することはできません。</div>
     <aside class="notes">正解はBです。B が正しく、parse でログの文字列から code の値を取り出してフィールドにすると、stats count(*) by code でコードごとに集計できます。A の sort は結果を並べ替えるだけです。C の limit は返す件数を制限するだけです。D の fields は表示する項目を選ぶだけで、値を取り出して集計することはできません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はBです。B が正しく、parse でログの文字列から code の値を取り出してフィールドにすると、stats count(*) by code でコードごとに集計できます。A の sort は結果を並べ替えるだけです。C の limit は返す件数を制限するだけです。D の fields は表示する項目を選ぶだけで、値を取り出して集計することはできません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>B が正しく、parse でログの文字列から code の値を取り出してフィールドにすると、stats count(*) by code でコードごとに集計できます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（sort だけを使う）：の sort は結果を並べ替えるだけです。</li><li>C（limit だけを使う）：の limit は返す件数を制限するだけです。</li><li>D（fields @message だけを使う）：の fields は表示する項目を選ぶだけで、値を取り出して集計することはできません。</li></ul><h4>覚えること</h4><ul><li>「ログを条件で絞る・件数を集計する」→ CloudWatch Logs Insights（filter・stats）</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>parse でログの文字列から code の値を取り出してフィールドにすると、stats count(*) by code でコードごとに集計できます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（sort だけを使う）：sort は結果を並べ替えるだけです。</li><li>C（limit だけを使う）：limit は返す件数を制限するだけです。</li><li>D（fields @message だけを使う）：fields は表示する項目を選ぶだけで、値を取り出して集計することはできません。</li></ul><h4>覚えること</h4><ul><li>「ログを条件で絞る・件数を集計する」→ CloudWatch Logs Insights（filter・stats）</li></ul></div><!--/detail-->
 </section>
 
   <!-- 16 -->
@@ -787,7 +787,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はDです。D が正しく、同時実行の上限を超えてスロットリングされた呼び出しは、Errors にも Invocations にも含まれず、Throttles に数えられます。A の Duration は実行された呼び出しの処理時間で、実行されなかった呼び出しは分かりません。B のコードの行数と C のバケットの数は、注文の失敗の原因とは関係ありません。</div>
     <aside class="notes">正解はDです。D が正しく、同時実行の上限を超えてスロットリングされた呼び出しは、Errors にも Invocations にも含まれず、Throttles に数えられます。A の Duration は実行された呼び出しの処理時間で、実行されなかった呼び出しは分かりません。B のコードの行数と C のバケットの数は、注文の失敗の原因とは関係ありません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はDです。D が正しく、同時実行の上限を超えてスロットリングされた呼び出しは、Errors にも Invocations にも含まれず、Throttles に数えられます。A の Duration は実行された呼び出しの処理時間で、実行されなかった呼び出しは分かりません。B のコードの行数と C のバケットの数は、注文の失敗の原因とは関係ありません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>D が正しく、同時実行の上限を超えてスロットリングされた呼び出しは、Errors にも Invocations にも含まれず、Throttles に数えられます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（Duration の平均）：の Duration は実行された呼び出しの処理時間で、実行されなかった呼び出しは分かりません。</li><li>B（関数のコードの行数）：のコードの行数と C のバケットの数は、注文の失敗の原因とは関係ありません。</li></ul><h4>覚えること</h4><ul><li>「エラーは記録されていないのに失敗」→ Throttles</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>同時実行の上限を超えてスロットリングされた呼び出しは、Errors にも Invocations にも含まれず、Throttles に数えられます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（Duration の平均）：Duration は実行された呼び出しの処理時間で、実行されなかった呼び出しは分かりません。</li><li>B（関数のコードの行数）：コードの行数と C のバケットの数は、注文の失敗の原因とは関係ありません。</li></ul><h4>覚えること</h4><ul><li>「エラーは記録されていないのに失敗」→ Throttles</li></ul></div><!--/detail-->
 </section>
 
   <!-- 21 -->
@@ -801,7 +801,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はCです。C が正しく、IteratorAge は、関数が受け取ったバッチの最後のレコードが、ストリームに書き込まれてから経過した時間で、増え続けていれば処理が遅れています。A の Invocations は呼び出しの回数です。B の Throttles はスロットリングされた回数です。D の DeadLetterErrors は、デッドレターキューへの送信に失敗した回数です。</div>
     <aside class="notes">正解はCです。C が正しく、IteratorAge は、関数が受け取ったバッチの最後のレコードが、ストリームに書き込まれてから経過した時間で、増え続けていれば処理が遅れています。A の Invocations は呼び出しの回数です。B の Throttles はスロットリングされた回数です。D の DeadLetterErrors は、デッドレターキューへの送信に失敗した回数です。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はCです。C が正しく、IteratorAge は、関数が受け取ったバッチの最後のレコードが、ストリームに書き込まれてから経過した時間で、増え続けていれば処理が遅れています。A の Invocations は呼び出しの回数です。B の Throttles はスロットリングされた回数です。D の DeadLetterErrors は、デッドレターキューへの送信に失敗した回数です。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>C が正しく、IteratorAge は、関数が受け取ったバッチの最後のレコードが、ストリームに書き込まれてから経過した時間で、増え続けていれば処理が遅れています。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（Invocations）：の Invocations は呼び出しの回数です。</li><li>B（Throttles）：の Throttles はスロットリングされた回数です。</li><li>D（DeadLetterErrors）：の DeadLetterErrors は、デッドレターキューへの送信に失敗した回数です。</li></ul><h4>覚えること</h4><ul><li>「エラーは記録されていないのに失敗」→ Throttles</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>IteratorAge は、関数が受け取ったバッチの最後のレコードが、ストリームに書き込まれてから経過した時間で、増え続けていれば処理が遅れています。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（Invocations）：Invocations は呼び出しの回数です。</li><li>B（Throttles）：Throttles はスロットリングされた回数です。</li><li>D（DeadLetterErrors）：DeadLetterErrors は、デッドレターキューへの送信に失敗した回数です。</li></ul><h4>覚えること</h4><ul><li>「エラーは記録されていないのに失敗」→ Throttles</li></ul></div><!--/detail-->
 </section>
 
   <!-- 22 -->
@@ -856,7 +856,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はAです。A が正しく、X-Ray のトレースでは、下流の呼び出しがサブセグメントとして記録され、呼び出し先ごとの処理時間を確認できます。B のタイムアウトを延ばしても、遅い箇所は分かりません。C のログには呼び出しごとの時間の内訳は記録されていません。D の関数の分割は、原因を特定してから検討することです。</div>
     <aside class="notes">正解はAです。A が正しく、X-Ray のトレースでは、下流の呼び出しがサブセグメントとして記録され、呼び出し先ごとの処理時間を確認できます。B のタイムアウトを延ばしても、遅い箇所は分かりません。C のログには呼び出しごとの時間の内訳は記録されていません。D の関数の分割は、原因を特定してから検討することです。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はAです。A が正しく、X-Ray のトレースでは、下流の呼び出しがサブセグメントとして記録され、呼び出し先ごとの処理時間を確認できます。B のタイムアウトを延ばしても、遅い箇所は分かりません。C のログには呼び出しごとの時間の内訳は記録されていません。D の関数の分割は、原因を特定してから検討することです。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>A が正しく、X-Ray のトレースでは、下流の呼び出しがサブセグメントとして記録され、呼び出し先ごとの処理時間を確認できます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（関数のタイムアウトを延ばす）：のタイムアウトを延ばしても、遅い箇所は分かりません。</li><li>C（関数のログを目で確認する）：のログには呼び出しごとの時間の内訳は記録されていません。</li><li>D（関数を 2 つに分割する）：の関数の分割は、原因を特定してから検討することです。</li></ul><h4>覚えること</h4><ul><li>「どのサービスの呼び出しが遅いか」→ X-Ray のトレースとサブセグメント</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>X-Ray のトレースでは、下流の呼び出しがサブセグメントとして記録され、呼び出し先ごとの処理時間を確認できます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（関数のタイムアウトを延ばす）：タイムアウトを延ばしても、遅い箇所は分かりません。</li><li>C（関数のログを目で確認する）：ログには呼び出しごとの時間の内訳は記録されていません。</li><li>D（関数を 2 つに分割する）：関数の分割は、原因を特定してから検討することです。</li></ul><h4>覚えること</h4><ul><li>「どのサービスの呼び出しが遅いか」→ X-Ray のトレースとサブセグメント</li></ul></div><!--/detail-->
 </section>
 
   <!-- 27 -->
@@ -870,7 +870,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はDです。D が正しく、X-Ray では障害（Fault）が 500 系のサーバー障害を表します。A の 400 系のクライアントエラーはエラー（Error）です。B の 429 Too Many Requests は、スロットリングエラー（Throttle）です。C のサンプリングされなかったリクエストは、トレースとして記録されないため、どの分類にも数えられません。</div>
     <aside class="notes">正解はDです。D が正しく、X-Ray では障害（Fault）が 500 系のサーバー障害を表します。A の 400 系のクライアントエラーはエラー（Error）です。B の 429 Too Many Requests は、スロットリングエラー（Throttle）です。C のサンプリングされなかったリクエストは、トレースとして記録されないため、どの分類にも数えられません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はDです。D が正しく、X-Ray では障害（Fault）が 500 系のサーバー障害を表します。A の 400 系のクライアントエラーはエラー（Error）です。B の 429 Too Many Requests は、スロットリングエラー（Throttle）です。C のサンプリングされなかったリクエストは、トレースとして記録されないため、どの分類にも数えられません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>D が正しく、X-Ray では障害（Fault）が 500 系のサーバー障害を表します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（400 系のクライアントエラー）：の 400 系のクライアントエラーはエラー（Error）です。</li><li>B（429 Too Many Requests）：の 429 Too Many Requests は、スロットリングエラー（Throttle）です。</li><li>C（サンプリングされなかったリクエスト）：のサンプリングされなかったリクエストは、トレースとして記録されないため、どの分類にも数えられません。</li></ul><h4>覚えること</h4><ul><li>「どのサービスの呼び出しが遅いか」→ X-Ray のトレースとサブセグメント</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>X-Ray では障害（Fault）が 500 系のサーバー障害を表します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（400 系のクライアントエラー）：400 系のクライアントエラーはエラー（Error）です。</li><li>B（429 Too Many Requests）：429 Too Many Requests は、スロットリングエラー（Throttle）です。</li><li>C（サンプリングされなかったリクエスト）：サンプリングされなかったリクエストは、トレースとして記録されないため、どの分類にも数えられません。</li></ul><h4>覚えること</h4><ul><li>「どのサービスの呼び出しが遅いか」→ X-Ray のトレースとサブセグメント</li></ul></div><!--/detail-->
 </section>
 
   <!-- 28 -->
@@ -928,7 +928,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はCです。C が正しく、注釈はインデックスされるため、フィルタ式（annotation.order_id = &quot;A-1024&quot;）でトレースを検索できます。A のメタデータはインデックスされないため、検索に使えません。B の関数名とD のロググループ名は注文ごとに変わらないため、注文番号でトレースを絞り込むことはできません。</div>
     <aside class="notes">正解はCです。C が正しく、注釈はインデックスされるため、フィルタ式（annotation.order_id = "A-1024"）でトレースを検索できます。A のメタデータはインデックスされないため、検索に使えません。B の関数名とD のロググループ名は注文ごとに変わらないため、注文番号でトレースを絞り込むことはできません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はCです。C が正しく、注釈はインデックスされるため、フィルタ式（annotation.order_id = &quot;A-1024&quot;）でトレースを検索できます。A のメタデータはインデックスされないため、検索に使えません。B の関数名とD のロググループ名は注文ごとに変わらないため、注文番号でトレースを絞り込むことはできません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>C が正しく、注釈はインデックスされるため、フィルタ式（annotation.order_id = "A-1024"）でトレースを検索できます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（メタデータ（metadata））：のメタデータはインデックスされないため、検索に使えません。</li><li>B（関数名）：の関数名とD のロググループ名は注文ごとに変わらないため、注文番号でトレースを絞り込むことはできません。</li></ul><h4>覚えること</h4><ul><li>「特定の値でトレースを検索する」→ 注釈（annotation）とフィルタ式</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>注釈はインデックスされるため、フィルタ式（annotation.order_id = "A-1024"）でトレースを検索できます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（メタデータ（metadata））：メタデータはインデックスされないため、検索に使えません。</li><li>B（関数名）：関数名とD のロググループ名は注文ごとに変わらないため、注文番号でトレースを絞り込むことはできません。</li></ul><h4>覚えること</h4><ul><li>「特定の値でトレースを検索する」→ 注釈（annotation）とフィルタ式</li></ul></div><!--/detail-->
 </section>
 
   <!-- 33 -->
@@ -942,7 +942,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はBです。B が正しく、メタデータはオブジェクトやリストを含む任意の値を記録でき、検索に使わない情報を残すのに適しています。A の注釈は、文字列・数値・ブール値の検索用の値です。C のトレース ID は X-Ray が割り当てる識別子です。D の X-Amzn-Trace-Id ヘッダーは、トレース ID を下流に渡すためのものです。</div>
     <aside class="notes">正解はBです。B が正しく、メタデータはオブジェクトやリストを含む任意の値を記録でき、検索に使わない情報を残すのに適しています。A の注釈は、文字列・数値・ブール値の検索用の値です。C のトレース ID は X-Ray が割り当てる識別子です。D の X-Amzn-Trace-Id ヘッダーは、トレース ID を下流に渡すためのものです。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はBです。B が正しく、メタデータはオブジェクトやリストを含む任意の値を記録でき、検索に使わない情報を残すのに適しています。A の注釈は、文字列・数値・ブール値の検索用の値です。C のトレース ID は X-Ray が割り当てる識別子です。D の X-Amzn-Trace-Id ヘッダーは、トレース ID を下流に渡すためのものです。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>B が正しく、メタデータはオブジェクトやリストを含む任意の値を記録でき、検索に使わない情報を残すのに適しています。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（注釈（annotation））：の注釈は、文字列・数値・ブール値の検索用の値です。</li><li>C（トレース ID）：のトレース ID は X-Ray が割り当てる識別子です。</li><li>D（X-Amzn-Trace-Id ヘッダー）：の X-Amzn-Trace-Id ヘッダーは、トレース ID を下流に渡すためのものです。</li></ul><h4>覚えること</h4><ul><li>「特定の値でトレースを検索する」→ 注釈（annotation）とフィルタ式</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>メタデータはオブジェクトやリストを含む任意の値を記録でき、検索に使わない情報を残すのに適しています。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（注釈（annotation））：注釈は、文字列・数値・ブール値の検索用の値です。</li><li>C（トレース ID）：トレース ID は X-Ray が割り当てる識別子です。</li><li>D（X-Amzn-Trace-Id ヘッダー）：X-Amzn-Trace-Id ヘッダーは、トレース ID を下流に渡すためのものです。</li></ul><h4>覚えること</h4><ul><li>「特定の値でトレースを検索する」→ 注釈（annotation）とフィルタ式</li></ul></div><!--/detail-->
 </section>
 
   <!-- 34 -->
@@ -1000,7 +1000,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はDです。D が正しく、REST API の実行ログを有効にすると、関数の応答形式が誤っている場合に Malformed Lambda proxy response が記録され、502 の原因を確認できます。A のリソースとメソッドの見直しでは、応答形式の誤りは見つかりません。B の DynamoDB と C の S3 のアクセスログには、API Gateway と関数の統合の結果は記録されません。</div>
     <aside class="notes">正解はDです。D が正しく、REST API の実行ログを有効にすると、関数の応答形式が誤っている場合に Malformed Lambda proxy response が記録され、502 の原因を確認できます。A のリソースとメソッドの見直しでは、応答形式の誤りは見つかりません。B の DynamoDB と C の S3 のアクセスログには、API Gateway と関数の統合の結果は記録されません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はDです。D が正しく、REST API の実行ログを有効にすると、関数の応答形式が誤っている場合に Malformed Lambda proxy response が記録され、502 の原因を確認できます。A のリソースとメソッドの見直しでは、応答形式の誤りは見つかりません。B の DynamoDB と C の S3 のアクセスログには、API Gateway と関数の統合の結果は記録されません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>D が正しく、REST API の実行ログを有効にすると、関数の応答形式が誤っている場合に Malformed Lambda proxy response が記録され、502 の原因を確認できます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（API のリソースとメソッドを作り直す）：のリソースとメソッドの見直しでは、応答形式の誤りは見つかりません。</li><li>B（DynamoDB のテーブルのメトリクスを確認する）：の DynamoDB と C の S3 のアクセスログには、API Gateway と関数の統合の結果は記録されません。</li></ul><h4>覚えること</h4><ul><li>「プロキシ統合で 502・関数のログにエラーなし」→ 実行ログ・応答形式</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>REST API の実行ログを有効にすると、関数の応答形式が誤っている場合に Malformed Lambda proxy response が記録され、502 の原因を確認できます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（API のリソースとメソッドを作り直す）：リソースとメソッドの見直しでは、応答形式の誤りは見つかりません。</li><li>B（DynamoDB のテーブルのメトリクスを確認する）：DynamoDB と C の S3 のアクセスログには、API Gateway と関数の統合の結果は記録されません。</li></ul><h4>覚えること</h4><ul><li>「プロキシ統合で 502・関数のログにエラーなし」→ 実行ログ・応答形式</li></ul></div><!--/detail-->
 </section>
 
   <!-- 39 -->
@@ -1014,7 +1014,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はBです。B が正しく、プロキシ統合の応答の body は文字列である必要があるため、json.dumps で JSON 文字列に変換します。A のように statusCode を文字列にすると、形式が誤ったままです。C の headers を削除しても、body の問題は解決しません。D のメモリを増やしても、応答形式は変わりません。</div>
     <aside class="notes">正解はBです。B が正しく、プロキシ統合の応答の body は文字列である必要があるため、json.dumps で JSON 文字列に変換します。A のように statusCode を文字列にすると、形式が誤ったままです。C の headers を削除しても、body の問題は解決しません。D のメモリを増やしても、応答形式は変わりません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はBです。B が正しく、プロキシ統合の応答の body は文字列である必要があるため、json.dumps で JSON 文字列に変換します。A のように statusCode を文字列にすると、形式が誤ったままです。C の headers を削除しても、body の問題は解決しません。D のメモリを増やしても、応答形式は変わりません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>B が正しく、プロキシ統合の応答の body は文字列である必要があるため、json.dumps で JSON 文字列に変換します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（statusCode を文字列にする）：のように statusCode を文字列にすると、形式が誤ったままです。</li><li>C（headers を削除する）：の headers を削除しても、body の問題は解決しません。</li><li>D（関数のメモリを増やす）：のメモリを増やしても、応答形式は変わりません。</li></ul><h4>覚えること</h4><ul><li>「プロキシ統合で 502・関数のログにエラーなし」→ 実行ログ・応答形式</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>プロキシ統合の応答の body は文字列である必要があるため、json.dumps で JSON 文字列に変換します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（statusCode を文字列にする）：ように statusCode を文字列にすると、形式が誤ったままです。</li><li>C（headers を削除する）：headers を削除しても、body の問題は解決しません。</li><li>D（関数のメモリを増やす）：メモリを増やしても、応答形式は変わりません。</li></ul><h4>覚えること</h4><ul><li>「プロキシ統合で 502・関数のログにエラーなし」→ 実行ログ・応答形式</li></ul></div><!--/detail-->
 </section>
 
   <!-- 40 -->
@@ -1072,7 +1072,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はAです。A が正しく、統合の処理が統合タイムアウト（REST API の既定値は 29 秒）を超えると、関数の終了を待たずに 504 が返ります。B の応答形式の誤りでは 502 が返ります。C の API キーがない場合は 403 が返ります。D の CORS の設定は、ブラウザからのクロスオリジンのリクエストに関するもので、504 の原因ではありません。</div>
     <aside class="notes">正解はAです。A が正しく、統合の処理が統合タイムアウト（REST API の既定値は 29 秒）を超えると、関数の終了を待たずに 504 が返ります。B の応答形式の誤りでは 502 が返ります。C の API キーがない場合は 403 が返ります。D の CORS の設定は、ブラウザからのクロスオリジンのリクエストに関するもので、504 の原因ではありません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はAです。A が正しく、統合の処理が統合タイムアウト（REST API の既定値は 29 秒）を超えると、関数の終了を待たずに 504 が返ります。B の応答形式の誤りでは 502 が返ります。C の API キーがない場合は 403 が返ります。D の CORS の設定は、ブラウザからのクロスオリジンのリクエストに関するもので、504 の原因ではありません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>A が正しく、統合の処理が統合タイムアウト（REST API の既定値は 29 秒）を超えると、関数の終了を待たずに 504 が返ります。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（関数の応答形式が誤っている）：の応答形式の誤りでは 502 が返ります。</li><li>C（API キーが指定されていない）：の API キーがない場合は 403 が返ります。</li><li>D（CORS が設定されていない）：の CORS の設定は、ブラウザからのクロスオリジンのリクエストに関するもので、504 の原因ではありません。</li></ul><h4>覚えること</h4><ul><li>「API Gateway が 504」→ 統合タイムアウト・実行ログ・アクセスログ</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>統合の処理が統合タイムアウト（REST API の既定値は 29 秒）を超えると、関数の終了を待たずに 504 が返ります。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（関数の応答形式が誤っている）：応答形式の誤りでは 502 が返ります。</li><li>C（API キーが指定されていない）：API キーがない場合は 403 が返ります。</li><li>D（CORS が設定されていない）：CORS の設定は、ブラウザからのクロスオリジンのリクエストに関するもので、504 の原因ではありません。</li></ul><h4>覚えること</h4><ul><li>「API Gateway が 504」→ 統合タイムアウト・実行ログ・アクセスログ</li></ul></div><!--/detail-->
 </section>
 
   <!-- 45 -->
@@ -1086,7 +1086,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はCです。C が正しく、実行ログの Execution failed due to a timeout error と、アクセスログの $context.integrationLatency で、統合がタイムアウトしたことを確認できます。A の S3 のアクセスログは、バケットへのリクエストの記録です。B の VPC フローログは IP の通信の記録で、統合の待ち時間は分かりません。D のビルドのログは、ビルドの記録です。</div>
     <aside class="notes">正解はCです。C が正しく、実行ログの Execution failed due to a timeout error と、アクセスログの $context.integrationLatency で、統合がタイムアウトしたことを確認できます。A の S3 のアクセスログは、バケットへのリクエストの記録です。B の VPC フローログは IP の通信の記録で、統合の待ち時間は分かりません。D のビルドのログは、ビルドの記録です。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はCです。C が正しく、実行ログの Execution failed due to a timeout error と、アクセスログの $context.integrationLatency で、統合がタイムアウトしたことを確認できます。A の S3 のアクセスログは、バケットへのリクエストの記録です。B の VPC フローログは IP の通信の記録で、統合の待ち時間は分かりません。D のビルドのログは、ビルドの記録です。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>C が正しく、実行ログの Execution failed due to a timeout error と、アクセスログの $context.integrationLatency で、統合がタイムアウトしたことを確認できます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（S3 のサーバーアクセスログ）：の S3 のアクセスログは、バケットへのリクエストの記録です。</li><li>B（VPC フローログ）：の VPC フローログは IP の通信の記録で、統合の待ち時間は分かりません。</li><li>D（CodeBuild のビルドログ）：のビルドのログは、ビルドの記録です。</li></ul><h4>覚えること</h4><ul><li>「API Gateway が 504」→ 統合タイムアウト・実行ログ・アクセスログ</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>実行ログの Execution failed due to a timeout error と、アクセスログの $context.integrationLatency で、統合がタイムアウトしたことを確認できます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（S3 のサーバーアクセスログ）：S3 のアクセスログは、バケットへのリクエストの記録です。</li><li>B（VPC フローログ）：VPC フローログは IP の通信の記録で、統合の待ち時間は分かりません。</li><li>D（CodeBuild のビルドログ）：ビルドのログは、ビルドの記録です。</li></ul><h4>覚えること</h4><ul><li>「API Gateway が 504」→ 統合タイムアウト・実行ログ・アクセスログ</li></ul></div><!--/detail-->
 </section>
 
   <!-- 46 -->
@@ -1144,7 +1144,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はAです。A が正しく、［イベント］タブの［根本原因を検出］を選ぶと、考えられる根本原因のイベントにラベルが付きます。B のスタックの削除と再作成では、原因が分からないまま同じ失敗を繰り返します。C の新しい順に読むと、取り消しによる失敗を原因と判断しがちです。D のテンプレートの短縮は、原因の特定とは関係ありません。</div>
     <aside class="notes">正解はAです。A が正しく、［イベント］タブの［根本原因を検出］を選ぶと、考えられる根本原因のイベントにラベルが付きます。B のスタックの削除と再作成では、原因が分からないまま同じ失敗を繰り返します。C の新しい順に読むと、取り消しによる失敗を原因と判断しがちです。D のテンプレートの短縮は、原因の特定とは関係ありません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はAです。A が正しく、［イベント］タブの［根本原因を検出］を選ぶと、考えられる根本原因のイベントにラベルが付きます。B のスタックの削除と再作成では、原因が分からないまま同じ失敗を繰り返します。C の新しい順に読むと、取り消しによる失敗を原因と判断しがちです。D のテンプレートの短縮は、原因の特定とは関係ありません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>A が正しく、［イベント］タブの［根本原因を検出］を選ぶと、考えられる根本原因のイベントにラベルが付きます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（スタックを削除して作り直す）：のスタックの削除と再作成では、原因が分からないまま同じ失敗を繰り返します。</li><li>C（イベントを新しい順に上から修正する）：の新しい順に読むと、取り消しによる失敗を原因と判断しがちです。</li><li>D（テンプレートを短くする）：のテンプレートの短縮は、原因の特定とは関係ありません。</li></ul><h4>覚えること</h4><ul><li>「スタックの多数の失敗から根本原因」→ 根本原因を検出・最も古い失敗</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>［イベント］タブの［根本原因を検出］を選ぶと、考えられる根本原因のイベントにラベルが付きます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（スタックを削除して作り直す）：スタックの削除と再作成では、原因が分からないまま同じ失敗を繰り返します。</li><li>C（イベントを新しい順に上から修正する）：新しい順に読むと、取り消しによる失敗を原因と判断しがちです。</li><li>D（テンプレートを短くする）：テンプレートの短縮は、原因の特定とは関係ありません。</li></ul><h4>覚えること</h4><ul><li>「スタックの多数の失敗から根本原因」→ 根本原因を検出・最も古い失敗</li></ul></div><!--/detail-->
 </section>
 
   <!-- 51 -->
@@ -1158,7 +1158,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はDです。D が正しく、イベントは新しい順に表示され、1 つのリソースの失敗によってほかの更新が取り消されるため、最も古い失敗イベントが根本原因の手がかりになります。A の最も新しい失敗は、取り消しによるものであることが多いです。B の成功したイベントには失敗の理由はありません。C のスタック名からは原因は分かりません。</div>
     <aside class="notes">正解はDです。D が正しく、イベントは新しい順に表示され、1 つのリソースの失敗によってほかの更新が取り消されるため、最も古い失敗イベントが根本原因の手がかりになります。A の最も新しい失敗は、取り消しによるものであることが多いです。B の成功したイベントには失敗の理由はありません。C のスタック名からは原因は分かりません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はDです。D が正しく、イベントは新しい順に表示され、1 つのリソースの失敗によってほかの更新が取り消されるため、最も古い失敗イベントが根本原因の手がかりになります。A の最も新しい失敗は、取り消しによるものであることが多いです。B の成功したイベントには失敗の理由はありません。C のスタック名からは原因は分かりません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>D が正しく、イベントは新しい順に表示され、1 つのリソースの失敗によってほかの更新が取り消されるため、最も古い失敗イベントが根本原因の手がかりになります。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（最も新しい失敗イベントの理由）：の最も新しい失敗は、取り消しによるものであることが多いです。</li><li>B（成功したイベント）：の成功したイベントには失敗の理由はありません。</li><li>C（スタック名）：のスタック名からは原因は分かりません。</li></ul><h4>覚えること</h4><ul><li>「スタックの多数の失敗から根本原因」→ 根本原因を検出・最も古い失敗</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>イベントは新しい順に表示され、1 つのリソースの失敗によってほかの更新が取り消されるため、最も古い失敗イベントが根本原因の手がかりになります。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（最も新しい失敗イベントの理由）：最も新しい失敗は、取り消しによるものであることが多いです。</li><li>B（成功したイベント）：成功したイベントには失敗の理由はありません。</li><li>C（スタック名）：スタック名からは原因は分かりません。</li></ul><h4>覚えること</h4><ul><li>「スタックの多数の失敗から根本原因」→ 根本原因を検出・最も古い失敗</li></ul></div><!--/detail-->
 </section>
 
   <!-- 52 -->
@@ -1216,7 +1216,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はBです。B が正しく、ライフサイクルイベントフックのスクリプトの出力は、インスタンス上のデプロイごとの scripts.log に記録されます。A の CloudFront のアクセスログは、ディストリビューションへのリクエストの記録です。C のバケットのタグはメタデータで、ログではありません。D の IAM ポリシーは権限の定義で、スクリプトの出力は分かりません。</div>
     <aside class="notes">正解はBです。B が正しく、ライフサイクルイベントフックのスクリプトの出力は、インスタンス上のデプロイごとの scripts.log に記録されます。A の CloudFront のアクセスログは、ディストリビューションへのリクエストの記録です。C のバケットのタグはメタデータで、ログではありません。D の IAM ポリシーは権限の定義で、スクリプトの出力は分かりません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はBです。B が正しく、ライフサイクルイベントフックのスクリプトの出力は、インスタンス上のデプロイごとの scripts.log に記録されます。A の CloudFront のアクセスログは、ディストリビューションへのリクエストの記録です。C のバケットのタグはメタデータで、ログではありません。D の IAM ポリシーは権限の定義で、スクリプトの出力は分かりません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>B が正しく、ライフサイクルイベントフックのスクリプトの出力は、インスタンス上のデプロイごとの scripts.log に記録されます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（CloudFront のアクセスログ）：の CloudFront のアクセスログは、ディストリビューションへのリクエストの記録です。</li><li>C（S3 バケットのタグ）：のバケットのタグはメタデータで、ログではありません。</li><li>D（IAM ポリシー）：の IAM ポリシーは権限の定義で、スクリプトの出力は分かりません。</li></ul><h4>覚えること</h4><ul><li>「CodeDeploy のフックで失敗」→ scripts.log・エージェントのログ</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>ライフサイクルイベントフックのスクリプトの出力は、インスタンス上のデプロイごとの scripts.log に記録されます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（CloudFront のアクセスログ）：CloudFront のアクセスログは、ディストリビューションへのリクエストの記録です。</li><li>C（S3 バケットのタグ）：バケットのタグはメタデータで、ログではありません。</li><li>D（IAM ポリシー）：IAM ポリシーは権限の定義で、スクリプトの出力は分かりません。</li></ul><h4>覚えること</h4><ul><li>「CodeDeploy のフックで失敗」→ scripts.log・エージェントのログ</li></ul></div><!--/detail-->
 </section>
 
   <!-- 57 -->
@@ -1230,7 +1230,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はCです。C が正しく、CloudWatch エージェントでデプロイのログを CloudWatch Logs に送ると、全インスタンスのログを 1 か所で確認できます。A の 10 台に個別に接続して確認する方法は、手間がかかります。B のログの削除では、原因を確認できなくなります。D の AllAtOnce はデプロイ設定で、ログの集約とは関係ありません。</div>
     <aside class="notes">正解はCです。C が正しく、CloudWatch エージェントでデプロイのログを CloudWatch Logs に送ると、全インスタンスのログを 1 か所で確認できます。A の 10 台に個別に接続して確認する方法は、手間がかかります。B のログの削除では、原因を確認できなくなります。D の AllAtOnce はデプロイ設定で、ログの集約とは関係ありません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はCです。C が正しく、CloudWatch エージェントでデプロイのログを CloudWatch Logs に送ると、全インスタンスのログを 1 か所で確認できます。A の 10 台に個別に接続して確認する方法は、手間がかかります。B のログの削除では、原因を確認できなくなります。D の AllAtOnce はデプロイ設定で、ログの集約とは関係ありません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>C が正しく、CloudWatch エージェントでデプロイのログを CloudWatch Logs に送ると、全インスタンスのログを 1 か所で確認できます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（毎回 10 台に接続して確認する）：の 10 台に個別に接続して確認する方法は、手間がかかります。</li><li>B（ログを削除する）：のログの削除では、原因を確認できなくなります。</li><li>D（デプロイ設定を AllAtOnce にする）：の AllAtOnce はデプロイ設定で、ログの集約とは関係ありません。</li></ul><h4>覚えること</h4><ul><li>「CodeDeploy のフックで失敗」→ scripts.log・エージェントのログ</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>CloudWatch エージェントでデプロイのログを CloudWatch Logs に送ると、全インスタンスのログを 1 か所で確認できます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（毎回 10 台に接続して確認する）：10 台に個別に接続して確認する方法は、手間がかかります。</li><li>B（ログを削除する）：ログの削除では、原因を確認できなくなります。</li><li>D（デプロイ設定を AllAtOnce にする）：AllAtOnce はデプロイ設定で、ログの集約とは関係ありません。</li></ul><h4>覚えること</h4><ul><li>「CodeDeploy のフックで失敗」→ scripts.log・エージェントのログ</li></ul></div><!--/detail-->
 </section>
 
   <!-- 58 -->
@@ -1288,7 +1288,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はDです。D が正しく、list-tasks の --desired-status STOPPED で停止したタスクを探し、describe-tasks の stopCode・stoppedReason・コンテナの reason で理由を確認します。A のタスク数を増やしても、停止の原因は変わりません。B のクラスターの削除では原因を確認できません。C のタスク定義の名前は、停止とは関係ありません。</div>
     <aside class="notes">正解はDです。D が正しく、list-tasks の --desired-status STOPPED で停止したタスクを探し、describe-tasks の stopCode・stoppedReason・コンテナの reason で理由を確認します。A のタスク数を増やしても、停止の原因は変わりません。B のクラスターの削除では原因を確認できません。C のタスク定義の名前は、停止とは関係ありません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はDです。D が正しく、list-tasks の --desired-status STOPPED で停止したタスクを探し、describe-tasks の stopCode・stoppedReason・コンテナの reason で理由を確認します。A のタスク数を増やしても、停止の原因は変わりません。B のクラスターの削除では原因を確認できません。C のタスク定義の名前は、停止とは関係ありません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>D が正しく、list-tasks の --desired-status STOPPED で停止したタスクを探し、describe-tasks の stopCode・stoppedReason・コンテナの reason で理由を確認します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（サービスのタスク数を増やす）：のタスク数を増やしても、停止の原因は変わりません。</li><li>B（クラスターを削除する）：のクラスターの削除では原因を確認できません。</li><li>C（タスク定義の名前を変更する）：のタスク定義の名前は、停止とは関係ありません。</li></ul><h4>覚えること</h4><ul><li>「タスクが起動と停止を繰り返す」→ stoppedReason・サービスのイベント</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>list-tasks の --desired-status STOPPED で停止したタスクを探し、describe-tasks の stopCode・stoppedReason・コンテナの reason で理由を確認します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（サービスのタスク数を増やす）：タスク数を増やしても、停止の原因は変わりません。</li><li>B（クラスターを削除する）：クラスターの削除では原因を確認できません。</li><li>C（タスク定義の名前を変更する）：タスク定義の名前は、停止とは関係ありません。</li></ul><h4>覚えること</h4><ul><li>「タスクが起動と停止を繰り返す」→ stoppedReason・サービスのイベント</li></ul></div><!--/detail-->
 </section>
 
   <!-- 63 -->
@@ -1302,7 +1302,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はAです。A が正しく、停止したタスクがコンソールに表示されるのは 1 時間です。B は誤りで、タスクは停止します。C も誤りで、コンソールでも停止の理由を確認できます。D の Fargate のタスクも、停止の理由は記録されます。表示される時間が短いため、停止したらすぐに確認するか、サービスのイベントも確認します。</div>
     <aside class="notes">正解はAです。A が正しく、停止したタスクがコンソールに表示されるのは 1 時間です。B は誤りで、タスクは停止します。C も誤りで、コンソールでも停止の理由を確認できます。D の Fargate のタスクも、停止の理由は記録されます。表示される時間が短いため、停止したらすぐに確認するか、サービスのイベントも確認します。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はAです。A が正しく、停止したタスクがコンソールに表示されるのは 1 時間です。B は誤りで、タスクは停止します。C も誤りで、コンソールでも停止の理由を確認できます。D の Fargate のタスクも、停止の理由は記録されます。表示される時間が短いため、停止したらすぐに確認するか、サービスのイベントも確認します。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>A が正しく、停止したタスクがコンソールに表示されるのは 1 時間です。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（タスクは停止しない）：誤りで、タスクは停止します。</li><li>C（コンソールでは停止の理由を確認できない）：も誤りで、コンソールでも停止の理由を確認できます。</li><li>D（Fargate のタスクは停止の理由が記録されない）：の Fargate のタスクも、停止の理由は記録されます。表示される時間が短いため、停止したらすぐに確認するか、サービスのイベントも確認します。</li></ul><h4>覚えること</h4><ul><li>「タスクが起動と停止を繰り返す」→ stoppedReason・サービスのイベント</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>停止したタスクがコンソールに表示されるのは 1 時間です。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（タスクは停止しない）：誤りで、タスクは停止します。</li><li>C（コンソールでは停止の理由を確認できない）：誤りで、コンソールでも停止の理由を確認できます。</li><li>D（Fargate のタスクは停止の理由が記録されない）：Fargate のタスクも、停止の理由は記録されます。表示される時間が短いため、停止したらすぐに確認するか、サービスのイベントも確認します。</li></ul><h4>覚えること</h4><ul><li>「タスクが起動と停止を繰り返す」→ stoppedReason・サービスのイベント</li></ul></div><!--/detail-->
 </section>
 
   <!-- 64 -->
@@ -1357,7 +1357,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はCです。C が正しく、CloudWatch investigations は、アラームなどから調査を開始し、関連するメトリクス、ログ、トレース、デプロイ、CloudTrail の変更を分析して、原因の仮説を示します。A のダッシュボードはメトリクスを表示するだけで、仮説は示しません。B の S3 のライフサイクルはオブジェクトの移行と削除の設定です。D の IAM Access Analyzer は、外部へのアクセスの分析です。</div>
     <aside class="notes">正解はCです。C が正しく、CloudWatch investigations は、アラームなどから調査を開始し、関連するメトリクス、ログ、トレース、デプロイ、CloudTrail の変更を分析して、原因の仮説を示します。A のダッシュボードはメトリクスを表示するだけで、仮説は示しません。B の S3 のライフサイクルはオブジェクトの移行と削除の設定です。D の IAM Access Analyzer は、外部へのアクセスの分析です。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はCです。C が正しく、CloudWatch investigations は、アラームなどから調査を開始し、関連するメトリクス、ログ、トレース、デプロイ、CloudTrail の変更を分析して、原因の仮説を示します。A のダッシュボードはメトリクスを表示するだけで、仮説は示しません。B の S3 のライフサイクルはオブジェクトの移行と削除の設定です。D の IAM Access Analyzer は、外部へのアクセスの分析です。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>C が正しく、CloudWatch investigations は、アラームなどから調査を開始し、関連するメトリクス、ログ、トレース、デプロイ、CloudTrail の変更を分析して、原因の仮説を示します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（CloudWatch のダッシュボード）：のダッシュボードはメトリクスを表示するだけで、仮説は示しません。</li><li>B（S3 のライフサイクルルール）：の S3 のライフサイクルはオブジェクトの移行と削除の設定です。</li><li>D（IAM Access Analyzer）：の IAM Access Analyzer は、外部へのアクセスの分析です。</li></ul><h4>覚えること</h4><ul><li>「アラームから原因の仮説を得る」→ CloudWatch investigations</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>CloudWatch investigations は、アラームなどから調査を開始し、関連するメトリクス、ログ、トレース、デプロイ、CloudTrail の変更を分析して、原因の仮説を示します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（CloudWatch のダッシュボード）：ダッシュボードはメトリクスを表示するだけで、仮説は示しません。</li><li>B（S3 のライフサイクルルール）：S3 のライフサイクルはオブジェクトの移行と削除の設定です。</li><li>D（IAM Access Analyzer）：IAM Access Analyzer は、外部へのアクセスの分析です。</li></ul><h4>覚えること</h4><ul><li>「アラームから原因の仮説を得る」→ CloudWatch investigations</li></ul></div><!--/detail-->
 </section>
 
   <!-- 69 -->
@@ -1371,7 +1371,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はBです。B が正しく、investigations の提案を採用するか却下するかは開発者が判断し、メトリクスやログで仮説を確認してから対処します。A のように確認せずに本番環境を変更すると、誤った仮説で障害を広げるおそれがあります。C のように常に正しいとは限りません。D のように仮説をすべて却下すると、調査の時間を短縮できません。</div>
     <aside class="notes">正解はBです。B が正しく、investigations の提案を採用するか却下するかは開発者が判断し、メトリクスやログで仮説を確認してから対処します。A のように確認せずに本番環境を変更すると、誤った仮説で障害を広げるおそれがあります。C のように常に正しいとは限りません。D のように仮説をすべて却下すると、調査の時間を短縮できません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はBです。B が正しく、investigations の提案を採用するか却下するかは開発者が判断し、メトリクスやログで仮説を確認してから対処します。A のように確認せずに本番環境を変更すると、誤った仮説で障害を広げるおそれがあります。C のように常に正しいとは限りません。D のように仮説をすべて却下すると、調査の時間を短縮できません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>B が正しく、investigations の提案を採用するか却下するかは開発者が判断し、メトリクスやログで仮説を確認してから対処します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（確認せずに本番環境を変更する）：のように確認せずに本番環境を変更すると、誤った仮説で障害を広げるおそれがあります。</li><li>C（常に正しいので確認しない）：のように常に正しいとは限りません。</li><li>D（仮説はすべて却下する）：のように仮説をすべて却下すると、調査の時間を短縮できません。</li></ul><h4>覚えること</h4><ul><li>「アラームから原因の仮説を得る」→ CloudWatch investigations</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>investigations の提案を採用するか却下するかは開発者が判断し、メトリクスやログで仮説を確認してから対処します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（確認せずに本番環境を変更する）：ように確認せずに本番環境を変更すると、誤った仮説で障害を広げるおそれがあります。</li><li>C（常に正しいので確認しない）：ように常に正しいとは限りません。</li><li>D（仮説はすべて却下する）：ように仮説をすべて却下すると、調査の時間を短縮できません。</li></ul><h4>覚えること</h4><ul><li>「アラームから原因の仮説を得る」→ CloudWatch investigations</li></ul></div><!--/detail-->
 </section>
 
   <!-- 70 -->

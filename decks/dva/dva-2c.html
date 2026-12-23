@@ -718,7 +718,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はAです。A が正しく、Resource に使うモデルの ARN だけを指定すると、ほかのモデルは暗黙的に拒否されます。B はすべてのモデルとすべての操作を許可します。C では、サードパーティのモデルの初回の呼び出しで自動でサブスクライブされるため、使用を防げません。D のプロンプトはアクセス許可を制御しません。</div>
     <aside class="notes">正解はAです。A が正しく、Resource に使うモデルの ARN だけを指定すると、ほかのモデルは暗黙的に拒否されます。B はすべてのモデルとすべての操作を許可します。C では、サードパーティのモデルの初回の呼び出しで自動でサブスクライブされるため、使用を防げません。D のプロンプトはアクセス許可を制御しません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はAです。A が正しく、Resource に使うモデルの ARN だけを指定すると、ほかのモデルは暗黙的に拒否されます。B はすべてのモデルとすべての操作を許可します。C では、サードパーティのモデルの初回の呼び出しで自動でサブスクライブされるため、使用を防げません。D のプロンプトはアクセス許可を制御しません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>A が正しく、Resource に使うモデルの ARN だけを指定すると、ほかのモデルは暗黙的に拒否されます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（関数のロールに bedrock:* を許可する）：すべてのモデルとすべての操作を許可します。</li><li>C（aws-marketplace:Subscribe…）：サードパーティのモデルの初回の呼び出しで自動でサブスクライブされるため、使用を防げません。</li><li>D（システムプロンプトにモデルの名前を書く）：のプロンプトはアクセス許可を制御しません。</li></ul><h4>覚えること</h4><ul><li>「決めたモデルだけ・組織全体で使用を防ぐ」→ IAM のモデルの ARN と SCP の Deny</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>Resource に使うモデルの ARN だけを指定すると、ほかのモデルは暗黙的に拒否されます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（関数のロールに bedrock:* を許可する）：すべてのモデルとすべての操作を許可します。</li><li>C（aws-marketplace:Subscribe…）：サードパーティのモデルの初回の呼び出しで自動でサブスクライブされるため、使用を防げません。</li><li>D（システムプロンプトにモデルの名前を書く）：プロンプトはアクセス許可を制御しません。</li></ul><h4>覚えること</h4><ul><li>「決めたモデルだけ・組織全体で使用を防ぐ」→ IAM のモデルの ARN と SCP の Deny</li></ul></div><!--/detail-->
 </section>
 
   <!-- 15 -->
@@ -732,7 +732,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はBです。B が正しく、組織全体で最初から使えないようにするには、SCP で bedrock:InvokeModel を拒否します。A の Subscribe の拒否だけでは、初回の呼び出しを防げません。C の依頼は技術的な制御になりません。D のように削除しても、モデルを呼び出すとアクセスが再び作成されます。</div>
     <aside class="notes">正解はBです。B が正しく、組織全体で最初から使えないようにするには、SCP で bedrock:InvokeModel を拒否します。A の Subscribe の拒否だけでは、初回の呼び出しを防げません。C の依頼は技術的な制御になりません。D のように削除しても、モデルを呼び出すとアクセスが再び作成されます。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はBです。B が正しく、組織全体で最初から使えないようにするには、SCP で bedrock:InvokeModel を拒否します。A の Subscribe の拒否だけでは、初回の呼び出しを防げません。C の依頼は技術的な制御になりません。D のように削除しても、モデルを呼び出すとアクセスが再び作成されます。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>B が正しく、組織全体で最初から使えないようにするには、SCP で bedrock:InvokeModel を拒否します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（aws-marketplace:Subscribe…）：の Subscribe の拒否だけでは、初回の呼び出しを防げません。</li><li>C（各アカウントの管理者に使わないよう依頼する）：の依頼は技術的な制御になりません。</li><li>D（モデルのサブスクリプションを後で削除する）：のように削除しても、モデルを呼び出すとアクセスが再び作成されます。</li></ul><h4>覚えること</h4><ul><li>「決めたモデルだけ・組織全体で使用を防ぐ」→ IAM のモデルの ARN と SCP の Deny</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>組織全体で最初から使えないようにするには、SCP で bedrock:InvokeModel を拒否します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（aws-marketplace:Subscribe…）：Subscribe の拒否だけでは、初回の呼び出しを防げません。</li><li>C（各アカウントの管理者に使わないよう依頼する）：依頼は技術的な制御になりません。</li><li>D（モデルのサブスクリプションを後で削除する）：ように削除しても、モデルを呼び出すとアクセスが再び作成されます。</li></ul><h4>覚えること</h4><ul><li>「決めたモデルだけ・組織全体で使用を防ぐ」→ IAM のモデルの ARN と SCP の Deny</li></ul></div><!--/detail-->
 </section>
 
   <!-- 16 -->
@@ -787,7 +787,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はDです。D が正しく、PrivateLink のインターフェイスエンドポイントを使うと、インターネットゲートウェイや NAT なしで Bedrock に接続できます。推論のエンドポイントは bedrock-runtime です。A の NAT はインターネットを経由します。B のゲートウェイエンドポイントは S3 と DynamoDB 用です。C もインターネットを経由します。</div>
     <aside class="notes">正解はDです。D が正しく、PrivateLink のインターフェイスエンドポイントを使うと、インターネットゲートウェイや NAT なしで Bedrock に接続できます。推論のエンドポイントは bedrock-runtime です。A の NAT はインターネットを経由します。B のゲートウェイエンドポイントは S3 と DynamoDB 用です。C もインターネットを経由します。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はDです。D が正しく、PrivateLink のインターフェイスエンドポイントを使うと、インターネットゲートウェイや NAT なしで Bedrock に接続できます。推論のエンドポイントは bedrock-runtime です。A の NAT はインターネットを経由します。B のゲートウェイエンドポイントは S3 と DynamoDB 用です。C もインターネットを経由します。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>D が正しく、PrivateLink のインターフェイスエンドポイントを使うと、インターネットゲートウェイや NAT なしで Bedrock に接続できます。</li><li>推論のエンドポイントは bedrock-runtime です。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（NAT ゲートウェイを追加する）：の NAT はインターネットを経由します。</li><li>B（S3 のゲートウェイエンドポイントを作成する）：のゲートウェイエンドポイントは S3 と DynamoDB 用です。</li><li>C（関数をパブリックサブネットに移動する）：もインターネットを経由します。</li></ul><h4>覚えること</h4><ul><li>「インターネットを経由せずに Bedrock」→ インターフェイスエンドポイント（PrivateLink）</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>PrivateLink のインターフェイスエンドポイントを使うと、インターネットゲートウェイや NAT なしで Bedrock に接続できます。</li><li>推論のエンドポイントは bedrock-runtime です。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（NAT ゲートウェイを追加する）：NAT はインターネットを経由します。</li><li>B（S3 のゲートウェイエンドポイントを作成する）：ゲートウェイエンドポイントは S3 と DynamoDB 用です。</li><li>C（関数をパブリックサブネットに移動する）：インターネットを経由します。</li></ul><h4>覚えること</h4><ul><li>「インターネットを経由せずに Bedrock」→ インターフェイスエンドポイント（PrivateLink）</li></ul></div><!--/detail-->
 </section>
 
   <!-- 21 -->
@@ -801,7 +801,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はCです。C が正しく、Bedrock では、入力と出力は AWS とモデルプロバイダーのモデルの学習に使われず、モデルプロバイダーとも共有されません。A と B のように学習に使われることはありません。D のように、学習に使わせないための追加の料金もありません。</div>
     <aside class="notes">正解はCです。C が正しく、Bedrock では、入力と出力は AWS とモデルプロバイダーのモデルの学習に使われず、モデルプロバイダーとも共有されません。A と B のように学習に使われることはありません。D のように、学習に使わせないための追加の料金もありません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はCです。C が正しく、Bedrock では、入力と出力は AWS とモデルプロバイダーのモデルの学習に使われず、モデルプロバイダーとも共有されません。A と B のように学習に使われることはありません。D のように、学習に使わせないための追加の料金もありません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>C が正しく、Bedrock では、入力と出力は AWS とモデルプロバイダーのモデルの学習に使われず、モデルプロバイダーとも共有されません。</li><li>A と B のように学習に使われることはありません。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>D（学習に使わせないためには、追加の料金が必要になる）：のように、学習に使わせないための追加の料金もありません。</li></ul><h4>覚えること</h4><ul><li>「インターネットを経由せずに Bedrock」→ インターフェイスエンドポイント（PrivateLink）</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>Bedrock では、入力と出力は AWS とモデルプロバイダーのモデルの学習に使われず、モデルプロバイダーとも共有されません。</li><li>A と B のように学習に使われることはありません。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>D（学習に使わせないためには、追加の料金が必要になる）：ように、学習に使わせないための追加の料金もありません。</li></ul><h4>覚えること</h4><ul><li>「インターネットを経由せずに Bedrock」→ インターフェイスエンドポイント（PrivateLink）</li></ul></div><!--/detail-->
 </section>
 
   <!-- 22 -->
@@ -859,7 +859,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はBです。B が正しく、拒否トピックは定義と例文で話題を判定するため、言い換えた質問にも対応できます。A のシステムプロンプトの指示だけでは、言い換えや攻撃で回避されることがあります。C の単語フィルターは完全一致のため、言い換えに対応できません。D の温度は出力のランダム性の設定です。</div>
     <aside class="notes">正解はBです。B が正しく、拒否トピックは定義と例文で話題を判定するため、言い換えた質問にも対応できます。A のシステムプロンプトの指示だけでは、言い換えや攻撃で回避されることがあります。C の単語フィルターは完全一致のため、言い換えに対応できません。D の温度は出力のランダム性の設定です。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はBです。B が正しく、拒否トピックは定義と例文で話題を判定するため、言い換えた質問にも対応できます。A のシステムプロンプトの指示だけでは、言い換えや攻撃で回避されることがあります。C の単語フィルターは完全一致のため、言い換えに対応できません。D の温度は出力のランダム性の設定です。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>B が正しく、拒否トピックは定義と例文で話題を判定するため、言い換えた質問にも対応できます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（システムプロンプトに「投資の話はしない」と書く）：のシステムプロンプトの指示だけでは、言い換えや攻撃で回避されることがあります。</li><li>C（単語フィルターに「株」だけを登録する）：の単語フィルターは完全一致のため、言い換えに対応できません。</li><li>D（モデルの温度のパラメータを下げる）：の温度は出力のランダム性の設定です。</li></ul><h4>覚えること</h4><ul><li>「回答させないトピック・有害な表現」→ ガードレールの拒否トピックとコンテンツフィルター</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>拒否トピックは定義と例文で話題を判定するため、言い換えた質問にも対応できます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（システムプロンプトに「投資の話はしない」と書く）：システムプロンプトの指示だけでは、言い換えや攻撃で回避されることがあります。</li><li>C（単語フィルターに「株」だけを登録する）：単語フィルターは完全一致のため、言い換えに対応できません。</li><li>D（モデルの温度のパラメータを下げる）：温度は出力のランダム性の設定です。</li></ul><h4>覚えること</h4><ul><li>「回答させないトピック・有害な表現」→ ガードレールの拒否トピックとコンテンツフィルター</li></ul></div><!--/detail-->
 </section>
 
   <!-- 27 -->
@@ -873,7 +873,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はAです。A が正しく、ガードレールが介入すると、Converse の応答の stopReason が guardrail_intervened になり、出力には設定したブロックのメッセージが入ります。B のようなエラーにはなりません。C のように空の応答にもなりません。D の CloudTrail は API の呼び出しを記録するもので、介入の確認には使いません。</div>
     <aside class="notes">正解はAです。A が正しく、ガードレールが介入すると、Converse の応答の stopReason が guardrail_intervened になり、出力には設定したブロックのメッセージが入ります。B のようなエラーにはなりません。C のように空の応答にもなりません。D の CloudTrail は API の呼び出しを記録するもので、介入の確認には使いません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はAです。A が正しく、ガードレールが介入すると、Converse の応答の stopReason が guardrail_intervened になり、出力には設定したブロックのメッセージが入ります。B のようなエラーにはなりません。C のように空の応答にもなりません。D の CloudTrail は API の呼び出しを記録するもので、介入の確認には使いません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>A が正しく、ガードレールが介入すると、Converse の応答の stopReason が guardrail_intervened になり、出力には設定したブロックのメッセージが入ります。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（HTTP の 500 エラーが返される）：のようなエラーにはなりません。</li><li>C（応答が空になる）：のように空の応答にもなりません。</li><li>D（CloudTrail にだけ記録される）：の CloudTrail は API の呼び出しを記録するもので、介入の確認には使いません。</li></ul><h4>覚えること</h4><ul><li>「回答させないトピック・有害な表現」→ ガードレールの拒否トピックとコンテンツフィルター</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>ガードレールが介入すると、Converse の応答の stopReason が guardrail_intervened になり、出力には設定したブロックのメッセージが入ります。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（HTTP の 500 エラーが返される）：ようなエラーにはなりません。</li><li>C（応答が空になる）：ように空の応答にもなりません。</li><li>D（CloudTrail にだけ記録される）：CloudTrail は API の呼び出しを記録するもので、介入の確認には使いません。</li></ul><h4>覚えること</h4><ul><li>「回答させないトピック・有害な表現」→ ガードレールの拒否トピックとコンテンツフィルター</li></ul></div><!--/detail-->
 </section>
 
   <!-- 28 -->
@@ -931,7 +931,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はDです。D が正しく、ANONYMIZE は検出した電話番号を {PHONE} に置き換えてマスクし、応答の残りはそのまま返します。A の BLOCK は応答全体をブロックします。B の拒否トピックは話題を判定するポリシーで、値をマスクしません。C の NONE は検出の情報を返すだけで、マスクしません。</div>
     <aside class="notes">正解はDです。D が正しく、ANONYMIZE は検出した電話番号を {PHONE} に置き換えてマスクし、応答の残りはそのまま返します。A の BLOCK は応答全体をブロックします。B の拒否トピックは話題を判定するポリシーで、値をマスクしません。C の NONE は検出の情報を返すだけで、マスクしません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はDです。D が正しく、ANONYMIZE は検出した電話番号を {PHONE} に置き換えてマスクし、応答の残りはそのまま返します。A の BLOCK は応答全体をブロックします。B の拒否トピックは話題を判定するポリシーで、値をマスクしません。C の NONE は検出の情報を返すだけで、マスクしません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>D が正しく、ANONYMIZE は検出した電話番号を {PHONE} に置き換えてマスクし、応答の残りはそのまま返します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（PHONE のアクションを BLOCK にする）：の BLOCK は応答全体をブロックします。</li><li>B（拒否トピックに「電話番号」を追加する）：の拒否トピックは話題を判定するポリシーで、値をマスクしません。</li><li>C（PHONE のアクションを NONE にする）：の NONE は検出の情報を返すだけで、マスクしません。</li></ul><h4>覚えること</h4><ul><li>「入力や応答の PII を隠す」→ 機密情報フィルター（ANONYMIZE）</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>ANONYMIZE は検出した電話番号を {PHONE} に置き換えてマスクし、応答の残りはそのまま返します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（PHONE のアクションを BLOCK にする）：BLOCK は応答全体をブロックします。</li><li>B（拒否トピックに「電話番号」を追加する）：拒否トピックは話題を判定するポリシーで、値をマスクしません。</li><li>C（PHONE のアクションを NONE にする）：NONE は検出の情報を返すだけで、マスクしません。</li></ul><h4>覚えること</h4><ul><li>「入力や応答の PII を隠す」→ 機密情報フィルター（ANONYMIZE）</li></ul></div><!--/detail-->
 </section>
 
   <!-- 33 -->
@@ -945,7 +945,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はCです。C が正しく、機密情報フィルターでは、PII のタイプに加えて正規表現を定義してマスクできます。A の単語フィルターは完全一致で、すべての番号を登録するのは現実的ではありません。B の拒否トピックは話題を判定します。D は応答が参照元の情報に基づいているかを確認する機能です。</div>
     <aside class="notes">正解はCです。C が正しく、機密情報フィルターでは、PII のタイプに加えて正規表現を定義してマスクできます。A の単語フィルターは完全一致で、すべての番号を登録するのは現実的ではありません。B の拒否トピックは話題を判定します。D は応答が参照元の情報に基づいているかを確認する機能です。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はCです。C が正しく、機密情報フィルターでは、PII のタイプに加えて正規表現を定義してマスクできます。A の単語フィルターは完全一致で、すべての番号を登録するのは現実的ではありません。B の拒否トピックは話題を判定します。D は応答が参照元の情報に基づいているかを確認する機能です。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>C が正しく、機密情報フィルターでは、PII のタイプに加えて正規表現を定義してマスクできます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（単語フィルターに、すべての注文番号を登録する）：の単語フィルターは完全一致で、すべての番号を登録するのは現実的ではありません。</li><li>B（拒否トピックに注文番号を定義する）：の拒否トピックは話題を判定します。</li><li>D（コンテキストグラウンディングを有効にする）：応答が参照元の情報に基づいているかを確認する機能です。</li></ul><h4>覚えること</h4><ul><li>「入力や応答の PII を隠す」→ 機密情報フィルター（ANONYMIZE）</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>機密情報フィルターでは、PII のタイプに加えて正規表現を定義してマスクできます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（単語フィルターに、すべての注文番号を登録する）：単語フィルターは完全一致で、すべての番号を登録するのは現実的ではありません。</li><li>B（拒否トピックに注文番号を定義する）：拒否トピックは話題を判定します。</li><li>D（コンテキストグラウンディングを有効にする）：応答が参照元の情報に基づいているかを確認する機能です。</li></ul><h4>覚えること</h4><ul><li>「入力や応答の PII を隠す」→ 機密情報フィルター（ANONYMIZE）</li></ul></div><!--/detail-->
 </section>
 
   <!-- 34 -->
@@ -1003,7 +1003,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はCです。C が正しく、プロンプト攻撃のフィルターは、ジェイルブレイク、プロンプトインジェクション、プロンプトリークを検出します。InvokeModel では、入力タグで囲んだ部分が評価の対象です。A の単語フィルターは言い換えに対応できません。B のトークン数と D のモデルの変更は、攻撃を検出しません。</div>
     <aside class="notes">正解はCです。C が正しく、プロンプト攻撃のフィルターは、ジェイルブレイク、プロンプトインジェクション、プロンプトリークを検出します。InvokeModel では、入力タグで囲んだ部分が評価の対象です。A の単語フィルターは言い換えに対応できません。B のトークン数と D のモデルの変更は、攻撃を検出しません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はCです。C が正しく、プロンプト攻撃のフィルターは、ジェイルブレイク、プロンプトインジェクション、プロンプトリークを検出します。InvokeModel では、入力タグで囲んだ部分が評価の対象です。A の単語フィルターは言い換えに対応できません。B のトークン数と D のモデルの変更は、攻撃を検出しません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>C が正しく、プロンプト攻撃のフィルターは、ジェイルブレイク、プロンプトインジェクション、プロンプトリークを検出します。</li><li>InvokeModel では、入力タグで囲んだ部分が評価の対象です。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（単語フィルターに「指示」を登録する）：の単語フィルターは言い換えに対応できません。</li><li>B（応答の最大トークン数を減らす）：のトークン数と D のモデルの変更は、攻撃を検出しません。</li></ul><h4>覚えること</h4><ul><li>「指示の上書き・ジェイルブレイク・プロンプトリーク」→ プロンプト攻撃のフィルターと入力タグ</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>プロンプト攻撃のフィルターは、ジェイルブレイク、プロンプトインジェクション、プロンプトリークを検出します。</li><li>InvokeModel では、入力タグで囲んだ部分が評価の対象です。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（単語フィルターに「指示」を登録する）：単語フィルターは言い換えに対応できません。</li><li>B（応答の最大トークン数を減らす）：トークン数と D のモデルの変更は、攻撃を検出しません。</li></ul><h4>覚えること</h4><ul><li>「指示の上書き・ジェイルブレイク・プロンプトリーク」→ プロンプト攻撃のフィルターと入力タグ</li></ul></div><!--/detail-->
 </section>
 
   <!-- 39 -->
@@ -1017,7 +1017,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はAです。A が正しく、サフィックスが固定だと、利用者が閉じタグを入力してタグの外に指示を書き、評価を回避できるおそれがあるため、リクエストごとにランダムな値にします。B のようにリスクがないわけではありません。C のようにタグの長さでエラーになることはありません。D の料金も変わりません。</div>
     <aside class="notes">正解はAです。A が正しく、サフィックスが固定だと、利用者が閉じタグを入力してタグの外に指示を書き、評価を回避できるおそれがあるため、リクエストごとにランダムな値にします。B のようにリスクがないわけではありません。C のようにタグの長さでエラーになることはありません。D の料金も変わりません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はAです。A が正しく、サフィックスが固定だと、利用者が閉じタグを入力してタグの外に指示を書き、評価を回避できるおそれがあるため、リクエストごとにランダムな値にします。B のようにリスクがないわけではありません。C のようにタグの長さでエラーになることはありません。D の料金も変わりません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>A が正しく、サフィックスが固定だと、利用者が閉じタグを入力してタグの外に指示を書き、評価を回避できるおそれがあるため、リクエストごとにランダムな値にします。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（リスクはない）：のようにリスクがないわけではありません。</li><li>C（タグが長すぎてエラーになる）：のようにタグの長さでエラーになることはありません。</li><li>D（ガードレールの料金が増える）：の料金も変わりません。</li></ul><h4>覚えること</h4><ul><li>「指示の上書き・ジェイルブレイク・プロンプトリーク」→ プロンプト攻撃のフィルターと入力タグ</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>サフィックスが固定だと、利用者が閉じタグを入力してタグの外に指示を書き、評価を回避できるおそれがあるため、リクエストごとにランダムな値にします。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（リスクはない）：ようにリスクがないわけではありません。</li><li>C（タグが長すぎてエラーになる）：ようにタグの長さでエラーになることはありません。</li><li>D（ガードレールの料金が増える）：料金も変わりません。</li></ul><h4>覚えること</h4><ul><li>「指示の上書き・ジェイルブレイク・プロンプトリーク」→ プロンプト攻撃のフィルターと入力タグ</li></ul></div><!--/detail-->
 </section>
 
   <!-- 40 -->
@@ -1075,7 +1075,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はBです。B が正しく、bedrock:GuardrailIdentifier の条件キーで、指定のガードレールの ID とバージョンでない InvokeModel や Converse のリクエストを拒否できます。A の依頼は強制になりません。C のバージョンを増やしても、指定は強制されません。D のログは記録するだけで、呼び出しを拒否しません。</div>
     <aside class="notes">正解はBです。B が正しく、bedrock:GuardrailIdentifier の条件キーで、指定のガードレールの ID とバージョンでない InvokeModel や Converse のリクエストを拒否できます。A の依頼は強制になりません。C のバージョンを増やしても、指定は強制されません。D のログは記録するだけで、呼び出しを拒否しません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はBです。B が正しく、bedrock:GuardrailIdentifier の条件キーで、指定のガードレールの ID とバージョンでない InvokeModel や Converse のリクエストを拒否できます。A の依頼は強制になりません。C のバージョンを増やしても、指定は強制されません。D のログは記録するだけで、呼び出しを拒否しません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>B が正しく、bedrock:GuardrailIdentifier の条件キーで、指定のガードレールの ID とバージョンでない InvokeModel や Converse のリクエストを拒否できます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（開発者にガードレールを指定するよう依頼する）：の依頼は強制になりません。</li><li>C（ガードレールのバージョンを増やす）：のバージョンを増やしても、指定は強制されません。</li><li>D（モデルの呼び出しのログを有効にする）：のログは記録するだけで、呼び出しを拒否しません。</li></ul><h4>覚えること</h4><ul><li>「ガードレールの指定を必須にする」→ IAM の bedrock:GuardrailIdentifier</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>bedrock:GuardrailIdentifier の条件キーで、指定のガードレールの ID とバージョンでない InvokeModel や Converse のリクエストを拒否できます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（開発者にガードレールを指定するよう依頼する）：依頼は強制になりません。</li><li>C（ガードレールのバージョンを増やす）：バージョンを増やしても、指定は強制されません。</li><li>D（モデルの呼び出しのログを有効にする）：ログは記録するだけで、呼び出しを拒否しません。</li></ul><h4>覚えること</h4><ul><li>「ガードレールの指定を必須にする」→ IAM の bedrock:GuardrailIdentifier</li></ul></div><!--/detail-->
 </section>
 
   <!-- 45 -->
@@ -1089,7 +1089,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はDです。D が正しく、ApplyGuardrail はモデルを呼び出さずにテキストを評価する API で、source を OUTPUT にすると応答として評価します。A の Converse と B の InvokeModel は、Bedrock のモデルを呼び出します。C は誤りで、ApplyGuardrail なら外部のモデルの入力や応答にもガードレールを使えます。</div>
     <aside class="notes">正解はDです。D が正しく、ApplyGuardrail はモデルを呼び出さずにテキストを評価する API で、source を OUTPUT にすると応答として評価します。A の Converse と B の InvokeModel は、Bedrock のモデルを呼び出します。C は誤りで、ApplyGuardrail なら外部のモデルの入力や応答にもガードレールを使えます。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はDです。D が正しく、ApplyGuardrail はモデルを呼び出さずにテキストを評価する API で、source を OUTPUT にすると応答として評価します。A の Converse と B の InvokeModel は、Bedrock のモデルを呼び出します。C は誤りで、ApplyGuardrail なら外部のモデルの入力や応答にもガードレールを使えます。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>D が正しく、ApplyGuardrail はモデルを呼び出さずにテキストを評価する API で、source を OUTPUT にすると応答として評価します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（Converse にガードレールを指定する）：の Converse と B の InvokeModel は、Bedrock のモデルを呼び出します。</li><li>C（ガードレールは使えない）：誤りで、ApplyGuardrail なら外部のモデルの入力や応答にもガードレールを使えます。</li></ul><h4>覚えること</h4><ul><li>「ガードレールの指定を必須にする」→ IAM の bedrock:GuardrailIdentifier</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>ApplyGuardrail はモデルを呼び出さずにテキストを評価する API で、source を OUTPUT にすると応答として評価します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（Converse にガードレールを指定する）：Converse と B の InvokeModel は、Bedrock のモデルを呼び出します。</li><li>C（ガードレールは使えない）：誤りで、ApplyGuardrail なら外部のモデルの入力や応答にもガードレールを使えます。</li></ul><h4>覚えること</h4><ul><li>「ガードレールの指定を必須にする」→ IAM の bedrock:GuardrailIdentifier</li></ul></div><!--/detail-->
 </section>
 
   <!-- 46 -->
@@ -1147,7 +1147,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はCです。C が正しく、requireConfirmation を ENABLED にすると、エージェントは関数を実行する前に returnControl で制御を返し、会員の確認を求めます。A のプロンプトの指示は、プロンプトインジェクションで回避されるおそれがあります。B では返金ができなくなります。D のモデルの変更は確認の仕組みになりません。</div>
     <aside class="notes">正解はCです。C が正しく、requireConfirmation を ENABLED にすると、エージェントは関数を実行する前に returnControl で制御を返し、会員の確認を求めます。A のプロンプトの指示は、プロンプトインジェクションで回避されるおそれがあります。B では返金ができなくなります。D のモデルの変更は確認の仕組みになりません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はCです。C が正しく、requireConfirmation を ENABLED にすると、エージェントは関数を実行する前に returnControl で制御を返し、会員の確認を求めます。A のプロンプトの指示は、プロンプトインジェクションで回避されるおそれがあります。B では返金ができなくなります。D のモデルの変更は確認の仕組みになりません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>C が正しく、requireConfirmation を ENABLED にすると、エージェントは関数を実行する前に returnControl で制御を返し、会員の確認を求めます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（システムプロンプトに「必ず確認すること」と書く）：のプロンプトの指示は、プロンプトインジェクションで回避されるおそれがあります。</li><li>B（返金の関数を削除する）：返金ができなくなります。</li><li>D（エージェントのモデルを変更する）：のモデルの変更は確認の仕組みになりません。</li></ul><h4>覚えること</h4><ul><li>「重要な操作の前に確認」→ エージェントのユーザーの確認（requireConfirmation）</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>requireConfirmation を ENABLED にすると、エージェントは関数を実行する前に returnControl で制御を返し、会員の確認を求めます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（システムプロンプトに「必ず確認すること」と書く）：プロンプトの指示は、プロンプトインジェクションで回避されるおそれがあります。</li><li>B（返金の関数を削除する）：返金ができなくなります。</li><li>D（エージェントのモデルを変更する）：モデルの変更は確認の仕組みになりません。</li></ul><h4>覚えること</h4><ul><li>「重要な操作の前に確認」→ エージェントのユーザーの確認（requireConfirmation）</li></ul></div><!--/detail-->
 </section>
 
   <!-- 51 -->
@@ -1161,7 +1161,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はAです。A が正しく、confirmationState を DENY にして返すと、エージェントは返金の関数を実行しません。B のように何も返さないと、エージェントの処理は続きません。C の CONFIRM は、会員が承認した場合の値です。D のセッションの削除は、確認の結果を伝える方法ではありません。</div>
     <aside class="notes">正解はAです。A が正しく、confirmationState を DENY にして返すと、エージェントは返金の関数を実行しません。B のように何も返さないと、エージェントの処理は続きません。C の CONFIRM は、会員が承認した場合の値です。D のセッションの削除は、確認の結果を伝える方法ではありません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はAです。A が正しく、confirmationState を DENY にして返すと、エージェントは返金の関数を実行しません。B のように何も返さないと、エージェントの処理は続きません。C の CONFIRM は、会員が承認した場合の値です。D のセッションの削除は、確認の結果を伝える方法ではありません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>A が正しく、confirmationState を DENY にして返すと、エージェントは返金の関数を実行しません。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（何も返さない）：のように何も返さないと、エージェントの処理は続きません。</li><li>C（confirmationState を CONFI…）：の CONFIRM は、会員が承認した場合の値です。</li><li>D（セッションを削除する）：のセッションの削除は、確認の結果を伝える方法ではありません。</li></ul><h4>覚えること</h4><ul><li>「重要な操作の前に確認」→ エージェントのユーザーの確認（requireConfirmation）</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>confirmationState を DENY にして返すと、エージェントは返金の関数を実行しません。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（何も返さない）：ように何も返さないと、エージェントの処理は続きません。</li><li>C（confirmationState を CONFI…）：CONFIRM は、会員が承認した場合の値です。</li><li>D（セッションを削除する）：セッションの削除は、確認の結果を伝える方法ではありません。</li></ul><h4>覚えること</h4><ul><li>「重要な操作の前に確認」→ エージェントのユーザーの確認（requireConfirmation）</li></ul></div><!--/detail-->
 </section>
 
   <!-- 52 -->
@@ -1219,7 +1219,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はBです。B が正しく、リソースベースのポリシーで aws:SourceAccount と aws:SourceArn の条件を付けると、指定したエージェントからの呼び出しだけを許可できます。A はすべてのプリンシパルに呼び出しを許可します。C の関数 URL は HTTPS のエンドポイントを追加するだけです。D のモデルの変更は、呼び出し元を制限しません。</div>
     <aside class="notes">正解はBです。B が正しく、リソースベースのポリシーで aws:SourceAccount と aws:SourceArn の条件を付けると、指定したエージェントからの呼び出しだけを許可できます。A はすべてのプリンシパルに呼び出しを許可します。C の関数 URL は HTTPS のエンドポイントを追加するだけです。D のモデルの変更は、呼び出し元を制限しません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はBです。B が正しく、リソースベースのポリシーで aws:SourceAccount と aws:SourceArn の条件を付けると、指定したエージェントからの呼び出しだけを許可できます。A はすべてのプリンシパルに呼び出しを許可します。C の関数 URL は HTTPS のエンドポイントを追加するだけです。D のモデルの変更は、呼び出し元を制限しません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>B が正しく、リソースベースのポリシーで aws:SourceAccount と aws:SourceArn の条件を付けると、指定したエージェントからの呼び出しだけを許可できます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（関数のポリシーで、すべてのプリンシパルに呼び出しを…）：すべてのプリンシパルに呼び出しを許可します。</li><li>C（関数 URL を作成する）：の関数 URL は HTTPS のエンドポイントを追加するだけです。</li><li>D（エージェントのモデルを変更する）：のモデルの変更は、呼び出し元を制限しません。</li></ul><h4>覚えること</h4><ul><li>「決めたエージェントだけがツールを使う」→ 関数のリソースベースのポリシーの SourceArn</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>リソースベースのポリシーで aws:SourceAccount と aws:SourceArn の条件を付けると、指定したエージェントからの呼び出しだけを許可できます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（関数のポリシーで、すべてのプリンシパルに呼び出しを…）：すべてのプリンシパルに呼び出しを許可します。</li><li>C（関数 URL を作成する）：関数 URL は HTTPS のエンドポイントを追加するだけです。</li><li>D（エージェントのモデルを変更する）：モデルの変更は、呼び出し元を制限しません。</li></ul><h4>覚えること</h4><ul><li>「決めたエージェントだけがツールを使う」→ 関数のリソースベースのポリシーの SourceArn</li></ul></div><!--/detail-->
 </section>
 
   <!-- 57 -->
@@ -1233,7 +1233,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はDです。D が正しく、AgentCore の Policy は Gateway に関連付けられ、エージェントからツールへのリクエストを Cedar のポリシーで評価して、許可または拒否します。エージェントのコードの外で制御できます。A のアラームは通知だけです。B のバケットポリシーは S3 のアクセスを制御します。C はテキストの内容を評価する機能です。</div>
     <aside class="notes">正解はDです。D が正しく、AgentCore の Policy は Gateway に関連付けられ、エージェントからツールへのリクエストを Cedar のポリシーで評価して、許可または拒否します。エージェントのコードの外で制御できます。A のアラームは通知だけです。B のバケットポリシーは S3 のアクセスを制御します。C はテキストの内容を評価する機能です。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はDです。D が正しく、AgentCore の Policy は Gateway に関連付けられ、エージェントからツールへのリクエストを Cedar のポリシーで評価して、許可または拒否します。エージェントのコードの外で制御できます。A のアラームは通知だけです。B のバケットポリシーは S3 のアクセスを制御します。C はテキストの内容を評価する機能です。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>D が正しく、AgentCore の Policy は Gateway に関連付けられ、エージェントからツールへのリクエストを Cedar のポリシーで評価して、許可または拒否します。</li><li>エージェントのコードの外で制御できます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（CloudWatch のアラーム）：のアラームは通知だけです。</li><li>B（S3 のバケットポリシー）：のバケットポリシーは S3 のアクセスを制御します。</li><li>C（ガードレールの単語フィルター）：テキストの内容を評価する機能です。</li></ul><h4>覚えること</h4><ul><li>「決めたエージェントだけがツールを使う」→ 関数のリソースベースのポリシーの SourceArn</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>AgentCore の Policy は Gateway に関連付けられ、エージェントからツールへのリクエストを Cedar のポリシーで評価して、許可または拒否します。</li><li>エージェントのコードの外で制御できます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（CloudWatch のアラーム）：アラームは通知だけです。</li><li>B（S3 のバケットポリシー）：バケットポリシーは S3 のアクセスを制御します。</li><li>C（ガードレールの単語フィルター）：テキストの内容を評価する機能です。</li></ul><h4>覚えること</h4><ul><li>「決めたエージェントだけがツールを使う」→ 関数のリソースベースのポリシーの SourceArn</li></ul></div><!--/detail-->
 </section>
 
   <!-- 58 -->
@@ -1291,7 +1291,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はAです。A が正しく、AgentCore Runtime はセッションごとに専用の microVM を割り当てるため、会員と会話ごとに ID を生成すると、会話の内容が分離されます。B のメモリの量は分離に関係しません。C では、同じ日のうちは複数の会員が同じセッションを使います。D のログの削除は原因を解決しません。</div>
     <aside class="notes">正解はAです。A が正しく、AgentCore Runtime はセッションごとに専用の microVM を割り当てるため、会員と会話ごとに ID を生成すると、会話の内容が分離されます。B のメモリの量は分離に関係しません。C では、同じ日のうちは複数の会員が同じセッションを使います。D のログの削除は原因を解決しません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はAです。A が正しく、AgentCore Runtime はセッションごとに専用の microVM を割り当てるため、会員と会話ごとに ID を生成すると、会話の内容が分離されます。B のメモリの量は分離に関係しません。C では、同じ日のうちは複数の会員が同じセッションを使います。D のログの削除は原因を解決しません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>A が正しく、AgentCore Runtime はセッションごとに専用の microVM を割り当てるため、会員と会話ごとに ID を生成すると、会話の内容が分離されます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（同じ ID のまま、メモリを増やす）：のメモリの量は分離に関係しません。</li><li>C（ID を 1 日に 1 回変更する）：同じ日のうちは複数の会員が同じセッションを使います。</li><li>D（ログを削除する）：のログの削除は原因を解決しません。</li></ul><h4>覚えること</h4><ul><li>「ユーザーごとに会話を分離」→ AgentCore Runtime のセッション</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>AgentCore Runtime はセッションごとに専用の microVM を割り当てるため、会員と会話ごとに ID を生成すると、会話の内容が分離されます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（同じ ID のまま、メモリを増やす）：メモリの量は分離に関係しません。</li><li>C（ID を 1 日に 1 回変更する）：同じ日のうちは複数の会員が同じセッションを使います。</li><li>D（ログを削除する）：ログの削除は原因を解決しません。</li></ul><h4>覚えること</h4><ul><li>「ユーザーごとに会話を分離」→ AgentCore Runtime のセッション</li></ul></div><!--/detail-->
 </section>
 
   <!-- 63 -->
@@ -1305,7 +1305,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はBです。B が正しく、セッションが終了すると、microVM 全体が終了し、メモリは消去されるため、ほかのセッションにデータが残りません。A のように引き継がれることはありません。C のように自動で S3 に保存されることもありません。D のようにメモリの内容が残ることもありません。</div>
     <aside class="notes">正解はBです。B が正しく、セッションが終了すると、microVM 全体が終了し、メモリは消去されるため、ほかのセッションにデータが残りません。A のように引き継がれることはありません。C のように自動で S3 に保存されることもありません。D のようにメモリの内容が残ることもありません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はBです。B が正しく、セッションが終了すると、microVM 全体が終了し、メモリは消去されるため、ほかのセッションにデータが残りません。A のように引き継がれることはありません。C のように自動で S3 に保存されることもありません。D のようにメモリの内容が残ることもありません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>B が正しく、セッションが終了すると、microVM 全体が終了し、メモリは消去されるため、ほかのセッションにデータが残りません。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（ほかのセッションに引き継がれる）：のように引き継がれることはありません。</li><li>C（S3 に自動で保存される）：のように自動で S3 に保存されることもありません。</li><li>D（そのまま残る）：のようにメモリの内容が残ることもありません。</li></ul><h4>覚えること</h4><ul><li>「ユーザーごとに会話を分離」→ AgentCore Runtime のセッション</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>セッションが終了すると、microVM 全体が終了し、メモリは消去されるため、ほかのセッションにデータが残りません。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（ほかのセッションに引き継がれる）：ように引き継がれることはありません。</li><li>C（S3 に自動で保存される）：ように自動で S3 に保存されることもありません。</li><li>D（そのまま残る）：ようにメモリの内容が残ることもありません。</li></ul><h4>覚えること</h4><ul><li>「ユーザーごとに会話を分離」→ AgentCore Runtime のセッション</li></ul></div><!--/detail-->
 </section>
 
   <!-- 64 -->
@@ -1363,7 +1363,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はCです。C が正しく、CloudWatch Logs の input フィールドには、ガードレールの介入に関係なく元のリクエストが残るため、CloudWatch Logs のデータ保護でマスクします。A のようにログがマスクされることはありません。B のように記録されないこともなく、D のように削除されることもありません。</div>
     <aside class="notes">正解はCです。C が正しく、CloudWatch Logs の input フィールドには、ガードレールの介入に関係なく元のリクエストが残るため、CloudWatch Logs のデータ保護でマスクします。A のようにログがマスクされることはありません。B のように記録されないこともなく、D のように削除されることもありません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はCです。C が正しく、CloudWatch Logs の input フィールドには、ガードレールの介入に関係なく元のリクエストが残るため、CloudWatch Logs のデータ保護でマスクします。A のようにログがマスクされることはありません。B のように記録されないこともなく、D のように削除されることもありません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>C が正しく、CloudWatch Logs の input フィールドには、ガードレールの介入に関係なく元のリクエストが残るため、CloudWatch Logs のデータ保護でマスクします。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（マスクされて残る）：のようにログがマスクされることはありません。</li><li>B（記録されない）：のように記録されないこともなく、D のように削除されることもありません。</li></ul><h4>覚えること</h4><ul><li>「AI サービスのログの PII」→ ロググループのデータ保護ポリシーと logs:Unmask</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>CloudWatch Logs の input フィールドには、ガードレールの介入に関係なく元のリクエストが残るため、CloudWatch Logs のデータ保護でマスクします。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（マスクされて残る）：ようにログがマスクされることはありません。</li><li>B（記録されない）：ように記録されないこともなく、D のように削除されることもありません。</li></ul><h4>覚えること</h4><ul><li>「AI サービスのログの PII」→ ロググループのデータ保護ポリシーと logs:Unmask</li></ul></div><!--/detail-->
 </section>
 
   <!-- 69 -->
@@ -1377,7 +1377,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はDです。D が正しく、データ保護ポリシーは取り込み時に PII を検出してマスクし、logs:Unmask を持つプリンシパルだけが元の値を表示できます。A の S3 への送信でも PII は平文のまま残ります。B のガードレールの設定はログに適用されません。C の保持期間の短縮では、保持中のログを誰でも読めます。</div>
     <aside class="notes">正解はDです。D が正しく、データ保護ポリシーは取り込み時に PII を検出してマスクし、logs:Unmask を持つプリンシパルだけが元の値を表示できます。A の S3 への送信でも PII は平文のまま残ります。B のガードレールの設定はログに適用されません。C の保持期間の短縮では、保持中のログを誰でも読めます。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はDです。D が正しく、データ保護ポリシーは取り込み時に PII を検出してマスクし、logs:Unmask を持つプリンシパルだけが元の値を表示できます。A の S3 への送信でも PII は平文のまま残ります。B のガードレールの設定はログに適用されません。C の保持期間の短縮では、保持中のログを誰でも読めます。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>D が正しく、データ保護ポリシーは取り込み時に PII を検出してマスクし、logs:Unmask を持つプリンシパルだけが元の値を表示できます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（呼び出しのログを S3 だけに送信する）：の S3 への送信でも PII は平文のまま残ります。</li><li>B（ガードレールに単語フィルターを追加する）：のガードレールの設定はログに適用されません。</li><li>C（ログの保持期間を 1 日にする）：の保持期間の短縮では、保持中のログを誰でも読めます。</li></ul><h4>覚えること</h4><ul><li>「AI サービスのログの PII」→ ロググループのデータ保護ポリシーと logs:Unmask</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>データ保護ポリシーは取り込み時に PII を検出してマスクし、logs:Unmask を持つプリンシパルだけが元の値を表示できます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（呼び出しのログを S3 だけに送信する）：S3 への送信でも PII は平文のまま残ります。</li><li>B（ガードレールに単語フィルターを追加する）：ガードレールの設定はログに適用されません。</li><li>C（ログの保持期間を 1 日にする）：保持期間の短縮では、保持中のログを誰でも読めます。</li></ul><h4>覚えること</h4><ul><li>「AI サービスのログの PII」→ ロググループのデータ保護ポリシーと logs:Unmask</li></ul></div><!--/detail-->
 </section>
 
   <!-- 70 -->
@@ -1391,7 +1391,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はBです。B が正しく、モデルの呼び出しのログは既定で無効です。有効にすると、リクエストとレスポンスの全文を CloudWatch Logs や S3 に送信できます。A と C のように既定で記録されることはありません。D の CloudTrail は API の呼び出しを記録しますが、プロンプトと応答の全文は記録しません。</div>
     <aside class="notes">正解はBです。B が正しく、モデルの呼び出しのログは既定で無効です。有効にすると、リクエストとレスポンスの全文を CloudWatch Logs や S3 に送信できます。A と C のように既定で記録されることはありません。D の CloudTrail は API の呼び出しを記録しますが、プロンプトと応答の全文は記録しません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はBです。B が正しく、モデルの呼び出しのログは既定で無効です。有効にすると、リクエストとレスポンスの全文を CloudWatch Logs や S3 に送信できます。A と C のように既定で記録されることはありません。D の CloudTrail は API の呼び出しを記録しますが、プロンプトと応答の全文は記録しません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>B が正しく、モデルの呼び出しのログは既定で無効です。</li><li>有効にすると、リクエストとレスポンスの全文を CloudWatch Logs や S3 に送信できます。</li><li>A と C のように既定で記録されることはありません。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>D（CloudTrail に全文が記録されている）：の CloudTrail は API の呼び出しを記録しますが、プロンプトと応答の全文は記録しません。</li></ul><h4>覚えること</h4><ul><li>「AI サービスのログの PII」→ ロググループのデータ保護ポリシーと logs:Unmask</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>モデルの呼び出しのログは既定で無効です。</li><li>有効にすると、リクエストとレスポンスの全文を CloudWatch Logs や S3 に送信できます。</li><li>A と C のように既定で記録されることはありません。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>D（CloudTrail に全文が記録されている）：CloudTrail は API の呼び出しを記録しますが、プロンプトと応答の全文は記録しません。</li></ul><h4>覚えること</h4><ul><li>「AI サービスのログの PII」→ ロググループのデータ保護ポリシーと logs:Unmask</li></ul></div><!--/detail-->
 </section>
 
   <!-- 71 -->

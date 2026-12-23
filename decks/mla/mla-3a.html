@@ -733,7 +733,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はAです。A が正しく、リアルタイム推論は、マネージドのエンドポイントを作り、自動スケーリングに対応します。B は今の手作業で、台数の調整や入れ替えを自分で行います。C のバッチ変換は、すぐに応答を返せません。D では推論の基盤を自分で管理します。</div>
     <aside class="notes">正解はAです。A が正しく、リアルタイム推論は、マネージドのエンドポイントを作り、自動スケーリングに対応します。B は今の手作業で、台数の調整や入れ替えを自分で行います。C のバッチ変換は、すぐに応答を返せません。D では推論の基盤を自分で管理します。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はAです。A が正しく、リアルタイム推論は、マネージドのエンドポイントを作り、自動スケーリングに対応します。B は今の手作業で、台数の調整や入れ替えを自分で行います。C のバッチ変換は、すぐに応答を返せません。D では推論の基盤を自分で管理します。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>A が正しく、リアルタイム推論は、マネージドのエンドポイントを作り、自動スケーリングに対応します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（EC2 のインスタンスに推論のサーバーを手で入れる）：今の手作業で、台数の調整や入れ替えを自分で行います。</li><li>C（リクエストのたびにバッチ変換のジョブを起動する）：のバッチ変換は、すぐに応答を返せません。</li><li>D（モデルのファイルをアプリケーションで毎回ダウンロー…）：推論の基盤を自分で管理します。</li></ul><h4>覚えること</h4><ul><li>「すぐに応答・マネージド」→ リアルタイム推論</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>リアルタイム推論は、マネージドのエンドポイントを作り、自動スケーリングに対応します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（EC2 のインスタンスに推論のサーバーを手で入れる）：今の手作業で、台数の調整や入れ替えを自分で行います。</li><li>C（リクエストのたびにバッチ変換のジョブを起動する）：バッチ変換は、すぐに応答を返せません。</li><li>D（モデルのファイルをアプリケーションで毎回ダウンロー…）：推論の基盤を自分で管理します。</li></ul><h4>覚えること</h4><ul><li>「すぐに応答・マネージド」→ リアルタイム推論</li></ul></div><!--/detail-->
 </section>
 
   <!-- 16 -->
@@ -747,7 +747,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はCです。C が正しく、Inf2 は Inferentia2 のチップを使い、Inf1 より最大 4 倍のスループットと最大 10 倍低いレイテンシーで、生成 AI と LLM に向きます。A の CPU のインスタンスは LLM の推論に向きません。B のサーバーレス推論は GPU に対応しません。D は推論の性能を上げる選択ではありません。</div>
     <aside class="notes">正解はCです。C が正しく、Inf2 は Inferentia2 のチップを使い、Inf1 より最大 4 倍のスループットと最大 10 倍低いレイテンシーで、生成 AI と LLM に向きます。A の CPU のインスタンスは LLM の推論に向きません。B のサーバーレス推論は GPU に対応しません。D は推論の性能を上げる選択ではありません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はCです。C が正しく、Inf2 は Inferentia2 のチップを使い、Inf1 より最大 4 倍のスループットと最大 10 倍低いレイテンシーで、生成 AI と LLM に向きます。A の CPU のインスタンスは LLM の推論に向きません。B のサーバーレス推論は GPU に対応しません。D は推論の性能を上げる選択ではありません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>C が正しく、Inf2 は Inferentia2 のチップを使い、Inf1 より最大 4 倍のスループットと最大 10 倍低いレイテンシーで、生成 AI と LLM に向きます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（メモリを増やした CPU のインスタンス）：の CPU のインスタンスは LLM の推論に向きません。</li><li>B（GPU を指定したサーバーレス推論）：のサーバーレス推論は GPU に対応しません。</li><li>D（バースト可能な汎用のインスタンス）：推論の性能を上げる選択ではありません。</li></ul><h4>覚えること</h4><ul><li>「すぐに応答・マネージド」→ リアルタイム推論</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>Inf2 は Inferentia2 のチップを使い、Inf1 より最大 4 倍のスループットと最大 10 倍低いレイテンシーで、生成 AI と LLM に向きます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（メモリを増やした CPU のインスタンス）：CPU のインスタンスは LLM の推論に向きません。</li><li>B（GPU を指定したサーバーレス推論）：サーバーレス推論は GPU に対応しません。</li><li>D（バースト可能な汎用のインスタンス）：推論の性能を上げる選択ではありません。</li></ul><h4>覚えること</h4><ul><li>「すぐに応答・マネージド」→ リアルタイム推論</li></ul></div><!--/detail-->
 </section>
 
   <!-- 17 -->
@@ -815,7 +815,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はBです。B が正しく、Neo はモデルをエッジの端末向けに最適化し、IoT Greengrass の端末にデプロイできるので、回線が切れても店頭で推論できます。A はクラウドへの往復が残り、回線が切れると止まります。C の毎晩の判定では、すぐに表示できません。D もクラウドに送るので、回線の問題は解決しません。</div>
     <aside class="notes">正解はBです。B が正しく、Neo はモデルをエッジの端末向けに最適化し、IoT Greengrass の端末にデプロイできるので、回線が切れても店頭で推論できます。A はクラウドへの往復が残り、回線が切れると止まります。C の毎晩の判定では、すぐに表示できません。D もクラウドに送るので、回線の問題は解決しません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はBです。B が正しく、Neo はモデルをエッジの端末向けに最適化し、IoT Greengrass の端末にデプロイできるので、回線が切れても店頭で推論できます。A はクラウドへの往復が残り、回線が切れると止まります。C の毎晩の判定では、すぐに表示できません。D もクラウドに送るので、回線の問題は解決しません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>B が正しく、Neo はモデルをエッジの端末向けに最適化し、IoT Greengrass の端末にデプロイできるので、回線が切れても店頭で推論できます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（リアルタイムのエンドポイントのインスタンスを増やす）：クラウドへの往復が残り、回線が切れると止まります。</li><li>C（画像を S3 に置き、バッチ変換で毎晩判定する）：の毎晩の判定では、すぐに表示できません。</li><li>D（非同期推論で画像をキューに入れる）：もクラウドに送るので、回線の問題は解決しません。</li></ul><h4>覚えること</h4><ul><li>「回線が不安定・端末で」→ Neo と Greengrass</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>Neo はモデルをエッジの端末向けに最適化し、IoT Greengrass の端末にデプロイできるので、回線が切れても店頭で推論できます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（リアルタイムのエンドポイントのインスタンスを増やす）：クラウドへの往復が残り、回線が切れると止まります。</li><li>C（画像を S3 に置き、バッチ変換で毎晩判定する）：毎晩の判定では、すぐに表示できません。</li><li>D（非同期推論で画像をキューに入れる）：クラウドに送るので、回線の問題は解決しません。</li></ul><h4>覚えること</h4><ul><li>「回線が不安定・端末で」→ Neo と Greengrass</li></ul></div><!--/detail-->
 </section>
 
   <!-- 23 -->
@@ -829,7 +829,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はDです。D が正しく、TargetDevice は、コンパイルしたモデルを動かす端末の種類（ここでは Jetson Nano）です。A のフレームワークは InputConfig の Framework、C の入力の形は DataInputConfig で指定します。B の保存先は S3OutputLocation です。</div>
     <aside class="notes">正解はDです。D が正しく、TargetDevice は、コンパイルしたモデルを動かす端末の種類（ここでは Jetson Nano）です。A のフレームワークは InputConfig の Framework、C の入力の形は DataInputConfig で指定します。B の保存先は S3OutputLocation です。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はDです。D が正しく、TargetDevice は、コンパイルしたモデルを動かす端末の種類（ここでは Jetson Nano）です。A のフレームワークは InputConfig の Framework、C の入力の形は DataInputConfig で指定します。B の保存先は S3OutputLocation です。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>D が正しく、TargetDevice は、コンパイルしたモデルを動かす端末の種類（ここでは Jetson Nano）です。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（モデルを学習したフレームワークを指定する）：のフレームワークは InputConfig の Framework、C の入力の形は DataInputConfig で指定します。</li><li>B（コンパイル後の保存先を指定する）：の保存先は S3OutputLocation です。</li></ul><h4>覚えること</h4><ul><li>「回線が不安定・端末で」→ Neo と Greengrass</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>TargetDevice は、コンパイルしたモデルを動かす端末の種類（ここでは Jetson Nano）です。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（モデルを学習したフレームワークを指定する）：フレームワークは InputConfig の Framework、C の入力の形は DataInputConfig で指定します。</li><li>B（コンパイル後の保存先を指定する）：保存先は S3OutputLocation です。</li></ul><h4>覚えること</h4><ul><li>「回線が不安定・端末で」→ Neo と Greengrass</li></ul></div><!--/detail-->
 </section>
 
   <!-- 24 -->
@@ -887,7 +887,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はAです。A が正しく、マルチモデルのエンドポイントは共有のコンテナで多数のモデルをホストし、呼ばれたときに S3 からロードします。B は今の構成で、まれなモデルにも料金がかかります。C のマルチコンテナは最大 15 個です。D は小さなモデルに過剰です。</div>
     <aside class="notes">正解はAです。A が正しく、マルチモデルのエンドポイントは共有のコンテナで多数のモデルをホストし、呼ばれたときに S3 からロードします。B は今の構成で、まれなモデルにも料金がかかります。C のマルチコンテナは最大 15 個です。D は小さなモデルに過剰です。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はAです。A が正しく、マルチモデルのエンドポイントは共有のコンテナで多数のモデルをホストし、呼ばれたときに S3 からロードします。B は今の構成で、まれなモデルにも料金がかかります。C のマルチコンテナは最大 15 個です。D は小さなモデルに過剰です。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>A が正しく、マルチモデルのエンドポイントは共有のコンテナで多数のモデルをホストし、呼ばれたときに S3 からロードします。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（モデルごとに専用のエンドポイントを作る）：今の構成で、まれなモデルにも料金がかかります。</li><li>C（200 のモデルをマルチコンテナのエンドポイントに…）：のマルチコンテナは最大 15 個です。</li><li>D（200 のモデルをすべて大きな GPU のインスタ…）：小さなモデルに過剰です。</li></ul><h4>覚えること</h4><ul><li>「多数の小さなモデル」→ マルチモデル</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>マルチモデルのエンドポイントは共有のコンテナで多数のモデルをホストし、呼ばれたときに S3 からロードします。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（モデルごとに専用のエンドポイントを作る）：今の構成で、まれなモデルにも料金がかかります。</li><li>C（200 のモデルをマルチコンテナのエンドポイントに…）：マルチコンテナは最大 15 個です。</li><li>D（200 のモデルをすべて大きな GPU のインスタ…）：小さなモデルに過剰です。</li></ul><h4>覚えること</h4><ul><li>「多数の小さなモデル」→ マルチモデル</li></ul></div><!--/detail-->
 </section>
 
   <!-- 29 -->
@@ -901,7 +901,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はBです。B が正しく、マルチモデルでは、まれなモデルは呼ばれたときにダウンロードされてメモリにロードされるので、最初の呼び出しにコールドスタートのレイテンシーがかかります。A の指定の誤りなら、遅れではなく失敗になります。C のマルチモデルは GPU にも対応します。D のモデルの追加に、エンドポイントの更新は要りません。</div>
     <aside class="notes">正解はBです。B が正しく、マルチモデルでは、まれなモデルは呼ばれたときにダウンロードされてメモリにロードされるので、最初の呼び出しにコールドスタートのレイテンシーがかかります。A の指定の誤りなら、遅れではなく失敗になります。C のマルチモデルは GPU にも対応します。D のモデルの追加に、エンドポイントの更新は要りません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はBです。B が正しく、マルチモデルでは、まれなモデルは呼ばれたときにダウンロードされてメモリにロードされるので、最初の呼び出しにコールドスタートのレイテンシーがかかります。A の指定の誤りなら、遅れではなく失敗になります。C のマルチモデルは GPU にも対応します。D のモデルの追加に、エンドポイントの更新は要りません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>B が正しく、マルチモデルでは、まれなモデルは呼ばれたときにダウンロードされてメモリにロードされるので、最初の呼び出しにコールドスタートのレイテンシーがかかります。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（TargetModel の指定が誤っている）：の指定の誤りなら、遅れではなく失敗になります。</li><li>C（マルチモデルが GPU に対応していない）：のマルチモデルは GPU にも対応します。</li><li>D（エンドポイントの更新が必要である）：のモデルの追加に、エンドポイントの更新は要りません。</li></ul><h4>覚えること</h4><ul><li>「多数の小さなモデル」→ マルチモデル</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>マルチモデルでは、まれなモデルは呼ばれたときにダウンロードされてメモリにロードされるので、最初の呼び出しにコールドスタートのレイテンシーがかかります。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（TargetModel の指定が誤っている）：指定の誤りなら、遅れではなく失敗になります。</li><li>C（マルチモデルが GPU に対応していない）：マルチモデルは GPU にも対応します。</li><li>D（エンドポイントの更新が必要である）：モデルの追加に、エンドポイントの更新は要りません。</li></ul><h4>覚えること</h4><ul><li>「多数の小さなモデル」→ マルチモデル</li></ul></div><!--/detail-->
 </section>
 
   <!-- 30 -->
@@ -959,7 +959,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はCです。C が正しく、マルチコンテナの Direct では、最大 15 の別々のコンテナを置き、TargetContainerHostname で呼ぶコンテナを選びます。A のマルチモデルは共有の 1 つのコンテナで、別のフレームワークのモデルには向きません。B の Serial は推論パイプラインで順に実行します。D は必要のない作業です。</div>
     <aside class="notes">正解はCです。C が正しく、マルチコンテナの Direct では、最大 15 の別々のコンテナを置き、TargetContainerHostname で呼ぶコンテナを選びます。A のマルチモデルは共有の 1 つのコンテナで、別のフレームワークのモデルには向きません。B の Serial は推論パイプラインで順に実行します。D は必要のない作業です。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はCです。C が正しく、マルチコンテナの Direct では、最大 15 の別々のコンテナを置き、TargetContainerHostname で呼ぶコンテナを選びます。A のマルチモデルは共有の 1 つのコンテナで、別のフレームワークのモデルには向きません。B の Serial は推論パイプラインで順に実行します。D は必要のない作業です。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>C が正しく、マルチコンテナの Direct では、最大 15 の別々のコンテナを置き、TargetContainerHostname で呼ぶコンテナを選びます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（マルチモデルのエンドポイントに両方を置く）：のマルチモデルは共有の 1 つのコンテナで、別のフレームワークのモデルには向きません。</li><li>B（マルチコンテナのエンドポイントを Serial の…）：の Serial は推論パイプラインで順に実行します。</li><li>D（2 つのモデルを 1 つのモデルに再学習する）：必要のない作業です。</li></ul><h4>覚えること</h4><ul><li>「別のフレームワーク・個別に呼ぶ」→ Direct</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>マルチコンテナの Direct では、最大 15 の別々のコンテナを置き、TargetContainerHostname で呼ぶコンテナを選びます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（マルチモデルのエンドポイントに両方を置く）：マルチモデルは共有の 1 つのコンテナで、別のフレームワークのモデルには向きません。</li><li>B（マルチコンテナのエンドポイントを Serial の…）：Serial は推論パイプラインで順に実行します。</li><li>D（2 つのモデルを 1 つのモデルに再学習する）：必要のない作業です。</li></ul><h4>覚えること</h4><ul><li>「別のフレームワーク・個別に呼ぶ」→ Direct</li></ul></div><!--/detail-->
 </section>
 
   <!-- 35 -->
@@ -973,7 +973,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はDです。D が正しく、直接呼び出しの設定がないエンドポイントで TargetContainerHostname を指定すると、検証のエラーになります。A のコンテナの数は最大 15 までで、2 つでも問題ありません。B の TargetModel はマルチモデルのためのパラメータです。C のインスタンスの数はこのエラーとは関係がありません。</div>
     <aside class="notes">正解はDです。D が正しく、直接呼び出しの設定がないエンドポイントで TargetContainerHostname を指定すると、検証のエラーになります。A のコンテナの数は最大 15 までで、2 つでも問題ありません。B の TargetModel はマルチモデルのためのパラメータです。C のインスタンスの数はこのエラーとは関係がありません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はDです。D が正しく、直接呼び出しの設定がないエンドポイントで TargetContainerHostname を指定すると、検証のエラーになります。A のコンテナの数は最大 15 までで、2 つでも問題ありません。B の TargetModel はマルチモデルのためのパラメータです。C のインスタンスの数はこのエラーとは関係がありません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>D が正しく、直接呼び出しの設定がないエンドポイントで TargetContainerHostname を指定すると、検証のエラーになります。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（コンテナの数が 2 つしかない）：のコンテナの数は最大 15 までで、2 つでも問題ありません。</li><li>B（TargetModel を同時に指定していない）：の TargetModel はマルチモデルのためのパラメータです。</li><li>C（インスタンスの数が 1 台である）：のインスタンスの数はこのエラーとは関係がありません。</li></ul><h4>覚えること</h4><ul><li>「別のフレームワーク・個別に呼ぶ」→ Direct</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>直接呼び出しの設定がないエンドポイントで TargetContainerHostname を指定すると、検証のエラーになります。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（コンテナの数が 2 つしかない）：コンテナの数は最大 15 までで、2 つでも問題ありません。</li><li>B（TargetModel を同時に指定していない）：TargetModel はマルチモデルのためのパラメータです。</li><li>C（インスタンスの数が 1 台である）：インスタンスの数はこのエラーとは関係がありません。</li></ul><h4>覚えること</h4><ul><li>「別のフレームワーク・個別に呼ぶ」→ Direct</li></ul></div><!--/detail-->
 </section>
 
   <!-- 36 -->
@@ -1031,7 +1031,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はDです。D が正しく、バッチ変換は永続的なエンドポイントを使わずに S3 の大きなデータセットを推論し、終わるとリソースを停止します。A は今の構成で、バッチの用途にリアルタイムを使うアンチパターンです。B は 30 万回の呼び出しの管理が必要です。C の非同期推論は大きな単発の要求向けです。</div>
     <aside class="notes">正解はDです。D が正しく、バッチ変換は永続的なエンドポイントを使わずに S3 の大きなデータセットを推論し、終わるとリソースを停止します。A は今の構成で、バッチの用途にリアルタイムを使うアンチパターンです。B は 30 万回の呼び出しの管理が必要です。C の非同期推論は大きな単発の要求向けです。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はDです。D が正しく、バッチ変換は永続的なエンドポイントを使わずに S3 の大きなデータセットを推論し、終わるとリソースを停止します。A は今の構成で、バッチの用途にリアルタイムを使うアンチパターンです。B は 30 万回の呼び出しの管理が必要です。C の非同期推論は大きな単発の要求向けです。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>D が正しく、バッチ変換は永続的なエンドポイントを使わずに S3 の大きなデータセットを推論し、終わるとリソースを停止します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（リアルタイムのエンドポイントを 1 件ずつ呼ぶ）：今の構成で、バッチの用途にリアルタイムを使うアンチパターンです。</li><li>B（サーバーレス推論を 30 万回呼ぶ）： 30 万回の呼び出しの管理が必要です。</li><li>C（非同期推論で 1 件ずつキューに入れる）：の非同期推論は大きな単発の要求向けです。</li></ul><h4>覚えること</h4><ul><li>「夜間の一括処理」→ バッチ変換</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>バッチ変換は永続的なエンドポイントを使わずに S3 の大きなデータセットを推論し、終わるとリソースを停止します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（リアルタイムのエンドポイントを 1 件ずつ呼ぶ）：今の構成で、バッチの用途にリアルタイムを使うアンチパターンです。</li><li>B（サーバーレス推論を 30 万回呼ぶ）：30 万回の呼び出しの管理が必要です。</li><li>C（非同期推論で 1 件ずつキューに入れる）：非同期推論は大きな単発の要求向けです。</li></ul><h4>覚えること</h4><ul><li>「夜間の一括処理」→ バッチ変換</li></ul></div><!--/detail-->
 </section>
 
   <!-- 41 -->
@@ -1045,7 +1045,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はCです。C が正しく、サーバーレス推論はトラフィックに合わせてコンピューティングを用意し、アイドルの時間は課金されないので、断続的な小さなリクエストに向きます。A のバッチ変換はすぐに応答を返しません。B はアイドルの時間にも料金がかかります。D は複数のコンテナをまとめる方法で、アイドルの料金は残ります。</div>
     <aside class="notes">正解はCです。C が正しく、サーバーレス推論はトラフィックに合わせてコンピューティングを用意し、アイドルの時間は課金されないので、断続的な小さなリクエストに向きます。A のバッチ変換はすぐに応答を返しません。B はアイドルの時間にも料金がかかります。D は複数のコンテナをまとめる方法で、アイドルの料金は残ります。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はCです。C が正しく、サーバーレス推論はトラフィックに合わせてコンピューティングを用意し、アイドルの時間は課金されないので、断続的な小さなリクエストに向きます。A のバッチ変換はすぐに応答を返しません。B はアイドルの時間にも料金がかかります。D は複数のコンテナをまとめる方法で、アイドルの料金は残ります。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>C が正しく、サーバーレス推論はトラフィックに合わせてコンピューティングを用意し、アイドルの時間は課金されないので、断続的な小さなリクエストに向きます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（バッチ変換）：のバッチ変換はすぐに応答を返しません。</li><li>B（常時起動のリアルタイムのエンドポイント）：アイドルの時間にも料金がかかります。</li><li>D（マルチコンテナのエンドポイント）：複数のコンテナをまとめる方法で、アイドルの料金は残ります。</li></ul><h4>覚えること</h4><ul><li>「夜間の一括処理」→ バッチ変換</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>サーバーレス推論はトラフィックに合わせてコンピューティングを用意し、アイドルの時間は課金されないので、断続的な小さなリクエストに向きます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（バッチ変換）：バッチ変換はすぐに応答を返しません。</li><li>B（常時起動のリアルタイムのエンドポイント）：アイドルの時間にも料金がかかります。</li><li>D（マルチコンテナのエンドポイント）：複数のコンテナをまとめる方法で、アイドルの料金は残ります。</li></ul><h4>覚えること</h4><ul><li>「夜間の一括処理」→ バッチ変換</li></ul></div><!--/detail-->
 </section>
 
   <!-- 42 -->
@@ -1103,7 +1103,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はAです。A が正しく、非同期推論はペイロード 1 GB と処理 1 時間まで対応し、リクエストがないときはインスタンスを 0 にできます。B のリアルタイムの処理は 60 秒が上限です。C のサーバーレス推論はペイロード 4 MB と 60 秒が上限です。D のマルチモデルは処理の時間の問題を解決しません。</div>
     <aside class="notes">正解はAです。A が正しく、非同期推論はペイロード 1 GB と処理 1 時間まで対応し、リクエストがないときはインスタンスを 0 にできます。B のリアルタイムの処理は 60 秒が上限です。C のサーバーレス推論はペイロード 4 MB と 60 秒が上限です。D のマルチモデルは処理の時間の問題を解決しません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はAです。A が正しく、非同期推論はペイロード 1 GB と処理 1 時間まで対応し、リクエストがないときはインスタンスを 0 にできます。B のリアルタイムの処理は 60 秒が上限です。C のサーバーレス推論はペイロード 4 MB と 60 秒が上限です。D のマルチモデルは処理の時間の問題を解決しません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>A が正しく、非同期推論はペイロード 1 GB と処理 1 時間まで対応し、リクエストがないときはインスタンスを 0 にできます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（リアルタイムのエンドポイントのタイムアウトを延ばす）：のリアルタイムの処理は 60 秒が上限です。</li><li>C（サーバーレス推論のメモリを 6 GB にする）：のサーバーレス推論はペイロード 4 MB と 60 秒が上限です。</li><li>D（マルチモデルのエンドポイントに置く）：のマルチモデルは処理の時間の問題を解決しません。</li></ul><h4>覚えること</h4><ul><li>「1 GB・1 時間」→ 非同期推論</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>非同期推論はペイロード 1 GB と処理 1 時間まで対応し、リクエストがないときはインスタンスを 0 にできます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（リアルタイムのエンドポイントのタイムアウトを延ばす）：リアルタイムの処理は 60 秒が上限です。</li><li>C（サーバーレス推論のメモリを 6 GB にする）：サーバーレス推論はペイロード 4 MB と 60 秒が上限です。</li><li>D（マルチモデルのエンドポイントに置く）：マルチモデルは処理の時間の問題を解決しません。</li></ul><h4>覚えること</h4><ul><li>「1 GB・1 時間」→ 非同期推論</li></ul></div><!--/detail-->
 </section>
 
   <!-- 47 -->
@@ -1117,7 +1117,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はBです。B が正しく、非同期推論はリクエストをキューに入れて出力の場所をすぐに返し、処理が終わると結果を S3 に置きます。成功とエラーは SNS で通知できます。A の応答での結果は、リアルタイムの呼び出しの動きです。C のログだけに書かれることはありません。D の入力は、S3 に置いて場所を渡します。</div>
     <aside class="notes">正解はBです。B が正しく、非同期推論はリクエストをキューに入れて出力の場所をすぐに返し、処理が終わると結果を S3 に置きます。成功とエラーは SNS で通知できます。A の応答での結果は、リアルタイムの呼び出しの動きです。C のログだけに書かれることはありません。D の入力は、S3 に置いて場所を渡します。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はBです。B が正しく、非同期推論はリクエストをキューに入れて出力の場所をすぐに返し、処理が終わると結果を S3 に置きます。成功とエラーは SNS で通知できます。A の応答での結果は、リアルタイムの呼び出しの動きです。C のログだけに書かれることはありません。D の入力は、S3 に置いて場所を渡します。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>B が正しく、非同期推論はリクエストをキューに入れて出力の場所をすぐに返し、処理が終わると結果を S3 に置きます。</li><li>成功とエラーは SNS で通知できます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（応答の本文で解析の結果がすぐに返る）：の応答での結果は、リアルタイムの呼び出しの動きです。</li><li>C（結果は CloudWatch Logs にだけ書か…）：のログだけに書かれることはありません。</li><li>D（画像は呼び出しの本文に入れて送る必要がある）：の入力は、S3 に置いて場所を渡します。</li></ul><h4>覚えること</h4><ul><li>「1 GB・1 時間」→ 非同期推論</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>非同期推論はリクエストをキューに入れて出力の場所をすぐに返し、処理が終わると結果を S3 に置きます。</li><li>成功とエラーは SNS で通知できます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（応答の本文で解析の結果がすぐに返る）：応答での結果は、リアルタイムの呼び出しの動きです。</li><li>C（結果は CloudWatch Logs にだけ書か…）：ログだけに書かれることはありません。</li><li>D（画像は呼び出しの本文に入れて送る必要がある）：入力は、S3 に置いて場所を渡します。</li></ul><h4>覚えること</h4><ul><li>「1 GB・1 時間」→ 非同期推論</li></ul></div><!--/detail-->
 </section>
 
   <!-- 48 -->
@@ -1185,7 +1185,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はDです。D が正しく、Bedrock でカスタマイズしたモデルを使うには Provisioned Throughput を購入し、プロビジョニングしたモデルの ARN で呼び出します。A のベースの FM の ID では、カスタマイズの結果は使われません。B の推論プロファイルは Provisioned Throughput に対応しません。C は管理の手間が増えます。</div>
     <aside class="notes">正解はDです。D が正しく、Bedrock でカスタマイズしたモデルを使うには Provisioned Throughput を購入し、プロビジョニングしたモデルの ARN で呼び出します。A のベースの FM の ID では、カスタマイズの結果は使われません。B の推論プロファイルは Provisioned Throughput に対応しません。C は管理の手間が増えます。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はDです。D が正しく、Bedrock でカスタマイズしたモデルを使うには Provisioned Throughput を購入し、プロビジョニングしたモデルの ARN で呼び出します。A のベースの FM の ID では、カスタマイズの結果は使われません。B の推論プロファイルは Provisioned Throughput に対応しません。C は管理の手間が増えます。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>D が正しく、Bedrock でカスタマイズしたモデルを使うには Provisioned Throughput を購入し、プロビジョニングしたモデルの ARN で呼び出します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（ベースの FM と同じ ID でオンデマンドに呼び…）：のベースの FM の ID では、カスタマイズの結果は使われません。</li><li>B（クロスリージョン推論のプロファイルで呼び出す）：の推論プロファイルは Provisioned Throughput に対応しません。</li><li>C（カスタムモデルを S3 からダウンロードして EC…）：管理の手間が増えます。</li></ul><h4>覚えること</h4><ul><li>「カスタムモデル」→ Provisioned Throughput</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>Bedrock でカスタマイズしたモデルを使うには Provisioned Throughput を購入し、プロビジョニングしたモデルの ARN で呼び出します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（ベースの FM と同じ ID でオンデマンドに呼び…）：ベースの FM の ID では、カスタマイズの結果は使われません。</li><li>B（クロスリージョン推論のプロファイルで呼び出す）：推論プロファイルは Provisioned Throughput に対応しません。</li><li>C（カスタムモデルを S3 からダウンロードして EC…）：管理の手間が増えます。</li></ul><h4>覚えること</h4><ul><li>「カスタムモデル」→ Provisioned Throughput</li></ul></div><!--/detail-->
 </section>
 
   <!-- 54 -->
@@ -1199,7 +1199,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はAです。A が正しく、地理のプロファイルは、US・EU・APAC などの範囲の中のリージョンで処理するので、データレジデンシーの要件に合います。B のグローバルはサポートする商用リージョンのどこかで処理します。C と D は、範囲を守る仕組みではなく、運用の手間が増えます。</div>
     <aside class="notes">正解はAです。A が正しく、地理のプロファイルは、US・EU・APAC などの範囲の中のリージョンで処理するので、データレジデンシーの要件に合います。B のグローバルはサポートする商用リージョンのどこかで処理します。C と D は、範囲を守る仕組みではなく、運用の手間が増えます。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はAです。A が正しく、地理のプロファイルは、US・EU・APAC などの範囲の中のリージョンで処理するので、データレジデンシーの要件に合います。B のグローバルはサポートする商用リージョンのどこかで処理します。C と D は、範囲を守る仕組みではなく、運用の手間が増えます。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>A が正しく、地理のプロファイルは、US・EU・APAC などの範囲の中のリージョンで処理するので、データレジデンシーの要件に合います。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（グローバルのクロスリージョン推論のプロファイルを使う）：のグローバルはサポートする商用リージョンのどこかで処理します。C と D は、範囲を守る仕組みではなく、運用の手間が増えます。</li></ul><h4>覚えること</h4><ul><li>「カスタムモデル」→ Provisioned Throughput</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>地理のプロファイルは、US・EU・APAC などの範囲の中のリージョンで処理するので、データレジデンシーの要件に合います。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（グローバルのクロスリージョン推論のプロファイルを使う）：グローバルはサポートする商用リージョンのどこかで処理します。C と D は、範囲を守る仕組みではなく、運用の手間が増えます。</li></ul><h4>覚えること</h4><ul><li>「カスタムモデル」→ Provisioned Throughput</li></ul></div><!--/detail-->
 </section>
 
   <!-- 55 -->
@@ -1267,7 +1267,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はCです。C が正しく、Custom Model Import は、対応するアーキテクチャの Hugging Face 形式の重みを S3 から取り込み、InvokeModel で使えます。A は今の構成で、管理の手間が残ります。B のファインチューニングは外部の重みを取り込む機能ではありません。D はエッジ向けの最適化です。</div>
     <aside class="notes">正解はCです。C が正しく、Custom Model Import は、対応するアーキテクチャの Hugging Face 形式の重みを S3 から取り込み、InvokeModel で使えます。A は今の構成で、管理の手間が残ります。B のファインチューニングは外部の重みを取り込む機能ではありません。D はエッジ向けの最適化です。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はCです。C が正しく、Custom Model Import は、対応するアーキテクチャの Hugging Face 形式の重みを S3 から取り込み、InvokeModel で使えます。A は今の構成で、管理の手間が残ります。B のファインチューニングは外部の重みを取り込む機能ではありません。D はエッジ向けの最適化です。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>C が正しく、Custom Model Import は、対応するアーキテクチャの Hugging Face 形式の重みを S3 から取り込み、InvokeModel で使えます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（EC2 の GPU で推論のサーバーを運用し続ける）：今の構成で、管理の手間が残ります。</li><li>B（ファインチューニングのジョブに重みを渡す）：のファインチューニングは外部の重みを取り込む機能ではありません。</li><li>D（SageMaker Neo でモデルをコンパイルする）：エッジ向けの最適化です。</li></ul><h4>覚えること</h4><ul><li>「外部の Llama・safetensors」→ Custom Model Import</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>Custom Model Import は、対応するアーキテクチャの Hugging Face 形式の重みを S3 から取り込み、InvokeModel で使えます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（EC2 の GPU で推論のサーバーを運用し続ける）：今の構成で、管理の手間が残ります。</li><li>B（ファインチューニングのジョブに重みを渡す）：ファインチューニングは外部の重みを取り込む機能ではありません。</li><li>D（SageMaker Neo でモデルをコンパイルする）：エッジ向けの最適化です。</li></ul><h4>覚えること</h4><ul><li>「外部の Llama・safetensors」→ Custom Model Import</li></ul></div><!--/detail-->
 </section>
 
   <!-- 61 -->
@@ -1281,7 +1281,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はBです。B が正しく、コンテナはポート 8080 で /ping に応答する必要があり、起動後 8 分以内にヘルスチェックに通らないとインスタンスの起動は失敗します。A のモデルのコピーは正常な動きです。C の /invocations の POST は必要な実装です。D の ECR へのイメージの保存は通常の手順です。</div>
     <aside class="notes">正解はBです。B が正しく、コンテナはポート 8080 で /ping に応答する必要があり、起動後 8 分以内にヘルスチェックに通らないとインスタンスの起動は失敗します。A のモデルのコピーは正常な動きです。C の /invocations の POST は必要な実装です。D の ECR へのイメージの保存は通常の手順です。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はBです。B が正しく、コンテナはポート 8080 で /ping に応答する必要があり、起動後 8 分以内にヘルスチェックに通らないとインスタンスの起動は失敗します。A のモデルのコピーは正常な動きです。C の /invocations の POST は必要な実装です。D の ECR へのイメージの保存は通常の手順です。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>B が正しく、コンテナはポート 8080 で /ping に応答する必要があり、起動後 8 分以内にヘルスチェックに通らないとインスタンスの起動は失敗します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（モデルのファイルが /opt/ml/model に…）：のモデルのコピーは正常な動きです。</li><li>C（コンテナが /invocations で POST…）：の /invocations の POST は必要な実装です。</li><li>D（イメージを Amazon ECR に保存した）：の ECR へのイメージの保存は通常の手順です。</li></ul><h4>覚えること</h4><ul><li>「外部の Llama・safetensors」→ Custom Model Import</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>コンテナはポート 8080 で /ping に応答する必要があり、起動後 8 分以内にヘルスチェックに通らないとインスタンスの起動は失敗します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（モデルのファイルが /opt/ml/model に…）：モデルのコピーは正常な動きです。</li><li>C（コンテナが /invocations で POST…）：/invocations の POST は必要な実装です。</li><li>D（イメージを Amazon ECR に保存した）：ECR へのイメージの保存は通常の手順です。</li></ul><h4>覚えること</h4><ul><li>「外部の Llama・safetensors」→ Custom Model Import</li></ul></div><!--/detail-->
 </section>
 
   <!-- 62 -->
@@ -1349,7 +1349,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はAです。A が正しく、アクショングループは、エージェントが呼べる操作を定義し、引き出したパラメータを Lambda 関数に渡して外部のシステムを照会できます。現在は Agents Classic で、新規は AgentCore を使います。B の取り込みは最新の状況を反映しません。C はプロンプトが大きくなります。D の学習で最新の注文は答えられません。</div>
     <aside class="notes">正解はAです。A が正しく、アクショングループは、エージェントが呼べる操作を定義し、引き出したパラメータを Lambda 関数に渡して外部のシステムを照会できます。現在は Agents Classic で、新規は AgentCore を使います。B の取り込みは最新の状況を反映しません。C はプロンプトが大きくなります。D の学習で最新の注文は答えられません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はAです。A が正しく、アクショングループは、エージェントが呼べる操作を定義し、引き出したパラメータを Lambda 関数に渡して外部のシステムを照会できます。現在は Agents Classic で、新規は AgentCore を使います。B の取り込みは最新の状況を反映しません。C はプロンプトが大きくなります。D の学習で最新の注文は答えられません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>A が正しく、アクショングループは、エージェントが呼べる操作を定義し、引き出したパラメータを Lambda 関数に渡して外部のシステムを照会できます。</li><li>現在は Agents Classic で、新規は AgentCore を使います。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（ナレッジベースに注文の CSV を毎日取り込む）：の取り込みは最新の状況を反映しません。</li><li>C（プロンプトに全注文の一覧を入れる）：プロンプトが大きくなります。</li><li>D（FM をファインチューニングして注文を覚えさせる）：の学習で最新の注文は答えられません。</li></ul><h4>覚えること</h4><ul><li>「API を呼んで答える」→ エージェントのツール</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>アクショングループは、エージェントが呼べる操作を定義し、引き出したパラメータを Lambda 関数に渡して外部のシステムを照会できます。</li><li>現在は Agents Classic で、新規は AgentCore を使います。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（ナレッジベースに注文の CSV を毎日取り込む）：取り込みは最新の状況を反映しません。</li><li>C（プロンプトに全注文の一覧を入れる）：プロンプトが大きくなります。</li><li>D（FM をファインチューニングして注文を覚えさせる）：学習で最新の注文は答えられません。</li></ul><h4>覚えること</h4><ul><li>「API を呼んで答える」→ エージェントのツール</li></ul></div><!--/detail-->
 </section>
 
   <!-- 68 -->
@@ -1363,7 +1363,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はCです。C が正しく、Return control では、エージェントが予測した操作とパラメータを InvokeAgent の応答でアプリケーションに返し、アプリケーションが処理します。A の Lambda 関数の ARN は、Lambda で処理するときの設定です。B のナレッジベースは文書の検索です。D のガードレールは有害な内容を防ぐ仕組みです。</div>
     <aside class="notes">正解はCです。C が正しく、Return control では、エージェントが予測した操作とパラメータを InvokeAgent の応答でアプリケーションに返し、アプリケーションが処理します。A の Lambda 関数の ARN は、Lambda で処理するときの設定です。B のナレッジベースは文書の検索です。D のガードレールは有害な内容を防ぐ仕組みです。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はCです。C が正しく、Return control では、エージェントが予測した操作とパラメータを InvokeAgent の応答でアプリケーションに返し、アプリケーションが処理します。A の Lambda 関数の ARN は、Lambda で処理するときの設定です。B のナレッジベースは文書の検索です。D のガードレールは有害な内容を防ぐ仕組みです。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>C が正しく、Return control では、エージェントが予測した操作とパラメータを InvokeAgent の応答でアプリケーションに返し、アプリケーションが処理します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（Lambda 関数の ARN）：の Lambda 関数の ARN は、Lambda で処理するときの設定です。</li><li>B（ナレッジベースの ID）：のナレッジベースは文書の検索です。</li><li>D（ガードレールの ID）：のガードレールは有害な内容を防ぐ仕組みです。</li></ul><h4>覚えること</h4><ul><li>「API を呼んで答える」→ エージェントのツール</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>Return control では、エージェントが予測した操作とパラメータを InvokeAgent の応答でアプリケーションに返し、アプリケーションが処理します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（Lambda 関数の ARN）：Lambda 関数の ARN は、Lambda で処理するときの設定です。</li><li>B（ナレッジベースの ID）：ナレッジベースは文書の検索です。</li><li>D（ガードレールの ID）：ガードレールは有害な内容を防ぐ仕組みです。</li></ul><h4>覚えること</h4><ul><li>「API を呼んで答える」→ エージェントのツール</li></ul></div><!--/detail-->
 </section>
 
   <!-- 69 -->
@@ -1428,7 +1428,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はDです。D が正しく、A2A はエージェントどうしの通信のプロトコルで、AgentCore Runtime が A2A のエンドポイントを提供します。A の MCP は、エージェントがツールを呼ぶためのプロトコルです。B の SigV4 は認証の方式です。C の OpenTelemetry は、AgentCore Observability がトレースに使う形式です。</div>
     <aside class="notes">正解はDです。D が正しく、A2A はエージェントどうしの通信のプロトコルで、AgentCore Runtime が A2A のエンドポイントを提供します。A の MCP は、エージェントがツールを呼ぶためのプロトコルです。B の SigV4 は認証の方式です。C の OpenTelemetry は、AgentCore Observability がトレースに使う形式です。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はDです。D が正しく、A2A はエージェントどうしの通信のプロトコルで、AgentCore Runtime が A2A のエンドポイントを提供します。A の MCP は、エージェントがツールを呼ぶためのプロトコルです。B の SigV4 は認証の方式です。C の OpenTelemetry は、AgentCore Observability がトレースに使う形式です。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>D が正しく、A2A はエージェントどうしの通信のプロトコルで、AgentCore Runtime が A2A のエンドポイントを提供します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（MCP（Model Context Protoco…）：の MCP は、エージェントがツールを呼ぶためのプロトコルです。</li><li>B（SigV4）：の SigV4 は認証の方式です。</li><li>C（OpenTelemetry）：の OpenTelemetry は、AgentCore Observability がトレースに使う形式です。</li></ul><h4>覚えること</h4><ul><li>「ツールは MCP・エージェント間は A2A」</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>A2A はエージェントどうしの通信のプロトコルで、AgentCore Runtime が A2A のエンドポイントを提供します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（MCP（Model Context Protoco…）：MCP は、エージェントがツールを呼ぶためのプロトコルです。</li><li>B（SigV4）：SigV4 は認証の方式です。</li><li>C（OpenTelemetry）：OpenTelemetry は、AgentCore Observability がトレースに使う形式です。</li></ul><h4>覚えること</h4><ul><li>「ツールは MCP・エージェント間は A2A」</li></ul></div><!--/detail-->
 </section>
 
   <!-- 75 -->
@@ -1442,7 +1442,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はBです。B が正しく、AgentCore Gateway は API・Lambda 関数・サービスを MCP 互換のツールに変換し、受信と送信の認証をまとめて管理します。A は今の構成で、増えるたびに作り直しになります。C の Memory は会話の記憶のためのものです。D ではツールとして呼び出せず、認証も管理できません。</div>
     <aside class="notes">正解はBです。B が正しく、AgentCore Gateway は API・Lambda 関数・サービスを MCP 互換のツールに変換し、受信と送信の認証をまとめて管理します。A は今の構成で、増えるたびに作り直しになります。C の Memory は会話の記憶のためのものです。D ではツールとして呼び出せず、認証も管理できません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はBです。B が正しく、AgentCore Gateway は API・Lambda 関数・サービスを MCP 互換のツールに変換し、受信と送信の認証をまとめて管理します。A は今の構成で、増えるたびに作り直しになります。C の Memory は会話の記憶のためのものです。D ではツールとして呼び出せず、認証も管理できません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>B が正しく、AgentCore Gateway は API・Lambda 関数・サービスを MCP 互換のツールに変換し、受信と送信の認証をまとめて管理します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（エージェントごとに API を呼ぶコードを書く）：今の構成で、増えるたびに作り直しになります。</li><li>C（AgentCore Memory に API の仕…）：の Memory は会話の記憶のためのものです。</li><li>D（API の仕様をプロンプトに毎回入れる）：ツールとして呼び出せず、認証も管理できません。</li></ul><h4>覚えること</h4><ul><li>「ツールは MCP・エージェント間は A2A」</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>AgentCore Gateway は API・Lambda 関数・サービスを MCP 互換のツールに変換し、受信と送信の認証をまとめて管理します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（エージェントごとに API を呼ぶコードを書く）：今の構成で、増えるたびに作り直しになります。</li><li>C（AgentCore Memory に API の仕…）：Memory は会話の記憶のためのものです。</li><li>D（API の仕様をプロンプトに毎回入れる）：ツールとして呼び出せず、認証も管理できません。</li></ul><h4>覚えること</h4><ul><li>「ツールは MCP・エージェント間は A2A」</li></ul></div><!--/detail-->
 </section>
 
   <!-- 76 -->
@@ -1500,7 +1500,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はBです。B が正しく、推論コンポーネントは、モデルごとにアクセラレーター・CPU・メモリを割り当て、コピーの数を 0 にもできます。A のマルチモデルは、モデルごとにリソースを割り当てる方法ではありません。C は今の構成です。D は不要な作業です。</div>
     <aside class="notes">正解はBです。B が正しく、推論コンポーネントは、モデルごとにアクセラレーター・CPU・メモリを割り当て、コピーの数を 0 にもできます。A のマルチモデルは、モデルごとにリソースを割り当てる方法ではありません。C は今の構成です。D は不要な作業です。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はBです。B が正しく、推論コンポーネントは、モデルごとにアクセラレーター・CPU・メモリを割り当て、コピーの数を 0 にもできます。A のマルチモデルは、モデルごとにリソースを割り当てる方法ではありません。C は今の構成です。D は不要な作業です。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>B が正しく、推論コンポーネントは、モデルごとにアクセラレーター・CPU・メモリを割り当て、コピーの数を 0 にもできます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（マルチモデルのエンドポイントに 3 つの FM を…）：のマルチモデルは、モデルごとにリソースを割り当てる方法ではありません。</li><li>C（FM ごとに専用のエンドポイントを作る）：今の構成です。</li><li>D（3 つの FM を 1 つのモデルに統合する）：不要な作業です。</li></ul><h4>覚えること</h4><ul><li>「複数の FM・モデルごとの割り当て」</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>推論コンポーネントは、モデルごとにアクセラレーター・CPU・メモリを割り当て、コピーの数を 0 にもできます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（マルチモデルのエンドポイントに 3 つの FM を…）：マルチモデルは、モデルごとにリソースを割り当てる方法ではありません。</li><li>C（FM ごとに専用のエンドポイントを作る）：今の構成です。</li><li>D（3 つの FM を 1 つのモデルに統合する）：不要な作業です。</li></ul><h4>覚えること</h4><ul><li>「複数の FM・モデルごとの割り当て」</li></ul></div><!--/detail-->
 </section>
 
   <!-- 81 -->
@@ -1514,7 +1514,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はAです。A が正しく、NumberOfAcceleratorDevicesRequired はコピーごとのアクセラレーターの数で、CopyCount の 2 つのコピーが動きます。B は全体の数ではありません。C は最小のメモリで、上限は MaxMemoryRequiredInMb です。D のコピーの数は独立してスケールします。</div>
     <aside class="notes">正解はAです。A が正しく、NumberOfAcceleratorDevicesRequired はコピーごとのアクセラレーターの数で、CopyCount の 2 つのコピーが動きます。B は全体の数ではありません。C は最小のメモリで、上限は MaxMemoryRequiredInMb です。D のコピーの数は独立してスケールします。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はAです。A が正しく、NumberOfAcceleratorDevicesRequired はコピーごとのアクセラレーターの数で、CopyCount の 2 つのコピーが動きます。B は全体の数ではありません。C は最小のメモリで、上限は MaxMemoryRequiredInMb です。D のコピーの数は独立してスケールします。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>A が正しく、NumberOfAcceleratorDevicesRequired はコピーごとのアクセラレーターの数で、CopyCount の 2 つのコピーが動きます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（エンドポイント全体で GPU を 1 つだけ使う）：全体の数ではありません。</li><li>C（メモリの上限を 24,576 MB にする）：最小のメモリで、上限は MaxMemoryRequiredInMb です。</li><li>D（コピーの数は後から変えられない）：のコピーの数は独立してスケールします。</li></ul><h4>覚えること</h4><ul><li>「複数の FM・モデルごとの割り当て」</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>NumberOfAcceleratorDevicesRequired はコピーごとのアクセラレーターの数で、CopyCount の 2 つのコピーが動きます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（エンドポイント全体で GPU を 1 つだけ使う）：全体の数ではありません。</li><li>C（メモリの上限を 24,576 MB にする）：最小のメモリで、上限は MaxMemoryRequiredInMb です。</li><li>D（コピーの数は後から変えられない）：コピーの数は独立してスケールします。</li></ul><h4>覚えること</h4><ul><li>「複数の FM・モデルごとの割り当て」</li></ul></div><!--/detail-->
 </section>
 
   <!-- 82 -->
@@ -1582,7 +1582,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はCです。C が正しく、リランカーのモデルは取得した結果に関連性のスコアを付けて並べ直すので、多めに取得してから上位を選べます。A の 1 件では、関連する文を取りこぼします。B のチャンクのサイズは並び順を改善しません。D の生成のモデルの変更は、検索の順位を変えません。</div>
     <aside class="notes">正解はCです。C が正しく、リランカーのモデルは取得した結果に関連性のスコアを付けて並べ直すので、多めに取得してから上位を選べます。A の 1 件では、関連する文を取りこぼします。B のチャンクのサイズは並び順を改善しません。D の生成のモデルの変更は、検索の順位を変えません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はCです。C が正しく、リランカーのモデルは取得した結果に関連性のスコアを付けて並べ直すので、多めに取得してから上位を選べます。A の 1 件では、関連する文を取りこぼします。B のチャンクのサイズは並び順を改善しません。D の生成のモデルの変更は、検索の順位を変えません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>C が正しく、リランカーのモデルは取得した結果に関連性のスコアを付けて並べ直すので、多めに取得してから上位を選べます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（numberOfResults を 1 にする）：の 1 件では、関連する文を取りこぼします。</li><li>B（チャンクのサイズを最大にする）：のチャンクのサイズは並び順を改善しません。</li><li>D（生成のモデルを大きなものに変える）：の生成のモデルの変更は、検索の順位を変えません。</li></ul><h4>覚えること</h4><ul><li>「関連性の順・複合の質問」→ リランク・分解</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>リランカーのモデルは取得した結果に関連性のスコアを付けて並べ直すので、多めに取得してから上位を選べます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（numberOfResults を 1 にする）：1 件では、関連する文を取りこぼします。</li><li>B（チャンクのサイズを最大にする）：チャンクのサイズは並び順を改善しません。</li><li>D（生成のモデルを大きなものに変える）：生成のモデルの変更は、検索の順位を変えません。</li></ul><h4>覚えること</h4><ul><li>「関連性の順・複合の質問」→ リランク・分解</li></ul></div><!--/detail-->
 </section>
 
   <!-- 88 -->
@@ -1596,7 +1596,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はDです。D が正しく、numberOfRerankedResults が numberOfResults より大きいとき、返る件数は numberOfResults までです。A のような上限はリランカーにはありません。B の検索の種類は件数を決めません。C のクエリの分解では 5 倍まで返りますが、この設定にはありません。</div>
     <aside class="notes">正解はDです。D が正しく、numberOfRerankedResults が numberOfResults より大きいとき、返る件数は numberOfResults までです。A のような上限はリランカーにはありません。B の検索の種類は件数を決めません。C のクエリの分解では 5 倍まで返りますが、この設定にはありません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はDです。D が正しく、numberOfRerankedResults が numberOfResults より大きいとき、返る件数は numberOfResults までです。A のような上限はリランカーにはありません。B の検索の種類は件数を決めません。C のクエリの分解では 5 倍まで返りますが、この設定にはありません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>D が正しく、numberOfRerankedResults が numberOfResults より大きいとき、返る件数は numberOfResults までです。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（リランカーのモデルは 10 件しか扱えない）：のような上限はリランカーにはありません。</li><li>B（HYBRID の検索を指定していない）：の検索の種類は件数を決めません。</li><li>C（クエリの分解を指定している）：のクエリの分解では 5 倍まで返りますが、この設定にはありません。</li></ul><h4>覚えること</h4><ul><li>「関連性の順・複合の質問」→ リランク・分解</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>numberOfRerankedResults が numberOfResults より大きいとき、返る件数は numberOfResults までです。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（リランカーのモデルは 10 件しか扱えない）：ような上限はリランカーにはありません。</li><li>B（HYBRID の検索を指定していない）：検索の種類は件数を決めません。</li><li>C（クエリの分解を指定している）：クエリの分解では 5 倍まで返りますが、この設定にはありません。</li></ul><h4>覚えること</h4><ul><li>「関連性の順・複合の質問」→ リランク・分解</li></ul></div><!--/detail-->
 </section>
 
   <!-- 89 -->

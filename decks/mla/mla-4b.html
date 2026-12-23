@@ -744,7 +744,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はAです。A が正しく、Inference Recommender は候補のインスタンスで負荷テストし、コスト・スループット・レイテンシーを返すので、要件を満たす最も安い構成を選べます。B は新しいモデルの要件を確かめていません。C は要件を超える性能に費用を払います。D は動きますが手間がかかります。</div>
     <aside class="notes">正解はAです。A が正しく、Inference Recommender は候補のインスタンスで負荷テストし、コスト・スループット・レイテンシーを返すので、要件を満たす最も安い構成を選べます。B は新しいモデルの要件を確かめていません。C は要件を超える性能に費用を払います。D は動きますが手間がかかります。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はAです。A が正しく、Inference Recommender は候補のインスタンスで負荷テストし、コスト・スループット・レイテンシーを返すので、要件を満たす最も安い構成を選べます。B は新しいモデルの要件を確かめていません。C は要件を超える性能に費用を払います。D は動きますが手間がかかります。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>A が正しく、Inference Recommender は候補のインスタンスで負荷テストし、コスト・スループット・レイテンシーを返すので、要件を満たす最も安い構成を選べます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（前のモデルと同じインスタンスを使う）：新しいモデルの要件を確かめていません。</li><li>C（最も大きい GPU のインスタンスを選ぶ）：要件を超える性能に費用を払います。</li><li>D（全部のインスタンスのエンドポイントを手で作って比べる）：動きますが手間がかかります。</li></ul><h4>覚えること</h4><ul><li>「最適なインスタンス」→ Recommender</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>Inference Recommender は候補のインスタンスで負荷テストし、コスト・スループット・レイテンシーを返すので、要件を満たす最も安い構成を選べます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（前のモデルと同じインスタンスを使う）：新しいモデルの要件を確かめていません。</li><li>C（最も大きい GPU のインスタンスを選ぶ）：要件を超える性能に費用を払います。</li><li>D（全部のインスタンスのエンドポイントを手で作って比べる）：動きますが手間がかかります。</li></ul><h4>覚えること</h4><ul><li>「最適なインスタンス」→ Recommender</li></ul></div><!--/detail-->
 </section>
 
   <!-- 17 -->
@@ -758,7 +758,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はDです。D が正しく、Advanced のジョブでは、インスタンス・トラフィックのパターン・レイテンシーとスループットの要件を指定して負荷テストし、平均 2 時間かかります。A の Default はモデルパッケージの ARN だけで推奨のインスタンスを試します。B は推論の実行、C は学習の調整で、推奨のジョブではありません。</div>
     <aside class="notes">正解はDです。D が正しく、Advanced のジョブでは、インスタンス・トラフィックのパターン・レイテンシーとスループットの要件を指定して負荷テストし、平均 2 時間かかります。A の Default はモデルパッケージの ARN だけで推奨のインスタンスを試します。B は推論の実行、C は学習の調整で、推奨のジョブではありません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はDです。D が正しく、Advanced のジョブでは、インスタンス・トラフィックのパターン・レイテンシーとスループットの要件を指定して負荷テストし、平均 2 時間かかります。A の Default はモデルパッケージの ARN だけで推奨のインスタンスを試します。B は推論の実行、C は学習の調整で、推奨のジョブではありません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>D が正しく、Advanced のジョブでは、インスタンス・トラフィックのパターン・レイテンシーとスループットの要件を指定して負荷テストし、平均 2 時間かかります。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（Default のジョブ）：の Default はモデルパッケージの ARN だけで推奨のインスタンスを試します。</li><li>B（バッチ変換のジョブ）：推論の実行、C は学習の調整で、推奨のジョブではありません。</li></ul><h4>覚えること</h4><ul><li>「最適なインスタンス」→ Recommender</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>Advanced のジョブでは、インスタンス・トラフィックのパターン・レイテンシーとスループットの要件を指定して負荷テストし、平均 2 時間かかります。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（Default のジョブ）：Default はモデルパッケージの ARN だけで推奨のインスタンスを試します。</li><li>B（バッチ変換のジョブ）：推論の実行、C は学習の調整で、推奨のジョブではありません。</li></ul><h4>覚えること</h4><ul><li>「最適なインスタンス」→ Recommender</li></ul></div><!--/detail-->
 </section>
 
   <!-- 18 -->
@@ -823,7 +823,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はBです。B が正しく、Inf2 は生成 AI と LLM の推論向けで、Inf1 より最大 4 倍のスループットと最大 10 倍低いレイテンシーです。A のサーバーレス推論は GPU を使えず、LLM には向きません。C は LLM には性能が足りません。D は学習向けのインスタンスで、推論の単価を下げる選択ではありません。</div>
     <aside class="notes">正解はBです。B が正しく、Inf2 は生成 AI と LLM の推論向けで、Inf1 より最大 4 倍のスループットと最大 10 倍低いレイテンシーです。A のサーバーレス推論は GPU を使えず、LLM には向きません。C は LLM には性能が足りません。D は学習向けのインスタンスで、推論の単価を下げる選択ではありません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はBです。B が正しく、Inf2 は生成 AI と LLM の推論向けで、Inf1 より最大 4 倍のスループットと最大 10 倍低いレイテンシーです。A のサーバーレス推論は GPU を使えず、LLM には向きません。C は LLM には性能が足りません。D は学習向けのインスタンスで、推論の単価を下げる選択ではありません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>B が正しく、Inf2 は生成 AI と LLM の推論向けで、Inf1 より最大 4 倍のスループットと最大 10 倍低いレイテンシーです。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（サーバーレス推論の最大のメモリ）：のサーバーレス推論は GPU を使えず、LLM には向きません。</li><li>C（CPU だけの ml.t のインスタンス）： LLM には性能が足りません。</li><li>D（学習用の ml.trn1 のインスタンス）：学習向けのインスタンスで、推論の単価を下げる選択ではありません。</li></ul><h4>覚えること</h4><ul><li>「LLM の推論の単価」→ Inf2</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>Inf2 は生成 AI と LLM の推論向けで、Inf1 より最大 4 倍のスループットと最大 10 倍低いレイテンシーです。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（サーバーレス推論の最大のメモリ）：サーバーレス推論は GPU を使えず、LLM には向きません。</li><li>C（CPU だけの ml.t のインスタンス）：LLM には性能が足りません。</li><li>D（学習用の ml.trn1 のインスタンス）：学習向けのインスタンスで、推論の単価を下げる選択ではありません。</li></ul><h4>覚えること</h4><ul><li>「LLM の推論の単価」→ Inf2</li></ul></div><!--/detail-->
 </section>
 
   <!-- 24 -->
@@ -837,7 +837,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はCです。C が正しく、使用率が低い状態が続くのは性能が余っている状態なので、小さいインスタンスか少ない台数にして、遅延の要件を満たすか確かめます。A は費用が上がります。B のデータキャプチャは監視の機能で、インスタンスの大きさの問題ではありません。D は作り直しても使用率は変わりません。</div>
     <aside class="notes">正解はCです。C が正しく、使用率が低い状態が続くのは性能が余っている状態なので、小さいインスタンスか少ない台数にして、遅延の要件を満たすか確かめます。A は費用が上がります。B のデータキャプチャは監視の機能で、インスタンスの大きさの問題ではありません。D は作り直しても使用率は変わりません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はCです。C が正しく、使用率が低い状態が続くのは性能が余っている状態なので、小さいインスタンスか少ない台数にして、遅延の要件を満たすか確かめます。A は費用が上がります。B のデータキャプチャは監視の機能で、インスタンスの大きさの問題ではありません。D は作り直しても使用率は変わりません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>C が正しく、使用率が低い状態が続くのは性能が余っている状態なので、小さいインスタンスか少ない台数にして、遅延の要件を満たすか確かめます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（GPU のインスタンスに変える）：費用が上がります。</li><li>B（データキャプチャを無効にする）：のデータキャプチャは監視の機能で、インスタンスの大きさの問題ではありません。</li><li>D（エンドポイントを毎日作り直す）：作り直しても使用率は変わりません。</li></ul><h4>覚えること</h4><ul><li>「LLM の推論の単価」→ Inf2</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>使用率が低い状態が続くのは性能が余っている状態なので、小さいインスタンスか少ない台数にして、遅延の要件を満たすか確かめます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（GPU のインスタンスに変える）：費用が上がります。</li><li>B（データキャプチャを無効にする）：データキャプチャは監視の機能で、インスタンスの大きさの問題ではありません。</li><li>D（エンドポイントを毎日作り直す）：作り直しても使用率は変わりません。</li></ul><h4>覚えること</h4><ul><li>「LLM の推論の単価」→ Inf2</li></ul></div><!--/detail-->
 </section>
 
   <!-- 25 -->
@@ -905,7 +905,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はCです。C が正しく、トレースは 1 つの要求が通ったサービスと処理ごとの時間を示すので、遅い場所を特定できます。新しい計装は OpenTelemetry が推奨です。A は手間がかかり、サービスをまたぐ時間の比較が難しいです。B は費用の分析です。D は原因を特定せずに設定を変えています。</div>
     <aside class="notes">正解はCです。C が正しく、トレースは 1 つの要求が通ったサービスと処理ごとの時間を示すので、遅い場所を特定できます。新しい計装は OpenTelemetry が推奨です。A は手間がかかり、サービスをまたぐ時間の比較が難しいです。B は費用の分析です。D は原因を特定せずに設定を変えています。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はCです。C が正しく、トレースは 1 つの要求が通ったサービスと処理ごとの時間を示すので、遅い場所を特定できます。新しい計装は OpenTelemetry が推奨です。A は手間がかかり、サービスをまたぐ時間の比較が難しいです。B は費用の分析です。D は原因を特定せずに設定を変えています。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>C が正しく、トレースは 1 つの要求が通ったサービスと処理ごとの時間を示すので、遅い場所を特定できます。</li><li>新しい計装は OpenTelemetry が推奨です。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（CloudWatch Logs のログを順に読む）：手間がかかり、サービスをまたぐ時間の比較が難しいです。</li><li>B（Cost Explorer でサービスごとの費用を…）：費用の分析です。</li><li>D（Lambda のメモリを最大にする）：原因を特定せずに設定を変えています。</li></ul><h4>覚えること</h4><ul><li>「どこで遅いか」→ X-Ray</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>トレースは 1 つの要求が通ったサービスと処理ごとの時間を示すので、遅い場所を特定できます。</li><li>新しい計装は OpenTelemetry が推奨です。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（CloudWatch Logs のログを順に読む）：手間がかかり、サービスをまたぐ時間の比較が難しいです。</li><li>B（Cost Explorer でサービスごとの費用を…）：費用の分析です。</li><li>D（Lambda のメモリを最大にする）：原因を特定せずに設定を変えています。</li></ul><h4>覚えること</h4><ul><li>「どこで遅いか」→ X-Ray</li></ul></div><!--/detail-->
 </section>
 
   <!-- 31 -->
@@ -919,7 +919,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はDです。D が正しく、X-Ray の SDK とデーモンは 2026年2月25日からメンテナンスモードで、OpenTelemetry で計装して X-Ray に送ることが推奨されています。A の SDK にはセキュリティの修正だけが提供されます。B のデーモンだけでは計装になりません。C の CloudTrail は API の操作の記録で、トレースではありません。</div>
     <aside class="notes">正解はDです。D が正しく、X-Ray の SDK とデーモンは 2026年2月25日からメンテナンスモードで、OpenTelemetry で計装して X-Ray に送ることが推奨されています。A の SDK にはセキュリティの修正だけが提供されます。B のデーモンだけでは計装になりません。C の CloudTrail は API の操作の記録で、トレースではありません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はDです。D が正しく、X-Ray の SDK とデーモンは 2026年2月25日からメンテナンスモードで、OpenTelemetry で計装して X-Ray に送ることが推奨されています。A の SDK にはセキュリティの修正だけが提供されます。B のデーモンだけでは計装になりません。C の CloudTrail は API の操作の記録で、トレースではありません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>D が正しく、X-Ray の SDK とデーモンは 2026年2月25日からメンテナンスモードで、OpenTelemetry で計装して X-Ray に送ることが推奨されています。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（X-Ray SDK に新機能が追加されるのを待つ）：の SDK にはセキュリティの修正だけが提供されます。</li><li>B（X-Ray デーモンだけを導入し、コードは変えない）：のデーモンだけでは計装になりません。</li><li>C（CloudTrail を有効にしてトレースの代わり…）：の CloudTrail は API の操作の記録で、トレースではありません。</li></ul><h4>覚えること</h4><ul><li>「どこで遅いか」→ X-Ray</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>X-Ray の SDK とデーモンは 2026年2月25日からメンテナンスモードで、OpenTelemetry で計装して X-Ray に送ることが推奨されています。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（X-Ray SDK に新機能が追加されるのを待つ）：SDK にはセキュリティの修正だけが提供されます。</li><li>B（X-Ray デーモンだけを導入し、コードは変えない）：デーモンだけでは計装になりません。</li><li>C（CloudTrail を有効にしてトレースの代わり…）：CloudTrail は API の操作の記録で、トレースではありません。</li></ul><h4>覚えること</h4><ul><li>「どこで遅いか」→ X-Ray</li></ul></div><!--/detail-->
 </section>
 
   <!-- 32 -->
@@ -987,7 +987,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はBです。B が正しく、CloudWatch のダッシュボードは、サービスやリージョンをまたいだメトリクスとアラームを 1 つの画面に並べられます。A は今の問題そのものです。C の CloudTrail は API の操作の記録で、性能の指標ではありません。D の Budgets のレポートは費用の情報で、遅延などは分かりません。</div>
     <aside class="notes">正解はBです。B が正しく、CloudWatch のダッシュボードは、サービスやリージョンをまたいだメトリクスとアラームを 1 つの画面に並べられます。A は今の問題そのものです。C の CloudTrail は API の操作の記録で、性能の指標ではありません。D の Budgets のレポートは費用の情報で、遅延などは分かりません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はBです。B が正しく、CloudWatch のダッシュボードは、サービスやリージョンをまたいだメトリクスとアラームを 1 つの画面に並べられます。A は今の問題そのものです。C の CloudTrail は API の操作の記録で、性能の指標ではありません。D の Budgets のレポートは費用の情報で、遅延などは分かりません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>B が正しく、CloudWatch のダッシュボードは、サービスやリージョンをまたいだメトリクスとアラームを 1 つの画面に並べられます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（各サービスのコンソールを順に開く）：今の問題そのものです。</li><li>C（CloudTrail のイベント履歴を見る）：の CloudTrail は API の操作の記録で、性能の指標ではありません。</li><li>D（AWS Budgets のレポートを毎日送る）：の Budgets のレポートは費用の情報で、遅延などは分かりません。</li></ul><h4>覚えること</h4><ul><li>「1 つの画面で」→ ダッシュボード</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>CloudWatch のダッシュボードは、サービスやリージョンをまたいだメトリクスとアラームを 1 つの画面に並べられます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（各サービスのコンソールを順に開く）：今の問題そのものです。</li><li>C（CloudTrail のイベント履歴を見る）：CloudTrail は API の操作の記録で、性能の指標ではありません。</li><li>D（AWS Budgets のレポートを毎日送る）：Budgets のレポートは費用の情報で、遅延などは分かりません。</li></ul><h4>覚えること</h4><ul><li>「1 つの画面で」→ ダッシュボード</li></ul></div><!--/detail-->
 </section>
 
   <!-- 38 -->
@@ -1001,7 +1001,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はAです。A が正しく、クロスアカウントのオブザーバビリティを設定すると、監視アカウントからソースアカウントのメトリクス・ログ・トレースを見られ、ダッシュボードのウィジェットに accountId を指定できます。B は 1 つの画面になりません。C は遅れて手間もかかります。D の認証情報の共有はセキュリティ上も避けます。</div>
     <aside class="notes">正解はAです。A が正しく、クロスアカウントのオブザーバビリティを設定すると、監視アカウントからソースアカウントのメトリクス・ログ・トレースを見られ、ダッシュボードのウィジェットに accountId を指定できます。B は 1 つの画面になりません。C は遅れて手間もかかります。D の認証情報の共有はセキュリティ上も避けます。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はAです。A が正しく、クロスアカウントのオブザーバビリティを設定すると、監視アカウントからソースアカウントのメトリクス・ログ・トレースを見られ、ダッシュボードのウィジェットに accountId を指定できます。B は 1 つの画面になりません。C は遅れて手間もかかります。D の認証情報の共有はセキュリティ上も避けます。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>A が正しく、クロスアカウントのオブザーバビリティを設定すると、監視アカウントからソースアカウントのメトリクス・ログ・トレースを見られ、ダッシュボードのウィジェットに accountId を指定できます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（各アカウントに同じダッシュボードを作る）： 1 つの画面になりません。</li><li>C（メトリクスを毎晩 S3 にコピーする）：遅れて手間もかかります。</li><li>D（IAM ユーザーを共有して切り替える）：の認証情報の共有はセキュリティ上も避けます。</li></ul><h4>覚えること</h4><ul><li>「1 つの画面で」→ ダッシュボード</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>クロスアカウントのオブザーバビリティを設定すると、監視アカウントからソースアカウントのメトリクス・ログ・トレースを見られ、ダッシュボードのウィジェットに accountId を指定できます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（各アカウントに同じダッシュボードを作る）：1 つの画面になりません。</li><li>C（メトリクスを毎晩 S3 にコピーする）：遅れて手間もかかります。</li><li>D（IAM ユーザーを共有して切り替える）：認証情報の共有はセキュリティ上も避けます。</li></ul><h4>覚えること</h4><ul><li>「1 つの画面で」→ ダッシュボード</li></ul></div><!--/detail-->
 </section>
 
   <!-- 39 -->
@@ -1069,7 +1069,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はAです。A が正しく、0 台へのスケールは推論コンポーネントのあるエンドポイントだけで使え、ManagedInstanceScaling の MinInstanceCount を 0 にし、コピーの数のポリシーを設定します。B は推論コンポーネントがなければ 0 にできません。C は手作業です。D は費用が下がっても 0 にはなりません。</div>
     <aside class="notes">正解はAです。A が正しく、0 台へのスケールは推論コンポーネントのあるエンドポイントだけで使え、ManagedInstanceScaling の MinInstanceCount を 0 にし、コピーの数のポリシーを設定します。B は推論コンポーネントがなければ 0 にできません。C は手作業です。D は費用が下がっても 0 にはなりません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はAです。A が正しく、0 台へのスケールは推論コンポーネントのあるエンドポイントだけで使え、ManagedInstanceScaling の MinInstanceCount を 0 にし、コピーの数のポリシーを設定します。B は推論コンポーネントがなければ 0 にできません。C は手作業です。D は費用が下がっても 0 にはなりません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>A が正しく、0 台へのスケールは推論コンポーネントのあるエンドポイントだけで使え、ManagedInstanceScaling の MinInstanceCount を 0 にし、コピーの数のポリシーを設定します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（バリアントの最小の台数を 0 にする）：推論コンポーネントがなければ 0 にできません。</li><li>C（エンドポイントを毎晩削除して朝に手で作る）：手作業です。</li><li>D（インスタンスを小さくする）：費用が下がっても 0 にはなりません。</li></ul><h4>覚えること</h4><ul><li>「使わない時間は 0 台」→ 推論コンポーネント</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>0 台へのスケールは推論コンポーネントのあるエンドポイントだけで使え、ManagedInstanceScaling の MinInstanceCount を 0 にし、コピーの数のポリシーを設定します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（バリアントの最小の台数を 0 にする）：推論コンポーネントがなければ 0 にできません。</li><li>C（エンドポイントを毎晩削除して朝に手で作る）：手作業です。</li><li>D（インスタンスを小さくする）：費用が下がっても 0 にはなりません。</li></ul><h4>覚えること</h4><ul><li>「使わない時間は 0 台」→ 推論コンポーネント</li></ul></div><!--/detail-->
 </section>
 
   <!-- 45 -->
@@ -1083,7 +1083,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はDです。D が正しく、0 台から起動するときはプロビジョニングに数分かかり、その間の呼び出しはエラーになります。A の 0 台からのスケールアウトはステップスケーリングとアラームで行います。B の NoCapacityInvocationFailures は、処理できるインスタンスがないときに送られます。C のクールダウンの既定は 300 秒です。</div>
     <aside class="notes">正解はDです。D が正しく、0 台から起動するときはプロビジョニングに数分かかり、その間の呼び出しはエラーになります。A の 0 台からのスケールアウトはステップスケーリングとアラームで行います。B の NoCapacityInvocationFailures は、処理できるインスタンスがないときに送られます。C のクールダウンの既定は 300 秒です。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はDです。D が正しく、0 台から起動するときはプロビジョニングに数分かかり、その間の呼び出しはエラーになります。A の 0 台からのスケールアウトはステップスケーリングとアラームで行います。B の NoCapacityInvocationFailures は、処理できるインスタンスがないときに送られます。C のクールダウンの既定は 300 秒です。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>D が正しく、0 台から起動するときはプロビジョニングに数分かかり、その間の呼び出しはエラーになります。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（ターゲット追跡が 0 台からのスケールアウトに使わ…）：の 0 台からのスケールアウトはステップスケーリングとアラームで行います。</li><li>B（NoCapacityInvocationFailu…）：の NoCapacityInvocationFailures は、処理できるインスタンスがないときに送られます。</li><li>C（クールダウンの既定が 0 秒だから）：のクールダウンの既定は 300 秒です。</li></ul><h4>覚えること</h4><ul><li>「使わない時間は 0 台」→ 推論コンポーネント</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>0 台から起動するときはプロビジョニングに数分かかり、その間の呼び出しはエラーになります。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（ターゲット追跡が 0 台からのスケールアウトに使わ…）：0 台からのスケールアウトはステップスケーリングとアラームで行います。</li><li>B（NoCapacityInvocationFailu…）：NoCapacityInvocationFailures は、処理できるインスタンスがないときに送られます。</li><li>C（クールダウンの既定が 0 秒だから）：クールダウンの既定は 300 秒です。</li></ul><h4>覚えること</h4><ul><li>「使わない時間は 0 台」→ 推論コンポーネント</li></ul></div><!--/detail-->
 </section>
 
   <!-- 46 -->
@@ -1148,7 +1148,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はBです。B が正しく、本番環境のエンドポイントは複数のインスタンスが強く推奨され、SageMaker AI は自動で複数の AZ に分散します。A の 1 台では障害の影響が残ります。C も 1 台なら同じ問題が起きます。D は同時実行を減らすと処理できる量が減り、障害の対策になりません。</div>
     <aside class="notes">正解はBです。B が正しく、本番環境のエンドポイントは複数のインスタンスが強く推奨され、SageMaker AI は自動で複数の AZ に分散します。A の 1 台では障害の影響が残ります。C も 1 台なら同じ問題が起きます。D は同時実行を減らすと処理できる量が減り、障害の対策になりません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はBです。B が正しく、本番環境のエンドポイントは複数のインスタンスが強く推奨され、SageMaker AI は自動で複数の AZ に分散します。A の 1 台では障害の影響が残ります。C も 1 台なら同じ問題が起きます。D は同時実行を減らすと処理できる量が減り、障害の対策になりません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>B が正しく、本番環境のエンドポイントは複数のインスタンスが強く推奨され、SageMaker AI は自動で複数の AZ に分散します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（大きいインスタンス 1 台に変える）：の 1 台では障害の影響が残ります。</li><li>C（エンドポイントを別のリージョンに作り直す）：も 1 台なら同じ問題が起きます。</li><li>D（サーバーレス推論の同時実行を 1 にする）：同時実行を減らすと処理できる量が減り、障害の対策になりません。</li></ul><h4>覚えること</h4><ul><li>「AZ の障害でも」→ 複数のインスタンス</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>本番環境のエンドポイントは複数のインスタンスが強く推奨され、SageMaker AI は自動で複数の AZ に分散します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（大きいインスタンス 1 台に変える）：1 台では障害の影響が残ります。</li><li>C（エンドポイントを別のリージョンに作り直す）：1 台なら同じ問題が起きます。</li><li>D（サーバーレス推論の同時実行を 1 にする）：同時実行を減らすと処理できる量が減り、障害の対策になりません。</li></ul><h4>覚えること</h4><ul><li>「AZ の障害でも」→ 複数のインスタンス</li></ul></div><!--/detail-->
 </section>
 
   <!-- 52 -->
@@ -1162,7 +1162,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はCです。C が正しく、地理的なクロスリージョン推論は同じ地理の中のリージョンに振り分けてスループットを高め、追加のルーティング料金はかかりません。A は地理の外にも送られます。B の Flex は時間がかかってよい処理向けです。D はクォータを多く予約し、逆効果です。</div>
     <aside class="notes">正解はCです。C が正しく、地理的なクロスリージョン推論は同じ地理の中のリージョンに振り分けてスループットを高め、追加のルーティング料金はかかりません。A は地理の外にも送られます。B の Flex は時間がかかってよい処理向けです。D はクォータを多く予約し、逆効果です。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はCです。C が正しく、地理的なクロスリージョン推論は同じ地理の中のリージョンに振り分けてスループットを高め、追加のルーティング料金はかかりません。A は地理の外にも送られます。B の Flex は時間がかかってよい処理向けです。D はクォータを多く予約し、逆効果です。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>C が正しく、地理的なクロスリージョン推論は同じ地理の中のリージョンに振り分けてスループットを高め、追加のルーティング料金はかかりません。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（グローバルのクロスリージョン推論を使う）：地理の外にも送られます。</li><li>B（Flex の階層にする）：の Flex は時間がかかってよい処理向けです。</li><li>D（max_tokens を大きくする）：クォータを多く予約し、逆効果です。</li></ul><h4>覚えること</h4><ul><li>「AZ の障害でも」→ 複数のインスタンス</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>地理的なクロスリージョン推論は同じ地理の中のリージョンに振り分けてスループットを高め、追加のルーティング料金はかかりません。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（グローバルのクロスリージョン推論を使う）：地理の外にも送られます。</li><li>B（Flex の階層にする）：Flex は時間がかかってよい処理向けです。</li><li>D（max_tokens を大きくする）：クォータを多く予約し、逆効果です。</li></ul><h4>覚えること</h4><ul><li>「AZ の障害でも」→ 複数のインスタンス</li></ul></div><!--/detail-->
 </section>
 
   <!-- 53 -->
@@ -1230,7 +1230,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はBです。B が正しく、予算アクションは、しきい値を超えたときに IAM ポリシーや SCP を自動で適用し、作成を止められます。A は手作業で止まりません。C の異常検出は通知で、作成は止めません。D の表示だけでは止まりません。</div>
     <aside class="notes">正解はBです。B が正しく、予算アクションは、しきい値を超えたときに IAM ポリシーや SCP を自動で適用し、作成を止められます。A は手作業で止まりません。C の異常検出は通知で、作成は止めません。D の表示だけでは止まりません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はBです。B が正しく、予算アクションは、しきい値を超えたときに IAM ポリシーや SCP を自動で適用し、作成を止められます。A は手作業で止まりません。C の異常検出は通知で、作成は止めません。D の表示だけでは止まりません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>B が正しく、予算アクションは、しきい値を超えたときに IAM ポリシーや SCP を自動で適用し、作成を止められます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（Cost Explorer のグラフを毎日見る）：手作業で止まりません。</li><li>C（Cost Anomaly Detection の週…）：の異常検出は通知で、作成は止めません。</li><li>D（CloudWatch のダッシュボードに費用を表示…）：の表示だけでは止まりません。</li></ul><h4>覚えること</h4><ul><li>「予算を超えたら」→ 予算アクション</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>予算アクションは、しきい値を超えたときに IAM ポリシーや SCP を自動で適用し、作成を止められます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（Cost Explorer のグラフを毎日見る）：手作業で止まりません。</li><li>C（Cost Anomaly Detection の週…）：異常検出は通知で、作成は止めません。</li><li>D（CloudWatch のダッシュボードに費用を表示…）：表示だけでは止まりません。</li></ul><h4>覚えること</h4><ul><li>「予算を超えたら」→ 予算アクション</li></ul></div><!--/detail-->
 </section>
 
   <!-- 59 -->
@@ -1244,7 +1244,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はAです。A が正しく、Cost Anomaly Detection は過去の支出のパターンから予想し、予算の範囲内でもいつもと違う増え方を検出します。B は予算を超えるまで通知しません。C は単価を下げる購入で、検出ではありません。D はインスタンスの推奨で、費用の監視ではありません。</div>
     <aside class="notes">正解はAです。A が正しく、Cost Anomaly Detection は過去の支出のパターンから予想し、予算の範囲内でもいつもと違う増え方を検出します。B は予算を超えるまで通知しません。C は単価を下げる購入で、検出ではありません。D はインスタンスの推奨で、費用の監視ではありません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はAです。A が正しく、Cost Anomaly Detection は過去の支出のパターンから予想し、予算の範囲内でもいつもと違う増え方を検出します。B は予算を超えるまで通知しません。C は単価を下げる購入で、検出ではありません。D はインスタンスの推奨で、費用の監視ではありません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>A が正しく、Cost Anomaly Detection は過去の支出のパターンから予想し、予算の範囲内でもいつもと違う増え方を検出します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（AWS Budgets の実績の 100% のしき…）：予算を超えるまで通知しません。</li><li>C（Savings Plans の購入）：単価を下げる購入で、検出ではありません。</li><li>D（Inference Recommender のジョブ）：インスタンスの推奨で、費用の監視ではありません。</li></ul><h4>覚えること</h4><ul><li>「予算を超えたら」→ 予算アクション</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>Cost Anomaly Detection は過去の支出のパターンから予想し、予算の範囲内でもいつもと違う増え方を検出します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（AWS Budgets の実績の 100% のしき…）：予算を超えるまで通知しません。</li><li>C（Savings Plans の購入）：単価を下げる購入で、検出ではありません。</li><li>D（Inference Recommender のジョブ）：インスタンスの推奨で、費用の監視ではありません。</li></ul><h4>覚えること</h4><ul><li>「予算を超えたら」→ 予算アクション</li></ul></div><!--/detail-->
 </section>
 
   <!-- 60 -->
@@ -1312,7 +1312,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はDです。D が正しく、SageMaker AI Savings Plans は 1 年か 3 年の使用額を確約して最大 64% 安くでき、常に動く推論に向きます。A は学習のための仕組みで、エンドポイントには使えません。B は Bedrock の FM の処理です。C は割引がありません。</div>
     <aside class="notes">正解はDです。D が正しく、SageMaker AI Savings Plans は 1 年か 3 年の使用額を確約して最大 64% 安くでき、常に動く推論に向きます。A は学習のための仕組みで、エンドポイントには使えません。B は Bedrock の FM の処理です。C は割引がありません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はDです。D が正しく、SageMaker AI Savings Plans は 1 年か 3 年の使用額を確約して最大 64% 安くでき、常に動く推論に向きます。A は学習のための仕組みで、エンドポイントには使えません。B は Bedrock の FM の処理です。C は割引がありません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>D が正しく、SageMaker AI Savings Plans は 1 年か 3 年の使用額を確約して最大 64% 安くでき、常に動く推論に向きます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（マネージドスポットトレーニング）：学習のための仕組みで、エンドポイントには使えません。</li><li>B（Bedrock のバッチ推論）： Bedrock の FM の処理です。</li><li>C（オンデマンドのまま使う）：割引がありません。</li></ul><h4>覚えること</h4><ul><li>「毎日決まって動く」→ Savings Plans</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>SageMaker AI Savings Plans は 1 年か 3 年の使用額を確約して最大 64% 安くでき、常に動く推論に向きます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（マネージドスポットトレーニング）：学習のための仕組みで、エンドポイントには使えません。</li><li>B（Bedrock のバッチ推論）：Bedrock の FM の処理です。</li><li>C（オンデマンドのまま使う）：割引がありません。</li></ul><h4>覚えること</h4><ul><li>「毎日決まって動く」→ Savings Plans</li></ul></div><!--/detail-->
 </section>
 
   <!-- 66 -->
@@ -1326,7 +1326,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はCです。C が正しく、マネージドスポットトレーニングでは、最大の待ち時間（max_wait）を最大の実行時間（max_run）より長くする必要があります。A の ml.m5 はスポットで使えます。B の instance_count の省略はこのエラーの原因ではありません。D の XGBoost もスポットで学習でき、チェックポイントで再開できます。</div>
     <aside class="notes">正解はCです。C が正しく、マネージドスポットトレーニングでは、最大の待ち時間（max_wait）を最大の実行時間（max_run）より長くする必要があります。A の ml.m5 はスポットで使えます。B の instance_count の省略はこのエラーの原因ではありません。D の XGBoost もスポットで学習でき、チェックポイントで再開できます。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はCです。C が正しく、マネージドスポットトレーニングでは、最大の待ち時間（max_wait）を最大の実行時間（max_run）より長くする必要があります。A の ml.m5 はスポットで使えます。B の instance_count の省略はこのエラーの原因ではありません。D の XGBoost もスポットで学習でき、チェックポイントで再開できます。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>C が正しく、マネージドスポットトレーニングでは、最大の待ち時間（max_wait）を最大の実行時間（max_run）より長くする必要があります。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（スポットは ml.m5 で使えない）：の ml.m5 はスポットで使えます。</li><li>B（instance_count を省略している）：の instance_count の省略はこのエラーの原因ではありません。</li><li>D（XGBoost はスポットで学習できない）：の XGBoost もスポットで学習でき、チェックポイントで再開できます。</li></ul><h4>覚えること</h4><ul><li>「毎日決まって動く」→ Savings Plans</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>マネージドスポットトレーニングでは、最大の待ち時間（max_wait）を最大の実行時間（max_run）より長くする必要があります。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（スポットは ml.m5 で使えない）：ml.m5 はスポットで使えます。</li><li>B（instance_count を省略している）：instance_count の省略はこのエラーの原因ではありません。</li><li>D（XGBoost はスポットで学習できない）：XGBoost もスポットで学習でき、チェックポイントで再開できます。</li></ul><h4>覚えること</h4><ul><li>「毎日決まって動く」→ Savings Plans</li></ul></div><!--/detail-->
 </section>
 
   <!-- 67 -->
@@ -1394,7 +1394,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はDです。D が正しく、アプリケーション推論プロファイルにコスト配分タグを付けて ARN で呼ぶと、同じ FM の費用を機能ごとに Cost Explorer で分けられます。A は運用が複雑で、データの所在にも影響します。B では費用は分かりません。C は手作業で不正確です。</div>
     <aside class="notes">正解はDです。D が正しく、アプリケーション推論プロファイルにコスト配分タグを付けて ARN で呼ぶと、同じ FM の費用を機能ごとに Cost Explorer で分けられます。A は運用が複雑で、データの所在にも影響します。B では費用は分かりません。C は手作業で不正確です。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はDです。D が正しく、アプリケーション推論プロファイルにコスト配分タグを付けて ARN で呼ぶと、同じ FM の費用を機能ごとに Cost Explorer で分けられます。A は運用が複雑で、データの所在にも影響します。B では費用は分かりません。C は手作業で不正確です。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>D が正しく、アプリケーション推論プロファイルにコスト配分タグを付けて ARN で呼ぶと、同じ FM の費用を機能ごとに Cost Explorer で分けられます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（機能ごとに別の AWS リージョンで呼ぶ）：運用が複雑で、データの所在にも影響します。</li><li>B（ダッシュボードにレイテンシーを並べる）：費用は分かりません。</li><li>C（月末に呼び出しのログを数えて按分する）：手作業で不正確です。</li></ul><h4>覚えること</h4><ul><li>「チームごとの FM の費用」→ プロファイル</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>アプリケーション推論プロファイルにコスト配分タグを付けて ARN で呼ぶと、同じ FM の費用を機能ごとに Cost Explorer で分けられます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（機能ごとに別の AWS リージョンで呼ぶ）：運用が複雑で、データの所在にも影響します。</li><li>B（ダッシュボードにレイテンシーを並べる）：費用は分かりません。</li><li>C（月末に呼び出しのログを数えて按分する）：手作業で不正確です。</li></ul><h4>覚えること</h4><ul><li>「チームごとの FM の費用」→ プロファイル</li></ul></div><!--/detail-->
 </section>
 
   <!-- 73 -->
@@ -1408,7 +1408,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はBです。B が正しく、コスト配分タグは有効にした後の費用にだけ適用され、過去には遡りません。表示まで最大 24 時間かかります。A のアプリケーション推論プロファイルにはタグを付けられます。C のタグの値は文字列です。D の Cost Explorer は Bedrock の費用も表示します。</div>
     <aside class="notes">正解はBです。B が正しく、コスト配分タグは有効にした後の費用にだけ適用され、過去には遡りません。表示まで最大 24 時間かかります。A のアプリケーション推論プロファイルにはタグを付けられます。C のタグの値は文字列です。D の Cost Explorer は Bedrock の費用も表示します。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はBです。B が正しく、コスト配分タグは有効にした後の費用にだけ適用され、過去には遡りません。表示まで最大 24 時間かかります。A のアプリケーション推論プロファイルにはタグを付けられます。C のタグの値は文字列です。D の Cost Explorer は Bedrock の費用も表示します。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>B が正しく、コスト配分タグは有効にした後の費用にだけ適用され、過去には遡りません。</li><li>表示まで最大 24 時間かかります。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（Bedrock はタグに対応していないから）：のアプリケーション推論プロファイルにはタグを付けられます。</li><li>C（タグの値は数字でなければならないから）：のタグの値は文字列です。</li><li>D（Cost Explorer は Bedrock を…）：の Cost Explorer は Bedrock の費用も表示します。</li></ul><h4>覚えること</h4><ul><li>「チームごとの FM の費用」→ プロファイル</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>コスト配分タグは有効にした後の費用にだけ適用され、過去には遡りません。</li><li>表示まで最大 24 時間かかります。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（Bedrock はタグに対応していないから）：アプリケーション推論プロファイルにはタグを付けられます。</li><li>C（タグの値は数字でなければならないから）：タグの値は文字列です。</li><li>D（Cost Explorer は Bedrock を…）：Cost Explorer は Bedrock の費用も表示します。</li></ul><h4>覚えること</h4><ul><li>「チームごとの FM の費用」→ プロファイル</li></ul></div><!--/detail-->
 </section>
 
   <!-- 74 -->
@@ -1476,7 +1476,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はAです。A が正しく、プロンプトキャッシュは cachePoint までの入力をキャッシュし、次の要求で読み取るので、入力トークンのコストとレイテンシーを下げます。B の max_tokens は出力の上限で、入力のコストは変わりません。C の Priority は標準より高い料金です。D は毎回違う入力になり、キャッシュが効きません。</div>
     <aside class="notes">正解はAです。A が正しく、プロンプトキャッシュは cachePoint までの入力をキャッシュし、次の要求で読み取るので、入力トークンのコストとレイテンシーを下げます。B の max_tokens は出力の上限で、入力のコストは変わりません。C の Priority は標準より高い料金です。D は毎回違う入力になり、キャッシュが効きません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はAです。A が正しく、プロンプトキャッシュは cachePoint までの入力をキャッシュし、次の要求で読み取るので、入力トークンのコストとレイテンシーを下げます。B の max_tokens は出力の上限で、入力のコストは変わりません。C の Priority は標準より高い料金です。D は毎回違う入力になり、キャッシュが効きません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>A が正しく、プロンプトキャッシュは cachePoint までの入力をキャッシュし、次の要求で読み取るので、入力トークンのコストとレイテンシーを下げます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（max_tokens を大きくする）：の max_tokens は出力の上限で、入力のコストは変わりません。</li><li>C（Priority の階層にする）：の Priority は標準より高い料金です。</li><li>D（方針の文を毎回別の言い方にする）：毎回違う入力になり、キャッシュが効きません。</li></ul><h4>覚えること</h4><ul><li>「同じ長い入力」→ プロンプトキャッシュ</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>プロンプトキャッシュは cachePoint までの入力をキャッシュし、次の要求で読み取るので、入力トークンのコストとレイテンシーを下げます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（max_tokens を大きくする）：max_tokens は出力の上限で、入力のコストは変わりません。</li><li>C（Priority の階層にする）：Priority は標準より高い料金です。</li><li>D（方針の文を毎回別の言い方にする）：毎回違う入力になり、キャッシュが効きません。</li></ul><h4>覚えること</h4><ul><li>「同じ長い入力」→ プロンプトキャッシュ</li></ul></div><!--/detail-->
 </section>
 
   <!-- 80 -->
@@ -1490,7 +1490,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はCです。C が正しく、開始のときに入力トークンと max_tokens の合計が TPM から差し引かれるので、大きすぎる値は使わない分まで予約し、同時に処理できる量が減ります。A の出力は数えられます。B のキャッシュの読み取りは数えられません。D の余った分は、リクエストの終わりにクォータに戻ります。</div>
     <aside class="notes">正解はCです。C が正しく、開始のときに入力トークンと max_tokens の合計が TPM から差し引かれるので、大きすぎる値は使わない分まで予約し、同時に処理できる量が減ります。A の出力は数えられます。B のキャッシュの読み取りは数えられません。D の余った分は、リクエストの終わりにクォータに戻ります。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はCです。C が正しく、開始のときに入力トークンと max_tokens の合計が TPM から差し引かれるので、大きすぎる値は使わない分まで予約し、同時に処理できる量が減ります。A の出力は数えられます。B のキャッシュの読み取りは数えられません。D の余った分は、リクエストの終わりにクォータに戻ります。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>C が正しく、開始のときに入力トークンと max_tokens の合計が TPM から差し引かれるので、大きすぎる値は使わない分まで予約し、同時に処理できる量が減ります。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（出力のトークンは数えられないから）：の出力は数えられます。</li><li>B（キャッシュの読み取りが 5 倍で数えられるから）：のキャッシュの読み取りは数えられません。</li><li>D（クォータは月に 1 回だけ戻るから）：の余った分は、リクエストの終わりにクォータに戻ります。</li></ul><h4>覚えること</h4><ul><li>「同じ長い入力」→ プロンプトキャッシュ</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>開始のときに入力トークンと max_tokens の合計が TPM から差し引かれるので、大きすぎる値は使わない分まで予約し、同時に処理できる量が減ります。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（出力のトークンは数えられないから）：出力は数えられます。</li><li>B（キャッシュの読み取りが 5 倍で数えられるから）：キャッシュの読み取りは数えられません。</li><li>D（クォータは月に 1 回だけ戻るから）：余った分は、リクエストの終わりにクォータに戻ります。</li></ul><h4>覚えること</h4><ul><li>「同じ長い入力」→ プロンプトキャッシュ</li></ul></div><!--/detail-->
 </section>
 
   <!-- 81 -->
@@ -1555,7 +1555,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はAです。A が正しく、CPUUsed-vCPUHours と MemoryUsed-GBHours は、エージェントとエンドポイントごとの CPU とメモリの消費量で、Runtime の課金の単位に対応します。B は呼び出しの数とスロットリングです。C は FM のトークンの数です。D は SageMaker AI のエンドポイントの遅延です。</div>
     <aside class="notes">正解はAです。A が正しく、CPUUsed-vCPUHours と MemoryUsed-GBHours は、エージェントとエンドポイントごとの CPU とメモリの消費量で、Runtime の課金の単位に対応します。B は呼び出しの数とスロットリングです。C は FM のトークンの数です。D は SageMaker AI のエンドポイントの遅延です。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はAです。A が正しく、CPUUsed-vCPUHours と MemoryUsed-GBHours は、エージェントとエンドポイントごとの CPU とメモリの消費量で、Runtime の課金の単位に対応します。B は呼び出しの数とスロットリングです。C は FM のトークンの数です。D は SageMaker AI のエンドポイントの遅延です。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>A が正しく、CPUUsed-vCPUHours と MemoryUsed-GBHours は、エージェントとエンドポイントごとの CPU とメモリの消費量で、Runtime の課金の単位に対応します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（Invocations と Throttles）：呼び出しの数とスロットリングです。</li><li>C（InputTokenCount と OutputT…）： FM のトークンの数です。</li><li>D（ModelLatency と OverheadLa…）： SageMaker AI のエンドポイントの遅延です。</li></ul><h4>覚えること</h4><ul><li>「エージェントの消費」→ vCPU 時間</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>CPUUsed-vCPUHours と MemoryUsed-GBHours は、エージェントとエンドポイントごとの CPU とメモリの消費量で、Runtime の課金の単位に対応します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（Invocations と Throttles）：呼び出しの数とスロットリングです。</li><li>C（InputTokenCount と OutputT…）：FM のトークンの数です。</li><li>D（ModelLatency と OverheadLa…）：SageMaker AI のエンドポイントの遅延です。</li></ul><h4>覚えること</h4><ul><li>「エージェントの消費」→ vCPU 時間</li></ul></div><!--/detail-->
 </section>
 
   <!-- 87 -->
@@ -1569,7 +1569,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はCです。C が正しく、AgentCore Runtime は実際の CPU とメモリの消費で秒単位で課金し、I/O 待ちの間は CPU が 0 になります。メモリは回収されるかセッションが終わるまで課金されます。A は実際の消費での課金と異なります。B の Runtime は回数ではなく消費量です。D の月額の固定ではありません。</div>
     <aside class="notes">正解はCです。C が正しく、AgentCore Runtime は実際の CPU とメモリの消費で秒単位で課金し、I/O 待ちの間は CPU が 0 になります。メモリは回収されるかセッションが終わるまで課金されます。A は実際の消費での課金と異なります。B の Runtime は回数ではなく消費量です。D の月額の固定ではありません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はCです。C が正しく、AgentCore Runtime は実際の CPU とメモリの消費で秒単位で課金し、I/O 待ちの間は CPU が 0 になります。メモリは回収されるかセッションが終わるまで課金されます。A は実際の消費での課金と異なります。B の Runtime は回数ではなく消費量です。D の月額の固定ではありません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>C が正しく、AgentCore Runtime は実際の CPU とメモリの消費で秒単位で課金し、I/O 待ちの間は CPU が 0 になります。</li><li>メモリは回収されるかセッションが終わるまで課金されます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（待ちの間も CPU とメモリが最大で課金される）：実際の消費での課金と異なります。</li><li>B（呼び出しの回数だけで課金される）：の Runtime は回数ではなく消費量です。</li><li>D（セッションの長さに関係なく月額で課金される）：の月額の固定ではありません。</li></ul><h4>覚えること</h4><ul><li>「エージェントの消費」→ vCPU 時間</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>AgentCore Runtime は実際の CPU とメモリの消費で秒単位で課金し、I/O 待ちの間は CPU が 0 になります。</li><li>メモリは回収されるかセッションが終わるまで課金されます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（待ちの間も CPU とメモリが最大で課金される）：実際の消費での課金と異なります。</li><li>B（呼び出しの回数だけで課金される）：Runtime は回数ではなく消費量です。</li><li>D（セッションの長さに関係なく月額で課金される）：月額の固定ではありません。</li></ul><h4>覚えること</h4><ul><li>「エージェントの消費」→ vCPU 時間</li></ul></div><!--/detail-->
 </section>
 
   <!-- 88 -->
@@ -1637,7 +1637,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はBです。B が正しく、S3 Vectors はベクトルの保存とクエリの合計コストを最大 90% 下げ、Bedrock のナレッジベースと統合できるので、大量で検索の少ない文書に向きます。A は費用が上がります。C は運用の手間とメモリの費用がかかります。D はベクトル検索の機能がなく、RAG の検索に向きません。</div>
     <aside class="notes">正解はBです。B が正しく、S3 Vectors はベクトルの保存とクエリの合計コストを最大 90% 下げ、Bedrock のナレッジベースと統合できるので、大量で検索の少ない文書に向きます。A は費用が上がります。C は運用の手間とメモリの費用がかかります。D はベクトル検索の機能がなく、RAG の検索に向きません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はBです。B が正しく、S3 Vectors はベクトルの保存とクエリの合計コストを最大 90% 下げ、Bedrock のナレッジベースと統合できるので、大量で検索の少ない文書に向きます。A は費用が上がります。C は運用の手間とメモリの費用がかかります。D はベクトル検索の機能がなく、RAG の検索に向きません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>B が正しく、S3 Vectors はベクトルの保存とクエリの合計コストを最大 90% 下げ、Bedrock のナレッジベースと統合できるので、大量で検索の少ない文書に向きます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（最大の OCU を大きくした OpenSearch…）：費用が上がります。</li><li>C（メモリの多い EC2 に自前で置く）：運用の手間とメモリの費用がかかります。</li><li>D（DynamoDB のテーブルに全部の値を入れる）：ベクトル検索の機能がなく、RAG の検索に向きません。</li></ul><h4>覚えること</h4><ul><li>「大量のベクトルを安く」→ S3 Vectors</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>S3 Vectors はベクトルの保存とクエリの合計コストを最大 90% 下げ、Bedrock のナレッジベースと統合できるので、大量で検索の少ない文書に向きます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（最大の OCU を大きくした OpenSearch…）：費用が上がります。</li><li>C（メモリの多い EC2 に自前で置く）：運用の手間とメモリの費用がかかります。</li><li>D（DynamoDB のテーブルに全部の値を入れる）：ベクトル検索の機能がなく、RAG の検索に向きません。</li></ul><h4>覚えること</h4><ul><li>「大量のベクトルを安く」→ S3 Vectors</li></ul></div><!--/detail-->
 </section>
 
   <!-- 94 -->
@@ -1651,7 +1651,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はDです。D が正しく、256 次元のバイナリの埋め込みはベクトルを小さくし、保存とメモリ、OpenSearch Serverless の OCU を減らせます。A の精度は保てる範囲でわずかに下がることがあります。B の次元や型が変わればインデックスも作り直します。C の埋め込みの設定は、FM の出力のトークンには関係しません。</div>
     <aside class="notes">正解はDです。D が正しく、256 次元のバイナリの埋め込みはベクトルを小さくし、保存とメモリ、OpenSearch Serverless の OCU を減らせます。A の精度は保てる範囲でわずかに下がることがあります。B の次元や型が変わればインデックスも作り直します。C の埋め込みの設定は、FM の出力のトークンには関係しません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はDです。D が正しく、256 次元のバイナリの埋め込みはベクトルを小さくし、保存とメモリ、OpenSearch Serverless の OCU を減らせます。A の精度は保てる範囲でわずかに下がることがあります。B の次元や型が変わればインデックスも作り直します。C の埋め込みの設定は、FM の出力のトークンには関係しません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>D が正しく、256 次元のバイナリの埋め込みはベクトルを小さくし、保存とメモリ、OpenSearch Serverless の OCU を減らせます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（埋め込みの精度が必ず上がる）：の精度は保てる範囲でわずかに下がることがあります。</li><li>B（既存のインデックスをそのまま使える）：の次元や型が変わればインデックスも作り直します。</li><li>C（FM の出力のトークンが減る）：の埋め込みの設定は、FM の出力のトークンには関係しません。</li></ul><h4>覚えること</h4><ul><li>「大量のベクトルを安く」→ S3 Vectors</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>256 次元のバイナリの埋め込みはベクトルを小さくし、保存とメモリ、OpenSearch Serverless の OCU を減らせます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（埋め込みの精度が必ず上がる）：精度は保てる範囲でわずかに下がることがあります。</li><li>B（既存のインデックスをそのまま使える）：次元や型が変わればインデックスも作り直します。</li><li>C（FM の出力のトークンが減る）：埋め込みの設定は、FM の出力のトークンには関係しません。</li></ul><h4>覚えること</h4><ul><li>「大量のベクトルを安く」→ S3 Vectors</li></ul></div><!--/detail-->
 </section>
 
   <!-- 95 -->

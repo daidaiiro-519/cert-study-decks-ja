@@ -894,7 +894,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>リードレプリカも候補になりますが、「同じものを何度も」「少し古くてよい」はキャッシュがより安く速いです。</div>
     <aside class="notes">リードレプリカも候補になりますが、「同じものを何度も」「少し古くてよい」はキャッシュがより安く速いです。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：リードレプリカも候補になりますが、「同じものを何度も」「少し古くてよい」はキャッシュがより安く速いです。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>読み取りの繰り返しはキャッシュで返す。</li><li>数分古くてよいので遅延読み込み＋TTL が合う。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（RDS をマルチ AZ にする）：のスタンバイは読み取りに使えない。</li><li>C（RDS のストレージを大きくする）： CPU と関係ない。</li><li>D（SQS を DB の前に置く）：書き込みの急増をならすもので、読み取りを速くしない。</li></ul><h4>覚えること</h4><ul><li>「同じデータが何度も読まれる」「数分古くてよい」→ ElastiCache ／ 「静的なコンテンツ・世界中」→ CloudFront</li><li>リードレプリカも候補になりますが、「同じものを何度も」「少し古くてよい」はキャッシュがより安く速いです。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>読み取りの繰り返しはキャッシュで返す。</li><li>数分古くてよいので遅延読み込み＋TTL が合う。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（RDS をマルチ AZ にする）：スタンバイは読み取りに使えない。</li><li>C（RDS のストレージを大きくする）：CPU と関係ない。</li><li>D（SQS を DB の前に置く）：書き込みの急増をならすもので、読み取りを速くしない。</li></ul><h4>覚えること</h4><ul><li>「同じデータが何度も読まれる」「数分古くてよい」→ ElastiCache ／ 「静的なコンテンツ・世界中」→ CloudFront</li><li>リードレプリカも候補になりますが、「同じものを何度も」「少し古くてよい」はキャッシュがより安く速いです。</li></ul></div><!--/detail-->
 </section>
 <section data-anchor="q8" data-case="2.1 ケース5" class="slide" data-slug="35" data-section="確認問題 8" data-part="2.1 疎結合">
     <h2>確認問題 8</h2>
@@ -906,7 +906,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>「UDP」「固定 IP」がそろったら Global Accelerator です。</div>
     <aside class="notes">「UDP」「固定 IP」がそろったら Global Accelerator です。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：「UDP」「固定 IP」がそろったら Global Accelerator です。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>Global Accelerator は固定のエニーキャスト IP で受け、TCP と UDP を扱い、AWS のネットワークで最寄りのリージョンへ転送する。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（CloudFront のディストリビューションを作る）： HTTP 用。</li><li>C（Route 53 のレイテンシーベースのルーティン…）： DNS なので IP を固定できない。</li><li>D（各リージョンに Elastic IP を付けた E…）：リージョンごとに IP が違う。</li></ul><h4>覚えること</h4><ul><li>「同じデータが何度も読まれる」「数分古くてよい」→ ElastiCache ／ 「静的なコンテンツ・世界中」→ CloudFront</li><li>「UDP」「固定 IP」がそろったら Global Accelerator です。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>Global Accelerator は固定のエニーキャスト IP で受け、TCP と UDP を扱い、AWS のネットワークで最寄りのリージョンへ転送する。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（CloudFront のディストリビューションを作る）：HTTP 用。</li><li>C（Route 53 のレイテンシーベースのルーティン…）：DNS なので IP を固定できない。</li><li>D（各リージョンに Elastic IP を付けた E…）：リージョンごとに IP が違う。</li></ul><h4>覚えること</h4><ul><li>「同じデータが何度も読まれる」「数分古くてよい」→ ElastiCache ／ 「静的なコンテンツ・世界中」→ CloudFront</li><li>「UDP」「固定 IP」がそろったら Global Accelerator です。</li></ul></div><!--/detail-->
 </section>
 <section data-anchor="c2-1-6" data-case="2.1 ケース6" class="slide episode cmpnew big awsmerged" data-slug="36" data-section="タスク 2.1 のケース6 ・ 完成図の⑥" data-subj="1" data-part="2.1 疎結合">
     <h2 style="font-size:61px">ケース6：<span class="accent">Lambda でイベント駆動のサーバーレスにする</span></h2>
@@ -982,7 +982,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>オブジェクト（S3）は API で丸ごと読み書き、ファイル（EFS・FSx）は複数台で共有、ブロック（EBS）は1台の速いディスク、と置き方で選びます。</div>
     <aside class="notes">オブジェクト（S3）は API で丸ごと読み書き、ファイル（EFS・FSx）は複数台で共有、ブロック（EBS）は1台の速いディスク、と置き方で選びます。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：オブジェクト（S3）は API で丸ごと読み書き、ファイル（EFS・FSx）は複数台で共有、ブロック（EBS）は1台の速いディスク、と置き方で選びます。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>EFS は、複数の AZ の多数の EC2 から同時にマウントできるファイルストレージで、容量は自動で増減する。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（EBS の gp3 ボリューム）：のブロックは基本1つの AZ の1台用。</li><li>C（インスタンスストア）：止めると消え、ほかの台から見えない。</li><li>D（S3 Glacier Flexible Retri…）：アーカイブ用のオブジェクトストレージ。</li></ul><h4>覚えること</h4><ul><li>「イベントで短時間だけ実行される」「リクエストの分だけ課金される」「サーバーを管理しない」→ Lambda ／ 「長時間稼働するコンテナ」→ Fargate ／ 「既存の Kubernetes」→ EKS</li><li>オブジェクト（S3）は API で丸ごと読み書き、ファイル（EFS・FSx）は複数台で共有、ブロック（EBS）は1台の速いディスク、と置き方で選びます。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>EFS は、複数の AZ の多数の EC2 から同時にマウントできるファイルストレージで、容量は自動で増減する。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（EBS の gp3 ボリューム）：ブロックは基本1つの AZ の1台用。</li><li>C（インスタンスストア）：止めると消え、ほかの台から見えない。</li><li>D（S3 Glacier Flexible Retri…）：アーカイブ用のオブジェクトストレージ。</li></ul><h4>覚えること</h4><ul><li>「イベントで短時間だけ実行される」「リクエストの分だけ課金される」「サーバーを管理しない」→ Lambda ／ 「長時間稼働するコンテナ」→ Fargate ／ 「既存の Kubernetes」→ EKS</li><li>オブジェクト（S3）は API で丸ごと読み書き、ファイル（EFS・FSx）は複数台で共有、ブロック（EBS）は1台の速いディスク、と置き方で選びます。</li></ul></div><!--/detail-->
 </section>
 <section data-anchor="c2-1-7" data-case="2.1 ケース7" class="slide episode cmpnew big awsmerged" data-slug="44" data-section="タスク 2.1 のケース7 ・ 完成図の⑦" data-subj="1" data-part="2.1 疎結合">
     <h2 style="font-size:52px">ケース7：<span class="accent">Step Functions で決済から発送までの手順を管理する</span></h2>
@@ -1023,7 +1023,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>「長時間」「二重に実行しない」は Standard、「大量・短い」は Express です。</div>
     <aside class="notes">「長時間」「二重に実行しない」は Standard、「大量・短い」は Express です。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：「長時間」「二重に実行しない」は Standard、「大量・短い」は Express です。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>Standard は最大1年動き、タスクを1回だけ実行する。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（1つの Lambda 関数ですべての手順を実行する）： Lambda の最大 30 分を超える。</li><li>C（Step Functions の Express …）：の Express は最大 5 分で、少なくとも1回の実行なので二重実行がありうる。</li><li>D（EC2 上の cron で順番に実行する）：運用の手間が大きい。</li></ul><h4>覚えること</h4><ul><li>「手順・再試行・分岐」「長い処理」→ Step Functions</li><li>「長時間」「二重に実行しない」は Standard、「大量・短い」は Express です。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>Standard は最大1年動き、タスクを1回だけ実行する。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（1つの Lambda 関数ですべての手順を実行する）：Lambda の最大 30 分を超える。</li><li>C（Step Functions の Express …）：Express は最大 5 分で、少なくとも1回の実行なので二重実行がありうる。</li><li>D（EC2 上の cron で順番に実行する）：運用の手間が大きい。</li></ul><h4>覚えること</h4><ul><li>「手順・再試行・分岐」「長い処理」→ Step Functions</li><li>「長時間」「二重に実行しない」は Standard、「大量・短い」は Express です。</li></ul></div><!--/detail-->
 </section>
 <section data-anchor="q12" data-case="2.1 ケース7" class="slide" data-slug="QB7" data-section="確認問題 12" data-part="2.1 疎結合">
     <h2>確認問題 12</h2>
@@ -1223,7 +1223,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>マルチ AZ は可用性のため、リードレプリカは読み取りを速くするため、と目的で選びます。</div>
     <aside class="notes">マルチ AZ は可用性のため、リードレプリカは読み取りを速くするため、と目的で選びます。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：マルチ AZ は可用性のため、リードレプリカは読み取りを速くするため、と目的で選びます。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>リードレプリカは非同期で複製した読み取り用のコピーで、読み取りを分ければ元の DB の負荷が下がる。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（マルチ AZ 配置（DB インスタンス）のスタンバ…）：のマルチ AZ（DB インスタンス）のスタンバイは障害用で、読み取りに使えない。</li><li>C（DB インスタンスのストレージを大きくする）： CPU の取り合いを解決しない。</li><li>D（レポートを、注文の少ない深夜に手で実行する）：手作業が残る。</li></ul><h4>覚えること</h4><ul><li>「DB の障害で自動で切り替える」→ Aurora のレプリカ（RDS ならマルチ AZ） ／ 「読み取りを分ける」→ リードレプリカ・リーダーエンドポイント</li><li>マルチ AZ は可用性のため、リードレプリカは読み取りを速くするため、と目的で選びます。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>リードレプリカは非同期で複製した読み取り用のコピーで、読み取りを分ければ元の DB の負荷が下がる。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（マルチ AZ 配置（DB インスタンス）のスタンバ…）：マルチ AZ（DB インスタンス）のスタンバイは障害用で、読み取りに使えない。</li><li>C（DB インスタンスのストレージを大きくする）：CPU の取り合いを解決しない。</li><li>D（レポートを、注文の少ない深夜に手で実行する）：手作業が残る。</li></ul><h4>覚えること</h4><ul><li>「DB の障害で自動で切り替える」→ Aurora のレプリカ（RDS ならマルチ AZ） ／ 「読み取りを分ける」→ リードレプリカ・リーダーエンドポイント</li><li>マルチ AZ は可用性のため、リードレプリカは読み取りを速くするため、と目的で選びます。</li></ul></div><!--/detail-->
 </section>
 <section data-anchor="c2-2-4" data-case="2.2 ケース4" class="slide episode cmpnew big awsmerged" data-slug="71" data-section="タスク 2.2 のケース4 ・ 完成図の④" data-subj="1" data-part="2.2 高可用性">
     <h2 style="font-size:47px">ケース4：<span class="accent">Route 53 のフェイルオーバーで大阪リージョンに切り替える</span></h2>

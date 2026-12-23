@@ -723,7 +723,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はAです。A が正しく、Python のランタイムは .zip のルートからモジュールを読み込むため、requests をハンドラーと一緒にルートに含めます。B のメモリと C のタイムアウトは、モジュールが見つからない原因を解決しません。D の環境変数にライブラリ名を設定しても、ライブラリ自体はデプロイパッケージに含まれません。</div>
     <aside class="notes">正解はAです。A が正しく、Python のランタイムは .zip のルートからモジュールを読み込むため、requests をハンドラーと一緒にルートに含めます。B のメモリと C のタイムアウトは、モジュールが見つからない原因を解決しません。D の環境変数にライブラリ名を設定しても、ライブラリ自体はデプロイパッケージに含まれません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はAです。A が正しく、Python のランタイムは .zip のルートからモジュールを読み込むため、requests をハンドラーと一緒にルートに含めます。B のメモリと C のタイムアウトは、モジュールが見つからない原因を解決しません。D の環境変数にライブラリ名を設定しても、ライブラリ自体はデプロイパッケージに含まれません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>A が正しく、Python のランタイムは .zip のルートからモジュールを読み込むため、requests をハンドラーと一緒にルートに含めます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（関数のメモリを増やす）：のメモリと C のタイムアウトは、モジュールが見つからない原因を解決しません。</li><li>D（環境変数にライブラリ名を設定する）：の環境変数にライブラリ名を設定しても、ライブラリ自体はデプロイパッケージに含まれません。</li></ul><h4>覚えること</h4><ul><li>「Runtime.ImportModuleError・ライブラリが見つからない」→ 依存関係を .zip のルートに含める</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>Python のランタイムは .zip のルートからモジュールを読み込むため、requests をハンドラーと一緒にルートに含めます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（関数のメモリを増やす）：メモリと C のタイムアウトは、モジュールが見つからない原因を解決しません。</li><li>D（環境変数にライブラリ名を設定する）：環境変数にライブラリ名を設定しても、ライブラリ自体はデプロイパッケージに含まれません。</li></ul><h4>覚えること</h4><ul><li>「Runtime.ImportModuleError・ライブラリが見つからない」→ 依存関係を .zip のルートに含める</li></ul></div><!--/detail-->
 </section>
 
   <!-- 15 -->
@@ -737,7 +737,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はDです。D が正しく、ランタイムの Boto3 は更新でバージョンが変わることがあるため、依存関係をすべてパッケージに含めることが推奨されています。A はバージョンが固定されません。B は署名などの実装が必要で、推奨されません。C の毎日のデプロイでもバージョンは固定されません。</div>
     <aside class="notes">正解はDです。D が正しく、ランタイムの Boto3 は更新でバージョンが変わることがあるため、依存関係をすべてパッケージに含めることが推奨されています。A はバージョンが固定されません。B は署名などの実装が必要で、推奨されません。C の毎日のデプロイでもバージョンは固定されません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はDです。D が正しく、ランタイムの Boto3 は更新でバージョンが変わることがあるため、依存関係をすべてパッケージに含めることが推奨されています。A はバージョンが固定されません。B は署名などの実装が必要で、推奨されません。C の毎日のデプロイでもバージョンは固定されません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>D が正しく、ランタイムの Boto3 は更新でバージョンが変わることがあるため、依存関係をすべてパッケージに含めることが推奨されています。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（ランタイムに含まれる Boto3 だけを使う）：バージョンが固定されません。</li><li>B（Boto3 を使わずに HTTP で API を呼…）：署名などの実装が必要で、推奨されません。</li><li>C（関数を毎日デプロイし直す）：の毎日のデプロイでもバージョンは固定されません。</li></ul><h4>覚えること</h4><ul><li>「Runtime.ImportModuleError・ライブラリが見つからない」→ 依存関係を .zip のルートに含める</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>ランタイムの Boto3 は更新でバージョンが変わることがあるため、依存関係をすべてパッケージに含めることが推奨されています。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（ランタイムに含まれる Boto3 だけを使う）：バージョンが固定されません。</li><li>B（Boto3 を使わずに HTTP で API を呼…）：署名などの実装が必要で、推奨されません。</li><li>C（関数を毎日デプロイし直す）：毎日のデプロイでもバージョンは固定されません。</li></ul><h4>覚えること</h4><ul><li>「Runtime.ImportModuleError・ライブラリが見つからない」→ 依存関係を .zip のルートに含める</li></ul></div><!--/detail-->
 </section>
 
   <!-- 16 -->
@@ -795,7 +795,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はBです。B が正しく、環境変数を使えば、コードを変更せずに関数の設定だけで環境ごとの値を渡せます。A はテスト環境と本番環境の切り替えをコードに持ち込み、誤りの原因になります。C はコードが 2 つになり、修正漏れが起きます。D の CloudWatch Logs はログの保存先で、設定値を渡す仕組みではありません。</div>
     <aside class="notes">正解はBです。B が正しく、環境変数を使えば、コードを変更せずに関数の設定だけで環境ごとの値を渡せます。A はテスト環境と本番環境の切り替えをコードに持ち込み、誤りの原因になります。C はコードが 2 つになり、修正漏れが起きます。D の CloudWatch Logs はログの保存先で、設定値を渡す仕組みではありません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はBです。B が正しく、環境変数を使えば、コードを変更せずに関数の設定だけで環境ごとの値を渡せます。A はテスト環境と本番環境の切り替えをコードに持ち込み、誤りの原因になります。C はコードが 2 つになり、修正漏れが起きます。D の CloudWatch Logs はログの保存先で、設定値を渡す仕組みではありません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>B が正しく、環境変数を使えば、コードを変更せずに関数の設定だけで環境ごとの値を渡せます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（コードに 2 つのホスト名を記述し、条件分岐で切り…）：テスト環境と本番環境の切り替えをコードに持ち込み、誤りの原因になります。</li><li>C（環境ごとに別のコードを管理する）：コードが 2 つになり、修正漏れが起きます。</li><li>D（ホスト名を CloudWatch Logs に出力…）：の CloudWatch Logs はログの保存先で、設定値を渡す仕組みではありません。</li></ul><h4>覚えること</h4><ul><li>「環境ごとに異なる値・コードは 1 つ」→ Lambda の環境変数</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>環境変数を使えば、コードを変更せずに関数の設定だけで環境ごとの値を渡せます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（コードに 2 つのホスト名を記述し、条件分岐で切り…）：テスト環境と本番環境の切り替えをコードに持ち込み、誤りの原因になります。</li><li>C（環境ごとに別のコードを管理する）：コードが 2 つになり、修正漏れが起きます。</li><li>D（ホスト名を CloudWatch Logs に出力…）：CloudWatch Logs はログの保存先で、設定値を渡す仕組みではありません。</li></ul><h4>覚えること</h4><ul><li>「環境ごとに異なる値・コードは 1 つ」→ Lambda の環境変数</li></ul></div><!--/detail-->
 </section>
 
   <!-- 21 -->
@@ -809,7 +809,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はCです。C が正しく、AWS のドキュメントは、DB の認証情報や API キーを環境変数ではなく Secrets Manager に保存することを推奨しています。ローテーションもできます。A の環境変数は暗号化されますが、関数の設定を読める人に値が見えます。B はコードを読める全員に見えます。D は平文で保存するため最も危険です。</div>
     <aside class="notes">正解はCです。C が正しく、AWS のドキュメントは、DB の認証情報や API キーを環境変数ではなく Secrets Manager に保存することを推奨しています。ローテーションもできます。A の環境変数は暗号化されますが、関数の設定を読める人に値が見えます。B はコードを読める全員に見えます。D は平文で保存するため最も危険です。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はCです。C が正しく、AWS のドキュメントは、DB の認証情報や API キーを環境変数ではなく Secrets Manager に保存することを推奨しています。ローテーションもできます。A の環境変数は暗号化されますが、関数の設定を読める人に値が見えます。B はコードを読める全員に見えます。D は平文で保存するため最も危険です。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>C が正しく、AWS のドキュメントは、DB の認証情報や API キーを環境変数ではなく Secrets Manager に保存することを推奨しています。</li><li>ローテーションもできます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（環境変数にそのまま設定する）：の環境変数は暗号化されますが、関数の設定を読める人に値が見えます。</li><li>B（コードに記述する）：コードを読める全員に見えます。</li><li>D（S3 バケットのファイルに平文で保存する）：平文で保存するため最も危険です。</li></ul><h4>覚えること</h4><ul><li>「環境ごとに異なる値・コードは 1 つ」→ Lambda の環境変数</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>AWS のドキュメントは、DB の認証情報や API キーを環境変数ではなく Secrets Manager に保存することを推奨しています。</li><li>ローテーションもできます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（環境変数にそのまま設定する）：環境変数は暗号化されますが、関数の設定を読める人に値が見えます。</li><li>B（コードに記述する）：コードを読める全員に見えます。</li><li>D（S3 バケットのファイルに平文で保存する）：平文で保存するため最も危険です。</li></ul><h4>覚えること</h4><ul><li>「環境ごとに異なる値・コードは 1 つ」→ Lambda の環境変数</li></ul></div><!--/detail-->
 </section>
 
   <!-- 22 -->
@@ -870,7 +870,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はCです。C が正しく、Dockerfile にベースイメージ、依存関係のインストール、起動コマンドを記述してリポジトリで管理すれば、同じ手順でビルドできます。A は手作業の変更が記録に残らず、再現できません。B は ECR のイメージを直接変更する方法で、手順が残りません。D の latest の上書きは、バージョンを特定できなくします。</div>
     <aside class="notes">正解はCです。C が正しく、Dockerfile にベースイメージ、依存関係のインストール、起動コマンドを記述してリポジトリで管理すれば、同じ手順でビルドできます。A は手作業の変更が記録に残らず、再現できません。B は ECR のイメージを直接変更する方法で、手順が残りません。D の latest の上書きは、バージョンを特定できなくします。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はCです。C が正しく、Dockerfile にベースイメージ、依存関係のインストール、起動コマンドを記述してリポジトリで管理すれば、同じ手順でビルドできます。A は手作業の変更が記録に残らず、再現できません。B は ECR のイメージを直接変更する方法で、手順が残りません。D の latest の上書きは、バージョンを特定できなくします。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>C が正しく、Dockerfile にベースイメージ、依存関係のインストール、起動コマンドを記述してリポジトリで管理すれば、同じ手順でビルドできます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（開発者の PC で動作しているコンテナを保存して使う）：手作業の変更が記録に残らず、再現できません。</li><li>B（ECR にプッシュしたイメージを手作業で変更する）： ECR のイメージを直接変更する方法で、手順が残りません。</li><li>D（毎回 latest タグを上書きする）：の latest の上書きは、バージョンを特定できなくします。</li></ul><h4>覚えること</h4><ul><li>「誰がビルドしても同じイメージ」→ Dockerfile、docker build、ECR へのプッシュ</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>Dockerfile にベースイメージ、依存関係のインストール、起動コマンドを記述してリポジトリで管理すれば、同じ手順でビルドできます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（開発者の PC で動作しているコンテナを保存して使う）：手作業の変更が記録に残らず、再現できません。</li><li>B（ECR にプッシュしたイメージを手作業で変更する）：ECR のイメージを直接変更する方法で、手順が残りません。</li><li>D（毎回 latest タグを上書きする）：latest の上書きは、バージョンを特定できなくします。</li></ul><h4>覚えること</h4><ul><li>「誰がビルドしても同じイメージ」→ Dockerfile、docker build、ECR へのプッシュ</li></ul></div><!--/detail-->
 </section>
 
   <!-- 27 -->
@@ -884,7 +884,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はBです。B が正しく、Docker クライアントは、aws ecr get-login-password で取得した認証トークン（12 時間有効）で docker login してから ECR にプッシュします。A のようにパブリックにしても、プッシュには認証が必要です。C のタグの名前は認証と関係ありません。D のライフサイクルポリシーは、イメージを期限切れにするルールです。</div>
     <aside class="notes">正解はBです。B が正しく、Docker クライアントは、aws ecr get-login-password で取得した認証トークン（12 時間有効）で docker login してから ECR にプッシュします。A のようにパブリックにしても、プッシュには認証が必要です。C のタグの名前は認証と関係ありません。D のライフサイクルポリシーは、イメージを期限切れにするルールです。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はBです。B が正しく、Docker クライアントは、aws ecr get-login-password で取得した認証トークン（12 時間有効）で docker login してから ECR にプッシュします。A のようにパブリックにしても、プッシュには認証が必要です。C のタグの名前は認証と関係ありません。D のライフサイクルポリシーは、イメージを期限切れにするルールです。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>B が正しく、Docker クライアントは、aws ecr get-login-password で取得した認証トークン（12 時間有効）で docker login してから ECR にプッシュします。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（リポジトリをパブリックにする）：のようにパブリックにしても、プッシュには認証が必要です。</li><li>C（イメージのタグを latest にする）：のタグの名前は認証と関係ありません。</li><li>D（リポジトリのライフサイクルポリシーを削除する）：のライフサイクルポリシーは、イメージを期限切れにするルールです。</li></ul><h4>覚えること</h4><ul><li>「誰がビルドしても同じイメージ」→ Dockerfile、docker build、ECR へのプッシュ</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>Docker クライアントは、aws ecr get-login-password で取得した認証トークン（12 時間有効）で docker login してから ECR にプッシュします。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（リポジトリをパブリックにする）：ようにパブリックにしても、プッシュには認証が必要です。</li><li>C（イメージのタグを latest にする）：タグの名前は認証と関係ありません。</li><li>D（リポジトリのライフサイクルポリシーを削除する）：ライフサイクルポリシーは、イメージを期限切れにするルールです。</li></ul><h4>覚えること</h4><ul><li>「誰がビルドしても同じイメージ」→ Dockerfile、docker build、ECR へのプッシュ</li></ul></div><!--/detail-->
 </section>
 
   <!-- 28 -->
@@ -942,7 +942,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はAです。A が正しく、IMMUTABLE にすると、既存のタグでのプッシュは ImageTagAlreadyExistsException で拒否されます。B の latest の上書きは問題の原因です。C のライフサイクルポリシーは、古いイメージを期限切れにする設定です。D はリポジトリが増えるだけです。</div>
     <aside class="notes">正解はAです。A が正しく、IMMUTABLE にすると、既存のタグでのプッシュは ImageTagAlreadyExistsException で拒否されます。B の latest の上書きは問題の原因です。C のライフサイクルポリシーは、古いイメージを期限切れにする設定です。D はリポジトリが増えるだけです。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はAです。A が正しく、IMMUTABLE にすると、既存のタグでのプッシュは ImageTagAlreadyExistsException で拒否されます。B の latest の上書きは問題の原因です。C のライフサイクルポリシーは、古いイメージを期限切れにする設定です。D はリポジトリが増えるだけです。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>A が正しく、IMMUTABLE にすると、既存のタグでのプッシュは ImageTagAlreadyExistsException で拒否されます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（毎回 latest タグでプッシュする）：の latest の上書きは問題の原因です。</li><li>C（ライフサイクルポリシーを設定する）：のライフサイクルポリシーは、古いイメージを期限切れにする設定です。</li><li>D（プッシュのたびにリポジトリを作成し直す）：リポジトリが増えるだけです。</li></ul><h4>覚えること</h4><ul><li>「どのバージョンかを確実に特定・タグの上書きを防ぐ」→ コミット ID のタグとタグのイミュータビリティ</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>IMMUTABLE にすると、既存のタグでのプッシュは ImageTagAlreadyExistsException で拒否されます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（毎回 latest タグでプッシュする）：latest の上書きは問題の原因です。</li><li>C（ライフサイクルポリシーを設定する）：ライフサイクルポリシーは、古いイメージを期限切れにする設定です。</li><li>D（プッシュのたびにリポジトリを作成し直す）：リポジトリが増えるだけです。</li></ul><h4>覚えること</h4><ul><li>「どのバージョンかを確実に特定・タグの上書きを防ぐ」→ コミット ID のタグとタグのイミュータビリティ</li></ul></div><!--/detail-->
 </section>
 
   <!-- 33 -->
@@ -956,7 +956,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はDです。D が正しく、IMMUTABLE_WITH_EXCLUSION を設定すると、除外フィルターに一致するタグ（latest）だけ上書きでき、それ以外のタグはイミュータブルになります。A の MUTABLE は、すべてのタグを上書きできます。B は要件の latest を使えません。C はリポジトリが分かれるだけで、要件を満たしません。</div>
     <aside class="notes">正解はDです。D が正しく、IMMUTABLE_WITH_EXCLUSION を設定すると、除外フィルターに一致するタグ（latest）だけ上書きでき、それ以外のタグはイミュータブルになります。A の MUTABLE は、すべてのタグを上書きできます。B は要件の latest を使えません。C はリポジトリが分かれるだけで、要件を満たしません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はDです。D が正しく、IMMUTABLE_WITH_EXCLUSION を設定すると、除外フィルターに一致するタグ（latest）だけ上書きでき、それ以外のタグはイミュータブルになります。A の MUTABLE は、すべてのタグを上書きできます。B は要件の latest を使えません。C はリポジトリが分かれるだけで、要件を満たしません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>D が正しく、IMMUTABLE_WITH_EXCLUSION を設定すると、除外フィルターに一致するタグ（latest）だけ上書きでき、それ以外のタグはイミュータブルになります。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（MUTABLE のままにする）：の MUTABLE は、すべてのタグを上書きできます。</li><li>B（latest タグを使わない）：要件の latest を使えません。</li><li>C（リポジトリを 2 つに分ける）：リポジトリが分かれるだけで、要件を満たしません。</li></ul><h4>覚えること</h4><ul><li>「どのバージョンかを確実に特定・タグの上書きを防ぐ」→ コミット ID のタグとタグのイミュータビリティ</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>IMMUTABLE_WITH_EXCLUSION を設定すると、除外フィルターに一致するタグ（latest）だけ上書きでき、それ以外のタグはイミュータブルになります。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（MUTABLE のままにする）：MUTABLE は、すべてのタグを上書きできます。</li><li>B（latest タグを使わない）：要件の latest を使えません。</li><li>C（リポジトリを 2 つに分ける）：リポジトリが分かれるだけで、要件を満たしません。</li></ul><h4>覚えること</h4><ul><li>「どのバージョンかを確実に特定・タグの上書きを防ぐ」→ コミット ID のタグとタグのイミュータビリティ</li></ul></div><!--/detail-->
 </section>
 
   <!-- 34 -->
@@ -1014,7 +1014,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はAです。A が正しく、ライフサイクルポリシーで tagStatus に untagged、アクションに expire を指定すると、条件を満たしたイメージは 24 時間以内に期限切れになります。B のタグのイミュータビリティは、タグの上書きを防ぐ設定です。C は手作業で、自動化されません。D はコピーするだけで、ECR のイメージは減りません。</div>
     <aside class="notes">正解はAです。A が正しく、ライフサイクルポリシーで tagStatus に untagged、アクションに expire を指定すると、条件を満たしたイメージは 24 時間以内に期限切れになります。B のタグのイミュータビリティは、タグの上書きを防ぐ設定です。C は手作業で、自動化されません。D はコピーするだけで、ECR のイメージは減りません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はAです。A が正しく、ライフサイクルポリシーで tagStatus に untagged、アクションに expire を指定すると、条件を満たしたイメージは 24 時間以内に期限切れになります。B のタグのイミュータビリティは、タグの上書きを防ぐ設定です。C は手作業で、自動化されません。D はコピーするだけで、ECR のイメージは減りません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>A が正しく、ライフサイクルポリシーで tagStatus に untagged、アクションに expire を指定すると、条件を満たしたイメージは 24 時間以内に期限切れになります。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（タグのイミュータビリティを有効にする）：のタグのイミュータビリティは、タグの上書きを防ぐ設定です。</li><li>C（毎月手作業で削除する）：手作業で、自動化されません。</li><li>D（イメージを S3 バケットにコピーする）：コピーするだけで、ECR のイメージは減りません。</li></ul><h4>覚えること</h4><ul><li>「古いイメージを自動で削除・保持する数」→ ECR のライフサイクルポリシー</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>ライフサイクルポリシーで tagStatus に untagged、アクションに expire を指定すると、条件を満たしたイメージは 24 時間以内に期限切れになります。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（タグのイミュータビリティを有効にする）：タグのイミュータビリティは、タグの上書きを防ぐ設定です。</li><li>C（毎月手作業で削除する）：手作業で、自動化されません。</li><li>D（イメージを S3 バケットにコピーする）：コピーするだけで、ECR のイメージは減りません。</li></ul><h4>覚えること</h4><ul><li>「古いイメージを自動で削除・保持する数」→ ECR のライフサイクルポリシー</li></ul></div><!--/detail-->
 </section>
 
   <!-- 39 -->
@@ -1028,7 +1028,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はCです。C が正しく、ライフサイクルポリシーのプレビューを実行すると、各ルールが期限切れまたはアーカイブにするイメージを、適用前に確認できます。A は適用してから確認するため、必要なイメージが削除されるおそれがあります。B はタグのないイメージを増やします。D の複製は、確認の方法ではありません。</div>
     <aside class="notes">正解はCです。C が正しく、ライフサイクルポリシーのプレビューを実行すると、各ルールが期限切れまたはアーカイブにするイメージを、適用前に確認できます。A は適用してから確認するため、必要なイメージが削除されるおそれがあります。B はタグのないイメージを増やします。D の複製は、確認の方法ではありません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はCです。C が正しく、ライフサイクルポリシーのプレビューを実行すると、各ルールが期限切れまたはアーカイブにするイメージを、適用前に確認できます。A は適用してから確認するため、必要なイメージが削除されるおそれがあります。B はタグのないイメージを増やします。D の複製は、確認の方法ではありません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>C が正しく、ライフサイクルポリシーのプレビューを実行すると、各ルールが期限切れまたはアーカイブにするイメージを、適用前に確認できます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（ポリシーを適用して結果を確認する）：適用してから確認するため、必要なイメージが削除されるおそれがあります。</li><li>B（すべてのイメージのタグを削除する）：タグのないイメージを増やします。</li><li>D（リポジトリを複製する）：の複製は、確認の方法ではありません。</li></ul><h4>覚えること</h4><ul><li>「古いイメージを自動で削除・保持する数」→ ECR のライフサイクルポリシー</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>ライフサイクルポリシーのプレビューを実行すると、各ルールが期限切れまたはアーカイブにするイメージを、適用前に確認できます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（ポリシーを適用して結果を確認する）：適用してから確認するため、必要なイメージが削除されるおそれがあります。</li><li>B（すべてのイメージのタグを削除する）：タグのないイメージを増やします。</li><li>D（リポジトリを複製する）：複製は、確認の方法ではありません。</li></ul><h4>覚えること</h4><ul><li>「古いイメージを自動で削除・保持する数」→ ECR のライフサイクルポリシー</li></ul></div><!--/detail-->
 </section>
 
   <!-- 40 -->
@@ -1086,7 +1086,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はDです。D が正しく、GitHub などの外部のリポジトリは、CodeConnections の接続でパイプラインのソースに指定すると、ブランチへのコミットでパイプラインが開始されます。A は手作業で、コミットとの対応が残りません。B のチャットと C のコンソールへの貼り付けは、どのコミットをデプロイしたかが分からなくなります。</div>
     <aside class="notes">正解はDです。D が正しく、GitHub などの外部のリポジトリは、CodeConnections の接続でパイプラインのソースに指定すると、ブランチへのコミットでパイプラインが開始されます。A は手作業で、コミットとの対応が残りません。B のチャットと C のコンソールへの貼り付けは、どのコミットをデプロイしたかが分からなくなります。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はDです。D が正しく、GitHub などの外部のリポジトリは、CodeConnections の接続でパイプラインのソースに指定すると、ブランチへのコミットでパイプラインが開始されます。A は手作業で、コミットとの対応が残りません。B のチャットと C のコンソールへの貼り付けは、どのコミットをデプロイしたかが分からなくなります。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>D が正しく、GitHub などの外部のリポジトリは、CodeConnections の接続でパイプラインのソースに指定すると、ブランチへのコミットでパイプラインが開始されます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（.zip を毎回手作業で S3 にアップロードする）：手作業で、コミットとの対応が残りません。</li><li>B（GitHub のコードをチャットで共有する）：のチャットと C のコンソールへの貼り付けは、どのコミットをデプロイしたかが分からなくなります。</li></ul><h4>覚えること</h4><ul><li>「コミットでデプロイを開始・リポジトリのコードをそのままデプロイ」→ CodeCommit または CodeConnections と CodePipeline</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>GitHub などの外部のリポジトリは、CodeConnections の接続でパイプラインのソースに指定すると、ブランチへのコミットでパイプラインが開始されます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（.zip を毎回手作業で S3 にアップロードする）：手作業で、コミットとの対応が残りません。</li><li>B（GitHub のコードをチャットで共有する）：チャットと C のコンソールへの貼り付けは、どのコミットをデプロイしたかが分からなくなります。</li></ul><h4>覚えること</h4><ul><li>「コミットでデプロイを開始・リポジトリのコードをそのままデプロイ」→ CodeCommit または CodeConnections と CodePipeline</li></ul></div><!--/detail-->
 </section>
 
   <!-- 45 -->
@@ -1100,7 +1100,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はBです。B が正しく、AWS CodeCommit は AWS がホストするプライベートな Git リポジトリのサービスで、2025 年 11 月に一般提供に戻りました。A の ECR はコンテナイメージのレジストリです。C の AppConfig は設定データと機能フラグをデプロイするサービスです。D の S3 Glacier はアーカイブ用のストレージクラスで、Git リポジトリではありません。</div>
     <aside class="notes">正解はBです。B が正しく、AWS CodeCommit は AWS がホストするプライベートな Git リポジトリのサービスで、2025 年 11 月に一般提供に戻りました。A の ECR はコンテナイメージのレジストリです。C の AppConfig は設定データと機能フラグをデプロイするサービスです。D の S3 Glacier はアーカイブ用のストレージクラスで、Git リポジトリではありません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はBです。B が正しく、AWS CodeCommit は AWS がホストするプライベートな Git リポジトリのサービスで、2025 年 11 月に一般提供に戻りました。A の ECR はコンテナイメージのレジストリです。C の AppConfig は設定データと機能フラグをデプロイするサービスです。D の S3 Glacier はアーカイブ用のストレージクラスで、Git リポジトリではありません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>B が正しく、AWS CodeCommit は AWS がホストするプライベートな Git リポジトリのサービスで、2025 年 11 月に一般提供に戻りました。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（Amazon ECR）：の ECR はコンテナイメージのレジストリです。</li><li>C（AWS AppConfig）：の AppConfig は設定データと機能フラグをデプロイするサービスです。</li><li>D（Amazon S3 Glacier）：の S3 Glacier はアーカイブ用のストレージクラスで、Git リポジトリではありません。</li></ul><h4>覚えること</h4><ul><li>「コミットでデプロイを開始・リポジトリのコードをそのままデプロイ」→ CodeCommit または CodeConnections と CodePipeline</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>AWS CodeCommit は AWS がホストするプライベートな Git リポジトリのサービスで、2025 年 11 月に一般提供に戻りました。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（Amazon ECR）：ECR はコンテナイメージのレジストリです。</li><li>C（AWS AppConfig）：AppConfig は設定データと機能フラグをデプロイするサービスです。</li><li>D（Amazon S3 Glacier）：S3 Glacier はアーカイブ用のストレージクラスで、Git リポジトリではありません。</li></ul><h4>覚えること</h4><ul><li>「コミットでデプロイを開始・リポジトリのコードをそのままデプロイ」→ CodeCommit または CodeConnections と CodePipeline</li></ul></div><!--/detail-->
 </section>
 
   <!-- 46 -->
@@ -1158,7 +1158,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はBです。B が正しく、パラメータ名を環境名の階層にすると、GetParametersByPath でパスを指定して、その環境のパラメータをまとめて取得できます。A は修正漏れの原因になります。C のログは設定値の保存先ではありません。D のシークレットは機密情報の保存先で、設定値をすべて 1 つにまとめる用途には適しません。</div>
     <aside class="notes">正解はBです。B が正しく、パラメータ名を環境名の階層にすると、GetParametersByPath でパスを指定して、その環境のパラメータをまとめて取得できます。A は修正漏れの原因になります。C のログは設定値の保存先ではありません。D のシークレットは機密情報の保存先で、設定値をすべて 1 つにまとめる用途には適しません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はBです。B が正しく、パラメータ名を環境名の階層にすると、GetParametersByPath でパスを指定して、その環境のパラメータをまとめて取得できます。A は修正漏れの原因になります。C のログは設定値の保存先ではありません。D のシークレットは機密情報の保存先で、設定値をすべて 1 つにまとめる用途には適しません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>B が正しく、パラメータ名を環境名の階層にすると、GetParametersByPath でパスを指定して、その環境のパラメータをまとめて取得できます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（環境ごとに別のコードを管理する）：修正漏れの原因になります。</li><li>C（設定値を CloudWatch Logs に出力する）：のログは設定値の保存先ではありません。</li><li>D（すべての値を 1 つのシークレットに保存する）：のシークレットは機密情報の保存先で、設定値をすべて 1 つにまとめる用途には適しません。</li></ul><h4>覚えること</h4><ul><li>「環境ごとの設定値を一元管理・まとめて取得」→ Parameter Store のパラメータ階層</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>パラメータ名を環境名の階層にすると、GetParametersByPath でパスを指定して、その環境のパラメータをまとめて取得できます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（環境ごとに別のコードを管理する）：修正漏れの原因になります。</li><li>C（設定値を CloudWatch Logs に出力する）：ログは設定値の保存先ではありません。</li><li>D（すべての値を 1 つのシークレットに保存する）：シークレットは機密情報の保存先で、設定値をすべて 1 つにまとめる用途には適しません。</li></ul><h4>覚えること</h4><ul><li>「環境ごとの設定値を一元管理・まとめて取得」→ Parameter Store のパラメータ階層</li></ul></div><!--/detail-->
 </section>
 
   <!-- 51 -->
@@ -1172,7 +1172,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はDです。D が正しく、関数ごとの小さな値は Lambda の環境変数、環境ごとの設定値は Parameter Store、DB のパスワードはローテーションできる Secrets Manager に保存します。A は 3 つの保存先の組み合わせが逆です。B の環境変数は合計 4 KB までで、パスワードの保存も推奨されません。C はコードを変更しないと値を変えられません。</div>
     <aside class="notes">正解はDです。D が正しく、関数ごとの小さな値は Lambda の環境変数、環境ごとの設定値は Parameter Store、DB のパスワードはローテーションできる Secrets Manager に保存します。A は 3 つの保存先の組み合わせが逆です。B の環境変数は合計 4 KB までで、パスワードの保存も推奨されません。C はコードを変更しないと値を変えられません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はDです。D が正しく、関数ごとの小さな値は Lambda の環境変数、環境ごとの設定値は Parameter Store、DB のパスワードはローテーションできる Secrets Manager に保存します。A は 3 つの保存先の組み合わせが逆です。B の環境変数は合計 4 KB までで、パスワードの保存も推奨されません。C はコードを変更しないと値を変えられません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>D が正しく、関数ごとの小さな値は Lambda の環境変数、環境ごとの設定値は Parameter Store、DB のパスワードはローテーションできる Secrets Manager に保存します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（Secrets Manager・環境変数・Para…）： 3 つの保存先の組み合わせが逆です。</li><li>B（すべて Lambda の環境変数）：の環境変数は合計 4 KB までで、パスワードの保存も推奨されません。</li><li>C（すべて関数のコード）：コードを変更しないと値を変えられません。</li></ul><h4>覚えること</h4><ul><li>「環境ごとの設定値を一元管理・まとめて取得」→ Parameter Store のパラメータ階層</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>関数ごとの小さな値は Lambda の環境変数、環境ごとの設定値は Parameter Store、DB のパスワードはローテーションできる Secrets Manager に保存します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（Secrets Manager・環境変数・Para…）：3 つの保存先の組み合わせが逆です。</li><li>B（すべて Lambda の環境変数）：環境変数は合計 4 KB までで、パスワードの保存も推奨されません。</li><li>C（すべて関数のコード）：コードを変更しないと値を変えられません。</li></ul><h4>覚えること</h4><ul><li>「環境ごとの設定値を一元管理・まとめて取得」→ Parameter Store のパラメータ階層</li></ul></div><!--/detail-->
 </section>
 
   <!-- 52 -->
@@ -1227,7 +1227,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はCです。C が正しく、AppConfig はバリデーターで値を検証し、デプロイ戦略で段階的にデプロイし、CloudWatch アラームが発生すると自動でロールバックします。A は関数のデプロイが必要で、段階的にもなりません。B はコードの変更とデプロイが必要です。D はサービスを止めるうえ、検証もロールバックもできません。</div>
     <aside class="notes">正解はCです。C が正しく、AppConfig はバリデーターで値を検証し、デプロイ戦略で段階的にデプロイし、CloudWatch アラームが発生すると自動でロールバックします。A は関数のデプロイが必要で、段階的にもなりません。B はコードの変更とデプロイが必要です。D はサービスを止めるうえ、検証もロールバックもできません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はCです。C が正しく、AppConfig はバリデーターで値を検証し、デプロイ戦略で段階的にデプロイし、CloudWatch アラームが発生すると自動でロールバックします。A は関数のデプロイが必要で、段階的にもなりません。B はコードの変更とデプロイが必要です。D はサービスを止めるうえ、検証もロールバックもできません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>C が正しく、AppConfig はバリデーターで値を検証し、デプロイ戦略で段階的にデプロイし、CloudWatch アラームが発生すると自動でロールバックします。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（環境変数を変更して関数をデプロイし直す）：関数のデプロイが必要で、段階的にもなりません。</li><li>B（割引率をコードに記述する）：コードの変更とデプロイが必要です。</li><li>D（すべての関数を停止してから値を変更する）：サービスを止めるうえ、検証もロールバックもできません。</li></ul><h4>覚えること</h4><ul><li>「設定を検証・段階的にデプロイ・自動でロールバック」→ AppConfig のデプロイ戦略</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>AppConfig はバリデーターで値を検証し、デプロイ戦略で段階的にデプロイし、CloudWatch アラームが発生すると自動でロールバックします。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（環境変数を変更して関数をデプロイし直す）：関数のデプロイが必要で、段階的にもなりません。</li><li>B（割引率をコードに記述する）：コードの変更とデプロイが必要です。</li><li>D（すべての関数を停止してから値を変更する）：サービスを止めるうえ、検証もロールバックもできません。</li></ul><h4>覚えること</h4><ul><li>「設定を検証・段階的にデプロイ・自動でロールバック」→ AppConfig のデプロイ戦略</li></ul></div><!--/detail-->
 </section>
 
   <!-- 57 -->
@@ -1241,7 +1241,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はAです。A が正しく、AWS のドキュメントは本番環境のデプロイに Linear20PercentEvery6Minutes と Canary10Percent20Minutes を推奨しています。B の Linear50PercentEvery30Seconds は、テストまたはデモンストレーションの目的でのみ使う戦略です。C の AllAtOnce はすべてのターゲットにただちにデプロイします。D は段階的なデプロイもロールバックもできません。</div>
     <aside class="notes">正解はAです。A が正しく、AWS のドキュメントは本番環境のデプロイに Linear20PercentEvery6Minutes と Canary10Percent20Minutes を推奨しています。B の Linear50PercentEvery30Seconds は、テストまたはデモンストレーションの目的でのみ使う戦略です。C の AllAtOnce はすべてのターゲットにただちにデプロイします。D は段階的なデプロイもロールバックもできません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はAです。A が正しく、AWS のドキュメントは本番環境のデプロイに Linear20PercentEvery6Minutes と Canary10Percent20Minutes を推奨しています。B の Linear50PercentEvery30Seconds は、テストまたはデモンストレーションの目的でのみ使う戦略です。C の AllAtOnce はすべてのターゲットにただちにデプロイします。D は段階的なデプロイもロールバックもできません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>A が正しく、AWS のドキュメントは本番環境のデプロイに Linear20PercentEvery6Minutes と Canary10Percent20Minutes を推奨しています。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（Linear50PercentEvery30Sec…）：の Linear50PercentEvery30Seconds は、テストまたはデモンストレーションの目的でのみ使う戦略です。</li><li>C（AllAtOnce）：の AllAtOnce はすべてのターゲットにただちにデプロイします。</li><li>D（デプロイ戦略を使わずに値を直接変更する）：段階的なデプロイもロールバックもできません。</li></ul><h4>覚えること</h4><ul><li>「設定を検証・段階的にデプロイ・自動でロールバック」→ AppConfig のデプロイ戦略</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>AWS のドキュメントは本番環境のデプロイに Linear20PercentEvery6Minutes と Canary10Percent20Minutes を推奨しています。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（Linear50PercentEvery30Sec…）：Linear50PercentEvery30Seconds は、テストまたはデモンストレーションの目的でのみ使う戦略です。</li><li>C（AllAtOnce）：AllAtOnce はすべてのターゲットにただちにデプロイします。</li><li>D（デプロイ戦略を使わずに値を直接変更する）：段階的なデプロイもロールバックもできません。</li></ul><h4>覚えること</h4><ul><li>「設定を検証・段階的にデプロイ・自動でロールバック」→ AppConfig のデプロイ戦略</li></ul></div><!--/detail-->
 </section>
 
   <!-- 58 -->
@@ -1299,7 +1299,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はCです。C が正しく、統合の URI のエイリアスを ${stageVariables.lambdaAlias} のようにステージ変数で指定すると、ステージごとに呼び出すエイリアスが変わります。A は API が 2 つになり、設定がずれます。B はテスト用のコードが本番環境に含まれます。D のエンドポイントタイプは API の公開範囲と経路を決める設定です。</div>
     <aside class="notes">正解はCです。C が正しく、統合の URI のエイリアスを ${stageVariables.lambdaAlias} のようにステージ変数で指定すると、ステージごとに呼び出すエイリアスが変わります。A は API が 2 つになり、設定がずれます。B はテスト用のコードが本番環境に含まれます。D のエンドポイントタイプは API の公開範囲と経路を決める設定です。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はCです。C が正しく、統合の URI のエイリアスを ${stageVariables.lambdaAlias} のようにステージ変数で指定すると、ステージごとに呼び出すエイリアスが変わります。A は API が 2 つになり、設定がずれます。B はテスト用のコードが本番環境に含まれます。D のエンドポイントタイプは API の公開範囲と経路を決める設定です。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>C が正しく、統合の URI のエイリアスを ${stageVariables.lambdaAlias} のようにステージ変数で指定すると、ステージごとに呼び出すエイリアスが変わります。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（環境ごとに別の API を作成する）： API が 2 つになり、設定がずれます。</li><li>B（prod のコードに test 用の分岐を記述する）：テスト用のコードが本番環境に含まれます。</li><li>D（エンドポイントタイプを変更する）：のエンドポイントタイプは API の公開範囲と経路を決める設定です。</li></ul><h4>覚えること</h4><ul><li>「同じ API をテストと本番に・ステージごとに統合先を変える」→ ステージとステージ変数</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>統合の URI のエイリアスを ${stageVariables.lambdaAlias} のようにステージ変数で指定すると、ステージごとに呼び出すエイリアスが変わります。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（環境ごとに別の API を作成する）：API が 2 つになり、設定がずれます。</li><li>B（prod のコードに test 用の分岐を記述する）：テスト用のコードが本番環境に含まれます。</li><li>D（エンドポイントタイプを変更する）：エンドポイントタイプは API の公開範囲と経路を決める設定です。</li></ul><h4>覚えること</h4><ul><li>「同じ API をテストと本番に・ステージごとに統合先を変える」→ ステージとステージ変数</li></ul></div><!--/detail-->
 </section>
 
   <!-- 63 -->
@@ -1313,7 +1313,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はDです。D が正しく、REST API の呼び出し URL は、API ID とリージョンの後ろにステージ名が付き、その後ろにリソースのパスが続きます。A の関数名は統合の設定で、URL には含まれません。B のデプロイ ID はステージが参照するデプロイの識別子です。C の VPC エンドポイント ID は、プライベート API の別の形式の URL で使います。</div>
     <aside class="notes">正解はDです。D が正しく、REST API の呼び出し URL は、API ID とリージョンの後ろにステージ名が付き、その後ろにリソースのパスが続きます。A の関数名は統合の設定で、URL には含まれません。B のデプロイ ID はステージが参照するデプロイの識別子です。C の VPC エンドポイント ID は、プライベート API の別の形式の URL で使います。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はDです。D が正しく、REST API の呼び出し URL は、API ID とリージョンの後ろにステージ名が付き、その後ろにリソースのパスが続きます。A の関数名は統合の設定で、URL には含まれません。B のデプロイ ID はステージが参照するデプロイの識別子です。C の VPC エンドポイント ID は、プライベート API の別の形式の URL で使います。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>D が正しく、REST API の呼び出し URL は、API ID とリージョンの後ろにステージ名が付き、その後ろにリソースのパスが続きます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（Lambda の関数名）：の関数名は統合の設定で、URL には含まれません。</li><li>B（デプロイ ID）：のデプロイ ID はステージが参照するデプロイの識別子です。</li><li>C（VPC エンドポイント ID）：の VPC エンドポイント ID は、プライベート API の別の形式の URL で使います。</li></ul><h4>覚えること</h4><ul><li>「同じ API をテストと本番に・ステージごとに統合先を変える」→ ステージとステージ変数</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>REST API の呼び出し URL は、API ID とリージョンの後ろにステージ名が付き、その後ろにリソースのパスが続きます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（Lambda の関数名）：関数名は統合の設定で、URL には含まれません。</li><li>B（デプロイ ID）：デプロイ ID はステージが参照するデプロイの識別子です。</li><li>C（VPC エンドポイント ID）：VPC エンドポイント ID は、プライベート API の別の形式の URL で使います。</li></ul><h4>覚えること</h4><ul><li>「同じ API をテストと本番に・ステージごとに統合先を変える」→ ステージとステージ変数</li></ul></div><!--/detail-->
 </section>
 
   <!-- 64 -->
@@ -1371,7 +1371,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はAです。A が正しく、プライベート API は VPC のインターフェイスエンドポイントからだけ呼び出せ、リソースポリシーで呼び出せる VPC エンドポイントを指定します。B のエッジ最適化は REST API の既定で、インターネットから呼び出せます。C のリージョンもインターネットから呼び出せます。D は既定のエッジ最適化のままです。</div>
     <aside class="notes">正解はAです。A が正しく、プライベート API は VPC のインターフェイスエンドポイントからだけ呼び出せ、リソースポリシーで呼び出せる VPC エンドポイントを指定します。B のエッジ最適化は REST API の既定で、インターネットから呼び出せます。C のリージョンもインターネットから呼び出せます。D は既定のエッジ最適化のままです。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はAです。A が正しく、プライベート API は VPC のインターフェイスエンドポイントからだけ呼び出せ、リソースポリシーで呼び出せる VPC エンドポイントを指定します。B のエッジ最適化は REST API の既定で、インターネットから呼び出せます。C のリージョンもインターネットから呼び出せます。D は既定のエッジ最適化のままです。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>A が正しく、プライベート API は VPC のインターフェイスエンドポイントからだけ呼び出せ、リソースポリシーで呼び出せる VPC エンドポイントを指定します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（エッジ最適化）：のエッジ最適化は REST API の既定で、インターネットから呼び出せます。</li><li>C（リージョン）：のリージョンもインターネットから呼び出せます。</li><li>D（既定のまま変更しない）：既定のエッジ最適化のままです。</li></ul><h4>覚えること</h4><ul><li>「VPC 内からだけ呼び出す」→ プライベート API ／ 「同じリージョンのクライアント」→ リージョン API エンドポイント</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>プライベート API は VPC のインターフェイスエンドポイントからだけ呼び出せ、リソースポリシーで呼び出せる VPC エンドポイントを指定します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（エッジ最適化）：エッジ最適化は REST API の既定で、インターネットから呼び出せます。</li><li>C（リージョン）：リージョンもインターネットから呼び出せます。</li><li>D（既定のまま変更しない）：既定のエッジ最適化のままです。</li></ul><h4>覚えること</h4><ul><li>「VPC 内からだけ呼び出す」→ プライベート API ／ 「同じリージョンのクライアント」→ リージョン API エンドポイント</li></ul></div><!--/detail-->
 </section>
 
   <!-- 69 -->
@@ -1385,7 +1385,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はBです。B が正しく、リージョン API エンドポイントは、同じリージョンのクライアントや、少数のクライアントから大量に呼び出される場合に適しています。A のエッジ最適化は、地理的に分散したクライアント向けに CloudFront の POP を経由します。C のプライベートは VPC 内からだけ呼び出す場合です。D は誤りで、経路が異なります。</div>
     <aside class="notes">正解はBです。B が正しく、リージョン API エンドポイントは、同じリージョンのクライアントや、少数のクライアントから大量に呼び出される場合に適しています。A のエッジ最適化は、地理的に分散したクライアント向けに CloudFront の POP を経由します。C のプライベートは VPC 内からだけ呼び出す場合です。D は誤りで、経路が異なります。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はBです。B が正しく、リージョン API エンドポイントは、同じリージョンのクライアントや、少数のクライアントから大量に呼び出される場合に適しています。A のエッジ最適化は、地理的に分散したクライアント向けに CloudFront の POP を経由します。C のプライベートは VPC 内からだけ呼び出す場合です。D は誤りで、経路が異なります。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>B が正しく、リージョン API エンドポイントは、同じリージョンのクライアントや、少数のクライアントから大量に呼び出される場合に適しています。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（エッジ最適化）：のエッジ最適化は、地理的に分散したクライアント向けに CloudFront の POP を経由します。</li><li>C（プライベート）：のプライベートは VPC 内からだけ呼び出す場合です。</li><li>D（どのタイプでも同じ）：誤りで、経路が異なります。</li></ul><h4>覚えること</h4><ul><li>「VPC 内からだけ呼び出す」→ プライベート API ／ 「同じリージョンのクライアント」→ リージョン API エンドポイント</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>リージョン API エンドポイントは、同じリージョンのクライアントや、少数のクライアントから大量に呼び出される場合に適しています。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（エッジ最適化）：エッジ最適化は、地理的に分散したクライアント向けに CloudFront の POP を経由します。</li><li>C（プライベート）：プライベートは VPC 内からだけ呼び出す場合です。</li><li>D（どのタイプでも同じ）：誤りで、経路が異なります。</li></ul><h4>覚えること</h4><ul><li>「VPC 内からだけ呼び出す」→ プライベート API ／ 「同じリージョンのクライアント」→ リージョン API エンドポイント</li></ul></div><!--/detail-->
 </section>
 
   <!-- 70 -->

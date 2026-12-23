@@ -719,7 +719,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はCです。C が正しく、SQS のキューを間に置くと、在庫の関数が停止していてもメッセージはキューに保持され、復旧後に処理されます。A のタイムアウトを延ばしても、停止中は失敗します。B の 1 つにまとめる方法は、結合をさらに強くします。D のメモリを増やしても、停止は防げません。</div>
     <aside class="notes">正解はCです。C が正しく、SQS のキューを間に置くと、在庫の関数が停止していてもメッセージはキューに保持され、復旧後に処理されます。A のタイムアウトを延ばしても、停止中は失敗します。B の 1 つにまとめる方法は、結合をさらに強くします。D のメモリを増やしても、停止は防げません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はCです。C が正しく、SQS のキューを間に置くと、在庫の関数が停止していてもメッセージはキューに保持され、復旧後に処理されます。A のタイムアウトを延ばしても、停止中は失敗します。B の 1 つにまとめる方法は、結合をさらに強くします。D のメモリを増やしても、停止は防げません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>C が正しく、SQS のキューを間に置くと、在庫の関数が停止していてもメッセージはキューに保持され、復旧後に処理されます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（注文の関数のタイムアウトを延ばす）：のタイムアウトを延ばしても、停止中は失敗します。</li><li>B（2 つの関数を 1 つにまとめる）：の 1 つにまとめる方法は、結合をさらに強くします。</li><li>D（在庫の関数のメモリを増やす）：のメモリを増やしても、停止は防げません。</li></ul><h4>覚えること</h4><ul><li>「一方が停止しても処理を続けたい」→ SQS ／ 「複数の受信者へ」→ SNS</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>SQS のキューを間に置くと、在庫の関数が停止していてもメッセージはキューに保持され、復旧後に処理されます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（注文の関数のタイムアウトを延ばす）：タイムアウトを延ばしても、停止中は失敗します。</li><li>B（2 つの関数を 1 つにまとめる）：1 つにまとめる方法は、結合をさらに強くします。</li><li>D（在庫の関数のメモリを増やす）：メモリを増やしても、停止は防げません。</li></ul><h4>覚えること</h4><ul><li>「一方が停止しても処理を続けたい」→ SQS ／ 「複数の受信者へ」→ SNS</li></ul></div><!--/detail-->
 </section>
 
   <!-- 16 -->
@@ -733,7 +733,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はDです。D が正しく、SNS のトピックに 3 つの SQS キューをサブスクライブさせると、キューごとにメッセージのコピーが届きます（ファンアウト）。A の 1 つのキューでは、1 件を 1 つの受信者しか処理できません。B の Step Functions は順序のある処理向けです。C は直接呼び出しで、密結合のままです。</div>
     <aside class="notes">正解はDです。D が正しく、SNS のトピックに 3 つの SQS キューをサブスクライブさせると、キューごとにメッセージのコピーが届きます（ファンアウト）。A の 1 つのキューでは、1 件を 1 つの受信者しか処理できません。B の Step Functions は順序のある処理向けです。C は直接呼び出しで、密結合のままです。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はDです。D が正しく、SNS のトピックに 3 つの SQS キューをサブスクライブさせると、キューごとにメッセージのコピーが届きます（ファンアウト）。A の 1 つのキューでは、1 件を 1 つの受信者しか処理できません。B の Step Functions は順序のある処理向けです。C は直接呼び出しで、密結合のままです。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>D が正しく、SNS のトピックに 3 つの SQS キューをサブスクライブさせると、キューごとにメッセージのコピーが届きます（ファンアウト）。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（1 つの SQS キューを 3 つの処理で共有する）：の 1 つのキューでは、1 件を 1 つの受信者しか処理できません。</li><li>B（AWS Step Functions で 1 つず…）：の Step Functions は順序のある処理向けです。</li><li>C（3 つの処理に直接 HTTP で送信する）：直接呼び出しで、密結合のままです。</li></ul><h4>覚えること</h4><ul><li>「一方が停止しても処理を続けたい」→ SQS ／ 「複数の受信者へ」→ SNS</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>SNS のトピックに 3 つの SQS キューをサブスクライブさせると、キューごとにメッセージのコピーが届きます（ファンアウト）。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（1 つの SQS キューを 3 つの処理で共有する）：1 つのキューでは、1 件を 1 つの受信者しか処理できません。</li><li>B（AWS Step Functions で 1 つず…）：Step Functions は順序のある処理向けです。</li><li>C（3 つの処理に直接 HTTP で送信する）：直接呼び出しで、密結合のままです。</li></ul><h4>覚えること</h4><ul><li>「一方が停止しても処理を続けたい」→ SQS ／ 「複数の受信者へ」→ SNS</li></ul></div><!--/detail-->
 </section>
 
   <!-- 17 -->
@@ -791,7 +791,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はAです。A が正しく、時間のかかる処理は SQS を介して非同期で処理し、顧客には注文番号をすぐ返します。B の同期呼び出しと C の関数内での作成は、作成が終わるまで顧客を待たせます。D のメモリを増やしても、待ち時間が少し短くなるだけで、同期のままです。</div>
     <aside class="notes">正解はAです。A が正しく、時間のかかる処理は SQS を介して非同期で処理し、顧客には注文番号をすぐ返します。B の同期呼び出しと C の関数内での作成は、作成が終わるまで顧客を待たせます。D のメモリを増やしても、待ち時間が少し短くなるだけで、同期のままです。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はAです。A が正しく、時間のかかる処理は SQS を介して非同期で処理し、顧客には注文番号をすぐ返します。B の同期呼び出しと C の関数内での作成は、作成が終わるまで顧客を待たせます。D のメモリを増やしても、待ち時間が少し短くなるだけで、同期のままです。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>A が正しく、時間のかかる処理は SQS を介して非同期で処理し、顧客には注文番号をすぐ返します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（API Gateway から領収書の関数を同期で呼…）：の同期呼び出しと C の関数内での作成は、作成が終わるまで顧客を待たせます。</li><li>D（領収書の関数のメモリを増やす）：のメモリを増やしても、待ち時間が少し短くなるだけで、同期のままです。</li></ul><h4>覚えること</h4><ul><li>「すぐ結果が必要」→ 同期 ／ 「後でよい・時間がかかる」→ SQS や EventBridge で非同期</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>時間のかかる処理は SQS を介して非同期で処理し、顧客には注文番号をすぐ返します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（API Gateway から領収書の関数を同期で呼…）：同期呼び出しと C の関数内での作成は、作成が終わるまで顧客を待たせます。</li><li>D（領収書の関数のメモリを増やす）：メモリを増やしても、待ち時間が少し短くなるだけで、同期のままです。</li></ul><h4>覚えること</h4><ul><li>「すぐ結果が必要」→ 同期 ／ 「後でよい・時間がかかる」→ SQS や EventBridge で非同期</li></ul></div><!--/detail-->
 </section>
 
   <!-- 22 -->
@@ -805,7 +805,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はBです。B が正しく、Event を指定すると非同期呼び出しになり、Lambda はイベントをキューに入れてすぐ 202 を返します。A の RequestResponse は同期で、終了まで待ちます。C の DryRun は権限などの検証だけで、関数は実行されません。D の Sync という値はありません。</div>
     <aside class="notes">正解はBです。B が正しく、Event を指定すると非同期呼び出しになり、Lambda はイベントをキューに入れてすぐ 202 を返します。A の RequestResponse は同期で、終了まで待ちます。C の DryRun は権限などの検証だけで、関数は実行されません。D の Sync という値はありません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はBです。B が正しく、Event を指定すると非同期呼び出しになり、Lambda はイベントをキューに入れてすぐ 202 を返します。A の RequestResponse は同期で、終了まで待ちます。C の DryRun は権限などの検証だけで、関数は実行されません。D の Sync という値はありません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>B が正しく、Event を指定すると非同期呼び出しになり、Lambda はイベントをキューに入れてすぐ 202 を返します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（RequestResponse）：の RequestResponse は同期で、終了まで待ちます。</li><li>C（DryRun）：の DryRun は権限などの検証だけで、関数は実行されません。</li><li>D（Sync）：の Sync という値はありません。</li></ul><h4>覚えること</h4><ul><li>「すぐ結果が必要」→ 同期 ／ 「後でよい・時間がかかる」→ SQS や EventBridge で非同期</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>Event を指定すると非同期呼び出しになり、Lambda はイベントをキューに入れてすぐ 202 を返します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（RequestResponse）：RequestResponse は同期で、終了まで待ちます。</li><li>C（DryRun）：DryRun は権限などの検証だけで、関数は実行されません。</li><li>D（Sync）：Sync という値はありません。</li></ul><h4>覚えること</h4><ul><li>「すぐ結果が必要」→ 同期 ／ 「後でよい・時間がかかる」→ SQS や EventBridge で非同期</li></ul></div><!--/detail-->
 </section>
 
   <!-- 23 -->
@@ -863,7 +863,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はDです。D が正しく、待機時間を指数的に広げ、ジッターでずらして再試行すると、混雑を悪化させずに成功しやすくなります。A は混雑をさらに悪化させます。B の固定間隔では、多くのクライアントが同時に再試行して重なります。C は一時的なエラーで処理を諦めることになります。</div>
     <aside class="notes">正解はDです。D が正しく、待機時間を指数的に広げ、ジッターでずらして再試行すると、混雑を悪化させずに成功しやすくなります。A は混雑をさらに悪化させます。B の固定間隔では、多くのクライアントが同時に再試行して重なります。C は一時的なエラーで処理を諦めることになります。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はDです。D が正しく、待機時間を指数的に広げ、ジッターでずらして再試行すると、混雑を悪化させずに成功しやすくなります。A は混雑をさらに悪化させます。B の固定間隔では、多くのクライアントが同時に再試行して重なります。C は一時的なエラーで処理を諦めることになります。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>D が正しく、待機時間を指数的に広げ、ジッターでずらして再試行すると、混雑を悪化させずに成功しやすくなります。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（間隔を空けずに、成功するまで再試行する）：混雑をさらに悪化させます。</li><li>B（毎回ちょうど 1 秒待って再試行する）：の固定間隔では、多くのクライアントが同時に再試行して重なります。</li><li>C（再試行せず、すぐに顧客にエラーを返す）：一時的なエラーで処理を諦めることになります。</li></ul><h4>覚えること</h4><ul><li>「スロットリング・一時的なエラー」→ 指数バックオフとジッター ／ 「回数の上限」→ max_attempts</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>待機時間を指数的に広げ、ジッターでずらして再試行すると、混雑を悪化させずに成功しやすくなります。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（間隔を空けずに、成功するまで再試行する）：混雑をさらに悪化させます。</li><li>B（毎回ちょうど 1 秒待って再試行する）：固定間隔では、多くのクライアントが同時に再試行して重なります。</li><li>C（再試行せず、すぐに顧客にエラーを返す）：一時的なエラーで処理を諦めることになります。</li></ul><h4>覚えること</h4><ul><li>「スロットリング・一時的なエラー」→ 指数バックオフとジッター ／ 「回数の上限」→ max_attempts</li></ul></div><!--/detail-->
 </section>
 
   <!-- 28 -->
@@ -877,7 +877,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はCです。C が正しく、権限不足のエラーは再試行しても解決しないため、標準のリトライは再試行せずにエラーを返します。A と B のように再試行するのは、スロットリングや一時的なエラーの場合です。D の adaptive モードは設定で選ぶもので、エラーで自動的に切り替わることはありません。</div>
     <aside class="notes">正解はCです。C が正しく、権限不足のエラーは再試行しても解決しないため、標準のリトライは再試行せずにエラーを返します。A と B のように再試行するのは、スロットリングや一時的なエラーの場合です。D の adaptive モードは設定で選ぶもので、エラーで自動的に切り替わることはありません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はCです。C が正しく、権限不足のエラーは再試行しても解決しないため、標準のリトライは再試行せずにエラーを返します。A と B のように再試行するのは、スロットリングや一時的なエラーの場合です。D の adaptive モードは設定で選ぶもので、エラーで自動的に切り替わることはありません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>C が正しく、権限不足のエラーは再試行しても解決しないため、標準のリトライは再試行せずにエラーを返します。</li><li>A と B のように再試行するのは、スロットリングや一時的なエラーの場合です。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>D（adaptive モードに切り替える）：の adaptive モードは設定で選ぶもので、エラーで自動的に切り替わることはありません。</li></ul><h4>覚えること</h4><ul><li>「スロットリング・一時的なエラー」→ 指数バックオフとジッター ／ 「回数の上限」→ max_attempts</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>権限不足のエラーは再試行しても解決しないため、標準のリトライは再試行せずにエラーを返します。</li><li>A と B のように再試行するのは、スロットリングや一時的なエラーの場合です。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>D（adaptive モードに切り替える）：adaptive モードは設定で選ぶもので、エラーで自動的に切り替わることはありません。</li></ul><h4>覚えること</h4><ul><li>「スロットリング・一時的なエラー」→ 指数バックオフとジッター ／ 「回数の上限」→ max_attempts</li></ul></div><!--/detail-->
 </section>
 
   <!-- 29 -->
@@ -922,7 +922,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はBです。B が正しく、グレースフルデグラデーションでは、依存先が停止しても中心の機能を続け、古いデータ・代わりのデータ・データなしのいずれかで応答します。A のページ全体のエラーと C の表示停止では、顧客が購入できません。D は顧客を待たせ続け、タイムアウトにつながります。</div>
     <aside class="notes">正解はBです。B が正しく、グレースフルデグラデーションでは、依存先が停止しても中心の機能を続け、古いデータ・代わりのデータ・データなしのいずれかで応答します。A のページ全体のエラーと C の表示停止では、顧客が購入できません。D は顧客を待たせ続け、タイムアウトにつながります。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はBです。B が正しく、グレースフルデグラデーションでは、依存先が停止しても中心の機能を続け、古いデータ・代わりのデータ・データなしのいずれかで応答します。A のページ全体のエラーと C の表示停止では、顧客が購入できません。D は顧客を待たせ続け、タイムアウトにつながります。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>B が正しく、グレースフルデグラデーションでは、依存先が停止しても中心の機能を続け、古いデータ・代わりのデータ・データなしのいずれかで応答します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（ページ全体をエラーにする）：のページ全体のエラーと C の表示停止では、顧客が購入できません。</li><li>D（停止を知らせずに、顧客を待たせ続ける）：顧客を待たせ続け、タイムアウトにつながります。</li></ul><h4>覚えること</h4><ul><li>「依存先の一部が停止しても中心の機能は続けたい」→ グレースフルデグラデーション</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>グレースフルデグラデーションでは、依存先が停止しても中心の機能を続け、古いデータ・代わりのデータ・データなしのいずれかで応答します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（ページ全体をエラーにする）：ページ全体のエラーと C の表示停止では、顧客が購入できません。</li><li>D（停止を知らせずに、顧客を待たせ続ける）：顧客を待たせ続け、タイムアウトにつながります。</li></ul><h4>覚えること</h4><ul><li>「依存先の一部が停止しても中心の機能は続けたい」→ グレースフルデグラデーション</li></ul></div><!--/detail-->
 </section>
 
   <!-- 33 -->
@@ -980,7 +980,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はAです。A が正しく、モデル（JSON スキーマ）を作り、リクエストの検証で本文を検証すると、合わないリクエストは API Gateway が 400 を返し、関数は呼び出されません。B は関数まで届いてから確認します。C のステージ変数は設定値を渡す機能です。D の CloudFront は配信の機能で、本文を検証しません。</div>
     <aside class="notes">正解はAです。A が正しく、モデル（JSON スキーマ）を作り、リクエストの検証で本文を検証すると、合わないリクエストは API Gateway が 400 を返し、関数は呼び出されません。B は関数まで届いてから確認します。C のステージ変数は設定値を渡す機能です。D の CloudFront は配信の機能で、本文を検証しません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はAです。A が正しく、モデル（JSON スキーマ）を作り、リクエストの検証で本文を検証すると、合わないリクエストは API Gateway が 400 を返し、関数は呼び出されません。B は関数まで届いてから確認します。C のステージ変数は設定値を渡す機能です。D の CloudFront は配信の機能で、本文を検証しません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>A が正しく、モデル（JSON スキーマ）を作り、リクエストの検証で本文を検証すると、合わないリクエストは API Gateway が 400 を返し、関数は呼び出されません。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（Lambda 関数の中で、すべての項目を確認する）：関数まで届いてから確認します。</li><li>C（API Gateway のステージ変数を使う）：のステージ変数は設定値を渡す機能です。</li><li>D（前段に CloudFront を置く）：の CloudFront は配信の機能で、本文を検証しません。</li></ul><h4>覚えること</h4><ul><li>「不正なリクエストをバックエンドの前で拒否」→ リクエストの検証とモデル ／ 「形式を変換」→ マッピング</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>モデル（JSON スキーマ）を作り、リクエストの検証で本文を検証すると、合わないリクエストは API Gateway が 400 を返し、関数は呼び出されません。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（Lambda 関数の中で、すべての項目を確認する）：関数まで届いてから確認します。</li><li>C（API Gateway のステージ変数を使う）：ステージ変数は設定値を渡す機能です。</li><li>D（前段に CloudFront を置く）：CloudFront は配信の機能で、本文を検証しません。</li></ul><h4>覚えること</h4><ul><li>「不正なリクエストをバックエンドの前で拒否」→ リクエストの検証とモデル ／ 「形式を変換」→ マッピング</li></ul></div><!--/detail-->
 </section>
 
   <!-- 38 -->
@@ -994,7 +994,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はCです。C が正しく、非プロキシ統合では、マッピングテンプレート（VTL）で本文の項目名や形式を変換できます。A のリクエストの検証は、合わないリクエストを拒否するだけで変換しません。B の使用量プランと D の API キーは、呼び出し量と呼び出し元を管理する機能です。</div>
     <aside class="notes">正解はCです。C が正しく、非プロキシ統合では、マッピングテンプレート（VTL）で本文の項目名や形式を変換できます。A のリクエストの検証は、合わないリクエストを拒否するだけで変換しません。B の使用量プランと D の API キーは、呼び出し量と呼び出し元を管理する機能です。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はCです。C が正しく、非プロキシ統合では、マッピングテンプレート（VTL）で本文の項目名や形式を変換できます。A のリクエストの検証は、合わないリクエストを拒否するだけで変換しません。B の使用量プランと D の API キーは、呼び出し量と呼び出し元を管理する機能です。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>C が正しく、非プロキシ統合では、マッピングテンプレート（VTL）で本文の項目名や形式を変換できます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（リクエストの検証）：のリクエストの検証は、合わないリクエストを拒否するだけで変換しません。</li><li>B（使用量プラン）：の使用量プランと D の API キーは、呼び出し量と呼び出し元を管理する機能です。</li></ul><h4>覚えること</h4><ul><li>「不正なリクエストをバックエンドの前で拒否」→ リクエストの検証とモデル ／ 「形式を変換」→ マッピング</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>非プロキシ統合では、マッピングテンプレート（VTL）で本文の項目名や形式を変換できます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（リクエストの検証）：リクエストの検証は、合わないリクエストを拒否するだけで変換しません。</li><li>B（使用量プラン）：使用量プランと D の API キーは、呼び出し量と呼び出し元を管理する機能です。</li></ul><h4>覚えること</h4><ul><li>「不正なリクエストをバックエンドの前で拒否」→ リクエストの検証とモデル ／ 「形式を変換」→ マッピング</li></ul></div><!--/detail-->
 </section>
 
   <!-- 39 -->
@@ -1052,7 +1052,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はAです。A が正しく、SDK のページネーターは、続きのトークンを次のリクエストに渡し、トークンが返らなくなるまで取得を繰り返します。B の推定では正確な数になりません。C のバケットの分割と D のタイムアウトの延長は、続きのページを取得しない点が同じです。</div>
     <aside class="notes">正解はAです。A が正しく、SDK のページネーターは、続きのトークンを次のリクエストに渡し、トークンが返らなくなるまで取得を繰り返します。B の推定では正確な数になりません。C のバケットの分割と D のタイムアウトの延長は、続きのページを取得しない点が同じです。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はAです。A が正しく、SDK のページネーターは、続きのトークンを次のリクエストに渡し、トークンが返らなくなるまで取得を繰り返します。B の推定では正確な数になりません。C のバケットの分割と D のタイムアウトの延長は、続きのページを取得しない点が同じです。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>A が正しく、SDK のページネーターは、続きのトークンを次のリクエストに渡し、トークンが返らなくなるまで取得を繰り返します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（1 回目の応答の件数を 2 倍にする）：の推定では正確な数になりません。</li><li>C（バケットを分割する）：のバケットの分割と D のタイムアウトの延長は、続きのページを取得しない点が同じです。</li></ul><h4>覚えること</h4><ul><li>「結果が多い・NextToken」→ ページネーター ／ 「キーをコードに書かない」→ SDK の認証情報の取得順序</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>SDK のページネーターは、続きのトークンを次のリクエストに渡し、トークンが返らなくなるまで取得を繰り返します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（1 回目の応答の件数を 2 倍にする）：推定では正確な数になりません。</li><li>C（バケットを分割する）：バケットの分割と D のタイムアウトの延長は、続きのページを取得しない点が同じです。</li></ul><h4>覚えること</h4><ul><li>「結果が多い・NextToken」→ ページネーター ／ 「キーをコードに書かない」→ SDK の認証情報の取得順序</li></ul></div><!--/detail-->
 </section>
 
   <!-- 44 -->
@@ -1066,7 +1066,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はDです。D が正しく、EC2 に IAM ロールを付けると、SDK はインスタンスメタデータから一時的な認証情報を取得するため、コードにキーを書く必要がありません。A のコードへの記述は、キーの漏えいにつながります。B の公開ファイルへの配置は最も危険です。C のルートユーザーのキーは使用しません。</div>
     <aside class="notes">正解はDです。D が正しく、EC2 に IAM ロールを付けると、SDK はインスタンスメタデータから一時的な認証情報を取得するため、コードにキーを書く必要がありません。A のコードへの記述は、キーの漏えいにつながります。B の公開ファイルへの配置は最も危険です。C のルートユーザーのキーは使用しません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はDです。D が正しく、EC2 に IAM ロールを付けると、SDK はインスタンスメタデータから一時的な認証情報を取得するため、コードにキーを書く必要がありません。A のコードへの記述は、キーの漏えいにつながります。B の公開ファイルへの配置は最も危険です。C のルートユーザーのキーは使用しません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>D が正しく、EC2 に IAM ロールを付けると、SDK はインスタンスメタデータから一時的な認証情報を取得するため、コードにキーを書く必要がありません。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（アクセスキーをコードの定数に書く）：のコードへの記述は、キーの漏えいにつながります。</li><li>B（アクセスキーを S3 の公開ファイルに置く）：の公開ファイルへの配置は最も危険です。</li><li>C（ルートユーザーのアクセスキーを使う）：のルートユーザーのキーは使用しません。</li></ul><h4>覚えること</h4><ul><li>「結果が多い・NextToken」→ ページネーター ／ 「キーをコードに書かない」→ SDK の認証情報の取得順序</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>EC2 に IAM ロールを付けると、SDK はインスタンスメタデータから一時的な認証情報を取得するため、コードにキーを書く必要がありません。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（アクセスキーをコードの定数に書く）：コードへの記述は、キーの漏えいにつながります。</li><li>B（アクセスキーを S3 の公開ファイルに置く）：公開ファイルへの配置は最も危険です。</li><li>C（ルートユーザーのアクセスキーを使う）：ルートユーザーのキーは使用しません。</li></ul><h4>覚えること</h4><ul><li>「結果が多い・NextToken」→ ページネーター ／ 「キーをコードに書かない」→ SDK の認証情報の取得順序</li></ul></div><!--/detail-->
 </section>
 
   <!-- 45 -->
@@ -1121,7 +1121,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はBです。B が正しく、Kinesis Data Streams はレコードをシャードごとに順に保存し、複数のコンシューマーがそれぞれ読み取れます。A の SNS はメッセージを配信するだけで、保持して順に読む機能はありません。C の S3 のライフサイクルはストレージクラスの移行や削除の機能です。D のリードレプリカは DB の読み取りを分散する機能です。</div>
     <aside class="notes">正解はBです。B が正しく、Kinesis Data Streams はレコードをシャードごとに順に保存し、複数のコンシューマーがそれぞれ読み取れます。A の SNS はメッセージを配信するだけで、保持して順に読む機能はありません。C の S3 のライフサイクルはストレージクラスの移行や削除の機能です。D のリードレプリカは DB の読み取りを分散する機能です。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はBです。B が正しく、Kinesis Data Streams はレコードをシャードごとに順に保存し、複数のコンシューマーがそれぞれ読み取れます。A の SNS はメッセージを配信するだけで、保持して順に読む機能はありません。C の S3 のライフサイクルはストレージクラスの移行や削除の機能です。D のリードレプリカは DB の読み取りを分散する機能です。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>B が正しく、Kinesis Data Streams はレコードをシャードごとに順に保存し、複数のコンシューマーがそれぞれ読み取れます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（Amazon SNS）：の SNS はメッセージを配信するだけで、保持して順に読む機能はありません。</li><li>C（Amazon S3 のライフサイクル）：の S3 のライフサイクルはストレージクラスの移行や削除の機能です。</li><li>D（Amazon RDS のリードレプリカ）：のリードレプリカは DB の読み取りを分散する機能です。</li></ul><h4>覚えること</h4><ul><li>「連続して発生するデータ・リアルタイム」→ Kinesis Data Streams ／ 「S3 にまとめて配信」→ Data Firehose</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>Kinesis Data Streams はレコードをシャードごとに順に保存し、複数のコンシューマーがそれぞれ読み取れます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（Amazon SNS）：SNS はメッセージを配信するだけで、保持して順に読む機能はありません。</li><li>C（Amazon S3 のライフサイクル）：S3 のライフサイクルはストレージクラスの移行や削除の機能です。</li><li>D（Amazon RDS のリードレプリカ）：リードレプリカは DB の読み取りを分散する機能です。</li></ul><h4>覚えること</h4><ul><li>「連続して発生するデータ・リアルタイム」→ Kinesis Data Streams ／ 「S3 にまとめて配信」→ Data Firehose</li></ul></div><!--/detail-->
 </section>
 
   <!-- 50 -->
@@ -1135,7 +1135,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はBです。B が正しく、Data Firehose はストリーミングデータを、指定したサイズか時間でバッファしてから S3 などに配信します。A の Step Functions は、ワークフローの順序を管理するサービスです。C のアーカイブは、イベントを保存して再生する機能です。D の API Gateway は API を公開するサービスです。</div>
     <aside class="notes">正解はBです。B が正しく、Data Firehose はストリーミングデータを、指定したサイズか時間でバッファしてから S3 などに配信します。A の Step Functions は、ワークフローの順序を管理するサービスです。C のアーカイブは、イベントを保存して再生する機能です。D の API Gateway は API を公開するサービスです。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はBです。B が正しく、Data Firehose はストリーミングデータを、指定したサイズか時間でバッファしてから S3 などに配信します。A の Step Functions は、ワークフローの順序を管理するサービスです。C のアーカイブは、イベントを保存して再生する機能です。D の API Gateway は API を公開するサービスです。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>B が正しく、Data Firehose はストリーミングデータを、指定したサイズか時間でバッファしてから S3 などに配信します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（AWS Step Functions）：の Step Functions は、ワークフローの順序を管理するサービスです。</li><li>C（Amazon EventBridge のアーカイブ）：のアーカイブは、イベントを保存して再生する機能です。</li><li>D（Amazon API Gateway）：の API Gateway は API を公開するサービスです。</li></ul><h4>覚えること</h4><ul><li>「連続して発生するデータ・リアルタイム」→ Kinesis Data Streams ／ 「S3 にまとめて配信」→ Data Firehose</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>Data Firehose はストリーミングデータを、指定したサイズか時間でバッファしてから S3 などに配信します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（AWS Step Functions）：Step Functions は、ワークフローの順序を管理するサービスです。</li><li>C（Amazon EventBridge のアーカイブ）：アーカイブは、イベントを保存して再生する機能です。</li><li>D（Amazon API Gateway）：API Gateway は API を公開するサービスです。</li></ul><h4>覚えること</h4><ul><li>「連続して発生するデータ・リアルタイム」→ Kinesis Data Streams ／ 「S3 にまとめて配信」→ Data Firehose</li></ul></div><!--/detail-->
 </section>
 
   <!-- 51 -->
@@ -1196,7 +1196,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はCです。C が正しく、Lambda に届く Kinesis のレコードの data は Base64 でエンコードされているため、デコードしてから JSON として解析します。A はデコードしていないので解析に失敗します。B のパーティションキーはシャードを決める値です。D のシャードの数は、データの形式と関係ありません。</div>
     <aside class="notes">正解はCです。C が正しく、Lambda に届く Kinesis のレコードの data は Base64 でエンコードされているため、デコードしてから JSON として解析します。A はデコードしていないので解析に失敗します。B のパーティションキーはシャードを決める値です。D のシャードの数は、データの形式と関係ありません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はCです。C が正しく、Lambda に届く Kinesis のレコードの data は Base64 でエンコードされているため、デコードしてから JSON として解析します。A はデコードしていないので解析に失敗します。B のパーティションキーはシャードを決める値です。D のシャードの数は、データの形式と関係ありません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>C が正しく、Lambda に届く Kinesis のレコードの data は Base64 でエンコードされているため、デコードしてから JSON として解析します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（data をそのまま JSON として解析する）：デコードしていないので解析に失敗します。</li><li>B（パーティションキーを読み取る）：のパーティションキーはシャードを決める値です。</li><li>D（シャードの数を増やす）：のシャードの数は、データの形式と関係ありません。</li></ul><h4>覚えること</h4><ul><li>「data が読めない」→ Base64 のデコード ／ 「DynamoDB の数値」→ データ型記述子を付けて文字列で送る</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>Lambda に届く Kinesis のレコードの data は Base64 でエンコードされているため、デコードしてから JSON として解析します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（data をそのまま JSON として解析する）：デコードしていないので解析に失敗します。</li><li>B（パーティションキーを読み取る）：パーティションキーはシャードを決める値です。</li><li>D（シャードの数を増やす）：シャードの数は、データの形式と関係ありません。</li></ul><h4>覚えること</h4><ul><li>「data が読めない」→ Base64 のデコード ／ 「DynamoDB の数値」→ データ型記述子を付けて文字列で送る</li></ul></div><!--/detail-->
 </section>
 
   <!-- 56 -->
@@ -1210,7 +1210,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はAです。A が正しく、低レベル API では数値の型 N の値を文字列で送ります。言語による精度の違いを避けるためです。B は数値のまま送っており、形式が正しくありません。C の S は文字列の型で、数値として扱われません。D の NUMBER という型記述子はありません。</div>
     <aside class="notes">正解はAです。A が正しく、低レベル API では数値の型 N の値を文字列で送ります。言語による精度の違いを避けるためです。B は数値のまま送っており、形式が正しくありません。C の S は文字列の型で、数値として扱われません。D の NUMBER という型記述子はありません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はAです。A が正しく、低レベル API では数値の型 N の値を文字列で送ります。言語による精度の違いを避けるためです。B は数値のまま送っており、形式が正しくありません。C の S は文字列の型で、数値として扱われません。D の NUMBER という型記述子はありません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>A が正しく、低レベル API では数値の型 N の値を文字列で送ります。</li><li>言語による精度の違いを避けるためです。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（{"N": 3}）：数値のまま送っており、形式が正しくありません。</li><li>C（{"S": 3}）：の S は文字列の型で、数値として扱われません。</li><li>D（{"NUMBER": "3"}）：の NUMBER という型記述子はありません。</li></ul><h4>覚えること</h4><ul><li>「data が読めない」→ Base64 のデコード ／ 「DynamoDB の数値」→ データ型記述子を付けて文字列で送る</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>低レベル API では数値の型 N の値を文字列で送ります。</li><li>言語による精度の違いを避けるためです。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（{"N": 3}）：数値のまま送っており、形式が正しくありません。</li><li>C（{"S": 3}）：S は文字列の型で、数値として扱われません。</li><li>D（{"NUMBER": "3"}）：NUMBER という型記述子はありません。</li></ul><h4>覚えること</h4><ul><li>「data が読めない」→ Base64 のデコード ／ 「DynamoDB の数値」→ データ型記述子を付けて文字列で送る</li></ul></div><!--/detail-->
 </section>
 
   <!-- 57 -->
@@ -1268,7 +1268,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はDです。D が正しく、S3 Event Notifications は、オブジェクトの作成などのイベントを SQS・SNS・Lambda・EventBridge に送ります。A の 10 分ごとの確認は、処理が遅れ、空振りも発生します。B の常時実行は、費用がかかり続けます。C のライフサイクルは、ストレージクラスの移行や削除の機能です。</div>
     <aside class="notes">正解はDです。D が正しく、S3 Event Notifications は、オブジェクトの作成などのイベントを SQS・SNS・Lambda・EventBridge に送ります。A の 10 分ごとの確認は、処理が遅れ、空振りも発生します。B の常時実行は、費用がかかり続けます。C のライフサイクルは、ストレージクラスの移行や削除の機能です。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はDです。D が正しく、S3 Event Notifications は、オブジェクトの作成などのイベントを SQS・SNS・Lambda・EventBridge に送ります。A の 10 分ごとの確認は、処理が遅れ、空振りも発生します。B の常時実行は、費用がかかり続けます。C のライフサイクルは、ストレージクラスの移行や削除の機能です。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>D が正しく、S3 Event Notifications は、オブジェクトの作成などのイベントを SQS・SNS・Lambda・EventBridge に送ります。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（10 分ごとにバケット全体を確認する）：の 10 分ごとの確認は、処理が遅れ、空振りも発生します。</li><li>B（縮小の関数を常に実行しておく）：の常時実行は、費用がかかり続けます。</li><li>C（S3 のライフサイクルで画像を移動する）：のライフサイクルは、ストレージクラスの移行や削除の機能です。</li></ul><h4>覚えること</h4><ul><li>「置かれたらすぐ処理」→ S3 Event Notifications ／ 「内容で振り分ける」→ EventBridge ／ 「複数の受信者」→ SNS</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>S3 Event Notifications は、オブジェクトの作成などのイベントを SQS・SNS・Lambda・EventBridge に送ります。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（10 分ごとにバケット全体を確認する）：10 分ごとの確認は、処理が遅れ、空振りも発生します。</li><li>B（縮小の関数を常に実行しておく）：常時実行は、費用がかかり続けます。</li><li>C（S3 のライフサイクルで画像を移動する）：ライフサイクルは、ストレージクラスの移行や削除の機能です。</li></ul><h4>覚えること</h4><ul><li>「置かれたらすぐ処理」→ S3 Event Notifications ／ 「内容で振り分ける」→ EventBridge ／ 「複数の受信者」→ SNS</li></ul></div><!--/detail-->
 </section>
 
   <!-- 62 -->
@@ -1282,7 +1282,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はAです。A が正しく、S3 のイベントを EventBridge に送り、ルールのターゲットに FIFO のキューを指定します。B は誤りで、S3 のイベント通知の送信先には FIFO のキューを指定できません。C の SNS も標準のトピックだけが送信先になります。D は誤りで、Lambda 関数を使わなくても EventBridge で送れます。</div>
     <aside class="notes">正解はAです。A が正しく、S3 のイベントを EventBridge に送り、ルールのターゲットに FIFO のキューを指定します。B は誤りで、S3 のイベント通知の送信先には FIFO のキューを指定できません。C の SNS も標準のトピックだけが送信先になります。D は誤りで、Lambda 関数を使わなくても EventBridge で送れます。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はAです。A が正しく、S3 のイベントを EventBridge に送り、ルールのターゲットに FIFO のキューを指定します。B は誤りで、S3 のイベント通知の送信先には FIFO のキューを指定できません。C の SNS も標準のトピックだけが送信先になります。D は誤りで、Lambda 関数を使わなくても EventBridge で送れます。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>A が正しく、S3 のイベントを EventBridge に送り、ルールのターゲットに FIFO のキューを指定します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（S3 のイベント通知の送信先に、FIFO キューを…）：誤りで、S3 のイベント通知の送信先には FIFO のキューを指定できません。</li><li>C（SNS の FIFO トピックを送信先にする）：の SNS も標準のトピックだけが送信先になります。</li><li>D（Lambda 関数を使わなければ送れない）：誤りで、Lambda 関数を使わなくても EventBridge で送れます。</li></ul><h4>覚えること</h4><ul><li>「置かれたらすぐ処理」→ S3 Event Notifications ／ 「内容で振り分ける」→ EventBridge ／ 「複数の受信者」→ SNS</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>S3 のイベントを EventBridge に送り、ルールのターゲットに FIFO のキューを指定します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（S3 のイベント通知の送信先に、FIFO キューを…）：誤りで、S3 のイベント通知の送信先には FIFO のキューを指定できません。</li><li>C（SNS の FIFO トピックを送信先にする）：SNS も標準のトピックだけが送信先になります。</li><li>D（Lambda 関数を使わなければ送れない）：誤りで、Lambda 関数を使わなくても EventBridge で送れます。</li></ul><h4>覚えること</h4><ul><li>「置かれたらすぐ処理」→ S3 Event Notifications ／ 「内容で振り分ける」→ EventBridge ／ 「複数の受信者」→ SNS</li></ul></div><!--/detail-->
 </section>
 
   <!-- 63 -->
@@ -1337,7 +1337,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はCです。C が正しく、Kiro のスペックは requirements.md・design.md・tasks.md の 3 つのファイルで、要件から設計とタスクへ順に開発を進めます。A のフックは、保存などをきっかけに処理を自動実行する機能です。B の Converse API はモデルを呼び出す API です。D のページネーターは一覧を最後まで取得する機能です。</div>
     <aside class="notes">正解はCです。C が正しく、Kiro のスペックは requirements.md・design.md・tasks.md の 3 つのファイルで、要件から設計とタスクへ順に開発を進めます。A のフックは、保存などをきっかけに処理を自動実行する機能です。B の Converse API はモデルを呼び出す API です。D のページネーターは一覧を最後まで取得する機能です。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はCです。C が正しく、Kiro のスペックは requirements.md・design.md・tasks.md の 3 つのファイルで、要件から設計とタスクへ順に開発を進めます。A のフックは、保存などをきっかけに処理を自動実行する機能です。B の Converse API はモデルを呼び出す API です。D のページネーターは一覧を最後まで取得する機能です。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>C が正しく、Kiro のスペックは requirements.md・design.md・tasks.md の 3 つのファイルで、要件から設計とタスクへ順に開発を進めます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（フック）：のフックは、保存などをきっかけに処理を自動実行する機能です。</li><li>B（Amazon Bedrock の Converse…）：の Converse API はモデルを呼び出す API です。</li><li>D（AWS SDK のページネーター）：のページネーターは一覧を最後まで取得する機能です。</li></ul><h4>覚えること</h4><ul><li>「要件から設計・タスクへ」→ スペック ／ 「保存のたびにテスト」→ フック ／ 「セキュリティの規約」→ ステアリング</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>Kiro のスペックは requirements.md・design.md・tasks.md の 3 つのファイルで、要件から設計とタスクへ順に開発を進めます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（フック）：フックは、保存などをきっかけに処理を自動実行する機能です。</li><li>B（Amazon Bedrock の Converse…）：Converse API はモデルを呼び出す API です。</li><li>D（AWS SDK のページネーター）：ページネーターは一覧を最後まで取得する機能です。</li></ul><h4>覚えること</h4><ul><li>「要件から設計・タスクへ」→ スペック ／ 「保存のたびにテスト」→ フック ／ 「セキュリティの規約」→ ステアリング</li></ul></div><!--/detail-->
 </section>
 
   <!-- 68 -->
@@ -1351,7 +1351,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はBです。B が正しく、Kiro のフックは、ファイルの保存などをきっかけに、シェルのコマンドやエージェントへの指示を自動で実行します。A のスペックは、要件・設計・タスクを書く機能です。C の S3 Event Notifications と D の Step Functions は、AWS 上のイベントやワークフローを扱うサービスです。</div>
     <aside class="notes">正解はBです。B が正しく、Kiro のフックは、ファイルの保存などをきっかけに、シェルのコマンドやエージェントへの指示を自動で実行します。A のスペックは、要件・設計・タスクを書く機能です。C の S3 Event Notifications と D の Step Functions は、AWS 上のイベントやワークフローを扱うサービスです。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はBです。B が正しく、Kiro のフックは、ファイルの保存などをきっかけに、シェルのコマンドやエージェントへの指示を自動で実行します。A のスペックは、要件・設計・タスクを書く機能です。C の S3 Event Notifications と D の Step Functions は、AWS 上のイベントやワークフローを扱うサービスです。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>B が正しく、Kiro のフックは、ファイルの保存などをきっかけに、シェルのコマンドやエージェントへの指示を自動で実行します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（スペック）：のスペックは、要件・設計・タスクを書く機能です。</li><li>C（Amazon S3 Event Notificat…）：の S3 Event Notifications と D の Step Functions は、AWS 上のイベントやワークフローを扱うサービスです。</li></ul><h4>覚えること</h4><ul><li>「要件から設計・タスクへ」→ スペック ／ 「保存のたびにテスト」→ フック ／ 「セキュリティの規約」→ ステアリング</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>Kiro のフックは、ファイルの保存などをきっかけに、シェルのコマンドやエージェントへの指示を自動で実行します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（スペック）：スペックは、要件・設計・タスクを書く機能です。</li><li>C（Amazon S3 Event Notificat…）：S3 Event Notifications と D の Step Functions は、AWS 上のイベントやワークフローを扱うサービスです。</li></ul><h4>覚えること</h4><ul><li>「要件から設計・タスクへ」→ スペック ／ 「保存のたびにテスト」→ フック ／ 「セキュリティの規約」→ ステアリング</li></ul></div><!--/detail-->
 </section>
 
   <!-- 69 -->
@@ -1419,7 +1419,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はDです。D が正しく、Converse API はメッセージに対応したモデルを同じ形式で呼び出せるため、modelId を変更するだけでモデルを入れ替えられます。A の InvokeModel は、モデルごとに本文の形式が違います。B の EC2 での自前運用は、モデルごとにコードが変わり、運用の負担もあります。C もモデルごとにコードが必要です。</div>
     <aside class="notes">正解はDです。D が正しく、Converse API はメッセージに対応したモデルを同じ形式で呼び出せるため、modelId を変更するだけでモデルを入れ替えられます。A の InvokeModel は、モデルごとに本文の形式が違います。B の EC2 での自前運用は、モデルごとにコードが変わり、運用の負担もあります。C もモデルごとにコードが必要です。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はDです。D が正しく、Converse API はメッセージに対応したモデルを同じ形式で呼び出せるため、modelId を変更するだけでモデルを入れ替えられます。A の InvokeModel は、モデルごとに本文の形式が違います。B の EC2 での自前運用は、モデルごとにコードが変わり、運用の負担もあります。C もモデルごとにコードが必要です。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>D が正しく、Converse API はメッセージに対応したモデルを同じ形式で呼び出せるため、modelId を変更するだけでモデルを入れ替えられます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（モデルごとの本文で InvokeModel を呼び…）：の InvokeModel は、モデルごとに本文の形式が違います。</li><li>B（EC2 にモデルを導入して HTTP で呼び出す）：の EC2 での自前運用は、モデルごとにコードが変わり、運用の負担もあります。</li><li>C（モデルごとに別の Lambda 関数を書く）：もモデルごとにコードが必要です。</li></ul><h4>覚えること</h4><ul><li>「サーバーなしで基盤モデル」→ Bedrock ／ 「同じコードで呼ぶ」→ Converse API ／ 「エージェント」→ AgentCore</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>Converse API はメッセージに対応したモデルを同じ形式で呼び出せるため、modelId を変更するだけでモデルを入れ替えられます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（モデルごとの本文で InvokeModel を呼び…）：InvokeModel は、モデルごとに本文の形式が違います。</li><li>B（EC2 にモデルを導入して HTTP で呼び出す）：EC2 での自前運用は、モデルごとにコードが変わり、運用の負担もあります。</li><li>C（モデルごとに別の Lambda 関数を書く）：モデルごとにコードが必要です。</li></ul><h4>覚えること</h4><ul><li>「サーバーなしで基盤モデル」→ Bedrock ／ 「同じコードで呼ぶ」→ Converse API ／ 「エージェント」→ AgentCore</li></ul></div><!--/detail-->
 </section>
 
   <!-- 75 -->
@@ -1433,7 +1433,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はBです。B が正しく、AgentCore の Gateway は、API や Lambda 関数を、エージェントが使える MCP のツールとして公開します。A の Memory は、会話や学習した内容を保持する機能です。C の Browser は Web ページを操作する機能です。D の Evaluations は、エージェントの品質を評価する機能です。</div>
     <aside class="notes">正解はBです。B が正しく、AgentCore の Gateway は、API や Lambda 関数を、エージェントが使える MCP のツールとして公開します。A の Memory は、会話や学習した内容を保持する機能です。C の Browser は Web ページを操作する機能です。D の Evaluations は、エージェントの品質を評価する機能です。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はBです。B が正しく、AgentCore の Gateway は、API や Lambda 関数を、エージェントが使える MCP のツールとして公開します。A の Memory は、会話や学習した内容を保持する機能です。C の Browser は Web ページを操作する機能です。D の Evaluations は、エージェントの品質を評価する機能です。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>B が正しく、AgentCore の Gateway は、API や Lambda 関数を、エージェントが使える MCP のツールとして公開します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（Memory）：の Memory は、会話や学習した内容を保持する機能です。</li><li>C（Browser）：の Browser は Web ページを操作する機能です。</li><li>D（Evaluations）：の Evaluations は、エージェントの品質を評価する機能です。</li></ul><h4>覚えること</h4><ul><li>「サーバーなしで基盤モデル」→ Bedrock ／ 「同じコードで呼ぶ」→ Converse API ／ 「エージェント」→ AgentCore</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>AgentCore の Gateway は、API や Lambda 関数を、エージェントが使える MCP のツールとして公開します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（Memory）：Memory は、会話や学習した内容を保持する機能です。</li><li>C（Browser）：Browser は Web ページを操作する機能です。</li><li>D（Evaluations）：Evaluations は、エージェントの品質を評価する機能です。</li></ul><h4>覚えること</h4><ul><li>「サーバーなしで基盤モデル」→ Bedrock ／ 「同じコードで呼ぶ」→ Converse API ／ 「エージェント」→ AgentCore</li></ul></div><!--/detail-->
 </section>
 
   <!-- 76 -->

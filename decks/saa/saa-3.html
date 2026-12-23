@@ -901,7 +901,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>インスタンスファミリーはファミリーの頭文字で用途が分かります。要件の「何が足りないか」から選びます。</div>
     <aside class="notes">インスタンスファミリーはファミリーの頭文字で用途が分かります。要件の「何が足りないか」から選びます。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：インスタンスファミリーはファミリーの頭文字で用途が分かります。要件の「何が足りないか」から選びます。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>R はメモリの量が CPU に比べて多く、メモリに載せて処理する用途に向く。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（C（コンピューティング最適化））： CPU の処理が重い用途、B は日常は軽く、ときどき CPU を使う用途、C はローカルのディスクの速い読み書きが要る用途に向く。</li></ul><h4>覚えること</h4><ul><li>「CPU の多い処理」→ C 系 ／ 「メモリの多い処理」→ R 系 ／ 「Lambda が遅い」→ メモリを増やす</li><li>インスタンスファミリーはファミリーの頭文字で用途が分かります。</li><li>要件の「何が足りないか」から選びます。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>R はメモリの量が CPU に比べて多く、メモリに載せて処理する用途に向く。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（C（コンピューティング最適化））：CPU の処理が重い用途、B は日常は軽く、ときどき CPU を使う用途、C はローカルのディスクの速い読み書きが要る用途に向く。</li></ul><h4>覚えること</h4><ul><li>「CPU の多い処理」→ C 系 ／ 「メモリの多い処理」→ R 系 ／ 「Lambda が遅い」→ メモリを増やす</li><li>インスタンスファミリーはファミリーの頭文字で用途が分かります。</li><li>要件の「何が足りないか」から選びます。</li></ul></div><!--/detail-->
 </section>
 <section data-case="3.2 ケース2" class="slide mech episode" data-slug="39" data-section="タスク 3.2 ・ 要件が変わったら" data-subj="1" data-part="3.2 計算">
     <h2 style="font-size:60px">要件が変わったら：夜間の<span class="accent">バッチ処理</span> → <span class="tip" tabindex="0" data-tip="Batch：大量の計算処理（ジョブ）を、順番待ちさせながら自動で転送するサービス">AWS Batch</span> と <span class="tip" tabindex="0" data-tip="EMR：大量のデータを、たくさんの計算機で分けて処理するサービス。Spark・Hadoop はそのためのソフト">EMR</span></h2>
@@ -960,7 +960,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>既存の Kubernetes を活かすなら EKS、AWS に任せて簡単に動かすなら ECS。どちらも Fargate ならノードを管理しません。</div>
     <aside class="notes">既存の Kubernetes を活かすなら EKS、AWS に任せて簡単に動かすなら ECS。どちらも Fargate ならノードを管理しません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：既存の Kubernetes を活かすなら EKS、AWS に任せて簡単に動かすなら ECS。どちらも Fargate ならノードを管理しません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>ECS は AWS のコンテナのオーケストレーションで、Kubernetes の知識はいらない。</li><li>Fargate を使えば、ノードの管理もいらない。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（Amazon EKS で、ノードを EC2 で自分…）： Kubernetes の運用とノードの管理が要る。</li><li>C（EC2 に Docker をインストールして、手で…）：再起動や台数の管理を自分で行う。</li><li>D（AWS Batch で、常時稼働するサービスとして…）：ジョブを実行して終わる用途向け。</li></ul><h4>覚えること</h4><ul><li>「CPU の多い処理」→ C 系 ／ 「メモリの多い処理」→ R 系 ／ 「Lambda が遅い」→ メモリを増やす</li><li>既存の Kubernetes を活かすなら EKS、AWS に任せて簡単に動かすなら ECS。</li><li>どちらも Fargate ならノードを管理しません。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>ECS は AWS のコンテナのオーケストレーションで、Kubernetes の知識はいらない。</li><li>Fargate を使えば、ノードの管理もいらない。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（Amazon EKS で、ノードを EC2 で自分…）：Kubernetes の運用とノードの管理が要る。</li><li>C（EC2 に Docker をインストールして、手で…）：再起動や台数の管理を自分で行う。</li><li>D（AWS Batch で、常時稼働するサービスとして…）：ジョブを実行して終わる用途向け。</li></ul><h4>覚えること</h4><ul><li>「CPU の多い処理」→ C 系 ／ 「メモリの多い処理」→ R 系 ／ 「Lambda が遅い」→ メモリを増やす</li><li>既存の Kubernetes を活かすなら EKS、AWS に任せて簡単に動かすなら ECS。</li><li>どちらも Fargate ならノードを管理しません。</li></ul></div><!--/detail-->
 </section>
 <section data-anchor="q10" data-case="3.2 ケース2" class="slide" data-slug="43" data-section="確認問題 10" data-part="3.2 計算">
     <h2>確認問題 10</h2>
@@ -1121,7 +1121,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>短い接続が大量に来るなら、DB の前にプロキシを置き、接続をまとめます。</div>
     <aside class="notes">短い接続が大量に来るなら、DB の前にプロキシを置き、接続をまとめます。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：短い接続が大量に来るなら、DB の前にプロキシを置き、接続をまとめます。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>RDS Proxy は、多数の短い接続を少ない DB の接続にまとめて再利用するので、接続数があふれない。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（Lambda の同時実行数の上限を除外する）：接続がさらに増える。</li><li>B（RDS のストレージを大きくする）：接続数の上限とは関係ない。</li><li>C（DynamoDB のテーブルを前に置く）： DB の種類を変えることになり、アプリを大きく作り直す。</li></ul><h4>覚えること</h4><ul><li>「Lambda から RDS・Aurora」「too many connections」→ RDS Proxy</li><li>短い接続が大量に来るなら、DB の前にプロキシを置き、接続をまとめます。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>RDS Proxy は、多数の短い接続を少ない DB の接続にまとめて再利用するので、接続数があふれない。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（Lambda の同時実行数の上限を除外する）：接続がさらに増える。</li><li>B（RDS のストレージを大きくする）：接続数の上限とは関係ない。</li><li>C（DynamoDB のテーブルを前に置く）：DB の種類を変えることになり、アプリを大きく作り直す。</li></ul><h4>覚えること</h4><ul><li>「Lambda から RDS・Aurora」「too many connections」→ RDS Proxy</li><li>短い接続が大量に来るなら、DB の前にプロキシを置き、接続をまとめます。</li></ul></div><!--/detail-->
 </section>
 <section data-case="3.3 ケース3" class="slide" data-slug="61" data-section="ケース3 の続き ・ DynamoDB と RDS ・ 容量の決め方" data-subj="1" data-part="3.3 DB">
     <h2>容量は、<span class="accent">何を予約するか</span>で計画する</h2>
@@ -1577,7 +1577,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>データの処理は、どこまで自分で管理するかで、Glue（サーバーレス）か EMR（クラスター）を選びます。</div>
     <aside class="notes">データの処理は、どこまで自分で管理するかで、Glue（サーバーレス）か EMR（クラスター）を選びます。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：データの処理は、どこまで自分で管理するかで、Glue（サーバーレス）か EMR（クラスター）を選びます。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>EMR は、Spark や Hadoop のクラスターを AWS が用意するサービスで、今の Spark のコードを動かせる。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（AWS Lambda）：1回の実行時間に上限があり、大きな集計には向かない。</li><li>C（Amazon Athena）： SQL で問い合わせるサービスで、Spark のコードは動かない。</li><li>D（AWS Glue DataBrew）：ノーコードでデータを整えるツール。</li></ul><h4>覚えること</h4><ul><li>「Athena が遅い・高い」→ 列指向（Parquet）・圧縮・パーティション ／ 「変換」→ Glue</li><li>データの処理は、どこまで自分で管理するかで、Glue（サーバーレス）か EMR（クラスター）を選びます。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>EMR は、Spark や Hadoop のクラスターを AWS が用意するサービスで、今の Spark のコードを動かせる。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（AWS Lambda）：1回の実行時間に上限があり、大きな集計には向かない。</li><li>C（Amazon Athena）：SQL で問い合わせるサービスで、Spark のコードは動かない。</li><li>D（AWS Glue DataBrew）：ノーコードでデータを整えるツール。</li></ul><h4>覚えること</h4><ul><li>「Athena が遅い・高い」→ 列指向（Parquet）・圧縮・パーティション ／ 「変換」→ Glue</li><li>データの処理は、どこまで自分で管理するかで、Glue（サーバーレス）か EMR（クラスター）を選びます。</li></ul></div><!--/detail-->
 </section>
 <section data-anchor="q26" data-case="3.5 ケース2" class="slide" data-slug="QC13" data-section="確認問題 26" data-part="3.5 分析">
     <h2>確認問題 26</h2>
@@ -1601,7 +1601,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>Athena の料金はスキャン量でルールます。</div>
     <aside class="notes">Athena の料金はスキャン量でルールます。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：Athena の料金はスキャン量でルールます。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>列指向の Parquet なら必要な列だけ、パーティションなら必要な日だけを読むので、スキャン量が減って速く安くなる。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（CSV を gzip で圧縮するだけにする）：列を選べない。</li><li>C（Athena のクエリを並列に投げる）：スキャン量が変わらない。</li><li>D（データを EBS に移行する）： Athena が読めない。</li></ul><h4>覚えること</h4><ul><li>「Athena が遅い・高い」→ 列指向（Parquet）・圧縮・パーティション ／ 「変換」→ Glue</li><li>Athena の料金はスキャン量でルールます。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>列指向の Parquet なら必要な列だけ、パーティションなら必要な日だけを読むので、スキャン量が減って速く安くなる。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（CSV を gzip で圧縮するだけにする）：列を選べない。</li><li>C（Athena のクエリを並列に投げる）：スキャン量が変わらない。</li><li>D（データを EBS に移行する）：Athena が読めない。</li></ul><h4>覚えること</h4><ul><li>「Athena が遅い・高い」→ 列指向（Parquet）・圧縮・パーティション ／ 「変換」→ Glue</li><li>Athena の料金はスキャン量でルールます。</li></ul></div><!--/detail-->
 </section>
 <section data-anchor="c3-5-3" data-case="3.5 ケース3" class="slide episode cmpnew big awsmerged" data-slug="108" data-section="タスク 3.5 のケース3 ・ 完成図の③" data-subj="1" data-part="3.5 分析">
     <h2 style="font-size:57px">ケース3：<span class="accent">Lake Formation で列と行の権限を一元管理する</span></h2>
@@ -1651,7 +1651,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>データレイクを「保護する」問題の定番です。</div>
     <aside class="notes">データレイクを「保護する」問題の定番です。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：データレイクを「保護する」問題の定番です。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>Lake Formation は列や行の単位の権限を一か所で管理し、Athena からの読み取りに効く。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（部署ごとにバケットを分け、データをコピーする）：コピーが増えて一貫性が崩れる。</li><li>C（S3 のバケットポリシーで列を隠す）：のバケットポリシーはオブジェクト単位で、列は扱えない。</li><li>D（Glue のクローラーを部署ごとに作る）：カタログ作りで権限ではない。</li></ul><h4>覚えること</h4><ul><li>「部署ごとに見てよい列と行」「権限を一か所で」→ Lake Formation</li><li>データレイクを「保護する」問題の定番です。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>Lake Formation は列や行の単位の権限を一か所で管理し、Athena からの読み取りに効く。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（部署ごとにバケットを分け、データをコピーする）：コピーが増えて一貫性が崩れる。</li><li>C（S3 のバケットポリシーで列を隠す）：バケットポリシーはオブジェクト単位で、列は扱えない。</li><li>D（Glue のクローラーを部署ごとに作る）：カタログ作りで権限ではない。</li></ul><h4>覚えること</h4><ul><li>「部署ごとに見てよい列と行」「権限を一か所で」→ Lake Formation</li><li>データレイクを「保護する」問題の定番です。</li></ul></div><!--/detail-->
 </section>
 <section data-anchor="c3-5-4" data-case="3.5 ケース4" class="slide episode cmpnew big awsmerged" data-slug="113" data-section="タスク 3.5 のケース4 ・ 完成図の④" data-subj="1" data-part="3.5 分析">
     <h2>ケース4：<span class="accent">データ量と回線の帯域で転送方法を選ぶ</span></h2>

@@ -733,7 +733,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はDです。D が正しく、SageMaker AI のエンドポイントは Invocation5XXErrors などのメトリクスを CloudWatch に送るので、アラームと SNS の通知ですぐ気付けます。A は手作業で遅れます。B はエラーの検出になりません。C のデータキャプチャは入力と出力の保存で、月に 1 回では遅すぎます。</div>
     <aside class="notes">正解はDです。D が正しく、SageMaker AI のエンドポイントは Invocation5XXErrors などのメトリクスを CloudWatch に送るので、アラームと SNS の通知ですぐ気付けます。A は手作業で遅れます。B はエラーの検出になりません。C のデータキャプチャは入力と出力の保存で、月に 1 回では遅すぎます。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はDです。D が正しく、SageMaker AI のエンドポイントは Invocation5XXErrors などのメトリクスを CloudWatch に送るので、アラームと SNS の通知ですぐ気付けます。A は手作業で遅れます。B はエラーの検出になりません。C のデータキャプチャは入力と出力の保存で、月に 1 回では遅すぎます。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>D が正しく、SageMaker AI のエンドポイントは Invocation5XXErrors などのメトリクスを CloudWatch に送るので、アラームと SNS の通知ですぐ気付けます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（毎朝、S3 の推論の結果のファイルを手で確かめる）：手作業で遅れます。</li><li>B（エンドポイントのインスタンスの数を増やす）：エラーの検出になりません。</li><li>C（データキャプチャを有効にして、月に 1 回読む）：のデータキャプチャは入力と出力の保存で、月に 1 回では遅すぎます。</li></ul><h4>覚えること</h4><ul><li>「5xx にすぐ気付く」→ アラーム</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>SageMaker AI のエンドポイントは Invocation5XXErrors などのメトリクスを CloudWatch に送るので、アラームと SNS の通知ですぐ気付けます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（毎朝、S3 の推論の結果のファイルを手で確かめる）：手作業で遅れます。</li><li>B（エンドポイントのインスタンスの数を増やす）：エラーの検出になりません。</li><li>C（データキャプチャを有効にして、月に 1 回読む）：データキャプチャは入力と出力の保存で、月に 1 回では遅すぎます。</li></ul><h4>覚えること</h4><ul><li>「5xx にすぐ気付く」→ アラーム</li></ul></div><!--/detail-->
 </section>
 
   <!-- 16 -->
@@ -747,7 +747,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はAです。A が正しく、ModelLatency はコンテナでの推論の時間で、それ以外に SageMaker AI 側で加わった時間は OverheadLatency に出ます。B のコンテナの処理なら ModelLatency が増えます。C の学習データの量は推論の時間に直接関係しません。D の承認の状態はデプロイの管理で、遅延の原因ではありません。</div>
     <aside class="notes">正解はAです。A が正しく、ModelLatency はコンテナでの推論の時間で、それ以外に SageMaker AI 側で加わった時間は OverheadLatency に出ます。B のコンテナの処理なら ModelLatency が増えます。C の学習データの量は推論の時間に直接関係しません。D の承認の状態はデプロイの管理で、遅延の原因ではありません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はAです。A が正しく、ModelLatency はコンテナでの推論の時間で、それ以外に SageMaker AI 側で加わった時間は OverheadLatency に出ます。B のコンテナの処理なら ModelLatency が増えます。C の学習データの量は推論の時間に直接関係しません。D の承認の状態はデプロイの管理で、遅延の原因ではありません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>A が正しく、ModelLatency はコンテナでの推論の時間で、それ以外に SageMaker AI 側で加わった時間は OverheadLatency に出ます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（モデルのコンテナの推論の処理）：のコンテナの処理なら ModelLatency が増えます。</li><li>C（学習データの量）：の学習データの量は推論の時間に直接関係しません。</li><li>D（Model Registry の承認の状態）：の承認の状態はデプロイの管理で、遅延の原因ではありません。</li></ul><h4>覚えること</h4><ul><li>「5xx にすぐ気付く」→ アラーム</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>ModelLatency はコンテナでの推論の時間で、それ以外に SageMaker AI 側で加わった時間は OverheadLatency に出ます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（モデルのコンテナの推論の処理）：コンテナの処理なら ModelLatency が増えます。</li><li>C（学習データの量）：学習データの量は推論の時間に直接関係しません。</li><li>D（Model Registry の承認の状態）：承認の状態はデプロイの管理で、遅延の原因ではありません。</li></ul><h4>覚えること</h4><ul><li>「5xx にすぐ気付く」→ アラーム</li></ul></div><!--/detail-->
 </section>
 
   <!-- 17 -->
@@ -815,7 +815,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はCです。C が正しく、CloudWatch の異常検出は時間・日・週のパターンを学習し、期待の帯から外れたときだけ発火するので、周期のある指標の誤報を減らせます。A は平日の異常を見逃します。B は検出が遅れます。D のメトリクスフィルターはログを数える機能で、しきい値の問題は解決しません。</div>
     <aside class="notes">正解はCです。C が正しく、CloudWatch の異常検出は時間・日・週のパターンを学習し、期待の帯から外れたときだけ発火するので、周期のある指標の誤報を減らせます。A は平日の異常を見逃します。B は検出が遅れます。D のメトリクスフィルターはログを数える機能で、しきい値の問題は解決しません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はCです。C が正しく、CloudWatch の異常検出は時間・日・週のパターンを学習し、期待の帯から外れたときだけ発火するので、周期のある指標の誤報を減らせます。A は平日の異常を見逃します。B は検出が遅れます。D のメトリクスフィルターはログを数える機能で、しきい値の問題は解決しません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>C が正しく、CloudWatch の異常検出は時間・日・週のパターンを学習し、期待の帯から外れたときだけ発火するので、周期のある指標の誤報を減らせます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（しきい値を最大の日に合わせて高くする）：平日の異常を見逃します。</li><li>B（アラームを無効にして、週に 1 回グラフを見る）：検出が遅れます。</li><li>D（メトリクスフィルターで呼び出しの数を数え直す）：のメトリクスフィルターはログを数える機能で、しきい値の問題は解決しません。</li></ul><h4>覚えること</h4><ul><li>「季節や曜日で変わる」→ 異常検出</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>CloudWatch の異常検出は時間・日・週のパターンを学習し、期待の帯から外れたときだけ発火するので、周期のある指標の誤報を減らせます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（しきい値を最大の日に合わせて高くする）：平日の異常を見逃します。</li><li>B（アラームを無効にして、週に 1 回グラフを見る）：検出が遅れます。</li><li>D（メトリクスフィルターで呼び出しの数を数え直す）：メトリクスフィルターはログを数える機能で、しきい値の問題は解決しません。</li></ul><h4>覚えること</h4><ul><li>「季節や曜日で変わる」→ 異常検出</li></ul></div><!--/detail-->
 </section>
 
   <!-- 23 -->
@@ -829,7 +829,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はBです。B が正しく、メトリクスフィルターは作成した後に送られたログだけをメトリクスにし、過去のログには適用されません。過去の調査には Logs Insights を使います。A のメトリクスフィルターは CloudWatch Logs のロググループに作ります。C の ERROR はパターンに使えます。D のログの異常検出はフィルターの前提ではありません。</div>
     <aside class="notes">正解はBです。B が正しく、メトリクスフィルターは作成した後に送られたログだけをメトリクスにし、過去のログには適用されません。過去の調査には Logs Insights を使います。A のメトリクスフィルターは CloudWatch Logs のロググループに作ります。C の ERROR はパターンに使えます。D のログの異常検出はフィルターの前提ではありません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はBです。B が正しく、メトリクスフィルターは作成した後に送られたログだけをメトリクスにし、過去のログには適用されません。過去の調査には Logs Insights を使います。A のメトリクスフィルターは CloudWatch Logs のロググループに作ります。C の ERROR はパターンに使えます。D のログの異常検出はフィルターの前提ではありません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>B が正しく、メトリクスフィルターは作成した後に送られたログだけをメトリクスにし、過去のログには適用されません。</li><li>過去の調査には Logs Insights を使います。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（メトリクスフィルターは S3 のログだけを対象にす…）：のメトリクスフィルターは CloudWatch Logs のロググループに作ります。</li><li>C（ERROR は予約語で、パターンに使えないから）：の ERROR はパターンに使えます。</li><li>D（ログの異常検出を先に有効にする必要があるから）：のログの異常検出はフィルターの前提ではありません。</li></ul><h4>覚えること</h4><ul><li>「季節や曜日で変わる」→ 異常検出</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>メトリクスフィルターは作成した後に送られたログだけをメトリクスにし、過去のログには適用されません。</li><li>過去の調査には Logs Insights を使います。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（メトリクスフィルターは S3 のログだけを対象にす…）：メトリクスフィルターは CloudWatch Logs のロググループに作ります。</li><li>C（ERROR は予約語で、パターンに使えないから）：ERROR はパターンに使えます。</li><li>D（ログの異常検出を先に有効にする必要があるから）：ログの異常検出はフィルターの前提ではありません。</li></ul><h4>覚えること</h4><ul><li>「季節や曜日で変わる」→ 異常検出</li></ul></div><!--/detail-->
 </section>
 
   <!-- 24 -->
@@ -897,7 +897,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はAです。A が正しく、SageMaker AI はパイプラインの実行の状態が変わると EventBridge にイベントを送るので、失敗の状態に合うルールで SNS に通知できます。B は手作業です。C のポーリングは動きますが、イベントより手間とコストがかかります。D はステップの数の問題ではなく、失敗の検出になりません。</div>
     <aside class="notes">正解はAです。A が正しく、SageMaker AI はパイプラインの実行の状態が変わると EventBridge にイベントを送るので、失敗の状態に合うルールで SNS に通知できます。B は手作業です。C のポーリングは動きますが、イベントより手間とコストがかかります。D はステップの数の問題ではなく、失敗の検出になりません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はAです。A が正しく、SageMaker AI はパイプラインの実行の状態が変わると EventBridge にイベントを送るので、失敗の状態に合うルールで SNS に通知できます。B は手作業です。C のポーリングは動きますが、イベントより手間とコストがかかります。D はステップの数の問題ではなく、失敗の検出になりません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>A が正しく、SageMaker AI はパイプラインの実行の状態が変わると EventBridge にイベントを送るので、失敗の状態に合うルールで SNS に通知できます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（担当者が夜中に起きて、コンソールを確かめる）：手作業です。</li><li>C（Lambda で 1 分ごとに全部のパイプラインの…）：のポーリングは動きますが、イベントより手間とコストがかかります。</li><li>D（パイプラインのステップを 1 つにまとめる）：ステップの数の問題ではなく、失敗の検出になりません。</li></ul><h4>覚えること</h4><ul><li>「ジョブの失敗」→ EventBridge</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>SageMaker AI はパイプラインの実行の状態が変わると EventBridge にイベントを送るので、失敗の状態に合うルールで SNS に通知できます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（担当者が夜中に起きて、コンソールを確かめる）：手作業です。</li><li>C（Lambda で 1 分ごとに全部のパイプラインの…）：ポーリングは動きますが、イベントより手間とコストがかかります。</li><li>D（パイプラインのステップを 1 つにまとめる）：ステップの数の問題ではなく、失敗の検出になりません。</li></ul><h4>覚えること</h4><ul><li>「ジョブの失敗」→ EventBridge</li></ul></div><!--/detail-->
 </section>
 
   <!-- 30 -->
@@ -911,7 +911,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はDです。D が正しく、detail-type で処理ジョブの状態の変化を選び、detail の ProcessingJobStatus で Failed だけに絞っています。A は detail の条件がない場合です。B のパイプラインの実行は別の detail-type です。C の学習ジョブも別の detail-type なので、このルールには合いません。</div>
     <aside class="notes">正解はDです。D が正しく、detail-type で処理ジョブの状態の変化を選び、detail の ProcessingJobStatus で Failed だけに絞っています。A は detail の条件がない場合です。B のパイプラインの実行は別の detail-type です。C の学習ジョブも別の detail-type なので、このルールには合いません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はDです。D が正しく、detail-type で処理ジョブの状態の変化を選び、detail の ProcessingJobStatus で Failed だけに絞っています。A は detail の条件がない場合です。B のパイプラインの実行は別の detail-type です。C の学習ジョブも別の detail-type なので、このルールには合いません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>D が正しく、detail-type で処理ジョブの状態の変化を選び、detail の ProcessingJobStatus で Failed だけに絞っています。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（すべての処理ジョブの状態の変化）： detail の条件がない場合です。</li><li>B（失敗したパイプラインの実行のイベント）：のパイプラインの実行は別の detail-type です。</li><li>C（失敗した学習ジョブのイベント）：の学習ジョブも別の detail-type なので、このルールには合いません。</li></ul><h4>覚えること</h4><ul><li>「ジョブの失敗」→ EventBridge</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>detail-type で処理ジョブの状態の変化を選び、detail の ProcessingJobStatus で Failed だけに絞っています。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（すべての処理ジョブの状態の変化）：detail の条件がない場合です。</li><li>B（失敗したパイプラインの実行のイベント）：パイプラインの実行は別の detail-type です。</li><li>C（失敗した学習ジョブのイベント）：学習ジョブも別の detail-type なので、このルールには合いません。</li></ul><h4>覚えること</h4><ul><li>「ジョブの失敗」→ EventBridge</li></ul></div><!--/detail-->
 </section>
 
   <!-- 31 -->
@@ -979,7 +979,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はCです。C が正しく、データキャプチャで本番環境の入力を S3 に保存し、学習データから作ったベースラインと比べると、分布の変化をドリフトとして検出できます。A の分布が変わってもエラーは出ないので、エラーのアラームでは検出できません。B はインスタンスの性能の話です。D は再学習の調整で、検出にはなりません。</div>
     <aside class="notes">正解はCです。C が正しく、データキャプチャで本番環境の入力を S3 に保存し、学習データから作ったベースラインと比べると、分布の変化をドリフトとして検出できます。A の分布が変わってもエラーは出ないので、エラーのアラームでは検出できません。B はインスタンスの性能の話です。D は再学習の調整で、検出にはなりません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はCです。C が正しく、データキャプチャで本番環境の入力を S3 に保存し、学習データから作ったベースラインと比べると、分布の変化をドリフトとして検出できます。A の分布が変わってもエラーは出ないので、エラーのアラームでは検出できません。B はインスタンスの性能の話です。D は再学習の調整で、検出にはなりません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>C が正しく、データキャプチャで本番環境の入力を S3 に保存し、学習データから作ったベースラインと比べると、分布の変化をドリフトとして検出できます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（Invocation5XXErrors のアラーム…）：の分布が変わってもエラーは出ないので、エラーのアラームでは検出できません。</li><li>B（エンドポイントのインスタンスの種類を大きくする）：インスタンスの性能の話です。</li><li>D（学習のハイパーパラメータを調整する）：再学習の調整で、検出にはなりません。</li></ul><h4>覚えること</h4><ul><li>「入力の分布の変化」→ ドリフト</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>データキャプチャで本番環境の入力を S3 に保存し、学習データから作ったベースラインと比べると、分布の変化をドリフトとして検出できます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（Invocation5XXErrors のアラーム…）：分布が変わってもエラーは出ないので、エラーのアラームでは検出できません。</li><li>B（エンドポイントのインスタンスの種類を大きくする）：インスタンスの性能の話です。</li><li>D（学習のハイパーパラメータを調整する）：再学習の調整で、検出にはなりません。</li></ul><h4>覚えること</h4><ul><li>「入力の分布の変化」→ ドリフト</li></ul></div><!--/detail-->
 </section>
 
   <!-- 37 -->
@@ -993,7 +993,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はBです。B が正しく、Model Monitor は新しいお客様の受け付けを終了し、代わりにオープンソースの監視のソリューションと QuickSight と CloudWatch の組み合わせが推奨されています。A は新しいお客様は使えません。C の評価ジョブは FM の回答の採点です。D の異常検出は 1 つのメトリクスの値を見るもので、特徴量の分布は比べません。</div>
     <aside class="notes">正解はBです。B が正しく、Model Monitor は新しいお客様の受け付けを終了し、代わりにオープンソースの監視のソリューションと QuickSight と CloudWatch の組み合わせが推奨されています。A は新しいお客様は使えません。C の評価ジョブは FM の回答の採点です。D の異常検出は 1 つのメトリクスの値を見るもので、特徴量の分布は比べません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はBです。B が正しく、Model Monitor は新しいお客様の受け付けを終了し、代わりにオープンソースの監視のソリューションと QuickSight と CloudWatch の組み合わせが推奨されています。A は新しいお客様は使えません。C の評価ジョブは FM の回答の採点です。D の異常検出は 1 つのメトリクスの値を見るもので、特徴量の分布は比べません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>B が正しく、Model Monitor は新しいお客様の受け付けを終了し、代わりにオープンソースの監視のソリューションと QuickSight と CloudWatch の組み合わせが推奨されています。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（Model Monitor のモニタリングスケジュ…）：新しいお客様は使えません。</li><li>C（Amazon Bedrock の評価ジョブで入力の…）：の評価ジョブは FM の回答の採点です。</li><li>D（CloudWatch の異常検出だけで特徴量のドリ…）：の異常検出は 1 つのメトリクスの値を見るもので、特徴量の分布は比べません。</li></ul><h4>覚えること</h4><ul><li>「入力の分布の変化」→ ドリフト</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>Model Monitor は新しいお客様の受け付けを終了し、代わりにオープンソースの監視のソリューションと QuickSight と CloudWatch の組み合わせが推奨されています。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（Model Monitor のモニタリングスケジュ…）：新しいお客様は使えません。</li><li>C（Amazon Bedrock の評価ジョブで入力の…）：評価ジョブは FM の回答の採点です。</li><li>D（CloudWatch の異常検出だけで特徴量のドリ…）：異常検出は 1 つのメトリクスの値を見るもので、特徴量の分布は比べません。</li></ul><h4>覚えること</h4><ul><li>「入力の分布の変化」→ ドリフト</li></ul></div><!--/detail-->
 </section>
 
   <!-- 38 -->
@@ -1061,7 +1061,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はDです。D が正しく、モデル品質の監視は、推論の結果と後から得られる正解データを推論の ID で結び付けて、精度や F1 を計算します。A のデータ品質は入力の分布を見るので、分布が変わらない低下は検出できません。B の属性ドリフトは特徴量の重要度の変化です。C の遅延は精度と関係しません。</div>
     <aside class="notes">正解はDです。D が正しく、モデル品質の監視は、推論の結果と後から得られる正解データを推論の ID で結び付けて、精度や F1 を計算します。A のデータ品質は入力の分布を見るので、分布が変わらない低下は検出できません。B の属性ドリフトは特徴量の重要度の変化です。C の遅延は精度と関係しません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はDです。D が正しく、モデル品質の監視は、推論の結果と後から得られる正解データを推論の ID で結び付けて、精度や F1 を計算します。A のデータ品質は入力の分布を見るので、分布が変わらない低下は検出できません。B の属性ドリフトは特徴量の重要度の変化です。C の遅延は精度と関係しません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>D が正しく、モデル品質の監視は、推論の結果と後から得られる正解データを推論の ID で結び付けて、精度や F1 を計算します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（データ品質の監視のしきい値を下げる）：のデータ品質は入力の分布を見るので、分布が変わらない低下は検出できません。</li><li>B（特徴量の属性ドリフトの監視だけを有効にする）：の属性ドリフトは特徴量の重要度の変化です。</li><li>C（ModelLatency のアラームを追加する）：の遅延は精度と関係しません。</li></ul><h4>覚えること</h4><ul><li>「後から得られる正解」→ モデル品質</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>モデル品質の監視は、推論の結果と後から得られる正解データを推論の ID で結び付けて、精度や F1 を計算します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（データ品質の監視のしきい値を下げる）：データ品質は入力の分布を見るので、分布が変わらない低下は検出できません。</li><li>B（特徴量の属性ドリフトの監視だけを有効にする）：属性ドリフトは特徴量の重要度の変化です。</li><li>C（ModelLatency のアラームを追加する）：遅延は精度と関係しません。</li></ul><h4>覚えること</h4><ul><li>「後から得られる正解」→ モデル品質</li></ul></div><!--/detail-->
 </section>
 
   <!-- 44 -->
@@ -1075,7 +1075,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はAです。A が正しく、キャプチャのデータに inferenceId がなければ、呼び出しのときに自動で作られる eventId で正解データと結び付けます。この場合、正解データの eventId をキャプチャの値に合わせます。B の時刻、C のエンドポイントの名前、D の入力の列は、結び付けのキーとして使われません。</div>
     <aside class="notes">正解はAです。A が正しく、キャプチャのデータに inferenceId がなければ、呼び出しのときに自動で作られる eventId で正解データと結び付けます。この場合、正解データの eventId をキャプチャの値に合わせます。B の時刻、C のエンドポイントの名前、D の入力の列は、結び付けのキーとして使われません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はAです。A が正しく、キャプチャのデータに inferenceId がなければ、呼び出しのときに自動で作られる eventId で正解データと結び付けます。この場合、正解データの eventId をキャプチャの値に合わせます。B の時刻、C のエンドポイントの名前、D の入力の列は、結び付けのキーとして使われません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>A が正しく、キャプチャのデータに inferenceId がなければ、呼び出しのときに自動で作られる eventId で正解データと結び付けます。</li><li>この場合、正解データの eventId をキャプチャの値に合わせます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（推論を呼び出した時刻）：の時刻、C のエンドポイントの名前、D の入力の列は、結び付けのキーとして使われません。</li></ul><h4>覚えること</h4><ul><li>「後から得られる正解」→ モデル品質</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>キャプチャのデータに inferenceId がなければ、呼び出しのときに自動で作られる eventId で正解データと結び付けます。</li><li>この場合、正解データの eventId をキャプチャの値に合わせます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（推論を呼び出した時刻）：時刻、C のエンドポイントの名前、D の入力の列は、結び付けのキーとして使われません。</li></ul><h4>覚えること</h4><ul><li>「後から得られる正解」→ モデル品質</li></ul></div><!--/detail-->
 </section>
 
   <!-- 45 -->
@@ -1146,7 +1146,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はBです。B が正しく、本番稼働用バリアントの重みでトラフィックを分けると、実際のお客様の応答で 2 つのモデルを比べる A/B テストができます。A のシャドウテストは、新しいモデルの応答をお客様に返しません。C は一度に切り替わり比べられません。D はオフラインの評価だけで、今の問題が残ります。</div>
     <aside class="notes">正解はBです。B が正しく、本番稼働用バリアントの重みでトラフィックを分けると、実際のお客様の応答で 2 つのモデルを比べる A/B テストができます。A のシャドウテストは、新しいモデルの応答をお客様に返しません。C は一度に切り替わり比べられません。D はオフラインの評価だけで、今の問題が残ります。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はBです。B が正しく、本番稼働用バリアントの重みでトラフィックを分けると、実際のお客様の応答で 2 つのモデルを比べる A/B テストができます。A のシャドウテストは、新しいモデルの応答をお客様に返しません。C は一度に切り替わり比べられません。D はオフラインの評価だけで、今の問題が残ります。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>B が正しく、本番稼働用バリアントの重みでトラフィックを分けると、実際のお客様の応答で 2 つのモデルを比べる A/B テストができます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（シャドウテストで、新しいモデルの応答をお客様に返す）：のシャドウテストは、新しいモデルの応答をお客様に返しません。</li><li>C（新しいモデルのエンドポイントを別に作り、DNS で…）：一度に切り替わり比べられません。</li><li>D（オフラインの評価のスコアだけで切り替える）：オフラインの評価だけで、今の問題が残ります。</li></ul><h4>覚えること</h4><ul><li>「2 つのモデルを比べる」→ A/B</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>本番稼働用バリアントの重みでトラフィックを分けると、実際のお客様の応答で 2 つのモデルを比べる A/B テストができます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（シャドウテストで、新しいモデルの応答をお客様に返す）：シャドウテストは、新しいモデルの応答をお客様に返しません。</li><li>C（新しいモデルのエンドポイントを別に作り、DNS で…）：一度に切り替わり比べられません。</li><li>D（オフラインの評価のスコアだけで切り替える）：オフラインの評価だけで、今の問題が残ります。</li></ul><h4>覚えること</h4><ul><li>「2 つのモデルを比べる」→ A/B</li></ul></div><!--/detail-->
 </section>
 
   <!-- 51 -->
@@ -1160,7 +1160,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はCです。C が正しく、トラフィックの割合は重みを重みの合計で割った値なので、1 ÷ 4 で 25%、3 ÷ 4 で 75% です。A は重みを割合そのものと取り違えています。B は重みが同じときです。D の UpdateEndpointWeightsAndCapacities は、エンドポイントの設定を作り直さずに配分を変えます。</div>
     <aside class="notes">正解はCです。C が正しく、トラフィックの割合は重みを重みの合計で割った値なので、1 ÷ 4 で 25%、3 ÷ 4 で 75% です。A は重みを割合そのものと取り違えています。B は重みが同じときです。D の UpdateEndpointWeightsAndCapacities は、エンドポイントの設定を作り直さずに配分を変えます。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はCです。C が正しく、トラフィックの割合は重みを重みの合計で割った値なので、1 ÷ 4 で 25%、3 ÷ 4 で 75% です。A は重みを割合そのものと取り違えています。B は重みが同じときです。D の UpdateEndpointWeightsAndCapacities は、エンドポイントの設定を作り直さずに配分を変えます。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>C が正しく、トラフィックの割合は重みを重みの合計で割った値なので、1 ÷ 4 で 25%、3 ÷ 4 で 75% です。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（Variant1 が 1%、Variant2 が …）：重みを割合そのものと取り違えています。</li><li>B（Variant1 が 50%、Variant2 が…）：重みが同じときです。</li><li>D（エンドポイントを作り直すまで変わらない）：の UpdateEndpointWeightsAndCapacities は、エンドポイントの設定を作り直さずに配分を変えます。</li></ul><h4>覚えること</h4><ul><li>「2 つのモデルを比べる」→ A/B</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>トラフィックの割合は重みを重みの合計で割った値なので、1 ÷ 4 で 25%、3 ÷ 4 で 75% です。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（Variant1 が 1%、Variant2 が …）：重みを割合そのものと取り違えています。</li><li>B（Variant1 が 50%、Variant2 が…）：重みが同じときです。</li><li>D（エンドポイントを作り直すまで変わらない）：UpdateEndpointWeightsAndCapacities は、エンドポイントの設定を作り直さずに配分を変えます。</li></ul><h4>覚えること</h4><ul><li>「2 つのモデルを比べる」→ A/B</li></ul></div><!--/detail-->
 </section>
 
   <!-- 52 -->
@@ -1228,7 +1228,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はCです。C が正しく、TimeToFirstToken は、ConverseStream などのストリーミングの API で最初のトークンが返るまでの時間です。A の InvocationLatency は最後のトークンまでの時間なので、出力の長さの影響を受けます。B は SageMaker AI のエンドポイントのメトリクスです。D のトークンの数は要因の 1 つで、遅さそのものは測りません。</div>
     <aside class="notes">正解はCです。C が正しく、TimeToFirstToken は、ConverseStream などのストリーミングの API で最初のトークンが返るまでの時間です。A の InvocationLatency は最後のトークンまでの時間なので、出力の長さの影響を受けます。B は SageMaker AI のエンドポイントのメトリクスです。D のトークンの数は要因の 1 つで、遅さそのものは測りません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はCです。C が正しく、TimeToFirstToken は、ConverseStream などのストリーミングの API で最初のトークンが返るまでの時間です。A の InvocationLatency は最後のトークンまでの時間なので、出力の長さの影響を受けます。B は SageMaker AI のエンドポイントのメトリクスです。D のトークンの数は要因の 1 つで、遅さそのものは測りません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>C が正しく、TimeToFirstToken は、ConverseStream などのストリーミングの API で最初のトークンが返るまでの時間です。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（AWS/Bedrock の InvocationL…）：の InvocationLatency は最後のトークンまでの時間なので、出力の長さの影響を受けます。</li><li>B（AWS/SageMaker の ModelLate…）： SageMaker AI のエンドポイントのメトリクスです。</li><li>D（AWS/Bedrock の InputTokenC…）：のトークンの数は要因の 1 つで、遅さそのものは測りません。</li></ul><h4>覚えること</h4><ul><li>「最初の文字が遅い」→ TTFT</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>TimeToFirstToken は、ConverseStream などのストリーミングの API で最初のトークンが返るまでの時間です。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（AWS/Bedrock の InvocationL…）：InvocationLatency は最後のトークンまでの時間なので、出力の長さの影響を受けます。</li><li>B（AWS/SageMaker の ModelLate…）：SageMaker AI のエンドポイントのメトリクスです。</li><li>D（AWS/Bedrock の InputTokenC…）：トークンの数は要因の 1 つで、遅さそのものは測りません。</li></ul><h4>覚えること</h4><ul><li>「最初の文字が遅い」→ TTFT</li></ul></div><!--/detail-->
 </section>
 
   <!-- 58 -->
@@ -1242,7 +1242,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はAです。A が正しく、Amazon Bedrock のメトリクスは ModelId のディメンションありとなしの両方で送られ、モデルが決まる前の失敗は ModelId なしにだけ出るので、ModelId で絞ると少なく数えます。B のエラーのメトリクスは送られます。C の InvocationThrottles は Invocations に含まれません。D のメトリクスは呼び出しのたびに送られます。</div>
     <aside class="notes">正解はAです。A が正しく、Amazon Bedrock のメトリクスは ModelId のディメンションありとなしの両方で送られ、モデルが決まる前の失敗は ModelId なしにだけ出るので、ModelId で絞ると少なく数えます。B のエラーのメトリクスは送られます。C の InvocationThrottles は Invocations に含まれません。D のメトリクスは呼び出しのたびに送られます。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はAです。A が正しく、Amazon Bedrock のメトリクスは ModelId のディメンションありとなしの両方で送られ、モデルが決まる前の失敗は ModelId なしにだけ出るので、ModelId で絞ると少なく数えます。B のエラーのメトリクスは送られます。C の InvocationThrottles は Invocations に含まれません。D のメトリクスは呼び出しのたびに送られます。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>A が正しく、Amazon Bedrock のメトリクスは ModelId のディメンションありとなしの両方で送られ、モデルが決まる前の失敗は ModelId なしにだけ出るので、ModelId で絞ると少なく数えます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（Bedrock は失敗したリクエストのメトリクスを…）：のエラーのメトリクスは送られます。</li><li>C（InvocationThrottles は Inv…）：の InvocationThrottles は Invocations に含まれません。</li><li>D（メトリクスは 1 日に 1 回だけ送られる）：のメトリクスは呼び出しのたびに送られます。</li></ul><h4>覚えること</h4><ul><li>「最初の文字が遅い」→ TTFT</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>Amazon Bedrock のメトリクスは ModelId のディメンションありとなしの両方で送られ、モデルが決まる前の失敗は ModelId なしにだけ出るので、ModelId で絞ると少なく数えます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（Bedrock は失敗したリクエストのメトリクスを…）：エラーのメトリクスは送られます。</li><li>C（InvocationThrottles は Inv…）：InvocationThrottles は Invocations に含まれません。</li><li>D（メトリクスは 1 日に 1 回だけ送られる）：メトリクスは呼び出しのたびに送られます。</li></ul><h4>覚えること</h4><ul><li>「最初の文字が遅い」→ TTFT</li></ul></div><!--/detail-->
 </section>
 
   <!-- 59 -->
@@ -1310,7 +1310,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はDです。D が正しく、モデル呼び出しのログは既定で無効で、有効にすると入力・出力・メタデータを CloudWatch Logs や S3 に保存できます。A と B のエラーや遅延のアラームでは、回答の内容は分かりません。C の Bedrock は既定でログを保存しません。</div>
     <aside class="notes">正解はDです。D が正しく、モデル呼び出しのログは既定で無効で、有効にすると入力・出力・メタデータを CloudWatch Logs や S3 に保存できます。A と B のエラーや遅延のアラームでは、回答の内容は分かりません。C の Bedrock は既定でログを保存しません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はDです。D が正しく、モデル呼び出しのログは既定で無効で、有効にすると入力・出力・メタデータを CloudWatch Logs や S3 に保存できます。A と B のエラーや遅延のアラームでは、回答の内容は分かりません。C の Bedrock は既定でログを保存しません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>D が正しく、モデル呼び出しのログは既定で無効で、有効にすると入力・出力・メタデータを CloudWatch Logs や S3 に保存できます。</li><li>A と B のエラーや遅延のアラームでは、回答の内容は分かりません。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>C（Bedrock は入力と出力を自動で 90 日保存…）：の Bedrock は既定でログを保存しません。</li></ul><h4>覚えること</h4><ul><li>「入力と出力を残す」→ 呼び出しのログ</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>モデル呼び出しのログは既定で無効で、有効にすると入力・出力・メタデータを CloudWatch Logs や S3 に保存できます。</li><li>A と B のエラーや遅延のアラームでは、回答の内容は分かりません。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>C（Bedrock は入力と出力を自動で 90 日保存…）：Bedrock は既定でログを保存しません。</li></ul><h4>覚えること</h4><ul><li>「入力と出力を残す」→ 呼び出しのログ</li></ul></div><!--/detail-->
 </section>
 
   <!-- 65 -->
@@ -1324,7 +1324,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はBです。B が正しく、CloudWatch の生成 AI オブザーバビリティの Model Invocations は、呼び出し・トークン・レイテンシー・エラー率と呼び出しのログの表を 1 つの画面で示します。A は作れますが手間がかかります。C の Model Monitor は SageMaker AI のエンドポイントのモデルの監視で、Bedrock の FM は対象外です。D は API の操作の記録で、使用量の画面ではありません。</div>
     <aside class="notes">正解はBです。B が正しく、CloudWatch の生成 AI オブザーバビリティの Model Invocations は、呼び出し・トークン・レイテンシー・エラー率と呼び出しのログの表を 1 つの画面で示します。A は作れますが手間がかかります。C の Model Monitor は SageMaker AI のエンドポイントのモデルの監視で、Bedrock の FM は対象外です。D は API の操作の記録で、使用量の画面ではありません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はBです。B が正しく、CloudWatch の生成 AI オブザーバビリティの Model Invocations は、呼び出し・トークン・レイテンシー・エラー率と呼び出しのログの表を 1 つの画面で示します。A は作れますが手間がかかります。C の Model Monitor は SageMaker AI のエンドポイントのモデルの監視で、Bedrock の FM は対象外です。D は API の操作の記録で、使用量の画面ではありません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>B が正しく、CloudWatch の生成 AI オブザーバビリティの Model Invocations は、呼び出し・トークン・レイテンシー・エラー率と呼び出しのログの表を 1 つの画面で示します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（メトリクスを Lambda で集めて独自の画面を作る）：作れますが手間がかかります。</li><li>C（SageMaker AI の Model Moni…）：の Model Monitor は SageMaker AI のエンドポイントのモデルの監視で、Bedrock の FM は対象外です。</li><li>D（CloudTrail のイベント履歴を見る）： API の操作の記録で、使用量の画面ではありません。</li></ul><h4>覚えること</h4><ul><li>「入力と出力を残す」→ 呼び出しのログ</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>CloudWatch の生成 AI オブザーバビリティの Model Invocations は、呼び出し・トークン・レイテンシー・エラー率と呼び出しのログの表を 1 つの画面で示します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（メトリクスを Lambda で集めて独自の画面を作る）：作れますが手間がかかります。</li><li>C（SageMaker AI の Model Moni…）：Model Monitor は SageMaker AI のエンドポイントのモデルの監視で、Bedrock の FM は対象外です。</li><li>D（CloudTrail のイベント履歴を見る）：API の操作の記録で、使用量の画面ではありません。</li></ul><h4>覚えること</h4><ul><li>「入力と出力を残す」→ 呼び出しのログ</li></ul></div><!--/detail-->
 </section>
 
   <!-- 66 -->
@@ -1392,7 +1392,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はBです。B が正しく、回答の質の低下はエラーや遅延には出ないので、Amazon Bedrock の評価や AgentCore Evaluations で LLM をジャッジにして採点し、スコアを監視します。A のスロットリングは質と関係ありません。C のトークンの数は長さの目安で、丁寧さは分かりません。D はモデルを変えても検出になりません。</div>
     <aside class="notes">正解はBです。B が正しく、回答の質の低下はエラーや遅延には出ないので、Amazon Bedrock の評価や AgentCore Evaluations で LLM をジャッジにして採点し、スコアを監視します。A のスロットリングは質と関係ありません。C のトークンの数は長さの目安で、丁寧さは分かりません。D はモデルを変えても検出になりません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はBです。B が正しく、回答の質の低下はエラーや遅延には出ないので、Amazon Bedrock の評価や AgentCore Evaluations で LLM をジャッジにして採点し、スコアを監視します。A のスロットリングは質と関係ありません。C のトークンの数は長さの目安で、丁寧さは分かりません。D はモデルを変えても検出になりません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>B が正しく、回答の質の低下はエラーや遅延には出ないので、Amazon Bedrock の評価や AgentCore Evaluations で LLM をジャッジにして採点し、スコアを監視します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（InvocationThrottles のアラーム…）：のスロットリングは質と関係ありません。</li><li>C（OutputTokenCount の合計を毎日確か…）：のトークンの数は長さの目安で、丁寧さは分かりません。</li><li>D（FM を毎月、別のモデルに変える）：モデルを変えても検出になりません。</li></ul><h4>覚えること</h4><ul><li>「回答の質の低下」→ 評価</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>回答の質の低下はエラーや遅延には出ないので、Amazon Bedrock の評価や AgentCore Evaluations で LLM をジャッジにして採点し、スコアを監視します。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（InvocationThrottles のアラーム…）：スロットリングは質と関係ありません。</li><li>C（OutputTokenCount の合計を毎日確か…）：トークンの数は長さの目安で、丁寧さは分かりません。</li><li>D（FM を毎月、別のモデルに変える）：モデルを変えても検出になりません。</li></ul><h4>覚えること</h4><ul><li>「回答の質の低下」→ 評価</li></ul></div><!--/detail-->
 </section>
 
   <!-- 72 -->
@@ -1406,7 +1406,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はCです。C が正しく、本番環境のお客様の質問には期待の答えがないので、期待の答えが要る評価器は本番環境のトラフィックに使えません。正解なしで採点できる評価器を選びます。A の本番環境のトレースは採点できます。B のオンライン評価の設定には最大 10 の評価器を指定できます。D の言語の制限はこの問題の原因ではありません。</div>
     <aside class="notes">正解はCです。C が正しく、本番環境のお客様の質問には期待の答えがないので、期待の答えが要る評価器は本番環境のトラフィックに使えません。正解なしで採点できる評価器を選びます。A の本番環境のトレースは採点できます。B のオンライン評価の設定には最大 10 の評価器を指定できます。D の言語の制限はこの問題の原因ではありません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はCです。C が正しく、本番環境のお客様の質問には期待の答えがないので、期待の答えが要る評価器は本番環境のトラフィックに使えません。正解なしで採点できる評価器を選びます。A の本番環境のトレースは採点できます。B のオンライン評価の設定には最大 10 の評価器を指定できます。D の言語の制限はこの問題の原因ではありません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>C が正しく、本番環境のお客様の質問には期待の答えがないので、期待の答えが要る評価器は本番環境のトラフィックに使えません。</li><li>正解なしで採点できる評価器を選びます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（本番環境のトレースは採点の対象にできないから）：の本番環境のトレースは採点できます。</li><li>B（評価器は 1 つしか指定できないから）：のオンライン評価の設定には最大 10 の評価器を指定できます。</li><li>D（LLM のジャッジは英語しか採点できないから）：の言語の制限はこの問題の原因ではありません。</li></ul><h4>覚えること</h4><ul><li>「回答の質の低下」→ 評価</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>本番環境のお客様の質問には期待の答えがないので、期待の答えが要る評価器は本番環境のトラフィックに使えません。</li><li>正解なしで採点できる評価器を選びます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（本番環境のトレースは採点の対象にできないから）：本番環境のトレースは採点できます。</li><li>B（評価器は 1 つしか指定できないから）：オンライン評価の設定には最大 10 の評価器を指定できます。</li><li>D（LLM のジャッジは英語しか採点できないから）：言語の制限はこの問題の原因ではありません。</li></ul><h4>覚えること</h4><ul><li>「回答の質の低下」→ 評価</li></ul></div><!--/detail-->
 </section>
 
   <!-- 73 -->
@@ -1474,7 +1474,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はDです。D が正しく、AgentCore Observability のトレースはツールの呼び出しと結果、エラーの経路を記録し、Transaction Search を有効にするとスパンで失敗の場所を特定できます。A は手間がかかります。B の Invocations の数ではどのツールか分かりません。C は設計の変更で、監視ではありません。</div>
     <aside class="notes">正解はDです。D が正しく、AgentCore Observability のトレースはツールの呼び出しと結果、エラーの経路を記録し、Transaction Search を有効にするとスパンで失敗の場所を特定できます。A は手間がかかります。B の Invocations の数ではどのツールか分かりません。C は設計の変更で、監視ではありません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はDです。D が正しく、AgentCore Observability のトレースはツールの呼び出しと結果、エラーの経路を記録し、Transaction Search を有効にするとスパンで失敗の場所を特定できます。A は手間がかかります。B の Invocations の数ではどのツールか分かりません。C は設計の変更で、監視ではありません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>D が正しく、AgentCore Observability のトレースはツールの呼び出しと結果、エラーの経路を記録し、Transaction Search を有効にするとスパンで失敗の場所を特定できます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（エージェントのログを S3 に出して、全文を検索する）：手間がかかります。</li><li>B（Runtime の Invocations のアラ…）：の Invocations の数ではどのツールか分かりません。</li><li>C（エージェントのツールを 1 つに減らす）：設計の変更で、監視ではありません。</li></ul><h4>覚えること</h4><ul><li>「どのツールで失敗」→ トレース</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>AgentCore Observability のトレースはツールの呼び出しと結果、エラーの経路を記録し、Transaction Search を有効にするとスパンで失敗の場所を特定できます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（エージェントのログを S3 に出して、全文を検索する）：手間がかかります。</li><li>B（Runtime の Invocations のアラ…）：Invocations の数ではどのツールか分かりません。</li><li>C（エージェントのツールを 1 つに減らす）：設計の変更で、監視ではありません。</li></ul><h4>覚えること</h4><ul><li>「どのツールで失敗」→ トレース</li></ul></div><!--/detail-->
 </section>
 
   <!-- 79 -->
@@ -1488,7 +1488,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はAです。A が正しく、AgentCore Runtime はエラーを System Errors と User Errors に分けて送り、System Errors はサービス側のエラーです。B の要求の形式の誤りなら User Errors が増えます。C の質問の内容や D のプロンプトの文言は、回答の質に影響しても、System Errors の原因とは考えにくいです。</div>
     <aside class="notes">正解はAです。A が正しく、AgentCore Runtime はエラーを System Errors と User Errors に分けて送り、System Errors はサービス側のエラーです。B の要求の形式の誤りなら User Errors が増えます。C の質問の内容や D のプロンプトの文言は、回答の質に影響しても、System Errors の原因とは考えにくいです。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はAです。A が正しく、AgentCore Runtime はエラーを System Errors と User Errors に分けて送り、System Errors はサービス側のエラーです。B の要求の形式の誤りなら User Errors が増えます。C の質問の内容や D のプロンプトの文言は、回答の質に影響しても、System Errors の原因とは考えにくいです。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>A が正しく、AgentCore Runtime はエラーを System Errors と User Errors に分けて送り、System Errors はサービス側のエラーです。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（アプリが送るリクエストの形式の誤り）：の要求の形式の誤りなら User Errors が増えます。</li><li>C（お客様の質問の内容）：の質問の内容や D のプロンプトの文言は、回答の質に影響しても、System Errors の原因とは考えにくいです。</li></ul><h4>覚えること</h4><ul><li>「どのツールで失敗」→ トレース</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>AgentCore Runtime はエラーを System Errors と User Errors に分けて送り、System Errors はサービス側のエラーです。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（アプリが送るリクエストの形式の誤り）：要求の形式の誤りなら User Errors が増えます。</li><li>C（お客様の質問の内容）：質問の内容や D のプロンプトの文言は、回答の質に影響しても、System Errors の原因とは考えにくいです。</li></ul><h4>覚えること</h4><ul><li>「どのツールで失敗」→ トレース</li></ul></div><!--/detail-->
 </section>
 
   <!-- 80 -->
@@ -1556,7 +1556,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はAです。A が正しく、ConverseStream の最後の messageStop に stopReason が入り、max_tokens や model_context_window_exceeded は回答が途中で切れたことを表すので、数えてアラームに使います。B の切り取りはサーバーのエラーになりません。C の TTFT は最初の文字までの時間です。D でも切り取りは起き、検出にはなりません。</div>
     <aside class="notes">正解はAです。A が正しく、ConverseStream の最後の messageStop に stopReason が入り、max_tokens や model_context_window_exceeded は回答が途中で切れたことを表すので、数えてアラームに使います。B の切り取りはサーバーのエラーになりません。C の TTFT は最初の文字までの時間です。D でも切り取りは起き、検出にはなりません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はAです。A が正しく、ConverseStream の最後の messageStop に stopReason が入り、max_tokens や model_context_window_exceeded は回答が途中で切れたことを表すので、数えてアラームに使います。B の切り取りはサーバーのエラーになりません。C の TTFT は最初の文字までの時間です。D でも切り取りは起き、検出にはなりません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>A が正しく、ConverseStream の最後の messageStop に stopReason が入り、max_tokens や model_context_window_exceeded は回答が途中で切れたことを表すので、数えてアラームに使います。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（InvocationServerErrors のア…）：の切り取りはサーバーのエラーになりません。</li><li>C（TimeToFirstToken のアラームを設定…）：の TTFT は最初の文字までの時間です。D でも切り取りは起き、検出にはなりません。</li></ul><h4>覚えること</h4><ul><li>「途中で切れる」→ stopReason</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は A です。</li><li>ConverseStream の最後の messageStop に stopReason が入り、max_tokens や model_context_window_exceeded は回答が途中で切れたことを表すので、数えてアラームに使います。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>B（InvocationServerErrors のア…）：切り取りはサーバーのエラーになりません。</li><li>C（TimeToFirstToken のアラームを設定…）：TTFT は最初の文字までの時間です。D でも切り取りは起き、検出にはなりません。</li></ul><h4>覚えること</h4><ul><li>「途中で切れる」→ stopReason</li></ul></div><!--/detail-->
 </section>
 
   <!-- 86 -->
@@ -1570,7 +1570,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はCです。C が正しく、model_context_window_exceeded はコンテキストウィンドウを超えたことを表し、回答が切れています。会話の履歴を要約するなどで入力を減らします。A の最後まで終えたときは end_turn です。B のガードレールの介入は guardrail_intervened です。D のツールの呼び出しは tool_use です。</div>
     <aside class="notes">正解はCです。C が正しく、model_context_window_exceeded はコンテキストウィンドウを超えたことを表し、回答が切れています。会話の履歴を要約するなどで入力を減らします。A の最後まで終えたときは end_turn です。B のガードレールの介入は guardrail_intervened です。D のツールの呼び出しは tool_use です。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はCです。C が正しく、model_context_window_exceeded はコンテキストウィンドウを超えたことを表し、回答が切れています。会話の履歴を要約するなどで入力を減らします。A の最後まで終えたときは end_turn です。B のガードレールの介入は guardrail_intervened です。D のツールの呼び出しは tool_use です。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>C が正しく、model_context_window_exceeded はコンテキストウィンドウを超えたことを表し、回答が切れています。</li><li>会話の履歴を要約するなどで入力を減らします。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（モデルが回答を最後まで終えた）：の最後まで終えたときは end_turn です。</li><li>B（ガードレールが回答をブロックした）：のガードレールの介入は guardrail_intervened です。</li><li>D（モデルがツールの呼び出しを求めた）：のツールの呼び出しは tool_use です。</li></ul><h4>覚えること</h4><ul><li>「途中で切れる」→ stopReason</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は C です。</li><li>model_context_window_exceeded はコンテキストウィンドウを超えたことを表し、回答が切れています。</li><li>会話の履歴を要約するなどで入力を減らします。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（モデルが回答を最後まで終えた）：最後まで終えたときは end_turn です。</li><li>B（ガードレールが回答をブロックした）：ガードレールの介入は guardrail_intervened です。</li><li>D（モデルがツールの呼び出しを求めた）：ツールの呼び出しは tool_use です。</li></ul><h4>覚えること</h4><ul><li>「途中で切れる」→ stopReason</li></ul></div><!--/detail-->
 </section>
 
   <!-- 87 -->
@@ -1635,7 +1635,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はDです。D が正しく、RoutingClassifierTrace には、マルチエージェントの振り分けの分類の入力と出力が記録され、どの担当に送ったかを確かめられます。A の PreProcessingTrace は入力の前処理です。B の GuardrailTrace はガードレールの判定です。C の PostProcessingTrace は最終の回答の後処理で、振り分けの判断は入りません。</div>
     <aside class="notes">正解はDです。D が正しく、RoutingClassifierTrace には、マルチエージェントの振り分けの分類の入力と出力が記録され、どの担当に送ったかを確かめられます。A の PreProcessingTrace は入力の前処理です。B の GuardrailTrace はガードレールの判定です。C の PostProcessingTrace は最終の回答の後処理で、振り分けの判断は入りません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はDです。D が正しく、RoutingClassifierTrace には、マルチエージェントの振り分けの分類の入力と出力が記録され、どの担当に送ったかを確かめられます。A の PreProcessingTrace は入力の前処理です。B の GuardrailTrace はガードレールの判定です。C の PostProcessingTrace は最終の回答の後処理で、振り分けの判断は入りません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>D が正しく、RoutingClassifierTrace には、マルチエージェントの振り分けの分類の入力と出力が記録され、どの担当に送ったかを確かめられます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（PreProcessingTrace）：の PreProcessingTrace は入力の前処理です。</li><li>B（GuardrailTrace）：の GuardrailTrace はガードレールの判定です。</li><li>C（PostProcessingTrace）：の PostProcessingTrace は最終の回答の後処理で、振り分けの判断は入りません。</li></ul><h4>覚えること</h4><ul><li>「振り分けの誤り」→ トレースと評価</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は D です。</li><li>RoutingClassifierTrace には、マルチエージェントの振り分けの分類の入力と出力が記録され、どの担当に送ったかを確かめられます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（PreProcessingTrace）：PreProcessingTrace は入力の前処理です。</li><li>B（GuardrailTrace）：GuardrailTrace はガードレールの判定です。</li><li>C（PostProcessingTrace）：PostProcessingTrace は最終の回答の後処理で、振り分けの判断は入りません。</li></ul><h4>覚えること</h4><ul><li>「振り分けの誤り」→ トレースと評価</li></ul></div><!--/detail-->
 </section>
 
   <!-- 93 -->
@@ -1649,7 +1649,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>正解はBです。B が正しく、AgentCore Evaluations のオンライン評価は本番環境のトレースをサンプリングして Tool Selection Accuracy などで採点し、結果を CloudWatch に送るので、アラームで通知できます。A は頻度と件数が少なすぎます。C の遅延はツールの選択の正しさを表しません。D は改善の試みで、監視ではありません。</div>
     <aside class="notes">正解はBです。B が正しく、AgentCore Evaluations のオンライン評価は本番環境のトレースをサンプリングして Tool Selection Accuracy などで採点し、結果を CloudWatch に送るので、アラームで通知できます。A は頻度と件数が少なすぎます。C の遅延はツールの選択の正しさを表しません。D は改善の試みで、監視ではありません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：正解はBです。B が正しく、AgentCore Evaluations のオンライン評価は本番環境のトレースをサンプリングして Tool Selection Accuracy などで採点し、結果を CloudWatch に送るので、アラームで通知できます。A は頻度と件数が少なすぎます。C の遅延はツールの選択の正しさを表しません。D は改善の試みで、監視ではありません。">詳しく</span>
-  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>B が正しく、AgentCore Evaluations のオンライン評価は本番環境のトレースをサンプリングして Tool Selection Accuracy などで採点し、結果を CloudWatch に送るので、アラームで通知できます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（毎月、ログから 10 件を選んで人が読む）：頻度と件数が少なすぎます。</li><li>C（Runtime の Latency のアラームを設…）：の遅延はツールの選択の正しさを表しません。</li><li>D（エージェントのモデルを大きいものに変える）：改善の試みで、監視ではありません。</li></ul><h4>覚えること</h4><ul><li>「振り分けの誤り」→ トレースと評価</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>正解の理由</h4><ul><li>正解は B です。</li><li>AgentCore Evaluations のオンライン評価は本番環境のトレースをサンプリングして Tool Selection Accuracy などで採点し、結果を CloudWatch に送るので、アラームで通知できます。</li></ul><h4>ほかの選択肢が違う理由</h4><ul><li>A（毎月、ログから 10 件を選んで人が読む）：頻度と件数が少なすぎます。</li><li>C（Runtime の Latency のアラームを設…）：遅延はツールの選択の正しさを表しません。</li><li>D（エージェントのモデルを大きいものに変える）：改善の試みで、監視ではありません。</li></ul><h4>覚えること</h4><ul><li>「振り分けの誤り」→ トレースと評価</li></ul></div><!--/detail-->
 </section>
 
   <!-- 94 -->
