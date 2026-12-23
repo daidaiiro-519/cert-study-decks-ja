@@ -261,6 +261,47 @@ def pre(c, size=0):
     return f'<pre style="font-size:{fs}px !important">' + ''.join(f'<span class="line{" hl" if i in tags else ""}"{f" data-n={chr(34)}{tags[i]}{chr(34)}" if i in tags else ""}>{hl(l, c.lang) or " "}{f"<span class=tag>{tags[i]}</span>".replace("class=tag", chr(99) + "lass=" + chr(34) + "tag" + chr(34)) if i in tags else ""}</span>' for i, l in enumerate(L, 1)) + '</pre>'
 X_ = f'<svg class="mk x" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="{RED}"/><path d="M13 13 L27 27 M27 13 L13 27" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/></svg>'
 O_ = f'<svg class="mk o" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="{AC}"/><path d="M11 21 L17 27 L29 14" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+OPS = re.compile(r'(Null|Condition|Bool(IfExists)?|(ForAnyValue:|ForAllValues:)?(String|Arn|Date|Numeric|Ip)\w*)$')     # IAM の条件演算子。見出しには、その中の条件キーを使う
+def codelab(L, n, room=33):
+    """コードの説明の見出し。枠に入る行はそのまま、長い行は、項目の名前（オプションやキー）だけにする。値だけの行は、その値を持つキーを上の行から探す"""
+    def key(l):                                  # その行のキー。条件演算子の行は、中の条件キー。値が次の行にある行は、最後のキー
+        ks = re.findall(r'"([^"\s]+)"\s*:', l); good = [k for k in ks if not OPS.match(k)] or ks
+        return 'Principal' if {'Principal', 'AWS'} & set(ks) else (good[-1] if l.rstrip().endswith(':') else good[0]) if ks else None
+    def up():                                    # 値だけの行の、上にあるキー
+        ind = len(L[n - 1]) - len(L[n - 1].lstrip())
+        for l in reversed(L[:n - 1]):
+            if len(l) - len(l.lstrip()) < ind: 
+                if key(l): return key(l)
+                m = re.findall(r'([\w-]+):(?=\s|$)', l)
+                if m: return m[-1]
+    def clean(t):                                # 対になっていない括弧と引用符を落とす
+        t = re.sub(r'^#\s+', '', t).replace(': ["', ': "') if t.count('[') > t.count(']') else re.sub(r'^#\s+', '', t)
+        for o, c in ('{}', '[]', '()'):
+            while t.endswith(c) and t.count(c) > t.count(o): t = t[:-1].rstrip()
+            while t.startswith(o) and t.count(o) > t.count(c): t = t[1:].lstrip()
+        for q in '"\'':
+            if t.count(q) % 2: t = t[:-1].rstrip() if t.endswith(q) else t[1:] if t.startswith(q) else t
+            if t.count(q) == 2 and t[0] == t[-1] == q: t = t[1:-1]
+        return t
+    t = re.sub(r'\s*\\$|[{,\[(]\s*$', '', L[n - 1].strip()).strip() or L[n - 1].strip()
+    if t.endswith(':') and key(L[n - 1]): return key(L[n - 1])
+    if re.fullmatch(r'"\d+"[\]}]*', t): return up() or clean(t)
+    m = re.match(r'(?:[\w-]+:)?\d{12}:([^"\]]+)', t)                                 # ARN の途中で改行した行
+    if m: return m[1].strip()
+    if len(clean(t)) <= room: return clean(t)
+    m = re.match(r'(--[\w-]+(?: (?!--)\S+)?)(?= --|$)', t)                          # --name value --other …
+    if m and len(m[1]) <= room and "'" not in m[1]: return m[1]
+    m = re.match(r'[\[{(]*("[^"]+": (?:"[^"]*"|\[[^\]]*\]|[\w.]+))', t)                # "key": value, …
+    if m and len(m[1]) <= room: return m[1]
+    m = re.match(r'"Service": "([^"]+)"', t)
+    if m and len(m[1]) <= room: return m[1]
+    if re.match(r'[\[{(]*"[^"]+"\s*:', t): return key(L[n - 1])
+    if ' == ' in t: return t.lstrip('& ')
+    for p in (r'(--[A-Za-z][\w-]+)', r'(-[a-z] [\w-]+)', r'(?:sudo )?aws [\w-]+ ([\w-]+)', r"'([^']+)'\s*=", r'((?:alert|drop|reject|pass) \w+) ', r'- !\w+ ([\w.]+)$', r'- "([^"]+)"$',
+              r'-?\s*([A-Za-z_][\w.-]*):(?=\s|$|")', r'(?:WHERE |AND |&& |\()*([$\w.]+(?:\["\w+"\])?)\s*(?:[<>=]=?)', r'\S*?(\$\{[\w:.-]+\})'):
+        m = re.match(p, t)
+        if m: return m[1].strip()
+    return (up() if t[0] in '"\'[' else None) or clean(t)
 def chunks(L, n):
     k = -(-len(L) // n); q, r = divmod(len(L), k); out, i = [], 0
     for j in range(k): m = q + (j < r); out.append(L[i:i + m]); i += m
@@ -318,17 +359,17 @@ def build(D):
               [('場面', sents(f'{c.when}。{c.story}'))] + group(ds['比']) if '比' in ds else f'【{c.when}】{c.story}左がよくある間違い（{c.wrong}）、右が正しい設計（{c.right}）です。', f'タスク {t} のケース{c.n} ・ 完成図のケース{c.n}', case=cs, cls='episode cmpslide')
         B.add(f'    <h2>{c.mech.title}</h2>\n    {mech(c.mech)}', note('図', ''.join(f'{CIRC[i]} {h}：{y}' for i, (h, y) in enumerate(c.mech.steps))), cont + '構成と流れ', case=cs, cls='figfill mech')
         if c.code:
-            k = c.code; L = k.text.strip('\n').split('\n'); lab = lambda n: re.sub(r'\s*\\$|[{,\[]\s*$', '', L[n - 1].strip()).strip() or L[n - 1].strip()
-            lab2 = lab
-            B.add(f'    <h2>{k.title}</h2>\n    <div class="codewrap sx" style="grid-template-columns:{pre(k, 1)}px minmax(0,1fr)"><div class="codebox"><p class="codecap"><b>これは</b>{k.cap}</p>{pre(k)}</div><ol class="notes-list sx">' + ''.join(f'<li data-n="{i}"><span class="badge">{i}</span><div><b style="font-family:var(--font-code);font-size:23px">{esc(lab2(n))}</b><span class="muted">{x}</span></div></li>' for i, (n, x) in enumerate(k.notes, 1)) + '</ol></div>',
+            k = c.code; L = k.text.strip('\n').split('\n'); lb = {n: getattr(D, 'codelab', {}).get((c.n, n)) or codelab(L, n) for n, _ in k.notes}; chk(len(set(lb.values())) == len(lb), ('コードの説明の見出しが同じ', c.n, list(lb.values())))
+            B.add(f'    <h2>{k.title}</h2>\n    <div class="codewrap sx" style="grid-template-columns:{pre(k, 1)}px minmax(560px,1fr)"><div class="codebox"><p class="codecap"><b>これは</b>{k.cap}</p>{pre(k)}</div><ol class="notes-list sx">' + ''.join(f'<li data-n="{i}"><span class="badge">{i}</span><div><b style="font-family:var(--font-code);font-size:{max(20, min(23, int(23 * 29 / len(lb[n]))))}px">{esc(lb[n])}</b><span class="muted">{x}</span></div></li>' for i, (n, x) in enumerate(k.notes, 1)) + '</ol></div>',
                   note('コ', f'これは、{k.cap}です。' + ''.join(y for _, y in k.notes)), cont + f'{k.svc} ・ 設定の実物', case=cs)
         tb = c.table; b = B.add(f'    <h2>{tb.title}</h2>\n    <table class="vs big"><thead><tr>' + ''.join(f'<th>{h}</th>' for h in tb.head) + '</tr></thead><tbody>' + ''.join(f'<tr{" class=" + chr(34) + "hi" + chr(34) if i == tb.hi else ""}><th style="white-space:normal;width:{"34%" if len(r) == 2 else "24%"}">{esc(r[0])}</th>' + ''.join(f'<td>{esc(x)}</td>' for x in r[1:]) + '</tr>' for i, r in enumerate(tb.rows)) + f'</tbody></table>\n    <p class="callout">{esc(tb.note)}</p>', note('表', tb.note), cont + '仕様と選び方', case=cs)
         qs = []
         for i, q in enumerate(c.quiz, 1):
             nq += 1; qs.append(nq); k = (nq * 7 + nq // 4) % 4; opts = [(x, w, 0) for x, w in q.wrong]; opts.insert(k, (q.right, q.why, 1)); assert len(opts) == 4, (c.n, q.stem)
-            ex = '正解は ' + 'ABCD'[k] + f' です。{q.why}。' + ''.join(f'{"ABCD"[j]} は、{w}。' for j, (x, w, r) in enumerate(opts) if not r); chk(len(ex) >= 90, '解説が短い', ex)
+            ex = '正解は ' + 'ABCD'[k] + f' です。{q.why}。' + ''.join(f'{"ABCD"[j]}：{w}。' for j, (x, w, r) in enumerate(opts) if not r); chk(len(ex) >= 90, '解説が短い', ex)
+            exh = f'<p><b>正解 {"ABCD"[k]}</b><span>{esc(q.why)}。</span></p>' + ''.join(f'<p><b>{"ABCD"[j]}</b><span>{esc(w)}。</span></p>' for j, (x, w, r) in enumerate(opts) if not r)
             cd = pre(q.code).replace('<pre style="font-size:', '<pre style="line-height:1.4;padding:12px 24px !important;--x:') if q.code else ''
-            B.add(f'    <h2>確認問題 {nq}</h2>\n    <div class="quiz">\n      <p class="q">{esc(q.stem)}</p>{cd}\n      <div class="opts">' + ''.join(f'<div class="opt{" correct" if r else ""}"><span class="l">{"ABCD"[j]}</span><span>{esc(x)}</span>{"<span class=" + chr(34) + "mark step" + chr(34) + ">正解</span>" if r else ""}</div>' for j, (x, w, r) in enumerate(opts)) + f'</div>\n      <p class="callout answer step" style="font-size:25px;line-height:1.5">{esc(ex)}</p>\n    </div>', [('正解の理由', [f'{"ABCD"[k]}：{q.why}。']), ('ほかの選択肢が違う理由', [f'{"ABCD"[j]}：{w}。' for j, (_, w, r) in enumerate(opts) if not r])] + group(ds[f'問{i}']) if f'問{i}' in ds else ex, f'確認問題 {nq}', case=cs)
+            B.add(f'    <h2>確認問題 {nq}</h2>\n    <div class="quiz">\n      <p class="q">{esc(q.stem)}</p>{cd}\n      <div class="opts">' + ''.join(f'<div class="opt{" correct" if r else ""}"><span class="l">{"ABCD"[j]}</span><span>{esc(x)}</span>{"<span class=" + chr(34) + "mark step" + chr(34) + ">正解</span>" if r else ""}</div>' for j, (x, w, r) in enumerate(opts)) + f'</div>\n      <div class="callout answer step">{exh}</div>\n    </div>', [('正解の理由', [f'{"ABCD"[k]}：{q.why}。']), ('ほかの選択肢が違う理由', [f'{"ABCD"[j]}：{w}。' for j, (_, w, r) in enumerate(opts) if not r])] + group(ds[f'問{i}']) if f'問{i}' in ds else ex, f'確認問題 {nq}', case=cs)
         rng[c.n] = (a, len(B.out)); qno[c.n] = qs
     ch = chunks(C, 5)
     for i, L in enumerate(ch, 1):
@@ -362,8 +403,9 @@ def build(D):
     miss = ICONS - set(sy); assert not miss, ('アイコンが無い', miss)
     b = head.find('<svg width="0"'); keep = ''.join(x for x in re.findall(r'<symbol id="ci-.*?</symbol>', head, re.S))
     head = head[:b] + '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>' + keep + ''.join(sy[i] for i in sorted(ICONS)) + f'<g id="shields">{motif(0)}</g><g id="shields2">{motif(1)}</g></defs></svg>\n<main class="deck">\n'
-    head = head.replace('</head>', '<style>' + figui.CSS + '.quiz pre{font-size:22px !important;margin:0}.quiz:has(pre) .q{padding-top:14px !important;padding-bottom:14px !important}.quiz:has(pre) .opt{padding-top:10px !important;padding-bottom:10px !important;min-height:0 !important}table.kw.recap td{padding:15px 24px;line-height:1.4}table.kw td{padding-top:20px;padding-bottom:20px}table.caselist td{padding:12px 28px}.bars{gap:12px}.bars .row{font-size:28px;grid-template-columns:640px minmax(0,1fr) 110px}.bars .row span:first-child{white-space:nowrap}.bars .track{height:26px}.bars{padding:20px 24px !important}.fact span{font-size:25px}.fact b{font-size:44px}.fact{padding:18px 24px}.bars+.facts+.caption{margin:0}.notes-list.sx b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.notes-list.sx li>div{min-width:0}.slide .callout:not(.answer){font-size:27px;line-height:1.6}.slide h2{font-size:46px}.covitem td:nth-child(4){width:190px!important}</style></head>', 1)
+    head = head.replace('</head>', '<style>' + figui.CSS + '.quiz pre{font-size:22px !important;margin:0}.quiz:has(pre) .q{padding-top:14px !important;padding-bottom:14px !important}.quiz:has(pre) .opt{padding-top:10px !important;padding-bottom:10px !important;min-height:0 !important}table.kw.recap td{padding:15px 24px;line-height:1.4}table.kw td{padding-top:20px;padding-bottom:20px}table.caselist td{padding:12px 28px}.bars{gap:12px}.bars .row{font-size:28px;grid-template-columns:640px minmax(0,1fr) 110px}.bars .row span:first-child{white-space:nowrap}.bars .track{height:26px}.bars{padding:20px 24px !important}.fact span{font-size:25px}.fact b{font-size:44px}.fact{padding:18px 24px}.bars+.facts+.caption{margin:0}.notes-list.sx b{display:block;line-height:1.35;overflow-wrap:anywhere}.notes-list.sx li>div{min-width:0}.quiz{gap:18px !important}.quiz .q{padding-top:22px !important;padding-bottom:22px !important;overflow-wrap:anywhere}.quiz .answer{font-size:25px;line-height:1.45;display:grid;gap:2px}.quiz .answer p{margin:0;display:grid;grid-template-columns:112px minmax(0,1fr);font-size:inherit;line-height:inherit;color:inherit}.quiz .answer b{color:var(--accent);text-align:right;padding-right:20px}.quiz .answer p:first-child{font-weight:600}.slide .callout:not(.answer){font-size:27px;line-height:1.6}.slide h2{font-size:46px}.covitem td:nth-child(4){width:190px!important}</style></head>', 1)
     a = tail.index("(()=>{const S=JSON.parse(document.getElementById('svcdata')"); z = tail.index('</script>', a); tail = tail[:a] + figui.JS + '\n' + tail[z:]      # 図のホバーの動きと説明を、このデッキの物に入れ替える
+    a = 'r.right>sr.right-44*kk'; assert tail.count(a) == 1; tail = tail.replace(a, "r.right>sr.right-(e.closest('.codewrap')?126:44)*kk")      # コードのページは、右の余白まで広げない
     tail, k = re.subn(r'(<script[^>]*id="svcdata"[^>]*>).*?(</script>)', lambda m: m[1] + json.dumps(dict(sorted(SVC.items())), ensure_ascii=False).replace('</', '<\\/') + m[2], tail, count=1, flags=re.S); assert k == 1
     tail = tail.replace('#6D28D9', AC); out = f'{ROOT}/decks/scs/{D.id}.html'; os.makedirs(os.path.dirname(out), exist_ok=True)
     open(out, 'w', encoding='utf-8').write(head + '\n'.join(B.out) + tail); print(D.id, len(B.out), '枚', nq, '問', len(C), 'ケース', '用語', len(G))

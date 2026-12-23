@@ -425,3 +425,4 @@ D.svcs = [('lambda','AWS Lambda','実行ロールの権限で、CloudWatch Logs 
 D.closing = [('ログを書き込む権限を確認する','IAM ロール・リソースベースのポリシー・キーポリシー'),('ログの送信先と設定の反映を確認する','パス・ロググループ名・リージョン・fetch-config'),('AWS Config や CloudTrail の停止を検出する','EventBridge・SCP・通知の定期的なテスト')]
 D.next = '分野 2 インシデント対応'
 D.terms = {}
+D.codelab = {(8, 2): '-a status', (8, 9): 'amazon-cloudwatch-agent.log'}      # コードの説明の見出し。(ケース, 行) → 見出し

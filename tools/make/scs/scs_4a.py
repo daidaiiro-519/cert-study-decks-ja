@@ -398,3 +398,4 @@ D.svcs = [('idc','IAM Identity Center','社員の認証と、アカウントの�
 D.closing = [('社員と会員を認証する','IAM Identity Center・パスキー・Cognito'),('一時的なアクセスを許可する','STS・OIDC・ID プール・署名付き URL'),('サインインのエラーを調べる','CloudTrail・SAML・アクセス許可セットの割り当て')]
 D.next = 'タスク 4.2 認可の戦略'
 D.terms = {'信頼関係': 'Active Directory のドメインの間で、相手のドメインの利用者の認証を認める設定', 'チャレンジ': 'サイトが毎回新しく作成する値。署名して返すことで、応答の使い回しを防ぐ'}
+D.codelab = {(7, 9): '…githubusercontent.com:aud', (7, 11): '…githubusercontent.com:sub', (3, 11): 'BoolIfExists'}      # コードの説明の見出し。(ケース, 行) → 見出し

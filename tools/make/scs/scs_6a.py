@@ -399,3 +399,4 @@ D.svcs = [('orgs','AWS Organizations','アカウントと OU を管理する'),(
 D.closing = [('OU ごとに標準の設定を適用する','Organizations・Control Tower・CfCT'),('権限とサービスの設定を制限する','SCP・RCP・宣言型ポリシー'),('監視とルートユーザーを一元管理する','委任管理者・ルートアクセスの一元管理・ブレークグラス')]
 D.next = 'タスク 6.2 安全で一貫したデプロイ'
 D.terms = {}
+D.codelab = {(8, 3): 'exception_message'}      # コードの説明の見出し。(ケース, 行) → 見出し

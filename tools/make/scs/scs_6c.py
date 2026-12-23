@@ -351,3 +351,4 @@ D.svcs = [('config','AWS Config','リソースの設定の変更を記録し、�
 D.closing = [('リソースの違反を検出し、自動で修復する','Config ルール・SSM Automation・Security Hub CSPM'),('監査の証拠を継続して収集する','Audit Manager・コンフォーマンスパック・CloudTrail・Artifact'),('設計のリスクを評価し、例外を管理する','Well-Architected Tool・カスタムレンズ・期限付きの例外')]
 D.next = '16 タスクの総復習（索引の「サービスから」「試験ガイドの項目から」を使用）'
 D.terms = {}
+D.codelab = {(6, 10): 'AwsAccountId'}      # コードの説明の見出し。(ケース, 行) → 見出し

@@ -466,3 +466,4 @@ D.svcs = [('cloudtrail','AWS CloudTrail','API の呼び出しを、組織の全�
 D.closing = [('API・OS・通信のログを記録する','組織の証跡・CloudWatch エージェント・VPC フローログ'),('ログを保護して共有する','S3 Object Lock・Security Lake'),('ログを検索して分析する','Logs Insights・Athena・OpenSearch Service')]
 D.next = 'タスク 1.3 監視・ログ・アラートのトラブルシューティング'
 D.terms = {'アーカイブ': '検出結果を、確認済みとして通常の一覧から外して保存すること'}
+D.codelab = {(6, 11): 'mem_used_percent'}      # コードの説明の見出し。(ケース, 行) → 見出し

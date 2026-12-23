@@ -405,3 +405,4 @@ D.svcs = [('sg','セキュリティグループ','送信元を指定し、必要
 D.closing = [('通信の送信元と宛先を制限する','SG・NACL・Network Firewall'),('拠点・別のクラウド・社員を安全に接続する','Site-to-Site VPN・MACsec・Verified Access'),('VPC を分離し、不要な経路を検出する','ルートテーブル・VPC BPA・Network Access Analyzer')]
 D.next = 'タスク 4.1 認証の戦略'
 D.terms = {'関連付け': '2 つのリソースを結び付ける設定。Transit Gateway では、アタッチメントが使うルートテーブルを決める'}
+D.codelab = {(2, 2): '443 番への通信：ACCEPT', (2, 3): '50001 番への応答：REJECT', (8, 6): 'assessment.overall > 50', (13, 4): 'Source の ResourceTypes', (13, 6): 'Destination の Resources', (13, 11): 'ExcludePaths', (4, 9): 'sid:1002'}      # コードの説明の見出し。(ケース, 行) → 見出し

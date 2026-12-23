@@ -428,3 +428,4 @@ D.svcs = [('imagebuilder','EC2 Image Builder','AMI とイメージの作成・�
 D.closing = [('AMI とイメージを強化して検査する','Image Builder・ECR の署名・Inspector'),('EC2 を最小権限で実行し、SSH なしで接続する','IMDSv2・IAM ロール・Session Manager'),('脆弱性を修復し、AI の入出力を検査する','Patch Manager・Bedrock ガードレール')]
 D.next = 'タスク 3.3 ネットワークの保護'
 D.terms = {}
+D.codelab = {(2, 9): '111122223333'}      # コードの説明の見出し。(ケース, 行) → 見出し

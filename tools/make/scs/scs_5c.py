@@ -418,3 +418,4 @@ D.next = 'タスク 6.1 アカウントの一元管理'
 D.terms = {'ステージングラベル': 'シークレットのバージョンの状態を表す名前。AWSCURRENT、AWSPENDING、AWSPREVIOUS がある',
  'カスタムデータ識別子': 'CloudWatch Logs で、独自の形式の機密データを検出するための正規表現の定義',
  'KMS の自動ローテーション': '対称の KMS キーのキーマテリアルを、決めた間隔で自動で更新する機能', 'KMS が生成するキー': 'KMS の HSM の中で生成され、平文では外に出ないキー'}
+D.codelab = {(8, 5): 'data-identifier/EmailAddress'}      # コードの説明の見出し。(ケース, 行) → 見出し

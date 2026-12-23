@@ -385,3 +385,4 @@ D.svcs = [('cfn','CloudFormation StackSets','組織の全アカウントに、�
 D.closing = [('IaC のテンプレートを検査してから展開する','CloudFormation Guard・CloudFormation Hooks・StackSets'),('タグと WAF・SG の設定を、組織で統一する','タグポリシー・SCP・Firewall Manager'),('構成とネットワークを、組織内だけで共有する','Service Catalog・AWS RAM')]
 D.next = 'タスク 6.3 コンプライアンスの評価'
 D.terms = {}
+D.codelab = {(6, 5): 'tag_key', (6, 7): 'tag_value', (6, 9): 'enforced_for'}      # コードの説明の見出し。(ケース, 行) → 見出し
