@@ -526,3 +526,5 @@ D.end_note = 'タスク1.1では、守るデータと脅威から監視の要件
 D.svcs = [('guardduty','Amazon GuardDuty','不審な通信・API の呼び出し・認証情報の悪用を検出する'),('macie','Amazon Macie','S3 の機密データと、バケットの公開などの設定を検出する'),('securityhub','AWS Security Hub CSPM','設定を基準で評価し、各サービスの検出結果を集約する'),('s3','Amazon Security Lake','セキュリティのログを OCSF に変換し、自社の S3 に保存する'),('cloudwatch','Amazon CloudWatch','メトリクスとログを集め、アラームで通知する'),('r53','Amazon Route 53','エンドポイントの状態を、ヘルスチェックで確認する'),('cloudtrail','AWS CloudTrail','誰が、いつ、どの API を呼び出したかを記録する'),('eventbridge','Amazon EventBridge','検出結果などのイベントを条件で絞り、処理を実行する'),('sns','Amazon SNS','アラームや検出結果を、メールなどで通知する'),('config','AWS Config','リソースの設定を記録し、ルールで評価する'),('ssm','AWS Systems Manager','EC2 の設定を維持し、運用の作業を自動で実行する'),('orgs','AWS Organizations','複数のアカウントをまとめ、管理を委任する')]
 D.closing = [('脅威と異常を検出する','GuardDuty・Macie・ヘルスチェック'),('検出結果を集約し、通知を絞る','Security Hub CSPM・Security Lake・複合アラーム'),('設定の評価を自動化する','コンフォーマンスパック・State Manager')]
 D.next = 'タスク 1.2 ロギングソリューション'
+
+D.terms = {'アーカイブ': '検出結果を、確認済みとして通常の一覧から外して保存すること'}

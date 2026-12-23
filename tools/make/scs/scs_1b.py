@@ -169,18 +169,18 @@ D.case(7, '', wrong='管理者がログを削除できる', right='S3 Object Loc
  when='年 1 回の外部監査',
  need='記録を 1 年間、管理者でも変更や削除ができない状態で残したい',
  prob='ログのバケットの管理者が、オブジェクトの削除と上書きをできてしまう',
- key='「誰も・ルートユーザーも削除できない」→ S3 オブジェクトロックのコンプライアンスモード',
+ key='「誰も・ルートユーザーも削除できない」→ S3 Object Lock のコンプライアンスモード',
  story='全アカウントの記録が集まりました。監査人からは「このログが変更されていないと、どう証明しますか」と質問され、バケットの管理者が削除できる状態だと分かりました。',
  L=f('t cloudtrail 組織の証跡|記録 0,0; s s3 ログのバケット|上書きできる 1,0!; a users 管理者|削除できる 2,0!', 't>s a>s!', '不正な操作の記録も消せる'),
- R=f('t cloudtrail 組織の証跡|ダイジェスト 0,0; s s3 ログのバケット|オブジェクトロック 1,0; a users 管理者|削除は拒否 2,0; k kms KMS キー|読む人を分ける 1,1; v sdk ログの検証|変更を検出 0,1', 't>s a>s=拒否! k>s t>v'),
+ R=f('t cloudtrail 組織の証跡|ダイジェスト 0,0; s s3 ログのバケット|Object Lock 1,0; a users 管理者|削除は拒否 2,0; k kms KMS キー|読む人を分ける 1,1; v sdk ログの検証|変更を検出 0,1', 't>s a>s=拒否! k>s t>v'),
  mech=m('ログの改ざんを防止し、整合性を検証する構成', 't cloudtrail 組織の証跡|ログファイルの検証 0,0; l s3 ログファイル|1 年間ロック 2,0; d s3 ダイジェスト|1 時間ごと 2,2; a users 管理者|DeleteObject 4,0; v users 監査人|validate-logs 4,2',
    't>l:1 t>d:2 a>l:3! v>d:4', '保持期間を付けて保存する｜バケットの既定の保持期間で、保存したログを 1 年間変更できない状態にします。','ダイジェストに署名を残す｜CloudTrail が、1 時間ごとにハッシュ値と署名のダイジェストを保存します。','ルートの削除も拒否する｜コンプライアンスモードでは、ルートユーザーも期間中は削除できません。','validate-logs で検証する｜監査人は CLI の validate-logs で、変更と欠落がないことを確認します。'),
- table=t('S3 オブジェクトロックの選び方', '項目｜効果', '''ガバナンスモード｜特別な権限があれば解除できる
+ table=t('S3 Object Lock の選び方', '項目｜効果', '''ガバナンスモード｜特別な権限があれば解除できる
 コンプライアンスモード｜ルートユーザーも期間中は解除できない
 リーガルホールド｜期間を決めず、解除するまで保持する
-バージョニング｜オブジェクトロックの前提
-ログファイルの検証｜変更や削除を検出する（防止はしない）''', 1, 'オブジェクトロックは変更を「防ぐ」設定、ログファイルの検証は変更を「検出する」機能です。監査では両方を組み合わせます。検証は、有効にしただけでは実行されず、validate-logs で確認します。'),
- quiz=[q('みなと商店は、CloudTrail のログを 1 年間、ルートユーザーも含めて誰も削除できない状態で保存する必要があります。どの設定を使用すべきですか。','S3 オブジェクトロックのコンプライアンスモードで、保持期間を 1 年にする','期間中は、どのユーザーもオブジェクトのバージョンを削除できず、期間も短くできません','S3 オブジェクトロックのガバナンスモードで、保持期間を 1 年にする｜s3:BypassGovernanceRetention の権限を持つ利用者は解除できます','S3 バージョニングだけを有効にする｜以前のバージョンは残りますが、権限があればバージョンも削除できます','CloudTrail のログファイルの検証を有効にする｜変更や削除を後から検出できますが、削除そのものは防げません'),
+バージョニング｜Object Lock の前提
+ログファイルの検証｜変更や削除を検出する（防止はしない）''', 1, 'Object Lock は変更を「防ぐ」設定、ログファイルの検証は変更を「検出する」機能です。監査では両方を組み合わせます。検証は、有効にしただけでは実行されず、validate-logs で確認します。'),
+ quiz=[q('みなと商店は、CloudTrail のログを 1 年間、ルートユーザーも含めて誰も削除できない状態で保存する必要があります。どの設定を使用すべきですか。','S3 Object Lock のコンプライアンスモードで、保持期間を 1 年にする','期間中は、どのユーザーもオブジェクトのバージョンを削除できず、期間も短くできません','S3 Object Lock のガバナンスモードで、保持期間を 1 年にする｜s3:BypassGovernanceRetention の権限を持つ利用者は解除できます','S3 バージョニングだけを有効にする｜以前のバージョンは残りますが、権限があればバージョンも削除できます','CloudTrail のログファイルの検証を有効にする｜変更や削除を後から検出できますが、削除そのものは防げません'),
   q('監査人は、みなと商店の CloudTrail のログが、保存した後に変更されていないことを確認したいと考えています。証跡ではログファイルの検証が有効です。次に何をすべきですか。','AWS CLI の aws cloudtrail validate-logs を、期間を指定して実行する','ダイジェストの署名とハッシュ値をログファイルと比べ、変更・削除・欠落を報告します','何もしない。検証が有効なら、変更されたログは自動で復元される｜検証は検出のための機能で、ログを復元しません','S3 バケットの最終更新日時を目で確認する｜日時だけでは、内容が元のままであることを証明できません','GuardDuty の検出結果がないことを確認する｜脅威の検出のサービスで、ログファイルの変更は検証しません')])
 
 D.case(8, '', wrong='SIEM に全バケットの読み取りを許可', right='Security Lake のサブスクライバー',
@@ -430,7 +430,7 @@ D.src = [('SCS-C03 試験ガイド', GUIDE)] + [(a, G_ + b) for a, b in [
  ('CloudWatch エージェントの設定ファイル','AmazonCloudWatch/latest/monitoring/CloudWatch-Agent-Configuration-File-Details.html'),
  ('CloudWatch Logs のサブスクリプション','AmazonCloudWatch/latest/logs/Subscriptions.html'),
  ('CloudWatch Logs Insights','AmazonCloudWatch/latest/logs/AnalyzingLogData.html'),
- ('S3 オブジェクトロック','AmazonS3/latest/userguide/object-lock.html'),
+ ('S3 Object Lock','AmazonS3/latest/userguide/object-lock.html'),
  ('Security Lake と社外の製品の統合','security-lake/latest/userguide/integrations-third-party.html'),
  ('Athena のパーティション射影と CloudTrail','athena/latest/ug/create-cloudtrail-table-partition-projection.html'),
  ('Security Hub CSPM のインサイト','securityhub/latest/userguide/securityhub-insights.html'),
@@ -460,9 +460,9 @@ D.now_title = 'ログはあるが、調査に使えない'
 D.now_note = 'みなと商店のいまのロギングの構成です。左がログを出すもの、中央が保存先、右が分析の画面です。赤い札は問題のある場所です。必要なログが記録されていない、終了や削除で失われる、検索に時間と費用がかかる、という 3 種類の問題があります。番号は、この問題を扱うケースの番号です。'
 D.goal_title = 'ログの収集・保護・分析を分担する'
 D.goal_note = 'タスク1.2の完成図です。左の EC2、アプリケーション、ネットワークから必要なログだけを記録し、中央のログアーカイブと Security Lake に、変更できない形で保存します。直近のログは Logs Insights、長期のログは Athena、攻撃の関連付けは OpenSearch で調べます。番号は、この章のケースの番号です。'
-D.end_note = 'タスク1.2では、調べ方と保存の期間からログの保存先を決め、組織の証跡、データイベント、CloudWatch エージェントで必要な記録をそろえました。ログはオブジェクトロックで保護し、Security Lake のサブスクライバーで社外と共有しました。分析では Logs Insights、Athena、OpenSearch、Managed Grafana を使い分け、ネットワークの調査のために VPC、Transit Gateway、Resolver のログを記録しました。'
+D.end_note = 'タスク1.2では、調べ方と保存の期間からログの保存先を決め、組織の証跡、データイベント、CloudWatch エージェントで必要な記録をそろえました。ログは Object Lock で保護し、Security Lake のサブスクライバーで社外と共有しました。分析では Logs Insights、Athena、OpenSearch、Managed Grafana を使い分け、ネットワークの調査のために VPC、Transit Gateway、Resolver のログを記録しました。'
 D.svcs = [('cloudtrail','AWS CloudTrail','API の呼び出しを、組織の全アカウントで記録する'),('cloudwatch','Amazon CloudWatch Logs','ログを保存し、検索・通知・転送に使う'),('s3','Amazon S3','ログを長期に、変更できない形で保存する'),('s3','Amazon Security Lake','ログを OCSF にそろえ、社内外の利用者に共有する'),('athena','Amazon Athena','S3 のログを SQL で検索する'),('opensearch','Amazon OpenSearch Service','ログを全文検索し、ルールで検出して関連付ける'),
  ('cloudwatch','Amazon Managed Grafana','複数のデータソースを 1 つの画面に表示する'),('firehose','Amazon Data Firehose','ログを変換しながら、S3 や社外のツールに配信する'),('lambda','AWS Lambda','ログの項目名の変換やマスクを行う'),('vpcsvc','VPC フローログ','ENI を通る通信の送信元・宛先・結果を記録する'),('tgw','AWS Transit Gateway','VPC と店舗の間の通信を中継し、記録する'),('r53','Route 53 Resolver','VPC の中からの DNS の問い合わせに答え、記録する')]
-D.closing = [('API の操作と通信を記録する','組織の証跡・CloudWatch エージェント・VPC フローログ'),('ログを保護して共有する','S3 オブジェクトロック・Security Lake'),('ログを検索して分析する','Logs Insights・Athena・OpenSearch Service')]
+D.closing = [('API の操作と通信を記録する','組織の証跡・CloudWatch エージェント・VPC フローログ'),('ログを保護して共有する','S3 Object Lock・Security Lake'),('ログを検索して分析する','Logs Insights・Athena・OpenSearch Service')]
 D.next = 'タスク 1.3 監視・ログ・アラートのトラブルシューティング'
-D.terms = {}
+D.terms = {'アーカイブ': '検出結果を、確認済みとして通常の一覧から外して保存すること'}

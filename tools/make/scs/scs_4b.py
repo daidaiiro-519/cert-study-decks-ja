@@ -467,4 +467,4 @@ D.svcs = [('iam','AWS IAM','ポリシーで、許可と拒否を決める'),('ro
  ('orgs','AWS Organizations','SCP と RCP で上限を決める'),('idc','IAM Identity Center','属性をセッションタグとして渡す'),('cloudtrail','AWS CloudTrail','使った操作と拒否を記録する'),('kms','AWS KMS','キーポリシーで復号を許可する'),('s3','Amazon S3','バケットポリシーで共有する'),('ec2','Amazon EC2','タグで操作を分ける')]
 D.closing = [('相手に合わせて許可する','リソースポリシー・Cedar・証明書・タグ'),('上限を決める','境界・セッションポリシー・SCP'),('調べて取り除く','エラー文・Simulator・Access Analyzer')]
 D.next = 'タスク 5.1 転送中のデータの保護'
-D.terms = {}
+D.terms = {'アーカイブ': '検出結果を、確認済みとして通常の一覧から外して保存すること'}

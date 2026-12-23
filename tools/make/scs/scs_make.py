@@ -178,8 +178,8 @@ def compare(c):
     chk(tw(c.need, 24) < 1390, '要件が長い', c.need)
     for x, bad, t, st, f, fill in ((0, 1, c.wrong, RED, c.L, '#F3F1EC'), (872, 0, c.right, AC, c.R, '#EAF3EE')):
         g += rect(x, 70, 792, 470, 22, fill, '#DDD8CF' if bad else st, 2 if bad else 3, ' data-frame="1"'); hd = '✕ よくある間違い' if bad else '✓ 正しい設計'; w = tw(hd, 22) + 36
-        chk(tw(t, 22) <= 754 - w - 34, ('比較の札が長い', t))
-        g += rect(x + 14, 80, w, 40, 20, st, st, 0) + txt(x + 14 + w / 2, 108, hd, 22, '#FFFFFF', 1) + rect(x + 24 + w, 80, tw(t, 22) + 34, 40, 10, '#FFFFFF', st) + txt(x + 38 + w, 108, t, 22, st, 1, 'start')
+        tl = tw(t, 22) * 1.03 + 30; chk(tl <= 760 - w, ('比較の札が長い', t))
+        g += rect(x + 14, 80, w, 40, 20, st, st, 0) + txt(x + 14 + w / 2, 108, hd, 22, '#FFFFFF', 1) + rect(x + 24 + w, 80, tl, 40, 10, '#FFFFFF', st) + txt(x + 38 + w, 108, t, 22, st, 1, 'start')
         if isinstance(f, str): g += rect(x + 8, 128, 776, 404, 14, '#FFFFFF', '#FFFFFF', 0, ' data-frame="1"')
         g += f'<g transform="translate({x+12} 132)">{side(f, bad, getattr(c, "place", "みなと商店の AWS 環境") if not isinstance(f, str) else f"ケース{c.n}の{'間違い' if bad else '正しい設計'}", c.R if bad else c.L)}</g>'
     g += f'<rect x="804" y="277" width="56" height="56" rx="28" fill="{AC}"/><path d="M816 305 H846 M834 292 L848 305 L834 318" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>'
@@ -279,11 +279,14 @@ GUIDE = 'https://docs.aws.amazon.com/aws-certification/latest/security-specialty
 def two(a, *b):                                  # 章の扉・一覧・完成図：この章で学ぶこと／読み方
     return [('この章で学ぶこと', a if isinstance(a, list) else sents(a)), ('読み方', list(b))]
 USE = 'このページの使い方'
+def h1size(D, top):                              # 表紙と結びの題が、812px の枠に 1 行ずつで入る大きさ
+    w = lambda x: sum(1 if ord(c) > 0x2E7F else WID.get(c, 100) / 100 for c in x) * 1.02
+    return min(top, int(800 / max(w(x) for x in D.h1)))
 def build(D):
     from scs_terms import TERMS
     ICONS.clear(); SVC.clear(); TM.clear(); CS.clear(); D.dt = read_detail(D.id.split('-')[1]); X = lambda c: D.dt.get(str(c.n), {'d': {}, 'S': []}); B = Build(D, dict(TERMS, **getattr(D, 'terms', {}))); t = D.task; TM.update(B.tip.t); CS.update({c.n: (f'c{t.replace(".", "-")}-{c.n}', X(c).get('title', c.right)) for c in D.cases}); dom = int(t[0]); C = D.cases; nq = 0; rng = {}; qno = {}
     cp = lambda tag: f'{t} {tag}'
-    B.add(f'    <div class="panel-map bg" aria-hidden="true"><svg width="860" height="1080" viewBox="0 0 860 1080"><use href="#shields"/></svg></div>\n    <div class="copy"><p class="term">AWS SCS-C03 対策 ・ 分野 {dom} ・ タスク {t}</p><h1 style="font-size:{min(84, int(880 / max(tw(x, 1.06) for x in D.h1)))}px">{D.h1[0]}<br><span class="accent">{D.h1[1]}</span></h1><p style="font-size:34px;color:var(--muted)">{D.lead}</p><p class="caption">{len(C)} のケース ・ 確認問題 {sum(len(c.quiz) for c in C)} 問</p></div>',
+    B.add(f'    <div class="panel-map bg" aria-hidden="true"><svg width="860" height="1080" viewBox="0 0 860 1080"><use href="#shields"/></svg></div>\n    <div class="copy"><p class="term">AWS SCS-C03 対策 ・ 分野 {dom} ・ タスク {t}</p><h1 style="font-size:{h1size(D, 84)}px">{D.h1[0]}<br><span class="accent">{D.h1[1]}</span></h1><p style="font-size:34px;color:var(--muted)">{D.lead}</p><p class="caption">{len(C)} のケース ・ 確認問題 {sum(len(c.quiz) for c in C)} 問</p></div>',
           [(USE, [f'SCS-C03 の分野{dom}「{WEIGHTS[dom-1][0]}」のうち、タスク{t}「{D.task_ja}」を扱います。', f'架空の会社「みなと商店」が成長する順に、{len(C)} のケースで、よくある間違いと正しい設計を比べます。', '各ページの右下の「詳しく」に、スライドの補足と、試験での問われ方があります。'])], cls='with-map', tip=False)
     B.add(f'    <h2>分野{dom}は採点の <span class="accent">{WEIGHTS[dom-1][1]}%</span>。このデッキはタスク {t}</h2>\n    <div class="bars">' + ''.join(f'<div class="row{" on" if i == dom else ""}"><span>{i}. {n}</span><div class="track"><div class="fill" style="width:{w/20*100:.0f}%"></div></div><span class="pct">{w}%</span></div>' for i, (n, w) in enumerate(WEIGHTS, 1)) +
           f'</div>\n    <div class="facts" style="gap:16px"><div class="fact"><b>50 + 15</b><span>採点＋採点外の問題</span></div><div class="fact"><b>750</b><span>合格ライン／1,000</span></div><div class="fact"><b>{len(D.items)} 項目</b><span>このデッキのスキル</span></div><div class="fact"><b>4 形式</b><span>択一・複数選択・並べ替え・対応付け</span></div></div>\n    <p class="caption">出典：AWS Certified Security - Specialty (SCS-C03) Exam Guide</p>',
@@ -347,7 +350,7 @@ def build(D):
     for i, L in enumerate(ch, 1):
         h = -(-len(L) // 2); col = lambda M: '<dl class="gl">' + ''.join(f'<div><dt>{k}</dt><dd>{esc(B.tip.t[k])}</dd></div>' for k in M) + '</dl>'
         B.add(f'    <h2>用語集{pg(i, len(ch))}</h2>\n    <div class="glcols">{col(L[:h])}{col(L[h:])}</div>', [(USE, ['本文の下線の言葉の意味を、まとめて確認できます。', '印刷や PDF では説明の吹き出しが出ないため、ここで確認します。'])], '用語集', 'まとめ', tip=False)
-    B.add(f'    <div class="panel-map bg" aria-hidden="true"><svg width="860" height="1080" viewBox="0 0 860 1080"><use href="#shields2"/></svg></div>\n    <div class="copy"><p class="caption">まとめ</p><h2 style="font-size:{getattr(D, "end_size", 64)}px">{D.h1[0]}<br><span class="accent">{D.h1[1]}</span></h2><ul class="rules">' + ''.join(f'<li><b>{a}</b><span class="muted">{b}</span></li>' for a, b in D.closing) + f'</ul><p class="caption">次は {D.next}</p></div>', [(USE, ['3 つの行を見て、使うサービスと設定を言えるかを確認します。', f'次は {D.next}に進みます。'])], 'まとめ', 'まとめ', cls='with-map', tip=False)
+    B.add(f'    <div class="panel-map bg" aria-hidden="true"><svg width="860" height="1080" viewBox="0 0 860 1080"><use href="#shields2"/></svg></div>\n    <div class="copy"><p class="caption">まとめ</p><h2 style="font-size:{h1size(D, 64)}px">{D.h1[0]}<br><span class="accent">{D.h1[1]}</span></h2><ul class="rules">' + ''.join(f'<li><b>{a}</b><span class="muted">{b}</span></li>' for a, b in D.closing) + f'</ul><p class="caption">次は {D.next}</p></div>', [(USE, ['3 つの行を見て、使うサービスと設定を言えるかを確認します。', f'次は {D.next}に進みます。'])], 'まとめ', 'まとめ', cls='with-map', tip=False)
     # 枠
     sh = open(ROOT + '/decks/dea/dea-4a.html', encoding='utf-8').read(); a, z = sh.find('<section'), sh.rfind('</section>') + 10; head, tail = sh[:a], sh[z:]
     head = re.sub(r'<title>.*?</title>', f'<title>{D.title}</title>', head).replace('#6D28D9', AC).replace('109,40,217', TINT); sy = {}
