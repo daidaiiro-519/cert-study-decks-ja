@@ -11,4 +11,5 @@ EXAMS = {
  'sap': e('SAP-C03', 'Solutions Architect', 'プロフェッショナル', 'solutions-architect-professional-03'),
  'dop': e('DOP-C02', 'DevOps Engineer', 'プロフェッショナル', 'devops-engineer-professional-02'),
  'aip': e('AIP-C01', 'Generative AI Developer', 'プロフェッショナル', 'ai-professional-01'),
+ 'scs': dict(e('SCS-C03', 'Security', 'スペシャリティ', ''), guide='https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03.html'),
 }

@@ -10,7 +10,7 @@
  SERVICES [(アイコン, 名前, 説明)]／SOURCES ['URL|題']"""
 import glob, importlib, json, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import arch, figs, gridfig, html, jaline
+import pro_arch as arch, figs, gridfig, html, jaline
 from deckmaker import Deck, NUMS, esc, rich, plain
 G = 'https://docs.aws.amazon.com/pdfs/aws-certification/latest/'
 EXAMS = {

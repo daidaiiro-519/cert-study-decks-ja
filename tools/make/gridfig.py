@@ -17,7 +17,7 @@ def text(x, y, s, fs, fill=INK, b=False, a='middle', extra=''): return f'<text x
 def num(cx, cy, n, r=15): return rect(cx - r, cy - r, 2 * r, 2 * r, r, ACC, '#FFFFFF', 2) + text(cx, cy + 6.5, str(n), 18, '#FFFFFF', True, extra=' data-num="1"')
 def wrap(s, w, fs):
     """文節の切れ目で折り返す（jaline.py）"""
-    import arch
+    import pro_arch as arch
     return jaline.wrap(s, w, lambda t: tw(t, fs), arch.names())
 def fit(s, w, hi, lo):
     fs = hi
@@ -42,7 +42,7 @@ def steps(x, h, items, head='図の流れ', w=520, sub='番号は、図の番号
     return ''.join(o)
 def caselist(x, h, cases, w=520, head='図の番号とケース', sub='題を選ぶと、ケースへ移動'):
     """完成図の右の対応表。cases={番号: (ページの目印, 題)}"""
-    import arch
+    import pro_arch as arch
     o = panel(x, h, w, head, sub); pw = max(tw(f'ケース{n}', 16) for n in cases) + 18; tx = x + 18 + pw + 12
     for fs in (24, 23, 22, 21, 20, 19, 18, 17):
         ls = {n: wrap(t, x + w - 14 - tx, fs) for n, (_, t) in cases.items()}; lh = fs * 1.38; need = sum(len(l) for l in ls.values()) * lh

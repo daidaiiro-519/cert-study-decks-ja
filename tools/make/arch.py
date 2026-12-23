@@ -17,19 +17,18 @@
                  q=('sqs', '', '注文のキュー', 3,1, dict(n=1)), k=('tag', '可視性タイムアウト', '6 分', 3,2)),
       lines=[('u','a','HTTPS'), ('a','f',1), ('f','q',(2,'注文を送る')), ('k','q','','dash')], accent='#9D174D')
 
-番号    部品の n は「ケース1・3」の札になる。cases={番号: (ページの目印, 題)} を渡すと、札を押したときにそのケースへ移る。線の番号は <g class="fn" data-n="2">、線は <path class="cl" data-n="2">
 大きさ  'side'（比較の片側 768×396）・'arch'（構成図 1130×720）・'goal'（完成図 1664×770）、または (幅, 高さ)
 枠      (種類, 題, 左の列, 上の段, 右の列, 下の段)。範囲が入れ子なら、描く線も入れ子になる。交わる枠は誤り
         種類: cloud acct region vpc az public private sg asg dc（企業データセンター） ec2 sfn box（任意の枠） vendor（ほかの会社）。題が '' なら既定の名前
-部品    id=(アイコン, 名前, 役目, 列, 段[, dict(n=ケースの番号か番号の一覧, tone='bad'|'key')])
+部品    id=(アイコン, 名前, 役目, 列, 段[, dict(n=ケースの番号か番号の一覧, cs=ケースの番号の一覧, st=状態の文, tone='bad'|'key')])
+        n はアイコンの左上の丸い番号。st は役目の下に色を付けて書く状態（いまの問題、直した後）。cs は、その下の「ケース7」の札（番号ごとに、href(番号) へのリンクと tip(番号) の説明が付く）
         名前が '' なら、アイコンから公式の短い名前を入れる。列と段は 0 から。間に置くときは 1.5 のように書く
         アイコンの代わりに 'tag'（設定・ポリシー・データなど、公式のアイコンがない物）を書くと、文字だけの札になる
 線      (始点, 終点[, 番号か文か (番号, 文)[, 種類]])。種類: 'dash'（非同期・複製・参照） 'bad'（よくない流れ） 'x'（遮断） 'both'（往復）。'bad dash' のように重ねてよい
 線は直角に曲げ、部品・札・枠の題を避けて引く。避けられない、文字が入らない、枠が交わる、枠の外の物が枠の中に入る、どの線ともつながらない部品があるときは ArchError で止める（strict=False なら PROBLEMS に残して描く）。
+線・線の番号・線の文には data-n="番号"、hook(種類, 部品か枠, SVG) を渡すと、部品（'part'。p['ns'] は、つながる線の番号）と枠の題（'frame'）を包める（ホバーの説明を付けるとき）。
 アイコンは <use href="#aws-…">。中身は parts/icons.json の symbol を、使う側が入れる（icons_of(svg) で一覧）。"""
-import functools, heapq, html, json, math, os, re
-import sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import jaline
+import heapq, html, json, math, os, re, zlib
 HERE = os.path.dirname(os.path.abspath(__file__))
 SIZES = {'side': (768, 396), 'arch': (1130, 720), 'goal': (1664, 770)}
 INK, MUTE, LINE, BAD = '#1F2328', '#414D5C', '#545B64', '#B42318'
@@ -51,32 +50,13 @@ FRAME = {  # 縁, 面, 題の文字, 線の形, 枠のアイコン, 既定の題
  'org':     ('#E7157B', '',        '#B0105C', '10 5',  'orgs',     'AWS Organizations'),
  'ou':      ('#E7157B', '#FDF5F9', '#B0105C', '4 4',   '',         'OU')}
 NAME = {  # アイコン → 図の札に書く、公式の短い名前
- 'a2i':'Amazon A2I','acm':'AWS Certificate Manager','agentcore':'Amazon Bedrock AgentCore','alb':'Application Load Balancer','amazonq':'Amazon Q','amplify':'AWS Amplify','apigw':'Amazon API Gateway','apn':'AWS Partner Network','appconfig':'AWS AppConfig','appflow':'Amazon AppFlow','appstudio':'AWS App Studio','appsync':'AWS AppSync','arc':'Amazon Application Recovery Controller','artifact':'AWS Artifact','asg':'EC2 Auto Scaling','athena':'Amazon Athena','aurora':'Amazon Aurora','autoscaling':'AWS Auto Scaling','awstransform':'AWS Transform','backup':'AWS Backup','batch':'AWS Batch','beanstalk':'AWS Elastic Beanstalk','bedrock':'Amazon Bedrock','budgets':'AWS Budgets','capres':'キャパシティ予約','cdk':'AWS CDK','cfn':'AWS CloudFormation','cloudfront':'Amazon CloudFront','cloudmap':'AWS Cloud Map','cloudshell':'AWS CloudShell','cloudtrail':'AWS CloudTrail','cloudwatch':'Amazon CloudWatch','codeartifact':'AWS CodeArtifact','codebuild':'AWS CodeBuild','codecommit':'AWS CodeCommit','codeconnections':'AWS CodeConnections','codedeploy':'AWS CodeDeploy','codeguru':'Amazon CodeGuru Profiler','codepipeline':'AWS CodePipeline','cognito':'Amazon Cognito','comprehend':'Amazon Comprehend','computeoptimizer':'AWS Compute Optimizer','config':'AWS Config','connect':'Amazon Connect Customer','controltower':'AWS Control Tower','costexplorer':'AWS Cost Explorer','cur':'AWS コストと使用状況レポート','cvpn':'AWS Client VPN','databrew':'AWS Glue DataBrew','datasync':'AWS DataSync','dax':'DynamoDB Accelerator','dedhost':'専有ホスト','dedinst':'ハードウェア専有インスタンス','detective':'Amazon Detective','device':'デバイス','devicefarm':'AWS Device Farm','devopsagent':'AWS Ops Agent','devopsguru':'Amazon DevOps Guru','dms':'AWS DMS','drs':'AWS Elastic Disaster Recovery','ds':'AWS Directory Service','dx':'AWS Direct Connect','dynamodb':'Amazon DynamoDB','ebs':'Amazon EBS','ec2':'Amazon EC2','ecr':'Amazon ECR','ecs':'Amazon ECS','efs':'Amazon EFS','eks':'Amazon EKS','elasticache':'Amazon ElastiCache','emr':'Amazon EMR','endpoint':'VPC エンドポイント','eventbridge':'Amazon EventBridge','fargate':'AWS Fargate','firehose':'Amazon Data Firehose','fis':'AWS Fault Injection Service','flink':'Managed Service for Apache Flink','fsx':'Amazon FSx','fsxl':'Amazon FSx for Lustre','fwm':'AWS Firewall Manager','ga':'AWS Global Accelerator','git':'Git リポジトリ','glacier':'S3 Glacier ストレージクラス','glue':'AWS Glue','gluecatalog':'AWS Glue Data Catalog','gluecrawler':'AWS Glue クローラー','gluedq':'AWS Glue Data Quality','grafana':'Amazon Managed Grafana','greengrass':'AWS IoT Greengrass','groundtruth':'SageMaker Ground Truth','guardduty':'Amazon GuardDuty','health':'AWS Health','hsm':'AWS CloudHSM','iam':'AWS IAM','idc':'IAM Identity Center','igw':'インターネットゲートウェイ','imagebuilder':'EC2 Image Builder','inspector':'Amazon Inspector','instancestore':'インスタンスストア','internet':'インターネット','iotcore':'AWS IoT Core','kinesis':'Kinesis Data Streams','kiro':'Kiro','kms':'AWS KMS','lakeformation':'AWS Lake Formation','lambda':'AWS Lambda','launchwizard':'AWS Launch Wizard','lex':'Amazon Lex','licensemanager':'AWS License Manager','localzones':'AWS Local Zones','logs':'CloudWatch Logs','cwlogs':'CloudWatch Logs','macie':'Amazon Macie','marketplace':'AWS Marketplace','memorydb':'Amazon MemoryDB','mgn':'AWS Transform MGN','migeval':'Migration Evaluator','mq':'Amazon MQ','msk':'Amazon MSK','mwaa':'Amazon MWAA','nacl':'ネットワーク ACL','nat':'NAT ゲートウェイ','neptune':'Amazon Neptune','nfw':'AWS Network Firewall','nlb':'Network Load Balancer','nova':'Amazon Nova','onprem':'社内サーバー','opensearch':'Amazon OpenSearch Service','orgs':'AWS Organizations','otel':'AWS Distro for OpenTelemetry','outposts':'AWS Outposts','polly':'Amazon Polly','pricingcalc':'AWS Pricing Calculator','privatelink':'AWS PrivateLink','prometheus':'Managed Service for Prometheus','qdev':'Amazon Q Developer','quick':'AWS Quick','r53':'Amazon Route 53','ram':'AWS RAM','rds':'Amazon RDS','rdsproxy':'Amazon RDS Proxy','redshift':'Amazon Redshift','rekognition':'Amazon Rekognition','resilience':'AWS Resilience Hub','ri':'リザーブドインスタンス','role':'IAM ロール','rum':'CloudWatch RUM','s3':'Amazon S3','s3gda':'S3 Glacier Deep Archive','s3gir':'S3 Glacier Instant Retrieval','s3ia':'S3 標準-IA','s3vectors':'Amazon S3 Vectors','sagemaker':'Amazon SageMaker AI','sam':'AWS SAM','savingsplans':'Savings Plans','sdk':'AWS SDK','secrets':'AWS Secrets Manager','securityagent':'AWS Continuum for penetration testing','securityhub':'AWS Security Hub','servicecatalog':'AWS Service Catalog','ses':'Amazon SES','sfn':'AWS Step Functions','sg':'セキュリティグループ','sgw':'AWS Storage Gateway','shield':'AWS Shield','signer':'AWS Signer','sns':'Amazon SNS','spot':'スポットインスタンス','sqs':'Amazon SQS','ssm':'AWS Systems Manager','sts':'AWS STS','subnet':'サブネット','support':'AWS Support','synthetics':'CloudWatch Synthetics','terraform':'Terraform','textract':'Amazon Textract','tgw':'AWS Transit Gateway','transcribe':'Amazon Transcribe','transfer':'AWS Transfer Family','trustedadvisor':'AWS Trusted Advisor','users':'利用者','user':'利用者','client':'クライアント','mobile':'モバイルアプリ','server':'サーバー','vpclattice':'Amazon VPC Lattice','vpcsvc':'Amazon VPC','vpn':'Site-to-Site VPN','waf':'AWS WAF','wavelength':'AWS Wavelength','wellarchitected':'AWS Well-Architected Tool','workspaces':'Amazon WorkSpaces','xray':'AWS X-Ray','smcatalog':'SageMaker Catalog','smcanvas':'SageMaker Canvas','smus':'SageMaker Unified Studio','smnotebook':'SageMaker ノートブックインスタンス','accessanalyzer':'IAM Access Analyzer','flowlogs':'VPC フローログ','auditmanager':'AWS Audit Manager','datazone':'Amazon DataZone','securitylake':'Amazon Security Lake','timestream':'Amazon Timestream for InfluxDB','keyspaces':'Amazon Keyspaces','documentdb':'Amazon DocumentDB','s3tables':'Amazon S3 Tables','translate':'Amazon Translate','personalize':'Amazon Personalize','kendra':'Amazon Kendra','cleanrooms':'AWS Clean Rooms','dataexchange':'AWS Data Exchange','kc':'AWS Knowledge Center','pg':'AWS Prescriptive Guidance'}
+ 'a2i':'Amazon A2I','acm':'AWS Certificate Manager','agentcore':'Amazon Bedrock AgentCore','alb':'Application Load Balancer','amazonq':'Amazon Q','amplify':'AWS Amplify','apigw':'Amazon API Gateway','apn':'AWS Partner Network','appconfig':'AWS AppConfig','appflow':'Amazon AppFlow','appstudio':'AWS App Studio','appsync':'AWS AppSync','arc':'Amazon Application Recovery Controller','artifact':'AWS Artifact','asg':'EC2 Auto Scaling','athena':'Amazon Athena','aurora':'Amazon Aurora','autoscaling':'AWS Auto Scaling','awstransform':'AWS Transform','backup':'AWS Backup','batch':'AWS Batch','beanstalk':'AWS Elastic Beanstalk','bedrock':'Amazon Bedrock','budgets':'AWS Budgets','capres':'キャパシティ予約','cdk':'AWS CDK','cfn':'AWS CloudFormation','cloudfront':'Amazon CloudFront','cloudmap':'AWS Cloud Map','cloudshell':'AWS CloudShell','cloudtrail':'AWS CloudTrail','cloudwatch':'Amazon CloudWatch','codeartifact':'AWS CodeArtifact','codebuild':'AWS CodeBuild','codecommit':'AWS CodeCommit','codeconnections':'AWS CodeConnections','codedeploy':'AWS CodeDeploy','codeguru':'Amazon CodeGuru','codepipeline':'AWS CodePipeline','cognito':'Amazon Cognito','comprehend':'Amazon Comprehend','computeoptimizer':'AWS Compute Optimizer','config':'AWS Config','connect':'Amazon Connect','controltower':'AWS Control Tower','costexplorer':'AWS Cost Explorer','cur':'AWS コストと使用状況レポート','cvpn':'AWS Client VPN','databrew':'AWS Glue DataBrew','datasync':'AWS DataSync','dax':'DynamoDB Accelerator','dedhost':'専有ホスト','dedinst':'ハードウェア専有インスタンス','detective':'Amazon Detective','device':'デバイス','devicefarm':'AWS Device Farm','devopsagent':'AWS DevOps Agent','devopsguru':'Amazon DevOps Guru','dms':'AWS DMS','drs':'AWS Elastic Disaster Recovery','ds':'AWS Directory Service','dx':'AWS Direct Connect','dynamodb':'Amazon DynamoDB','ebs':'Amazon EBS','ec2':'Amazon EC2','ecr':'Amazon ECR','ecs':'Amazon ECS','efs':'Amazon EFS','eks':'Amazon EKS','elasticache':'Amazon ElastiCache','emr':'Amazon EMR','endpoint':'VPC エンドポイント','eventbridge':'Amazon EventBridge','fargate':'AWS Fargate','firehose':'Amazon Data Firehose','fis':'AWS Fault Injection Service','flink':'Managed Service for Apache Flink','fsx':'Amazon FSx','fsxl':'Amazon FSx for Lustre','fwm':'AWS Firewall Manager','ga':'AWS Global Accelerator','git':'Git リポジトリ','glacier':'S3 Glacier','glue':'AWS Glue','gluecatalog':'AWS Glue Data Catalog','gluecrawler':'AWS Glue クローラー','gluedq':'AWS Glue Data Quality','grafana':'Amazon Managed Grafana','greengrass':'AWS IoT Greengrass','groundtruth':'SageMaker Ground Truth','guardduty':'Amazon GuardDuty','health':'AWS Health','hsm':'AWS CloudHSM','iam':'AWS IAM','idc':'IAM Identity Center','igw':'インターネットゲートウェイ','imagebuilder':'EC2 Image Builder','inspector':'Amazon Inspector','instancestore':'インスタンスストア','internet':'インターネット','iotcore':'AWS IoT Core','kinesis':'Kinesis Data Streams','kiro':'Kiro','kms':'AWS KMS','lakeformation':'AWS Lake Formation','lambda':'AWS Lambda','launchwizard':'AWS Launch Wizard','lex':'Amazon Lex','licensemanager':'AWS License Manager','localzones':'AWS Local Zones','logs':'CloudWatch Logs','macie':'Amazon Macie','marketplace':'AWS Marketplace','memorydb':'Amazon MemoryDB','mgn':'Application Migration Service','migeval':'AWS Transform assessments','mq':'Amazon MQ','msk':'Amazon MSK','mwaa':'Amazon MWAA','nacl':'ネットワーク ACL','nat':'NAT ゲートウェイ','neptune':'Amazon Neptune','nfw':'AWS Network Firewall','nlb':'Network Load Balancer','nova':'Amazon Nova','onprem':'社内サーバー','opensearch':'Amazon OpenSearch Service','orgs':'AWS Organizations','otel':'AWS Distro for OpenTelemetry','outposts':'AWS Outposts','polly':'Amazon Polly','pricingcalc':'AWS Pricing Calculator','privatelink':'AWS PrivateLink','prometheus':'Managed Service for Prometheus','qdev':'Amazon Q Developer','quick':'Amazon Quick','r53':'Amazon Route 53','ram':'AWS RAM','rds':'Amazon RDS','rdsproxy':'Amazon RDS Proxy','redshift':'Amazon Redshift','rekognition':'Amazon Rekognition','resilience':'AWS Resilience Hub','ri':'リザーブドインスタンス','role':'IAM ロール','rum':'CloudWatch RUM','s3':'Amazon S3','s3gda':'S3 Glacier Deep Archive','s3gir':'S3 Glacier Instant Retrieval','s3ia':'S3 標準-IA','s3vectors':'Amazon S3 Vectors','sagemaker':'Amazon SageMaker AI','sam':'AWS SAM','savingsplans':'Savings Plans','sdk':'AWS SDK','secrets':'AWS Secrets Manager','securityagent':'AWS Security Agent','securityhub':'AWS Security Hub','servicecatalog':'AWS Service Catalog','ses':'Amazon SES','sfn':'AWS Step Functions','sg':'セキュリティグループ','sgw':'AWS Storage Gateway','shield':'AWS Shield','signer':'AWS Signer','sns':'Amazon SNS','spot':'スポットインスタンス','sqs':'Amazon SQS','ssm':'AWS Systems Manager','sts':'AWS STS','subnet':'サブネット','support':'AWS Support','synthetics':'CloudWatch Synthetics','terraform':'Terraform','textract':'Amazon Textract','tgw':'AWS Transit Gateway','transcribe':'Amazon Transcribe','transfer':'AWS Transfer Family','trustedadvisor':'AWS Trusted Advisor','users':'利用者','user':'利用者','client':'クライアント','mobile':'モバイルアプリ','server':'サーバー','vpclattice':'Amazon VPC Lattice','vpcsvc':'Amazon VPC','vpn':'Site-to-Site VPN','waf':'AWS WAF','wavelength':'AWS Wavelength','wellarchitected':'AWS Well-Architected Tool','workspaces':'Amazon WorkSpaces','xray':'AWS X-Ray','kc':'AWS Knowledge Center','pg':'AWS Prescriptive Guidance'}
 class ArchError(Exception): pass
-def pill(a, b, c, d, ns, accent, cases=None, fs=15):
-    """「ケース1・3」の札。cases={番号: (ページの目印, 題)} があれば、番号ごとに、題の説明と、そのケースへのリンクを付ける"""
-    o = R(a, b, c - a, d - b, (d - b) / 2, accent, '#FFFFFF', 2); x = a + 8; y = (b + d) / 2 + fs * .36
-    for k, n in enumerate(ns):
-        if k: o += T(x, y, '・', fs, '#FFFFFF', True, 'start'); x += tw('・', fs)
-        t = ('' if k else 'ケース') + str(n); w = tw(t, fs); v = R(x - 6, b, w + 12, d - b, 0, accent, ex=' fill-opacity="0"') + T(x, y, t, fs, '#FFFFFF', True, 'start'); h = (cases or {}).get(n); x += w
-        o += f'<a class="casenum" href="#{h[0]}"><g class="tip" data-tip="ケース{n}：{html.escape(h[1])}">{v}</g></a>' if h else v
-    return '<g class="cn">' + o + '</g>'
 PROBLEMS = []
 try: WID = json.load(open(HERE + '/parts/width.json', encoding='utf-8'))      # BIZ UDPGothic（太字）の字幅
 except OSError: WID = {}
-SVCD = {}      # アイコンのホバーの説明：{キー: [名前, 説明, 公式ページ]}。svc_fix.json は、2026-12-23 に公式で確かめた直しと、足りない行
-for q in ('svc.json', 'svc_fix.json'):
-    try: SVCD.update(json.load(open(HERE + '/parts/' + q, encoding='utf-8')))
-    except OSError: pass
-SVC = {k: v[0] for k, v in SVCD.items()}
-try: NAMES = json.load(open(HERE + '/parts/svc_names.json', encoding='utf-8'))      # 機能の名前 → [アイコン, 説明, 公式ページ]。原稿の META['names'] で足せる
-except OSError: NAMES = {}
-BYNAME = {v: k for k, v in NAME.items() if k in SVC}
-def svckey(ic, nm):
-    """ホバーの説明の見出し語。機能の名前の説明があれば、それ。公式の名前が別のアイコンの名前なら、そのサービス。どちらでもなければ、アイコンのサービス"""
-    k = nm if nm in NAMES else BYNAME.get(nm, ic); return k if k in NAMES or k in SVC else ''
 esc = lambda t: html.escape(str(t), quote=False)
-def tw(t, fs): return sum(WID.get(c, 100) for c in str(t)) * fs * .0101 + .6 * len(str(t))      # 字幅と、デッキの字間（0.72px）
+def tw(t, fs): return sum(WID.get(c, 100 if ord(c) > 0x2E7F or c in '→…①②③④⑤⑥⑦⑧⑨' else 58) for c in str(t)) * fs * .0102
 def icons_of(svg): return sorted(set(re.findall(r'href="#((?:aws|ci)-[^"]+)"', svg)))
 
 _KANA = re.compile('(?<=[ァ-ヶー])(?=(?:ゲートウェイ|ゾーン|サブネット|キュー|グループ|テーブル|アカウント|サービス|リージョン|エンドポイント|プール|ルール|ポリシー|ロール|サーバー|クラスター|インスタンス|データベース|ストリーム|バケット|パイプライン|ワークフロー|エージェント|メモリ|キャッシュ|ストア|カタログ|レイク|レプリカ|リスナー|ターゲット|バランサー|ロードバランサー|スタンバイ|タイムアウト|ドキュメント|モデル|プロンプト|ガードレール|ナレッジ|コンソール|ダッシュボード|アラーム|メトリクス|トピック|バス|ハブ|センター)(?:[^ァ-ヶー]|$|[ァ-ヶー]))')
@@ -84,19 +64,18 @@ _NOHEAD = set('、。）」』】・ー々ぁぃぅぇぉっゃゅょァィゥ�
 def wrap(t, w, fs):
     """英数字とカタカナの語の途中で切らずに、幅 w で折り返す"""
     out, cur = [], ''
-    for k in [z for v in re.findall(r"[A-Za-z0-9_./:%\-+()*@#$&'\"=]+ ?|[ァ-ヶー]+|[一-龥々]{1,4}|.", str(t)) for z in (_KANA.split(v) if len(v) > 7 and v[0] >= 'ァ' and v[0] <= 'ヶ' else [v]) if z]:
+    for k in [z for v in re.findall(r"\d+ ?(?:[一-龥]{1,2}|つ)|[A-Za-z0-9_./:%\-+()*@#$&'\"=]+ ?|[ァ-ヶー]+|[一-龥々]{1,4}|.", str(t)) for z in (_KANA.split(v) if len(v) > 7 and v[0] >= 'ァ' and v[0] <= 'ヶ' else [v]) if z]:
         if cur and tw((cur + k).rstrip(), fs) > w and k[0] not in _NOHEAD:
             tail = ''
             while cur and cur[-1] in '（「『': tail = cur[-1] + tail; cur = cur[:-1]
             out.append(cur.rstrip()); cur = tail + k
         else: cur += k
     out.append(cur.rstrip())
-    return (jaline.two(t, w + 1, lambda x: tw(x, fs), names()) or out) if len(out) == 2 else out      # 2 行のときは、文節の切れ目で、長さの近い 2 行にする
-@functools.lru_cache(1)
-def names():
-    """途中で折り返したくない、2 語以上の公式の名前"""
-    N = {v[0] for v in NAMES.values()} | set(NAMES) | {v[0] for v in SVCD.values()} | {k for k in NAMES}; N |= {re.sub(r'^(?:Amazon|AWS) ', '', n) for n in N}
-    return tuple(sorted(n for n in N if ' ' in n))
+    if len(out) == 2 and tw(out[1], fs) < tw(out[0], fs) * .34:              # 2 行目だけ短いときは、釣り合う所で切る
+        for f in (.62, .7, .78, .86, .93):
+            o = wrap(t, w * f, fs) if f * w > fs * 4 else out
+            if len(o) == 2: return o
+    return out
 def R(x, y, w, h, rx=0, fill='none', st='none', sw=0, ex=''): return f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" rx="{rx}" fill="{fill}" stroke="{st}" stroke-width="{sw}"{ex}/>'
 def T(x, y, s, fs, c=INK, b=False, a='middle', ex=''): return f'<text x="{x:.1f}" y="{y:.1f}" font-size="{fs}" font-weight="{700 if b else 400}" fill="{c}" text-anchor="{a}"{ex}>{esc(s)}</text>'
 def hitr(a, b, m=0): return a[0] < b[2] - m and b[0] < a[2] - m and a[1] < b[3] - m and b[1] < a[3] - m
@@ -104,15 +83,15 @@ def seg_hits(x1, y1, x2, y2, r):
     a, b, c, d = min(x1, x2), max(x1, x2), min(y1, y2), max(y1, y2)
     return a < r[2] and b > r[0] and c < r[3] and d > r[1]
 
-def draw(size, title, frames=(), parts=None, lines=(), accent='#6D28D9', colw=None, strict=True, aria=None, fs=None, inner=False, like=None, cases=None):
+def draw(size, title, frames=(), parts=None, lines=(), accent='#6D28D9', colw=None, strict=True, aria=None, fs=None, inner=False, hook=None, href=None, tip=None):
     W, H = SIZES.get(size, size); small = (W, H) == SIZES['side']; err = []; parts = parts or {}
     FN, FS = fs or ((19, 18) if small else (18, 17)); TT = 18 if small else 17
-    P, Z = {}, {}                                                              # Z：列の幅と段の高さを決めるときに見る部品（比較図では、左右の両方の部品）
-    for i, p in list((like or {}).items()) + list(parts.items()):
+    P = {}
+    for i, p in parts.items():
         ic, nm, role, c, r = p[:5]; o = p[5] if len(p) > 5 else {}
-        Z[i] = dict(ic=ic, name=nm or NAME.get(ic, ''), role=role or '', c=float(c), r=float(r), n=[o['n']] if isinstance(o.get('n'), (int, str)) else list(o.get('n', ())), tone=o.get('tone', ''))
-        if i in parts: P[i] = Z[i]
-        if not Z[i]['name']: err.append(f'名前がない：{i}（{ic}）')
+        P[i] = dict(id=i, ic=ic, name=nm or NAME.get(ic, ''), role=role or '', c=float(c), r=float(r), n=[o['n']] if isinstance(o.get('n'), (int, str)) else list(o.get('n', ())), cs=list(o.get('cs', ())), st=o.get('st', ''), ns=[], tone=o.get('tone', ''))
+        P[i]['cw'] = 16 + tw('ケース', 16) + sum(tw(v, 17) + 8 for v in P[i]['cs']) + 9 * (len(P[i]['cs']) - 1) if P[i]['cs'] else 0; P[i]['ch'] = 30 if P[i]['cs'] else 0
+        if not P[i]['name']: err.append(f'名前がない：{i}（{ic}）')
     G = []
     for f in frames:                                                           # 範囲は、列と段か、中に入れる部品の id の一覧
         if f[0] not in FRAME: raise ArchError(f'{title}：枠の種類がない「{f[0]}」')
@@ -121,7 +100,7 @@ def draw(size, title, frames=(), parts=None, lines=(), accent='#6D28D9', colw=No
             if i not in P: raise ArchError(f'{title}：枠の中の部品がない「{i}」')
         b = (math.floor(min(P[i]['c'] for i in ids)), math.floor(min(P[i]['r'] for i in ids)), math.ceil(max(P[i]['c'] for i in ids)), math.ceil(max(P[i]['r'] for i in ids))) if ids else tuple(int(v) for v in f[2:6])
         G.append(dict(k=f[0], t=f[1] or FRAME[f[0]][5], b=b, ids=set(ids) if ids else None))
-    C = max([math.ceil(p['c']) + 1 for p in Z.values()] + [g['b'][2] + 1 for g in G]); M = max([math.ceil(p['r']) + 1 for p in Z.values()] + [g['b'][3] + 1 for g in G])
+    C = max([math.ceil(p['c']) + 1 for p in P.values()] + [g['b'][2] + 1 for g in G]); M = max([math.ceil(p['r']) + 1 for p in P.values()] + [g['b'][3] + 1 for g in G])
     # ---- 枠の入れ子
     inside = lambda a, b: b[0] <= a[0] and b[1] <= a[1] and a[2] <= b[2] and a[3] <= b[3]
     for i, g in enumerate(G):
@@ -149,12 +128,12 @@ def draw(size, title, frames=(), parts=None, lines=(), accent='#6D28D9', colw=No
             fix |= set(big)
     def minw(p):
         m = 24 if p['ic'] == 'tag' else 0; f = lambda t, fs: next((w for w in range(56, 420, 6) if len(q := wrap(t, w, fs)) <= 2 and all(tw(x, fs) <= w + 2 for x in q)), 420)
-        return max([f(p['name'], FN)] + ([f(p['role'], FS)] if p['role'] else [])) + m + 12
-    free = W - sum(gx) - 4; nw = [max([minw(p) for p in Z.values() if p['c'] == i] + [70]) for i in range(C)]
+        return max([f(p['name'], FN), p['cw']] + [f(p[k], FS) for k in ('role', 'st') if p[k]]) + m + 12
+    free = W - sum(gx) - 4; nw = [max([minw(p) for p in P.values() if p['c'] == i] + [70]) for i in range(C)]
     cw = [free * v / sum(colw[:C]) for v in colw[:C]] if colw else share(free, nw)
     if sum(nw) > free + 2: err.append(f'列の幅が足りない（要る {sum(nw):.0f} > {free:.0f}）')
-    def lab(p, w): return 23 * len(wrap(p['name'], w, FN)) + (21 * len(wrap(p['role'], w, FS)) if p['role'] else 0) + 4
-    def need(ic): return [max([(ic if p['ic'] != 'tag' else 16) + lab(p, cw[min(int(p['c']), C - 1)] - (34 if p['ic'] == 'tag' else 10)) + (20 if p['n'] else 6) for p in Z.values() if p['r'] == j] + [40]) for j in range(M)]
+    def lab(p, w): return 23 * len(wrap(p['name'], w, FN)) + sum(21 * len(wrap(p[k], w, FS)) for k in ('role', 'st') if p[k]) + 4 + p['ch']
+    def need(ic): return [max([(ic if p['ic'] != 'tag' else 16) + lab(p, cw[min(int(p['c']), C - 1)] - (34 if p['ic'] == 'tag' else 10)) + 6 for p in P.values() if p['r'] == j] + [40]) for j in range(M)]
     room = H - sum(gy) - 4; IC = next((v for v in (64, 56, 48) if sum(need(v)) + 16 * M <= room), 48); rhs = share(room, need(IC))
     if sum(need(IC)) > room + 4: err.append(f'段の高さが足りない（要る {sum(need(IC)):.0f} > {room:.0f}）')
     X0, x = [], 2
@@ -168,30 +147,29 @@ def draw(size, title, frames=(), parts=None, lines=(), accent='#6D28D9', colw=No
     for i, p in P.items():
         p['x'] = cen(X0, lambda k: cw[k], p['c']); lw = cw[min(int(p['c']), C - 1)] - 10; p['w'] = lw
         if p['ic'] == 'tag':
-            p['nl'] = wrap(p['name'], lw - 24, FN); p['rl'] = wrap(p['role'], lw - 24, FS) if p['role'] else []
-            p['bw'] = min(lw, max([tw(t, FN) for t in p['nl']] + [tw(t, FS) for t in p['rl']]) + 26); p['bh'] = 16 + 24 * len(p['nl']) + 22 * len(p['rl'])
-        else: p['nl'] = wrap(p['name'], lw, FN); p['rl'] = wrap(p['role'], lw, FS) if p['role'] else []
-        if len(p['nl']) > 2 or len(p['rl']) > 2 or any(tw(t, FN) > lw + 2 for t in p['nl']) or any(tw(t, FS) > lw + 2 for t in p['rl']): err.append(f'札の文が入らない：{p["name"]}／{p["role"]}')
-        p['lh'] = 4 + 23 * len(p['nl']) + 21 * len(p['rl'])
+            p['nl'] = wrap(p['name'], lw - 24, FN); p['rl'] = wrap(p['role'], lw - 24, FS) if p['role'] else []; p['sl'] = wrap(p['st'], lw - 24, FS) if p['st'] else []
+            p['bw'] = min(lw, max([tw(t, FN) for t in p['nl']] + [tw(t, FS) for t in p['rl'] + p['sl']] + [p['cw'] - 12]) + 26); p['bh'] = 16 + 24 * len(p['nl']) + 22 * len(p['rl'] + p['sl']) + p['ch']
+        else: p['nl'] = wrap(p['name'], lw, FN); p['rl'] = wrap(p['role'], lw, FS) if p['role'] else []; p['sl'] = wrap(p['st'], lw, FS) if p['st'] else []
+        if len(p['nl']) > 2 or len(p['rl']) > 2 or len(p['sl']) > 2 or any(tw(t, FN) > lw + 2 for t in p['nl']) or any(tw(t, FS) > lw + 2 for t in p['rl'] + p['sl']): err.append(f'札の文が入らない：{p["name"]}／{p["role"]}')
+        p['lh'] = 4 + 23 * len(p['nl']) + 21 * len(p['rl'] + p['sl']) + p['ch']
     rows = {}
     for p in P.values(): rows.setdefault(p['r'], []).append(p)
     def rowtop(r): j = int(r); return Y0[j] + rhs[j] / 2 if r == j else (Y0[j] + rhs[j] / 2 + Y0[j + 1] + rhs[j + 1] / 2) / 2
     for r, ps in rows.items():
-        mx = max([p['lh'] for p in ps if p['ic'] != 'tag'] + [lab(p, cw[min(int(p['c']), C - 1)] - 10) for p in Z.values() if p['r'] == r and p['ic'] != 'tag'] or [0]); has = any(p['ic'] != 'tag' for p in Z.values() if p['r'] == r); top = rowtop(r) - (IC + mx) / 2 + 7 * any(p['n'] for p in ps) if has else 0
+        mx = max([p['lh'] for p in ps if p['ic'] != 'tag'] or [0]); has = any(p['ic'] != 'tag' for p in ps); top = rowtop(r) - (IC + mx) / 2 if has else 0
         for p in ps:
             cy = top + IC / 2 if has else rowtop(r); p['y'] = cy
             if p['ic'] == 'tag': w, h = p['bw'], p['bh']; p['i'] = (p['x'] - w / 2, cy - h / 2, p['x'] + w / 2, cy + h / 2); p['l'] = None; p['bot'] = cy + h / 2
             else:
-                w = max([tw(t, FN) for t in p['nl']] + [tw(t, FS) for t in p['rl']] + [0]) + 8; p['i'] = (p['x'] - IC / 2, cy - IC / 2, p['x'] + IC / 2, cy + IC / 2)
+                w = max([tw(t, FN) for t in p['nl']] + [tw(t, FS) for t in p['rl'] + p['sl']] + [p['cw'] - 8, 0]) + 8; p['i'] = (p['x'] - IC / 2, cy - IC / 2, p['x'] + IC / 2, cy + IC / 2)
                 p['l'] = (p['x'] - w / 2, cy + IC / 2 + 3, p['x'] + w / 2, cy + IC / 2 + p['lh'] + 3); p['bot'] = p['l'][3]
             p['q'] = p['i'] if p['ic'] == 'tag' or not p['tone'] else (min(p['i'][0], p['l'][0]) - 5, p['i'][1] - 7, max(p['i'][2], p['l'][2]) + 5, p['bot'] + 4)
             if p['q'] is not p['i']: p['bot'] = p['q'][3]
-            if p['n']: t = 'ケース' + '・'.join(map(str, p['n'])); u = p['x'] - 7 if p['l'] else p['i'][0] + tw(t, 15) + 12; p['pill'] = (u - tw(t, 15) - 16, p['i'][1] - 17, u, p['i'][1] + 9)     # 「ケース1・3」の札は、アイコンの左上
             if p['q'][1] < 0 or p['bot'] > H: err.append(f'図からはみ出す：{p["name"]}')
     for g in G:
         ico = FRAME[g['k']][4]; l, t, r, u = g['r']; g['tw'] = (32 if ico else 10) + tw(g['t'], TT); g['tr'] = (l, t, l + g['tw'] + 6, t + 27)
         if g['tw'] > r - l - 4: err.append(f'枠の題が長い：{g["t"]}')
-    ob = [(p['q'], i) for i, p in P.items()] + [(p['l'], i) for i, p in P.items() if p['l']] + [(p['pill'], i) for i, p in P.items() if 'pill' in p]
+    ob = [(p['q'], i) for i, p in P.items()] + [(p['l'], i) for i, p in P.items() if p['l']]
     for a in range(len(ob)):
         for b in range(a + 1, len(ob)):
             if ob[a][1] != ob[b][1] and hitr(ob[a][0], ob[b][0], 1): err.append(f'部品が重なる：{P[ob[a][1]]["name"]} と {P[ob[b][1]]["name"]}')
@@ -200,10 +178,6 @@ def draw(size, title, frames=(), parts=None, lines=(), accent='#6D28D9', colw=No
     for g in G:
         for i in g.get('ids') and P or ():
             if i not in g['ids'] and hitr(P[i]['q'], g['r'], 1): err.append(f'枠の外の物が、枠の中に入る：{g["t"]} に {P[i]["name"]}')
-    for l in lines:                                                                 # 枠で囲んだ部品どうしが近すぎると、間に矢印を引けない
-        if l[0] in P and l[1] in P and abs(P[l[0]]['y'] - P[l[1]]['y']) < 40:
-            u, v = sorted((P[l[0]]['q'], P[l[1]]['q'])); g = v[0] - u[2]
-            if g < 24: err.append(f'部品の間が狭い（段を分ける）：{P[l[0]]["name"]} と {P[l[1]]["name"]}')
     # ---- 線の道：通ってよい縦と横の線の上で、短く・曲がりの少ない道を選ぶ
     span = lambda lo, hi, k=6: ([(lo + hi) / 2 + d * 11 for d in range(-k, k + 1) if lo + 3 <= (lo + hi) / 2 + d * 11 <= hi - 3] or [(lo + hi) / 2])
     xs, ys = set(), set(); cols = {}
@@ -235,13 +209,9 @@ def draw(size, title, frames=(), parts=None, lines=(), accent='#6D28D9', colw=No
                 if y1 == y2 and min(abs(y1 - t), abs(y1 - u)) < 5 and max(min(x1, x2), l) < min(max(x1, x2), r): c += 400
             for (sx1, sy1, sx2, sy2, sa, sb, stn) in done:
                 if x1 == x2 and sx1 == sx2:
-                    ov = min(max(y1, y2), max(sy1, sy2)) - max(min(y1, y2), min(sy1, sy2)); mate = (sa == a or sb == b) and x1 == sx1 and stn == tone
-                    if abs(x1 - sx1) < 8 and ov > 1: c = c * .25 if mate else c + 900
-                    elif abs(x1 - sx1) < 8 and ov > -4 and not mate: c += 130         # 端どうしが触れて、1 本に見えるのを避ける
+                    if abs(x1 - sx1) < 8 and min(max(y1, y2), max(sy1, sy2)) - max(min(y1, y2), min(sy1, sy2)) > 1: c = c * .25 if (sa == a or sb == b) and x1 == sx1 and stn == tone else c + 900
                 elif y1 == y2 and sy1 == sy2:
-                    ov = min(max(x1, x2), max(sx1, sx2)) - max(min(x1, x2), min(sx1, sx2)); mate = (sa == a or sb == b) and y1 == sy1 and stn == tone
-                    if abs(y1 - sy1) < 8 and ov > 1: c = c * .25 if mate else c + 900
-                    elif abs(y1 - sy1) < 8 and ov > -4 and not mate: c += 130
+                    if abs(y1 - sy1) < 8 and min(max(x1, x2), max(sx1, sx2)) - max(min(x1, x2), min(sx1, sx2)) > 1: c = c * .25 if (sa == a or sb == b) and y1 == sy1 and stn == tone else c + 900
                 elif x1 == x2 and sy1 == sy2:
                     if min(sx1, sx2) < x1 < max(sx1, sx2) and min(y1, y2) <= sy1 < max(y1, y2): c += 60
                 elif y1 == y2 and sx1 == sx2:
@@ -325,63 +295,73 @@ def draw(size, title, frames=(), parts=None, lines=(), accent='#6D28D9', colw=No
         V = [[l['t']]] + ([wrap(l['t'], f * tw(l['t'], TT), TT) for f in (.55, .62, .7, .8)] if len(l['t']) > 5 else [])
         return [(v, max(tw(x, TT) for x in v) + 6, 21 * len(v) + 1, 14 * i) for i, v in enumerate(V) if len(v) <= 2 and (i == 0 or len(v) == 2)]
     for l in sorted((l for l in L if l['p'] and (l['n'] or l['t'] or 'x' in l['k'])), key=lambda l: sum(abs(x1 - x2) + abs(y1 - y2) for (x1, y1), (x2, y2) in zip(l['p'], l['p'][1:]))):
-        mark = bool(l['n']) or 'x' in l['k']; pair = 16 if l['n'] and 'x' in l['k'] else 0; best = None      # 番号のある遮断の線は、番号と × を並べる
+        mark = bool(l['n']) or 'x' in l['k']; best = None
         for x, y, hz, d, n in pts_of(l):
-            NX, NY = (NR + pair, NR) if hz else (NR, NR + pair)
-            r0 = (x - NX - 1, y - NY - 1, x + NX + 1, y + NY + 1) if mark else None
-            if mark and (not free(r0) or d < 4 + pair): continue
+            r0 = (x - NR - 1, y - NR - 1, x + NR + 1, y + NR + 1) if mark else None
+            if mark and (not free(r0) or d < 4): continue
             base = 60 * shared(l, x, y) - min(n, 160) * .25 - min(d, 60) * .3 + (n / 2 - d) * .06 + (max(0, 26 - d) * 2 + 25 * fbad(r0) if mark else 0)
             for v, w, h, ex in texts(l):
                 if not v: opt = [(None, 0)]
-                elif mark and hz: opt = [((x - w / 2, y - NY - 1 - h, x + w / 2, y - NY - 1), 0), ((x - w / 2, y + NY + 1, x + w / 2, y + NY + 1 + h), 5), ((x + NX + 3, y - 4 - h, x + NX + 3 + w, y - 4), 3), ((x - NX - 3 - w, y - 4 - h, x - NX - 3, y - 4), 3), ((x + NX + 3, y + 4, x + NX + 3 + w, y + 4 + h), 6), ((x - NX - 3 - w, y + 4, x - NX - 3, y + 4 + h), 6)]
+                elif mark and hz: opt = [((x - w / 2, y - NR - 1 - h, x + w / 2, y - NR - 1), 0), ((x - w / 2, y + NR + 1, x + w / 2, y + NR + 1 + h), 5), ((x + NR + 3, y - 4 - h, x + NR + 3 + w, y - 4), 3), ((x - NR - 3 - w, y - 4 - h, x - NR - 3, y - 4), 3), ((x + NR + 3, y + 4, x + NR + 3 + w, y + 4 + h), 6), ((x - NR - 3 - w, y + 4, x - NR - 3, y + 4 + h), 6)]
                 elif hz: opt = [((x - w / 2, y - 4 - h, x + w / 2, y - 4), 0), ((x - w / 2, y + 4, x + w / 2, y + 4 + h), 5)]
                 else: g = NR + 3 if mark else 6; opt = [((x + g, y - h / 2, x + g + w, y + h / 2), 0), ((x - g - w, y - h / 2, x - g, y + h / 2), 3)]
                 for r, s in opt:
                     if r and not free(r): continue
                     c = base + ex + s + (200 * sum(seg_hits(q[0], q[1], q[2], q[3], r) for q in segs) + 30 * fbad(r) + (max(0, w / 2 - d) * .3 if hz else 0) if r else 0)
-                    if best is None or c < best[0]: best = (c, x, y, r, v, NX, NY)
+                    if best is None or c < best[0]: best = (c, x, y, r, v)
         if best is None: err.append(f'線の番号か文を置けない：{l["n"] or ""}{l["t"] or ("×" if "x" in l["k"] else "")}（{P[l["a"]]["name"]}→{P[l["b"]]["name"]}）'); continue
-        c, x, y, r, v, NX, NY = best
+        c, x, y, r, v = best
         if r and any(seg_hits(q[0], q[1], q[2], q[3], (r[0] + 2, r[1] + 3, r[2] - 2, r[3] - 3)) for q in segs): err.append(f'線の文が、線に重なる：{l["t"]}')
-        if mark: l['np'] = (x, y, NX - NR, NY - NR); put.append((x - NX, y - NY, x + NX, y + NY))
+        if mark: l['np'] = (x, y); put.append((x - NR, y - NR, x + NR, y + NR))
         if r: l['tp'] = r; l['tv'] = v; put.append(r)
     # ---- 描く
-    uid = 'a' + format(abs(hash((title, W))) % 0xFFFF, 'x'); o = []
+    uid = 'a' + format(zlib.crc32(f'{title}{W}{len(P)}{len(L)}'.encode()) & 0xFFFFFF, 'x'); o = []; hook = hook or (lambda kind, x, svg: svg); dn = lambda l: f' data-n="{l["n"]}"' if l['n'] else ''
+    def chip(p, y):                                                            # 「ケース7」の札。番号ごとに選べる
+        c = BAD if p['tone'] == 'bad' else accent; x = p['x'] - p['cw'] / 2; o.append('<g class="casechip">' + R(x, y, p['cw'], 25, 12.5, c, c)); a = x + 8 + tw('ケース', 16); one = len(p['cs']) == 1
+        if not one: o.append(T(x + 8, y + 18, 'ケース', 16, '#FFFFFF', True, 'start'))
+        for z, v in enumerate(p['cs']):
+            if z: o.append(T(a + 4.5, y + 18, '・', 16, '#FFFFFF', True)); a += 9
+            w = tw(v, 17) + 8; b = (x, p['cw']) if one else (a, w); g = R(b[0], y, b[1], 25, 12.5, c, c) + (T(x + 8, y + 18, 'ケース', 16, '#FFFFFF', True, 'start') if one else '') + T(a + w / 2, y + 18.5, v, 17, '#FFFFFF', True, ex=' data-num="1"')
+            o.append(f'<a class="casenum" href="{href(v)}" data-c="{v}"' + (f' data-tip="{html.escape(tip(v))}"' if tip else '') + f'>{g}</a>' if href else g); a += w
+        o.append('</g>')
     mk = lambda i, c: f'<marker id="{uid}{i}" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="{5.6 if small else 6}" markerHeight="{5.6 if small else 6}" orient="auto-start-reverse"><path d="M2 1.5L10 6L2 10.5" fill="none" stroke="{c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></marker>'
     for g in sorted(G, key=lambda g: -(g['b'][2] - g['b'][0] + 1) * (g['b'][3] - g['b'][1] + 1)):
         b, f, tc, ds, ic, _ = FRAME[g['k']]; l, t, r, u = g['r']
         o.append(R(l, t, r - l, u - t, 0, f or 'none', b, 2, (f' stroke-dasharray="{ds}"' if ds else '') + ' data-frame="1"'))
     for g in G:
         b, f, tc, ds, ic, _ = FRAME[g['k']]; l, t, r, u = g['r']
-        if ic: o.append(f'<use href="#aws-{ic}" x="{l:.1f}" y="{t:.1f}" width="26" height="26"/>')
-        o.append(R(l, t, g['tw'] + 6, 27) + T(l + (32 if ic else 9), t + 20, g['t'], TT, tc, True, 'start'))
+        o.append(hook('frame', g, (f'<use href="#aws-{ic}" x="{l:.1f}" y="{t:.1f}" width="26" height="26"/>' if ic else '') + R(l, t, g['tw'] + 6, 27) + T(l + (32 if ic else 9), t + 20, g['t'], TT, tc, True, 'start', ' class="nm"')))
     for l in L:
         if not l['p']: continue
         c = BAD if l['tone'] == 'bad' else LINE; m = uid + ('B' if l['tone'] == 'bad' else 'N')
-        o.append('<path class="cl"' + (f' data-n="{l["n"]}"' if l['n'] else '') + ' d="M' + ' L'.join(f'{x:.1f} {y:.1f}' for x, y in l['p']) + f'" fill="none" stroke="{c}" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#{m})"' + (f' marker-start="url(#{m})"' if 'both' in l['k'] else '') + (' stroke-dasharray="7 5"' if 'dash' in l['k'] else '') + '/>')
+        if l['n']: P[l['a']]['ns'].append(l['n']); P[l['b']]['ns'].append(l['n'])
+        o.append('<path' + dn(l) + ' d="M' + ' L'.join(f'{x:.1f} {y:.1f}' for x, y in l['p']) + f'" fill="none" stroke="{c}" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#{m})"' + (f' marker-start="url(#{m})"' if 'both' in l['k'] else '') + (' stroke-dasharray="7 5"' if 'dash' in l['k'] else '') + '/>')
     for p in P.values():
-        (x1, y1, x2, y2), t = p['i'], p['tone']; c = BAD if t == 'bad' else accent if t == 'key' else INK
+        (x1, y1, x2, y2), t = p['i'], p['tone']; c = BAD if t == 'bad' else accent if t == 'key' else INK; k0 = len(o)
         if p['ic'] == 'tag':
             o.append(R(x1, y1, x2 - x1, y2 - y1, 6, '#FFF5F3' if t == 'bad' else '#FFFFFF', c if t else '#7D8998', 2 if t else 1.6, ' data-card="1"')); y = y1 + 8
-            for s in p['nl']: o.append(T(p['x'], y + 18, s, FN, c, True)); y += 24
+            for s in p['nl']: o.append(T(p['x'], y + 18, s, FN, c, True, ex=' class="nm"')); y += 24
             for s in p['rl']: o.append(T(p['x'], y + 16, s, FS, MUTE)); y += 22
+            for s in p['sl']: o.append(T(p['x'], y + 16, s, FS, BAD if t == 'bad' else accent, True)); y += 22
         else:
             if t: q = p['q']; o.append(R(q[0], q[1], q[2] - q[0], q[3] - q[1], 8, '#FFF5F3' if t == 'bad' else '#FFFFFF', c, 2, ' data-frame="1"'))
-            v = f'<use href="#{p["ic"] if p["ic"].startswith("ci-") else "aws-" + p["ic"]}" x="{x1:.1f}" y="{y1:.1f}" width="{IC}" height="{IC}"' + (f' color="{c if t else INK}"' if p['ic'].startswith('ci-') else '') + '/>'
-            sk = svckey(p['ic'], p['name']); o.append(f'<g class="svc" data-svc="{html.escape(sk)}" data-role="{html.escape(p["role"])}" tabindex="0" role="button" aria-label="{html.escape(p["name"])}">{v}</g>' if sk else v)
+            o.append(f'<use href="#{p["ic"] if p["ic"].startswith("ci-") else "aws-" + p["ic"]}" x="{x1:.1f}" y="{y1:.1f}" width="{IC}" height="{IC}"' + (f' color="{c if t else INK}"' if p['ic'].startswith('ci-') else '') + '/>')
             a, b, d, e = p['l']; o.append(R(a, b, d - a, e - b)); y = b + 1
-            for s in p['nl']: o.append(T(p['x'], y + 18, s, FN, c, True)); y += 23
+            for s in p['nl']: o.append(T(p['x'], y + 18, s, FN, c, True, ex=' class="nm"')); y += 23
             for s in p['rl']: o.append(T(p['x'], y + 16, s, FS, MUTE)); y += 21
-        if 'pill' in p: o.append(pill(*p['pill'], p['n'], accent, cases))
+            for s in p['sl']: o.append(T(p['x'], y + 16, s, FS, BAD if t == 'bad' else accent, True)); y += 21
+        o[k0:] = [hook('part', p, ''.join(o[k0:]))]
+        if p['cs']: chip(p, y + 4)
+        for k, n in enumerate(p['n']): cx = x1 + 1 + k * 27; o.append(R(cx - 14, y1 - 14, 28, 28, 14, accent, '#FFFFFF', 2) + T(cx, y1 + 6, n, 17, '#FFFFFF', True, ex=' data-num="1"'))
     for l in L:
         if l.get('np'):
-            x, y, ax, ay = l['np']
-            if 'x' in l['k']: o.append(R(x + ax - 14, y + ay - 14, 28, 28, 14, BAD, '#FFFFFF', 2) + f'<path d="M{x + ax - 5.5:.1f} {y + ay - 5.5:.1f}l11 11m0 -11l-11 11" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>')
-            x, y = x - ax, y - ay
-            if l['n']: o.append(f'<g class="fn" data-n="{l["n"]}">' + R(x - NR, y - NR, 2 * NR, 2 * NR, NR, BAD if l['tone'] == 'bad' else accent, '#FFFFFF', 2) + T(x, y + 6.3, l['n'], 18, '#FFFFFF', True, ex=' data-num="1"') + '</g>')
+            x, y = l['np']
+            if 'x' in l['k']: o.append(R(x - 14, y - 14, 28, 28, 14, BAD, '#FFFFFF', 2) + f'<path d="M{x - 5.5:.1f} {y - 5.5:.1f}l11 11m0 -11l-11 11" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>')
+            else: o.append(f'<g{dn(l)}>' + R(x - NR, y - NR, 2 * NR, 2 * NR, NR, BAD if l['tone'] == 'bad' else accent, '#FFFFFF', 2) + T(x, y + 6.3, l['n'], 18, '#FFFFFF', True, ex=' data-num="1"') + '</g>')
         if l.get('tp'):
-            r = l['tp']; o.append(R(r[0], r[1], r[2] - r[0], r[3] - r[1]))
+            r = l['tp']; o.append(f'<g{dn(l)}>' + R(r[0], r[1], r[2] - r[0], r[3] - r[1]))
             for k, v in enumerate(l['tv']): o.append(T((r[0] + r[2]) / 2, r[1] + 17 + 21 * k, v, TT, BAD if l['tone'] == 'bad' else '#2F3A47', True, ex=' stroke="#FFFFFF" stroke-width="4" paint-order="stroke" stroke-linejoin="round"'))
+            o.append('</g>')
     err = list(dict.fromkeys(err)); PROBLEMS.extend(f'{title}：{e}' for e in err)
     if err and strict: raise ArchError(f'{title}：' + '／'.join(err))
     say = aria or f'{title}。' + '、'.join(f'{P[l["a"]]["name"]}{"（" + P[l["a"]]["role"] + "）" if P[l["a"]]["role"] else ""}から{P[l["b"]]["name"]}{"（" + P[l["b"]]["role"] + "）" if P[l["b"]]["role"] else ""}へ' + (f'「{l["t"]}」' if l['t'] else '') + ('（遮断）' if 'x' in l['k'] else '') for l in L)
@@ -399,7 +379,7 @@ def parse(text, side=''):
         u>a 1 HTTPS; a>f; f>q 2 注文を送る; q>w 3; q>x 4 bad; k>q dash
     部品  id=アイコン:役目（名前は公式の名前が入る）、id=アイコン:名前／役目、空きは . 。末尾の #1,3 はケースの番号、! は赤、* は強調
           利用者・社内サーバー・札（tag）は、書いた名前がそのまま出る。id の後の @1.5 は列、@1.5,0.5 は列と段
-    枠    [種類 題] 中に入れる部品の id。* は、AWS の外の物（利用者、社内、インターネット）を除く全部。-u で外す。AWS Cloud の枠は、書かなくても * で付く（要らないときは [none]）
+    枠    [種類 題] 中に入れる部品の id。* は、AWS の外の物（利用者、社内、インターネット）と札を除く全部。-u で外す。AWS Cloud の枠は、書かなくても * で付く（要らないときは [none]）
     線    始点>終点 番号 種類 文。a>b>c のようにつなげて書いてよい（番号と文は最初の線に付く）。q>w,x は 2 本になる
     比較図では、id の後に - を付けた部品は間違いの側だけ、+ は正しい側だけに出る（色も付く）。- で始まる行の線は間違いの側だけ、+ で始まる行は正しい側だけ"""
     P, F, L, row = {}, [], [], 0; hide = set()
@@ -421,7 +401,7 @@ def parse(text, side=''):
                 if i in P or i in hide: raise ArchError(f'id が重なる：{i}')
                 if sd and side and sd != side: hide.add(i); continue
                 nm, _, ro = t.strip().partition('／')
-                if not _ and ic not in PLAIN and not ic.startswith('ci-') and not re.match(r'(Amazon|AWS) ', nm): nm, ro = '', nm
+                if not _ and ic not in PLAIN and not ic.startswith('ci-'): nm, ro = '', nm
                 o = dict(n=[int(v) for v in n.split(',')] if n else [], tone={'!': 'bad', '*': 'key'}.get(tn, ('bad' if sd == '-' else 'key') if sd and side else ''))
                 P[i] = (ic, nm.strip(), ro.strip(), float(cc or c), float(rr or row), o)
         row += 1
@@ -433,16 +413,16 @@ def parse(text, side=''):
             continue
         n, k, t = '', [], []
         for w in rest.split(' '):
-            if w.isdigit() and not n and not t and not side: n = int(w)         # 比較図では、数字も文として読む
+            if w.isdigit() and not n and not t: n = int(w)
             elif w in ('bad', 'dash', 'x', 'both'): k.append(w)
-            elif w: t.append(w.lstrip('='))
+            elif w: t.append(w)
         z = [v.split(',') for v in ids.split('>')]; first = True
         for a, b in zip(z, z[1:]):
             for i in a:
                 for j in b:
                     if i in hide or j in hide: continue
                     lines.append((i, j, (n, ' '.join(t)) if first else '', ' '.join(k))); first = False
-    frames = []; every = [i for i, p in P.items() if p[0] not in OUT]
+    frames = []; every = [i for i, p in P.items() if p[0] not in OUT | {'tag'}]
     for f in F:
         m = re.match(r'\[(\w+)\s*([^\]]*)\]\s*(.*)$', f); kd, t, ids = m.groups(); got = []
         if kd == 'none': frames.append(None); continue
@@ -456,10 +436,6 @@ def parse(text, side=''):
         inn = set(every) | {i for f in frames if f[0] not in ('dc', 'vendor', 'box') for i in f[2]}; inn -= {i for f in frames if f[0] in ('dc', 'vendor') for i in f[2]}
         if inn: frames.insert(0, ('cloud', '', [i for i in P if i in inn]))
     return [f for f in frames if f], P, lines
-
-def unofficial(text):
-    """札の 1 行目が、公式のサービス名・機能名でない部品"""
-    ok = set(NAME.values()) | set(SVC.values()) | set(NAMES); return ['%s（%s）' % (p[1], p[0]) for p in parse(text)[1].values() if p[1] and p[0] not in PLAIN and not p[0].startswith('ci-') and p[1] not in ok]
 
 def awsfig(t):
     """SCS のスレッドの書き方（枠 | 部品 | 線）を、draw に渡す形にする"""
@@ -477,18 +453,13 @@ def fig(text, title, size='arch', accent='#6D28D9', side='', **k):
 def compare(text, need, wrong, right, accent='#6D28D9', **k):
     """比較のページの図（1664×540）。左がよくある間違い、右が正しい設計。同じ文字の図から、両方を同じ配置で描く"""
     o = R(0, 0, 1664, 54, 12, '#FFFFFF', '#D0D7DE', 1.5) + R(10, 8, 232, 38, 8, accent, accent) + T(126, 35, '求められていること', 22, '#FFFFFF', True) + T(258, 36, need, 24, INK, True, 'start'); say = []
-    F, Q, _ = parse(text); box = [(f[0], f[1], *(int(g(min(Q[i][k] for i in f[2]) if g is math.floor else max(Q[i][k] for i in f[2]))) for g, k in ((math.floor, 3), (math.floor, 4), (math.ceil, 3), (math.ceil, 4))), set(f[2])) for f in F]
     if tw(need, 24) > 1380: raise ArchError('求められていることが長い：' + need)
     tint = '#%02X%02X%02X' % tuple(round(255 - (255 - int(accent[i:i + 2], 16)) * .08) for i in (1, 3, 5))
     for x, f, st, sw, lab, c, t, sd in ((0, '#F3F1EC', '#DDD8CF', 2, '✕ よくある間違い', BAD, wrong, '-'), (872, tint, accent, 3, '✓ 正しい設計', accent, right, '+')):
-        w = tw(lab, 22) + 38; z = 22 if tw(t, 22) * 1.03 + 26 <= 760 - w else max(17, (734 - w) / tw(t, 1) / 1.03); W = tw(t, z) * 1.03 + 26
-        if W > 762 - w: raise ArchError('間違い・正しい設計の題が長い：' + t)
-        o += R(x, 70, 792, 470, 22, f, st, sw, ' data-frame="1"') + R(x + 14, 80, w, 40, 20, c, c) + T(x + 14 + w / 2, 108, lab, 22, '#FFFFFF', True) + R(x + 24 + w, 80, W, 40, 10, '#FFFFFF', c, 1.5) + T(x + 37 + w, 108 - (22 - z) * .35, t, z, c, True, 'start')
-        _, p, l = parse(text, sd)
-        for f in box:                                                         # 枠の範囲は、左右で共通の長方形。枠に入れていない部品が、その中に描かれないか
-            z = [q[1] or q[2] for i, q in p.items() if i not in f[6] and f[2] <= q[3] <= f[4] and f[3] <= q[4] <= f[5]] if f[6] & set(p) else []
-            if z: raise ArchError('%s の枠の外の物が、枠の中に入る（端の列か別の段に置く。左右の両方の部品で枠の範囲が決まる）：%s' % (f[1] or FRAME[f[0]][5], '、'.join(z)))
-        b, s = draw('side', t, [f[:6] for f in box if f[6] & set(p)], p, l, accent, inner=True, like=Q, **k); say.append(s); o += R(x + 8, 128, 776, 404, 14, '#FFFFFF', '#FFFFFF', 0, ' data-frame="1"') + f'<g transform="translate({x + 12} 132)">{b}</g>'
+        w = tw(lab, 22) + 38; W = tw(t, 22) * 1.03 + 26
+        if W > 760 - w: raise ArchError('間違い・正しい設計の題が長い：' + t)
+        o += R(x, 70, 792, 470, 22, f, st, sw, ' data-frame="1"') + R(x + 14, 80, w, 40, 20, c, c) + T(x + 14 + w / 2, 108, lab, 22, '#FFFFFF', True) + R(x + 24 + w, 80, W, 40, 10, '#FFFFFF', c, 1.5) + T(x + 37 + w, 108, t, 22, c, True, 'start')
+        b, s = fig(text, t, 'side', accent, sd, inner=True, **k); say.append(s); o += R(x + 8, 128, 776, 404, 14, '#FFFFFF', '#FFFFFF', 0, ' data-frame="1"') + f'<g transform="translate({x + 12} 132)">{b}</g>'
     o += R(804, 277, 56, 56, 28, accent, accent) + '<path data-deco="1" d="M816 305 H846 M834 292 L848 305 L834 318" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>'
     return f'<svg class="carded cmp2" width="1664" height="540" viewBox="0 0 1664 540" role="img" aria-label="{html.escape("左：" + say[0] + "。右：" + say[1])}"><g font-family="BIZ UDPGothic, sans-serif">{o}</g></svg>'
 
@@ -500,7 +471,7 @@ if __name__ == '__main__':                                                   # �
         . | . | . | v=tag:可視性タイムアウト／処理時間の 6 倍 | d=dynamodb:注文のテーブル
         u=users:お客様 | a=apigw:注文の API | f=lambda:注文の受付 | q=sqs:注文のキュー | w=lambda:注文の処理
         . | . | . | x=sqs:デッドレターキュー
-        [region 東京リージョン] *
+        [region 東京リージョン] * v
         u>a 1 HTTPS; a>f; f>q 2 注文を送る; q>w 3; w>d 4; q>x 5 bad; v>q dash''', '注文の受付と処理を Amazon SQS で分離する', accent=C, **k))
     S.append(fig('''
         . | . | . | e1=ec2:アプリ | d1=rds:プライマリ
