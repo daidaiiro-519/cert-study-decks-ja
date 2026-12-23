@@ -12,7 +12,7 @@ const show=g=>{const d=S[g.dataset.svc];clearTimeout(T);if(!d||cur===g)return;cu
 const tell=a=>{clearTimeout(T);if(cur===a)return;cur=a;box.innerHTML='';const t=(a.dataset.tip||'').split('：');add(box,'b',t[0]);add(box,'div',t.slice(1).join('：'));place(a);};
 const cases=(e,ns)=>{const f=e&&e.closest('.withnum');document.querySelectorAll('.hlc').forEach(x=>{if(x!==f)x.classList.remove('hlc');});document.querySelectorAll('.numlist a.on').forEach(x=>x.classList.remove('on'));if(!f)return;
  f.classList.toggle('hlc',!!ns&&!e.closest('.svc,.pt'));if(ns)f.querySelectorAll('[data-c]').forEach(x=>x.classList.toggle('on',x.dataset.c.split(' ').some(v=>ns.includes(v))));};
-const light=(e,n)=>{const f=e&&e.closest('svg');document.querySelectorAll('svg.lit').forEach(x=>{if(x!==f)x.classList.remove('lit');});if(!f)return;f.classList.toggle('lit',!!n);
+const light=(e,n)=>{let f=e&&e.closest('svg');while(f&&f.parentElement.closest('svg'))f=f.parentElement.closest('svg');document.querySelectorAll('svg.lit').forEach(x=>{if(x!==f)x.classList.remove('lit');});if(!f)return;f.classList.toggle('lit',!!n);
  if(n)f.querySelectorAll('[data-n],[data-ns]').forEach(x=>x.classList.toggle('on',x.dataset.n===n||(' '+(x.dataset.ns||'')+' ').includes(' '+n+' ')));};
 const go=a=>{const h=a.getAttribute('href').slice(1),i=[...document.querySelectorAll('.slide')].findIndex(s=>s.dataset.anchor===h);hide();if(i>=0&&window.__go)window.__go(i);else location.hash=h;};
 document.addEventListener('mouseover',e=>{if(!fine.matches||paper()||at===xy(e))return;at='';const g=near(e,'.svc'),n=near(e,'svg [data-n]'),c=near(e,'.withnum [data-c]'),k=near(e,'a.casenum');clearTimeout(W);

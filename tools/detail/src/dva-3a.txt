@@ -119,8 +119,8 @@ b DB のホスト名がコードにあるため、環境ごとに接続先を変
 | z-@0,0.5=tag:orders.zip／HOST='db.prod' & q+@0,0.5=tag:orders.zip／os.environ を参照 | t=lambda:テスト環境の関数{→DB_HOST=db.test} | x+=rds:テストの DB
 | . | p=lambda:本番環境の関数{→DB_HOST=db.prod} | y=rds:本番の DB
 | [region] t p x y
-| - z>t,p デプロイ; t>y bad テストの注文; p>y
-| + q>t,p デプロイ; t>x テストの注文; p>y
+| - z>t,p デプロイ; t>y bad テスト注文; p>y
+| + q>t,p デプロイ; t>x テスト注文; p>y
 f 18 環境変数の設定から、DB への接続まで
 | d=client:開発者の PC／AWS CLI | c=lambda:注文の関数の設定 | k=kms:環境変数の暗号化キー
 | . | x=tag:実行環境／os.environ['DB_HOST'] | t=rds:テストの DB

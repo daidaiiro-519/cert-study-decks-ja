@@ -20,9 +20,10 @@ def find(t, deck): return OVER.get((deck, t)) or OVER.get((deck.split('-')[0], t
 def run(s, deck):
     n = [0, 0]
     def one(m):
-        p, tag, a, tip, b, w, q = m.groups(); t, c, d = html.unescape(tip).partition('：'); t = NAME.get(t, t); x = html.unescape(w)
+        p, tag, a, tip, b, w, q = m.groups(); q = re.sub(r'<[^>]*>', '', m.string[m.end():m.end() + 400]); t, c, d = html.unescape(tip).partition('：'); t = NAME.get(t, t); x = html.unescape(w)
         r = re.search(r'[ァ-ヴー]*$', re.sub(r'.*>', '', m.string[max(0, m.start() - 14):m.start()] + p, flags=re.S))[0]
         if r and ONE.search(r + x) or (t, x) in WRONG or x in AFTER and q.startswith(AFTER[x]): n[1] += 1; return p + w
+        if x != t and find(x, deck) and len(x) > 1: t = x                                   # 画面の語そのものの説明があれば、それを使う（「Spark」に EMR の説明が付かないように）
         v = find(t, deck)
         if v and c: n[0] += v != d; d = v
         return '%s<%s class="tip"%sdata-tip="%s"%s>%s</%s>' % (p, tag, a, html.escape(t + c + d), b, w, tag)

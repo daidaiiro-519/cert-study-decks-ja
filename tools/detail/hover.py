@@ -12,6 +12,7 @@ SVC = json.loads(rd('svc.json')); CSS = rd('fig.css').strip(); JS = rd('fig.js')
 USE = re.compile(r'(<g class="svc"[^>]*>\s*(?:<title>[^<]*</title>)?\s*)?<use href="#(aws-[\w-]+)"([^>]*?)(?:/>|></use>)(\s*</g>)?', re.S)
 PT = re.compile(r'<g class="(?:pt|svc)" (?=[^>]*data-say=)([^>]*)>(.*?)</g>', re.S)
 BIG = r'<svg\b(?=[^>]*(?:data-view="|viewBox="0 [\d.]+ 1[1-9]\d\d)).*?</svg>'
+FULL = BIG.replace('.*?</svg>', r'(?:(?!</?svg\b).|<svg\b(?:(?!</?svg\b).)*</svg>)*</svg>')   # 流れの図は svg の中に svg があるので、外側の </svg> まで取る
 MARU = '①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳'
 E = lambda x: html.escape(x, quote=True)
 
@@ -63,6 +64,23 @@ def labels(svg, T, rx):
         return m[1] + rx.sub(w, b) + m[3]
     out = re.split(r'(<g class="svc" [^>]*data-say=.*?</g>)', svg, flags=re.S)                     # 説明つきの部品の中には、二重に付けない
     return ''.join(x if i % 2 else re.sub(r'(<text\b[^>]*>)(.*?)(</text>)', one, x, flags=re.S) for i, x in enumerate(out))
+
+
+def boxes(a, T, rx):
+    """比較の図の下の「問題点」「見分け方」の文に、用語の説明を付ける（帯とその欄で、同じ用語は 1 回）"""
+    from gloss import AFTER
+    seen = {html.unescape(d).split('：')[0] for d in re.findall(r'<span class="tip"[^>]*data-tip="([^"]*)"', ''.join(re.findall(r'<div class="(?:story|eptext)">.*?</div>', a, re.S)))}
+    def one(m):
+        P = re.split(r'(<span\b.*?</span>)', m[2], flags=re.S)
+        for i in range(0, len(P), 2):
+            t = P[i]; after = re.sub(r'<[^>]+>', '', ''.join(P[i + 1:]))
+            def w(k):
+                x = html.unescape(k[0]); n = html.unescape(T[x]).split('：')[0]
+                if n in seen or x in AFTER and (t[k.end():] + after).startswith(AFTER[x]): return k[0]
+                seen.add(n); return '<span class="tip" tabindex="0" data-tip="%s">%s</span>' % (T[x], k[0])
+            P[i] = rx.sub(w, t)
+        return m[1] + ''.join(P) + m[3]
+    return re.sub(r'(<p class="(?:bad|key)"[^>]*><b>.*?</b>)(.*?)(</p>)', one, a, flags=re.S)
 
 
 def steps(svg):
@@ -129,7 +147,7 @@ def run(s, cs):
             if 'aria-hidden="true"' in v[:v.find('>')]: return v
             v = icons(parts(v, used, T, rx), used); v = steps(v)
             return labels(v, T, rx) if rx else v
-        a = re.sub(BIG, fig, a, flags=re.S); q = re.search(r'data-part="(\d\.\d)', head); task = q[1] if q else tasks[0] if len(tasks) == 1 else ''
+        a = re.sub(FULL, fig, a, flags=re.S); a = boxes(a, T, rx) if rx else a; q = re.search(r'data-part="(\d\.\d)', head); task = q[1] if q else tasks[0] if len(tasks) == 1 else ''
         if i not in case_pages and not re.search(r'data-case="[^"]*ケース', head) and 'layout-section' not in head and 'class="plan' not in a and re.search(BIG, a, re.S):
             sv = re.search(BIG, a, re.S)
             if 'data-view=' not in sv[0][:sv[0].find('>')] and (i == 3 or '完成図' in head or '図' in head and 'episode big' in head):   # 前からある図の番号

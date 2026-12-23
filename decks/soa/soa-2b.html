@@ -118,7 +118,6 @@ table.sheet{width:100%;border-collapse:collapse;background:var(--surface);box-sh
 .sheet td.ex{color:var(--text)}
 .sheet tr.hi th{color:var(--accent)}
 .sheet td.blank{color:var(--dim);font-family:var(--font-code)}
-
 /* === Map motif === */
 .panel-map{position:absolute;top:0;right:0;bottom:0;width:860px;background:var(--accent);overflow:hidden}
 .panel-map svg{position:absolute;inset:0}
@@ -236,7 +235,6 @@ body.export .slide{position:relative;width:1920px;height:1080px;opacity:1;visibi
   break-after:page;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 body.export .step{opacity:1;transform:none}
 body.export .hud,body.export .counter{display:none}
-
 .srclist{list-style:none;padding:0;margin:0;display:grid;gap:6px}
 .srclist li{margin:0;display:grid;gap:2px}
 .srclist b{font-size:28px;font-weight:700;line-height:1.4}
@@ -279,7 +277,6 @@ ol.eplist.few2 b{font-size:30px;margin-bottom:8px}
 .slide.episode.half .eptext{grid-template-columns:1fr}
 .slide.episode.half .eptext p{font-size:29px;line-height:1.45}
 .slide.figfill > svg{flex:1 1 0;min-height:0;height:0;width:100%;max-height:760px}
-
 /* === v2：場面・比較・一覧 === */
 .slide.episode.scene .ep{flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:28px}
 .slide.episode.scene .ep > svg{flex:1 1 0;min-height:0;height:0;max-height:640px}
@@ -311,10 +308,8 @@ table.caselist .cl{display:flex;align-items:center;gap:18px}
 .svrow .ico.plain{color:var(--muted)}
 table.vs.big td,table.vs.big th{font-size:28px;line-height:1.45}
 table.vs.big small{font-size:24px;color:var(--muted);font-weight:400}
-
 .layout-section .ghostmap{right:-400px}
 .layout-section .sec p{max-width:780px}
-
 /* === 見た目 2：面と強弱 === */
 .slide:not(.layout-section):not(.layout-hero):not(.layout-title){background-image:radial-gradient(color-mix(in srgb,var(--accent) 10%,transparent) 1.5px,transparent 1.6px);background-size:32px 32px}
 .slide:not(.layout-section):not(.layout-hero):not(.layout-title) > h2{position:relative}
@@ -358,7 +353,6 @@ table.vs,table.kw,table.recap{box-shadow:0 18px 40px rgba(40,30,90,.10)}
 .eptext p.bad b .ico{color:#B42318}
 .eptext p.key b .ico{color:#fff}
 ol.eplist li{box-shadow:0 1px 0 var(--line),0 12px 28px rgba(40,30,90,.08);border-color:transparent !important}
-
 /* === Tooltip（言葉の説明） === */
 .tip{text-decoration:underline dotted var(--accent);text-decoration-thickness:3px;text-underline-offset:6px;cursor:help;outline:none}
 tspan.tip{text-decoration:underline dotted;cursor:help}
@@ -373,7 +367,6 @@ body.export .tip,body.export tspan.tip{text-decoration:none}
 dl.gl{margin:0;display:flex;flex-direction:column;justify-content:space-between;gap:10px}
 dl.gl dt{font-weight:700;font-size:26px;line-height:1.45}
 dl.gl dd{margin:0;font-size:24px;line-height:1.45;color:var(--muted)}
-
 .explain{display:none;font-size:28px;line-height:1.6;padding:4px 0 4px 26px;margin-top:-12px;border-left:6px solid var(--line);color:var(--text)}
 .explain b{font-size:24px;color:var(--muted);letter-spacing:.06em;margin-right:.8em}
 .explain.on{display:block}
@@ -390,7 +383,6 @@ body.export .explain.on{display:block}
 .layout-section .tip.more::before{background:#fff;color:var(--accent)}
 body.export .tip.more{display:none}
 .tipbox.long{max-width:min(600px,92vw)}
-
 /* === 対象とコードの説明 === */
 .slide[data-subj] .chrome-label span{color:var(--text);font-weight:700}
 .slide[data-subj] .chrome-label span::before{content:"対象";display:inline-block;margin-right:12px;padding:0 12px;border-radius:999px;
@@ -398,7 +390,6 @@ body.export .tip.more{display:none}
 .codebox{display:flex;flex-direction:column;gap:10px;min-width:0}
 .codecap{margin:0;font-size:24px;line-height:1.5;color:var(--muted)}
 .codecap b{display:inline-block;margin-right:10px;color:var(--accent);font-weight:700}
-
 /* === 面（surface）の規則 ===
    1. 地（背景色）にじかに置いてよいのは、見出しと現在地・番号だけ。読ませる本文・注記・図は面に載せる
    2. 面はこの1種類だけを使い、内側の余白とセットで定義する（文字が縁に触れない。横は文字の高さの半分以上）
@@ -424,7 +415,6 @@ ol.notes-list{gap:20px}
 /* 図の面も同じ規則：絵は面の縁から離す（内側の余白） */
 .slide:not(.layout-section):not(.layout-hero):not(.layout-title) svg[aria-label]:not(.panel-map *):not(.ghostmap):not(.carded){padding:28px 32px;box-sizing:border-box}
 .split > ul.rules{align-self:stretch;display:flex;flex-direction:column;justify-content:space-evenly;margin:0}
-
 /* === 角の丸み：面はすべて同じ丸み。外の大きな面ほど大きく、中の小さな部品ほど小さく === */
 :root{--r-lg:28px;--r-md:20px}
 .explain.on,.eptext p,.quiz .answer,p.codecap,.slide > p.caption,.split > div > p.caption,dl.gl,.srclist,.facts .fact,.bars,ol.notes-list,ul.rules,
@@ -435,7 +425,6 @@ table.vs,table.kw,table.sheet,table.recap{border-collapse:separate;border-spacin
 /* === リンク：押せると見て分かる形にする === */
 .slide a[href]{color:var(--accent);text-decoration:underline;text-decoration-style:dotted;text-underline-offset:4px;cursor:pointer}
 .slide a[href^="http"]::after{content:" ↗";font-size:.85em}
-
 .svc{cursor:pointer}
 .svc:hover,.svc:focus-visible{filter:drop-shadow(0 0 4px rgba(15,60,120,.45));outline:none}
 .svpop{position:fixed;z-index:60;display:none;max-width:420px;background:#fff;color:#1F2328;border:1px solid #D0D7DE;border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.18);padding:14px 18px;font:500 15px/1.6 "BIZ UDPGothic","Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif}
@@ -444,7 +433,6 @@ table.vs,table.kw,table.sheet,table.recap{border-collapse:separate;border-spacin
 .svpop a{display:inline-block;margin-top:8px;color:#0B5CAD;font-weight:700;text-decoration:none}
 .svpop a:hover{text-decoration:underline}
 body.export .svpop{display:none}
-
 .nav .tocbtn{width:auto;padding:0 16px;border-radius:24px;font:700 15px/1 "BIZ UDPGothic","Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif;display:flex;align-items:center;gap:6px}
 .toc{position:fixed;z-index:70;right:16px;bottom:80px;width:min(440px,calc(100vw - 32px));max-height:min(72vh,640px);display:none;flex-direction:column;
   background:#fff;color:#1F2328;border:1px solid #D0D7DE;border-radius:20px;box-shadow:0 18px 48px rgba(0,0,0,.22);overflow:hidden;
@@ -464,7 +452,6 @@ body.export .svpop{display:none}
 .toc li button.tsec{font-weight:700}
 .toc li button.tq{color:#6E7781}
 body.export .toc,body.export .tocbtn{display:none}
-
 /* === Coverage by item (AWS, original wording) === */
 .covitem{font-size:24px}
 .covsum td,.covsum thead th{white-space:nowrap}
@@ -507,6 +494,9 @@ body.export svg.lit [data-n],body.export svg.lit .svc{opacity:1}
 .growco{background:var(--surface,#fff);border:1px solid var(--line,#E3DFD6);border-radius:16px;padding:9px 24px;font-size:21px;line-height:1.45;margin:0 0 -20px}.growco b{color:var(--accent)}.growco span{display:inline-block;margin-left:.8em}
 table.grow{width:100%;border-collapse:separate;border-spacing:0;background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 8px 26px rgba(30,40,60,.09);font-size:var(--gf,25px);line-height:1.35}table.grow th,table.grow td{text-align:left;padding:var(--gq,9px) 22px;vertical-align:middle}table.grow tr+tr>*{border-top:1px solid var(--line,#E3DFD6)}table.grow thead th{background:color-mix(in srgb,var(--accent) 10%,#fff);color:var(--accent);font-size:22px;padding:7px 22px}table.grow tbody th{white-space:nowrap;width:1%}table.grow td.when{font-weight:700;width:33%}
 table.grow th a{display:inline-block;background:var(--accent);color:#fff!important;border-radius:99px;padding:1px 14px;font-size:.84em;font-weight:700;text-decoration:none!important}
+.layout-section .tip,.story .st-when .tip,.col3.key .tip,.eptext p.key .tip{text-decoration-color:#fff}
+@font-face{font-family:Uline;src:url(data:font/woff2;base64,d09GMgABAAAAAAEkAAoAAAAAAmgAAADdAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAABmAANAoYNwE2AiQDBgsGAAQgBVoHJhvKAWguC3hDNPU7pDrTJZxfQU28vF8nRkgyS/zXsvWb+RcJaQp9DuGwGJWCtFkIDeUXy35jMsajbBkSyVBKN/DAgasH5jKCLYTA/BdF1MlxiyDgKPa2JMMAKIGbhgnmRcMNLitMozRZ6I16prxZKJKArlq80t4cxgPgnW7oGGgwlB1KCV5nwC0AGigEPy0BBUhdB2ffAhCEp4v/yj+9/8IP7QMbc+U5ugbCwqBMhpEFAJBMGIKmBDQAAJRLAbFAQLOy0KU2Yms/SnPo/Pqc+Iu6gGhpOObCaWYhe5F3AA==) format("woff2");unicode-range:U+5F}
+.slide svg [font-family^="BIZ"]{font-family:Uline,"BIZ UDPGothic","Hiragino Sans","Yu Gothic UI",sans-serif}.slide{font-family:Uline,var(--font-body)}
 /*hover-end*/
 </style>
 <style>.episode.big.awsmerged .ep svg.awscmp{width:100%;height:100%;max-height:none}</style><style>
@@ -552,7 +542,6 @@ body{--nb:clamp(24px,calc(54px * var(--scale,1)),48px)}
 .toc .tocall{display:block;padding:14px 18px;border-top:1px solid #EEF0F2;background:#F6F8FA;color:var(--accent);font-weight:700;text-align:center}
 @media(min-width:900px){.toc{width:560px;max-height:min(80vh,820px)}}
 pre,code,.codebox pre *{font-variant-ligatures:none}
-
 /* 詳しく：どのスライドでも、画面の右下、「目次・検索」のすぐ左 */
 .has-more .slide > .tip.more{display:none}
 .nav .morebtn{display:inline-flex;align-items:center;white-space:nowrap;border-radius:999px;width:auto;padding:0 calc(var(--nb) * .42);font-size:clamp(11px,calc(var(--nb) * .36),15px);font-weight:700;gap:.45em;background:var(--accent);color:#fff;border-color:#fff;box-shadow:0 0 0 1px #fff,0 2px 8px rgba(0,0,0,.22)}
@@ -1491,7 +1480,7 @@ body.export .dpanel,body.export .detail{display:none}
   <div class="detail" hidden><h4>このページの使い方</h4><ul><li>本文で点線の下線を付けた用語の一覧です。</li><li>印刷や PDF ではツールチップが表示されないため、ここで確認してください。</li></ul></div><!--/detail-->
 </section>
 <section class="slide" data-slug="91" data-section="用語集" data-part="まとめ">
-    <h2 style="font-size:44px">用語集（3/5）：<span class="accent">セキュリティグループ〜フェイルオーバールーティングポリシー</span></h2>
+    <h2>用語集（3/5）：<span class="accent">セキュリティグループ〜フェイルオーバールーティングポリシー</span></h2>
     <div class="glcols"><dl class="gl"><div><dt>セキュリティグループ</dt><dd>EC2 インスタンスなどの ENI に関連付け、許可ルールでインバウンドとアウトバウンドの通信を制御する仮想ファイアウォール</dd></div><div><dt>ゾーン NAT ゲートウェイ</dt><dd>1 つのアベイラビリティーゾーンの中で動作する NAT ゲートウェイ。高可用性のためには、AZ ごとに作成する</dd></div><div><dt>ターゲット</dt><dd>Elastic Load Balancing で、リクエストの転送先になる EC2 インスタンス・IP アドレス・Lambda 関数など</dd></div><div><dt>ターゲットのヘルスを評価</dt><dd>Route 53 のエイリアスレコードの設定。参照先の AWS リソースの正常性を、レコードのヘルスの判定に使う</dd></div></dl><dl class="gl"><div><dt>ターゲットグループ</dt><dd>Elastic Load Balancing で、リクエストの転送先（EC2 インスタンスや ECS タスクなど）をまとめ、ヘルスチェックを設定する単位</dd></div><div><dt>ネットワーク ACL</dt><dd>サブネット単位でインバウンドとアウトバウンドのトラフィックを許可・拒否する、ステートレスなファイアウォール</dd></div><div><dt>フェイルオーバー</dt><dd>障害が発生したときに、処理をスタンバイやレプリカなどの別のリソースに自動で切り替えること</dd></div><div><dt>フェイルオーバールーティング</dt><dd>Route 53 で、プライマリが正常な間はプライマリを、異常になるとセカンダリを回答するルーティングポリシー</dd></div><div><dt>フェイルオーバールーティングポリシー</dt><dd>Route 53 で、プライマリが正常な間はプライマリを、異常になるとセカンダリを回答するルーティングポリシー</dd></div></dl></div>
     <div class="explain"><b>解説</b>本文で点線の下線を付けた用語の一覧です。印刷や PDF ではツールチップが表示されないため、ここで確認してください。</div>
     <aside class="notes">本文で点線の下線を付けた用語の一覧です。印刷や PDF ではツールチップが表示されないため、ここで確認してください。</aside>
@@ -1688,7 +1677,7 @@ const show=g=>{const d=S[g.dataset.svc];clearTimeout(T);if(!d||cur===g)return;cu
 const tell=a=>{clearTimeout(T);if(cur===a)return;cur=a;box.innerHTML='';const t=(a.dataset.tip||'').split('：');add(box,'b',t[0]);add(box,'div',t.slice(1).join('：'));place(a);};
 const cases=(e,ns)=>{const f=e&&e.closest('.withnum');document.querySelectorAll('.hlc').forEach(x=>{if(x!==f)x.classList.remove('hlc');});document.querySelectorAll('.numlist a.on').forEach(x=>x.classList.remove('on'));if(!f)return;
  f.classList.toggle('hlc',!!ns&&!e.closest('.svc,.pt'));if(ns)f.querySelectorAll('[data-c]').forEach(x=>x.classList.toggle('on',x.dataset.c.split(' ').some(v=>ns.includes(v))));};
-const light=(e,n)=>{const f=e&&e.closest('svg');document.querySelectorAll('svg.lit').forEach(x=>{if(x!==f)x.classList.remove('lit');});if(!f)return;f.classList.toggle('lit',!!n);
+const light=(e,n)=>{let f=e&&e.closest('svg');while(f&&f.parentElement.closest('svg'))f=f.parentElement.closest('svg');document.querySelectorAll('svg.lit').forEach(x=>{if(x!==f)x.classList.remove('lit');});if(!f)return;f.classList.toggle('lit',!!n);
  if(n)f.querySelectorAll('[data-n],[data-ns]').forEach(x=>x.classList.toggle('on',x.dataset.n===n||(' '+(x.dataset.ns||'')+' ').includes(' '+n+' ')));};
 const go=a=>{const h=a.getAttribute('href').slice(1),i=[...document.querySelectorAll('.slide')].findIndex(s=>s.dataset.anchor===h);hide();if(i>=0&&window.__go)window.__go(i);else location.hash=h;};
 document.addEventListener('mouseover',e=>{if(!fine.matches||paper()||at===xy(e))return;at='';const g=near(e,'.svc'),n=near(e,'svg [data-n]'),c=near(e,'.withnum [data-c]'),k=near(e,'a.casenum');clearTimeout(W);

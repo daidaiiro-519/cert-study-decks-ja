@@ -27,7 +27,7 @@ def cover(s, t):
     a, b = t.split('／'); k = min(1, 760 / (max(width(a), width(b)) * 100))
     h = '<h1%s>%s<br><span class="accent">%s</span></h1>' % ('' if k == 1 else ' style="font-size:%dpx"' % (100 * k), html.escape(a, quote=False), html.escape(b, quote=False))
     s = re.sub(r'<h1\b[^>]*>.*?</h1>', lambda m: h, s, flags=re.S); j = s.rfind('<section')
-    return s[:j] + re.sub(r'<h2\b[^>]*>.*?</h2>', '<h2 style="font-size:%dpx">%s<br><span class="accent">%s</span></h2>' % (min(64, 860 / max(width(a), width(b))), html.escape(a, quote=False), html.escape(b, quote=False)), s[j:], count=1, flags=re.S)
+    return s[:j] + re.sub(r'<h2\b[^>]*>.*?</h2>', '<h2 style="font-size:%dpx">%s<br><span class="accent">%s</span></h2>' % (min(64, 800 / max(width(a), width(b))), html.escape(a, quote=False), html.escape(b, quote=False)), s[j:], count=1, flags=re.S)
 CSS = '''
 .slide.episode.cmpnew .ep{display:flex;flex-direction:column;gap:22px;flex:1 1 0;min-height:0}
 .slide.episode.cmpnew .ep svg.cmp2{flex:0 0 auto;width:1664px;height:474px}
@@ -128,8 +128,24 @@ def boiler(s):
         if q: n = '%s問題文のキーワードと正解の対応%s' % (k + ' の' if k else '', q[1] or '')
         if n: a, c, z = n.partition('：'); P[i] = head(b, html.escape(a, quote=False) + c + ('<span class="accent">%s</span>' % html.escape(z, quote=False) if z else ''), n)
     return ''.join(P)
+HUE = {'1': '#1D4ED8', '2': '#6D28D9', '3': '#0E7490', '4': '#B45309', '5': '#A21CAF'}   # 分野ごとの色。どの試験でも、分野 1 は青、2 は紫、3 は青緑、4 は茶、5 は赤紫
+KEEP = {'FAF8F3', 'F6F8FA', 'F3F5F7', 'E6F4F4', 'E3F4F4', 'F3F1EC', 'F1F3F5', 'F1EEE6', 'EEF1F4', 'F4F1EA', 'F7F5F0'}   # 地の色と、AWS の枠の面の色
+def hue(s):
+    """デッキの色を、分野の色にそろえる。色を白と混ぜた薄い色（図の面など）も、同じ割合で置き換える"""
+    q = re.search(r'data-anchor="c(\d)-', s) or re.search(r'data-(?:case|part)="(\d)\.', s); m = re.search(r'--accent:\s*(#[0-9A-Fa-f]{6})', s); new = q and HUE.get(q[1])
+    if not new or not m or m[1].upper() == new: return s
+    rgb = lambda h: [int(h[i:i + 2], 16) for i in (1, 3, 5)]; A, B = rgb(m[1]), rgb(new)
+    def one(k):
+        h = k[0].upper()
+        if h == m[1].upper(): return new
+        c = rgb(h); r = [(255 - x) / (255 - a) for x, a in zip(c, A) if a < 250]
+        if min(c) < 200 or max(c) - min(c) < 3 or max(r) - min(r) > .02 or h[1:] in KEEP: return k[0]
+        t = sum(r) / len(r); return '#%02X%02X%02X' % tuple(round(255 - t * (255 - b)) for b in B)
+    s = re.sub(r'#[0-9A-Fa-f]{6}\b', one, s)
+    return re.sub(r'rgba\(%d, *%d, *%d,' % tuple(A), 'rgba(%d,%d,%d,' % tuple(B), s)
 def common(s):
     """全部のデッキに同じ直しをする。くり返しても結果は同じ"""
+    s = hue(s)
     s = re.sub(r'ケースの順に(<span class="accent">)?みなと商店が育つ(</span>)?', lambda m: '%sみなと商店の成長%sとケースの対応' % (m[1] or '', m[2] or ''), s)
     def one(m):
         if not BAR.search(m[0]): return m[0]
@@ -138,6 +154,10 @@ def common(s):
     s = re.sub(r'<span class="tip" tabindex="0" data-tip="(?:Amazon|AWS)：[^"]*">(Amazon|AWS)</span>(?=[  ]?(?:<span class="tip"|[A-Z]))', r'\1', s)   # サービス名の頭の Amazon・AWS に、別の説明を付けない
     s = s.replace('このデッキで足すコンポーネント', 'このデッキで足すサービス')
     s = re.sub(r'\n?\.glcols\[style\] dl\.gl dt\{[^}]*\}\.glcols\[style\] dl\.gl dd\{[^}]*\}', '', s)   # 前の版で、くり返し入った行
+    s = re.sub(r'<(t?span) class="tip"[^>]*>\s*</\1>', '', s)                 # 文の直しで、中身がなくなった用語の札
+    s = re.sub(r'(<style\b[^>]*>)(.*?)(</style>)', lambda m: m[1] + re.sub(r'\n{2,}', '\n', m[2]) + m[3], s, flags=re.S)
+    s = re.sub(r'(?<=>)(\d+)(項目|件|問|枚)(?=</)', r'\1 \2', s); s = s.replace('この分野の', 'このタスクの') if len({x[:3] for x in re.findall(r'data-anchor="c(\d-\d)-', s)}) == 1 else s
+    s = s.replace('pre .line{opacity:.5', 'pre .line{opacity:.72')
     return grow(boiler(SEC.sub(lambda m: marks(one(m)), s)))
 def grow(s):
     """「みなと商店の成長とケースの対応」のページを、各ケースの比較のページの帯（会社の状況と、起きた問題）から作る"""

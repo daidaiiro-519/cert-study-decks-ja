@@ -32,7 +32,7 @@ ALLOWOVERWRITE	Amazon Redshift の UNLOAD のオプション。出力先の S3 �
 AMI	Amazon Machine Image（Amazon マシンイメージ）。OS やソフトウェアの構成を含む、EC2 インスタンスの起動に使うイメージ
 AMP	Amazon Managed Service for Prometheus。Prometheus 互換のメトリクスを収集・保存し、PromQL でクエリするマネージドサービス
 AMQP	Advanced Message Queuing Protocol。メッセージブローカーとの間でメッセージを送受信する、オープンな標準プロトコル
-AMT	Automatic Model Tuning（自動モデルチューニング）。学習ジョブを繰り返し、最良のハイパーパラメータを探す SageMaker AI の機能
+AMT	Automatic Model Tuning（自動モデルチューニング）。トレーニングジョブを繰り返し、最良のハイパーパラメータを探す SageMaker AI の機能
 ANALYZE	Amazon Redshift の SQL コマンド。テーブルの統計を更新し、クエリプランナーが適切な実行計画を選べるようにする
 ANONYMIZE	Bedrock Guardrails の機密情報フィルターのアクション。検出した内容を {PHONE} などの識別子に置き換えてマスクする
 APAC	Asia Pacific（アジアパシフィック）。Bedrock の地理的クロスリージョン推論で、リクエストを処理するリージョンの範囲の 1 つ
@@ -43,7 +43,7 @@ API キー@mla-4c	Amazon Bedrock の API キー。Bearer トークンとして A
 API 送信先	EventBridge のターゲットの 1 つ（API destinations）。イベントを、外部の HTTP エンドポイントに送信する設定
 APN	AWS Partner Network。AWS を使ったソリューションやサービスを提供する企業のための、AWS のパートナープログラム
 AQE	Adaptive Query Execution。Apache Spark が、実行時の統計をもとにクエリの実行計画を最適化し直す機能
-ARM64	64 ビットの Arm アーキテクチャ。AWS Graviton が採用する。AgentCore Runtime のコンテナイメージはこの形式でビルドする
+ARM64	64 ビットの Arm アーキテクチャ。AWS Graviton が採用する。AgentCore Runtime のコンテナイメージは、既定でこの形式を使う
 ARN	Amazon Resource Name（Amazon リソースネーム）。AWS のリソースを一意に識別する名前（arn:aws:s3:::bucket など）
 AS	SQL のキーワード。列やテーブルに別名を付ける。CREATE TABLE AS SELECT では、元になる SELECT 文を示す
 ASFF	AWS Security Finding Format。Security Hub CSPM が検出結果を統一して扱うための、JSON の標準形式
@@ -207,7 +207,7 @@ BatchSize	AWS Glue のイベントトリガーの設定。ワークフローを�
 BatchWindow	AWS Glue のイベントトリガーの設定。最初のイベントを受け取ってから、ワークフローを開始するまでに待つ秒数（最大 900 秒）
 BatchWriteItem	DynamoDB の API。複数の項目の書き込みと削除を、1 回の呼び出しでまとめて行う（最大 25 件）
 Batch（AWS Batch）	AWS Batch。バッチジョブをキューで管理し、必要なコンピューティングリソースを自動で用意して実行するマネージドサービス
-Bayesian	AMT の Strategy の値の 1 つ。過去の学習ジョブの結果をもとに、次に試すハイパーパラメータを選ぶベイズ最適化
+Bayesian	AMT の Strategy の値の 1 つ。過去のトレーニングジョブの結果をもとに、次に試すハイパーパラメータを選ぶベイズ最適化
 Beanstalk	AWS Elastic Beanstalk。コードをアップロードすると、EC2・ロードバランサー・スケーリングなどの実行環境を自動で構築するサービス
 Bedrock	Amazon Bedrock。複数の企業の基盤モデルを API で利用し、生成 AI アプリケーションを構築するフルマネージドサービス
 Bias	SageMaker Data Wrangler の Bias report。ラベルとファセットの列を選び、データのバイアスのメトリクスを計算する分析
@@ -370,7 +370,7 @@ ContextCoverage	Bedrock の RAG の評価メトリクス。取得した文章が
 ContextRelevance	Bedrock の RAG の評価メトリクス。取得した文章が、質問にどれだけ関連しているかを測る
 ContinuationToken	S3 の ListObjectsV2 のパラメータ。前の応答で返されたトークンを渡し、一覧の続きを取得する
 Contractions	DataBrew の TOKENIZATION のパラメータ expandContractions の一部。don't を do not にするように、短縮形を展開する
-ContributedTo	SageMaker ML Lineage Tracking の関連の種類。元が、先の作成に寄与したことを表す（学習データと学習ジョブなど）
+ContributedTo	SageMaker ML Lineage Tracking の関連の種類。元が、先の作成に寄与したことを表す（学習データとトレーニングジョブなど）
 Contributor	SageMaker Unified Studio のプロジェクトで、メンバーに割り当てる AWS 管理の指定の 1 つ。所有者（Owner）ではないメンバーを表す
 Control Tower	AWS Control Tower。複数アカウントの AWS 環境を、ベストプラクティスに沿って構築し、コントロールで統制するサービス
 Converse	Amazon Bedrock Runtime の API。モデルに依存しない共通の形式で、会話のメッセージを送信し、応答を受け取る
@@ -397,7 +397,7 @@ CreateProcessingJob	SageMaker AI の API。データの前処理やモデルの�
 CreateProvisionedModelThroughput	Amazon Bedrock の API。モデルの専用のスループットを確保する Provisioned Throughput を購入する
 CreateReplicationTask	AWS DMS の API。ソースからターゲットへデータを移行する、レプリケーションタスクを作成する
 CreateServiceSpecificCredential	IAM の API。特定のサービス専用の認証情報（Bedrock の長期の API キーなど）を、IAM ユーザーに作成する
-CreateTrainingJob	SageMaker AI の API。モデルの学習ジョブを作成し、開始する
+CreateTrainingJob	SageMaker AI の API。モデルのトレーニングジョブを作成し、開始する
 CreateTransformJob	SageMaker AI の API。データセット全体に推論を行う、バッチ変換ジョブを作成し、開始する
 Custom	Amazon Rekognition Custom Labels の一部。ラベルを付けた自社の画像で学習し、独自の物体やシーンを検出する機能
 Custom@mla-3a	Amazon Bedrock Custom Model Import の一部。ほかの環境でカスタマイズしたモデルをインポートし、Bedrock で使う機能
@@ -588,7 +588,7 @@ Elastic Load Balancing	トラフィックを複数のターゲットに自動で
 Elastic Volumes	Amazon EBS の機能。ボリュームをデタッチせずに、サイズ、種類、性能を変更できる
 Embeddings	埋め込み。テキストや画像の意味を数値のベクトルで表したもので、Amazon Titan Text Embeddings などのモデル名の一部
 Enable	AWS Glue のジョブブックマークを使う設定。処理済みのデータを記録し、次回の実行では新しいデータだけを処理する
-EnableNetworkIsolation	SageMaker AI の学習ジョブやモデルのパラメータ。true にすると、コンテナから外部へのネットワーク通信を遮断する
+EnableNetworkIsolation	SageMaker AI のトレーニングジョブやモデルのパラメータ。true にすると、コンテナから外部へのネットワーク通信を遮断する
 EnableOnlineStore	SageMaker Feature Store の特徴量グループの設定。true にすると、低レイテンシーで読み取るオンラインストアを作成する
 Encode	Encode categorical。SageMaker Data Wrangler で、カテゴリ変数の列を数値に変換する変換グループ
 Encrypt	AWS KMS の API。4,096 バイトまでの平文のデータを、KMS キーで直接暗号化する
@@ -601,7 +601,7 @@ Environment	AWS CLI の設定 credential_source の値。環境変数に設定�
 Errors	AWS Lambda のメトリクス。コードの例外やタイムアウトなど、関数のエラーで失敗した呼び出しの数
 Errors@mla-4a	AgentCore Runtime のメトリクス名の一部。System Errors はサービス側のエラー、User Errors はリクエストの誤りによるエラーの数
 EstimatedTPMQuotaUsage	Amazon Bedrock の CloudWatch メトリクス。1 分あたりのトークン数（TPM）のクォータに対する使用量の推定値
-Estimator	SageMaker Python SDK のクラス。学習ジョブのコンテナ、インスタンス、ハイパーパラメータを設定し、fit で学習を開始する
+Estimator	SageMaker Python SDK のクラス。トレーニングジョブのコンテナ、インスタンス、ハイパーパラメータを設定し、fit で学習を開始する
 EvaluateDataQuality	AWS Glue の ETL ジョブの変換。DQDL で書いたルールセットをデータに適用し、データ品質を評価する
 Event	Lambda の InvocationType の値。関数を非同期で呼び出し、イベントをキューに入れて、実行の完了を待たずに応答を返す
 Event Timeline	Spark UI の表示。ステージの各タスクの開始時刻と所要時間の内訳を時系列で示し、処理の偏りや待ち時間を調べられる
@@ -760,7 +760,7 @@ Hive	Apache Hive。HDFS や S3 の大規模なデータを、SQL に似た HiveQ
 Hive メタストア	Apache Hive でテーブルのスキーマや保存場所などのメタデータを管理するリポジトリ。AWS Glue Data Catalog は互換性がある
 Hugging	Hugging Face の名前の一部。機械学習のモデルとデータセットを公開・共有するプラットフォームを提供する企業
 HyperPod	Amazon SageMaker HyperPod。FM の大規模な学習や推論のためのクラスターを提供し、障害を検出してノードを自動で復旧・交換する機能
-Hyperband	SageMaker AI の自動モデルチューニングの戦略の 1 つ。途中の結果が悪い学習ジョブを早期に停止し、有望な設定にリソースを割り当てる
+Hyperband	SageMaker AI の自動モデルチューニングの戦略の 1 つ。途中の結果が悪いトレーニングジョブを早期に停止し、有望な設定にリソースを割り当てる
 HyperparameterTuner	SageMaker Python SDK のクラス。探索するハイパーパラメータの範囲と目標メトリクスを設定し、自動モデルチューニングを実行する
 Hyperplane	Hyperplane ENI。VPC に接続した Lambda 関数が使う ENI で、サブネットとセキュリティグループの組み合わせごとに共有される
 I/O	Input/Output（入出力）。ディスクやネットワークなどとの間で、データの読み書きや送受信を行うこと
@@ -815,7 +815,7 @@ Identity Center（IAM Identity Center）	複数の AWS アカウントとアプ�
 Image Builder	EC2 Image Builder。AMI とコンテナイメージの作成、テスト、配布を自動化するマネージドサービス
 ImageTagAlreadyExistsException	Amazon ECR のエラー。タグがイミュータブルなリポジトリに、既存のタグと同じタグでイメージをプッシュしたときに返る
 Imbalance	Class Imbalance（CI）。学習前のバイアスを示す指標で、グループ間のデータ件数の不均衡を表す
-Implement	「実装する」の意味。DVA-C02 試験ガイドのタスクの名前の原文（英語）で使われている語
+Implement	「実装する」の意味。DVA-C03 試験ガイドのタスクの名前の原文（英語）で使われている語
 ImportModuleError	Runtime.ImportModuleError。Lambda のランタイムが、関数のコードや依存関係のモジュールを読み込めなかったときのエラー
 ImportValue	CloudFormation の組み込み関数 Fn::ImportValue。別のスタックが Export でエクスポートした出力値を参照する
 Impute	Impute missing。SageMaker Data Wrangler で、欠損値を平均値・中央値・最頻値などで補完する変換
@@ -947,7 +947,7 @@ LLM-as-a-judge	評価用の LLM が、生成 AI の出力を基準に沿って�
 LOCK	テーブルのロックを明示的に取得する SQL のコマンド。Redshift では、アクセス排他ロックを取得する
 LOGS	USAGE_LOGS の一部。AgentCore Runtime のセッションごとのリソース使用量を、1 秒の粒度で記録するログ
 LONG	LONG_TERM の一部。条件キー bedrock:bearerTokenType の値で、Amazon Bedrock の長期の API キーを表す
-LP	Lp-norm（Lp ノルム）。SageMaker Clarify の学習前バイアスのメトリクスで、グループ間のラベルの分布の距離を測る
+LP	Lp-norm（Lp ノルム）。SageMaker Clarify（新規の受付は終了）の学習前バイアスのメトリクスで、グループ間のラベルの分布の距離を測る
 LSI	ローカルセカンダリインデックス。DynamoDB で、テーブルと同じパーティションキーと、異なるソートキーを持つインデックス
 LZO	Redshift の列の圧縮エンコードの 1 つ。長い文字列を含む CHAR・VARCHAR の列に向く
 Labels	ラベル。Amazon Rekognition の DetectLabels や Custom Labels の名前の一部で、画像に写っている物体や場面の名前を指す
@@ -1009,7 +1009,7 @@ MFA on root account	AWS Trusted Advisor のセキュリティのチェック項�
 MGN	AWS Transform MGN（旧 AWS Application Migration Service）。サーバーをほぼ変更せずに AWS へ移行（リホスト）するサービス
 MIN	SQL の集計関数。指定した列や式の最小値を返す
 ML	Machine Learning（機械学習）。データからパターンを学習し、予測や判断を行うモデルを作る技術
-ML Lineage Tracking	SageMaker ML Lineage Tracking。データ・学習ジョブ・モデル・エンドポイントなどの関連を記録する SageMaker AI の機能
+ML Lineage Tracking	SageMaker ML Lineage Tracking。データ・トレーニングジョブ・モデル・エンドポイントなどの関連を記録する SageMaker AI の機能
 MLA	AWS Certified Machine Learning Engineer - Associate の略称。試験コードは MLA-C02
 MLOps	Machine Learning Operations。ML モデルの開発・デプロイ・監視・再学習を、自動化したパイプラインで継続的に運用する手法
 MLflow	ML の実験の記録・比較とモデルの管理を行うオープンソースのプラットフォーム。SageMaker AI でマネージドで使える
@@ -1417,7 +1417,7 @@ RunEvent	OpenLineage のイベントの種類の 1 つ。ジョブの実行の�
 Runtime	Amazon Bedrock AgentCore Runtime。AI エージェントやツールを、セッションごとに分離して実行するサーバーレスの環境
 Runtime.ImportModuleError	Lambda のランタイムが、ハンドラーのファイルや、依存するモジュールを読み込めなかったときのエラー
 Runtime@dea-1e	States.Runtime の一部。Step Functions の実行時のエラーで、Retry や Catch の States.ALL でも捕捉できない
-Runtime@dva-3a,dva-3b,dva-3c	Runtime.ImportModuleError などの一部。Lambda のランタイムで発生するエラーの名称に付く接頭辞
+Runtime@dva-3a,dva-3c	Runtime.ImportModuleError などの一部。Lambda のランタイムで発生するエラーの名称に付く接頭辞
 S3	Amazon Simple Storage Service。データをオブジェクトとして、容量の上限なくバケットに保存できるストレージサービス
 S3 Express One Zone	1 つの AZ にデータを保存し、1 桁ミリ秒の低レイテンシーでアクセスできる、高性能な S3 のストレージクラス
 S3 Select	S3 のオブジェクトの中から、SQL で必要なデータだけを取り出す機能。新規の受付は終了
@@ -1586,7 +1586,7 @@ SplitType	SageMaker AI のバッチ変換の設定。入力ファイルを、行
 Spot	AWS の余っているコンピューティング容量を割引料金で使う購入方法。AWS が容量を必要とすると、処理が中断される
 StackSet	CloudFormation の StackSets で管理する単位。1 つのテンプレートと、スタックの作成先のアカウント・リージョンの設定をまとめたもの
 StackSets	CloudFormation の機能。1 つのテンプレートから、複数のアカウントとリージョンにスタックを作成・更新・削除する
-StalledTrainingRule	SageMaker Debugger（新規の受付は終了）の組み込みルール。学習ジョブが進まなくなったことを検出する
+StalledTrainingRule	SageMaker Debugger（新規の受付は終了）の組み込みルール。トレーニングジョブが進まなくなったことを検出する
 Standard	標準の種類や階層を表す名前。Step Functions のワークフロータイプ、S3 のストレージクラスなど、複数のサービスで使われる
 Standard ワークフロー	Step Functions のワークフロータイプ。最長 1 年間実行でき、各ステップの実行履歴を残す。長時間で確実な実行が必要な処理向け
 Standard-IA	S3 Standard-Infrequent Access。アクセス頻度は低いが、必要なときはすぐに取り出すデータ向けのストレージクラス
@@ -1623,7 +1623,7 @@ String@dea-1f	DynamoDB の属性のデータ型の 1 つ。文字列を格納す
 StringLike	IAM ポリシーの条件演算子。大文字と小文字を区別し、ワイルドカード（* と ?）を使って文字列の一致を判定する
 Studio	Amazon SageMaker Studio。データの準備からモデルの構築・学習・デプロイまでを行う、SageMaker AI の Web ベースの開発環境
 SubnetIds	Lambda の VPC 設定（VpcConfig）のパラメータ。関数が接続するサブネットの ID を指定する
-Subnets	SageMaker AI の VpcConfig のパラメータ。モデルや学習ジョブが接続する、VPC のサブネットの ID を指定する
+Subnets	SageMaker AI の VpcConfig のパラメータ。モデルやトレーニングジョブが接続する、VPC のサブネットの ID を指定する
 Subscribe	aws-marketplace:Subscribe。AWS Marketplace の製品（Bedrock のサードパーティーのモデルなど）をサブスクライブする IAM アクション
 SubscribeToShard	Kinesis Data Streams の API。拡張ファンアウトのコンシューマーが、シャードのレコードをプッシュ配信で受け取る
 Success	AgentCore Evaluations の評価器 Goal Success Rate の一部。セッションの中でユーザーの目的が達成されたかを評価する
@@ -1701,7 +1701,7 @@ Too Many Requests	HTTP ステータスコード 429 の名称。一定の時間�
 Toxicity	Bedrock のモデル評価のメトリクス。モデルの応答に含まれる、有害なコンテンツの度合いを評価する
 Traces	CloudWatch の生成 AI オブザーバビリティの画面。1 回のリクエストの処理全体を記録したトレースの一覧を表示する
 Tracking Server	MLflow Tracking Server。学習の実行ごとに、パラメータ・メトリクス・アーティファクトを記録するサーバー
-Training	SageMaker Pipelines のステップの種類。SageMaker AI の学習ジョブを実行し、モデルを学習させる
+Training	SageMaker Pipelines のステップの種類。SageMaker AI のトレーニングジョブを実行し、モデルを学習させる
 Transaction	CloudWatch の Transaction Search の一部。X-Ray に送られたスパンを CloudWatch Logs に取り込み、検索・分析できるようにする機能
 Transcribe	Amazon Transcribe。音声を自動でテキストに変換する、音声認識の AI サービス
 Transfer Acceleration	Amazon S3 Transfer Acceleration。最寄りのエッジロケーションと AWS のネットワークを経由し、長距離の S3 への転送を高速化する機能
@@ -1716,7 +1716,7 @@ Transit Gateway	AWS Transit Gateway。多数の VPC とオンプレミスのネ�
 Transition	S3 のライフサイクルの移行アクション。指定した日数が経過したオブジェクトを、別のストレージクラスに移す
 Transitions	S3 のライフサイクルルールの項目。移行までの日数と移行先のストレージクラスを、1 つ以上指定する
 TreatMissingData	CloudWatch アラームの設定。欠落したデータポイントの扱いを、breaching・notBreaching・ignore・missing から指定する
-Trial component	SageMaker AI の ML 系統追跡のエンティティの 1 つ。処理ジョブ・学習ジョブ・変換ジョブを表す
+Trial component	SageMaker AI の ML 系統追跡のエンティティの 1 つ。処理ジョブ・トレーニングジョブ・変換ジョブを表す
 TriggeredRules	EventBridge の CloudWatch メトリクス。いずれかのイベントに一致し、実行されたルールの数を示す
 Truncated	みなと商店が作成した CloudWatch カスタムメトリクスの名前。最大トークン数に達して途中で切れた応答の数を記録する
 Trusted Advisor	AWS Trusted Advisor。コスト最適化・パフォーマンス・セキュリティ・耐障害性などの観点でアカウントをチェックし、推奨事項を示すサービス
@@ -1784,9 +1784,9 @@ Video	Amazon Kinesis Video Streams の一部。カメラなどのデバイスか
 Visual ETL	Amazon SageMaker Unified Studio の機能。ソース・変換・ターゲットを画面上で接続し、ETL のフローを作成する
 VoIP	Voice over Internet Protocol。音声をデータに変換し、IP ネットワークを通じて通話する技術
 Volume	ビッグデータの特性を表す 3 つの V の 1 つ。データの量
-VolumeKmsKey	sagemaker:VolumeKmsKey。学習ジョブなどのストレージボリュームの暗号化に使う KMS キーを表す、SageMaker AI の条件キー
-VolumeKmsKeyId	SageMaker AI の学習ジョブなどのパラメータ。ストレージボリュームの暗号化に使う KMS キーを指定する
-VpcConfig	SageMaker AI のモデルや学習ジョブの設定。接続する VPC のサブネットと、適用するセキュリティグループを指定する
+VolumeKmsKey	sagemaker:VolumeKmsKey。トレーニングジョブなどのストレージボリュームの暗号化に使う KMS キーを表す、SageMaker AI の条件キー
+VolumeKmsKeyId	SageMaker AI のトレーニングジョブなどのパラメータ。ストレージボリュームの暗号化に使う KMS キーを指定する
+VpcConfig	SageMaker AI のモデルやトレーニングジョブの設定。接続する VPC のサブネットと、適用するセキュリティグループを指定する
 VpcId	VPC を識別する ID を指定する項目。vpc- で始まる文字列
 VpcSubnets	sagemaker:VpcSubnets。リクエストの VPC 設定で指定されたサブネットを表す、SageMaker AI の条件キー
 WAF	AWS WAF。Web リクエストの内容を検査し、SQL インジェクションなどの攻撃をブロックする Web アプリケーションファイアウォール
@@ -1839,7 +1839,7 @@ boto3	AWS SDK for Python（Boto3）。Python から AWS のサービスの API �
 buildspec	CodeBuild で、ビルドの各フェーズで実行するコマンドと設定を、YAML で記述するファイル（buildspec.yml）
 canary	CloudWatch Synthetics のスクリプト。スケジュールに従って実行し、エンドポイントや API の可用性と応答を確認する
 catalogPartitionPredicate	AWS Glue のオプション。パーティションインデックスを使い、Data Catalog の側で、読み取るパーティションを絞り込む
-cfn-lint	AWS CloudFormation Linter。テンプレートを、リソースの仕様に基づくルールで検証するツール。sam validate --lint でも実行できる
+cfn-lint	AWS CloudFormation Linter。テンプレートを、リソースプロバイダースキーマなどに基づくルールで検証するツール。sam validate --lint でも実行できる
 confirmationState	Bedrock Agents で、アクションの実行に対するユーザーの確認の結果を渡す項目。CONFIRM なら実行し、DENY なら実行しない
 controller	Amazon EMR のステップのログファイルの 1 つ。ステップの処理の情報や、読み込みに失敗したときのスタックトレースを記録する
 cron	実行する時刻を、分・時・日・月・曜日などのフィールドで指定する形式。EventBridge などのスケジュールの設定で使う
@@ -1995,7 +1995,7 @@ vCPU	Virtual CPU（仮想 CPU）。インスタンス・コンテナ・関数な
 アンマネージド	OS やソフトウェアの更新、バックアップなどの運用を、利用者が自分で行う方式（EC2 にインストールしたデータベースなど）
 アーカイブ	ほとんどアクセスしないデータを、低コストのストレージに長期間保存すること。S3 では S3 Glacier のストレージクラスを使う
 アーカイブ@dea-1b,dea-3b,dva-1a	EventBridge のアーカイブ。イベントバスに届いたイベントを保存し、後でイベントバスに再送（リプレイ）できるようにする機能
-アーカイブ@dva-3a	ECR では、使用頻度の低いイメージを低コストの保存先に移すこと。アーカイブしたイメージは、復元するまでプルできない
+アーカイブ@dva-3a	アクセスの少ないデータを、低コストの保存先に長期間保存すること。ECR でアーカイブしたイメージは、復元するまでプルできない
 アーカイブ@dva-3c	.zip ファイルアーカイブ。Lambda の関数のコードやレイヤーの依存関係を、1 つの .zip ファイルにまとめたもの
 アーキテクチャ	システムを構成するコンポーネントと、その配置や接続の関係を定めた設計
 アーキテクチャ@mla-3a	モデルアーキテクチャ。Llama・Mistral・Qwen など、モデルの層の構成や計算の構造を表す種類
@@ -2120,7 +2120,7 @@ vCPU	Virtual CPU（仮想 CPU）。インスタンス・コンテナ・関数な
 エンティティ	固有表現。テキストに含まれる人名・地名・組織名・日付などの要素で、Amazon Comprehend が検出する
 エンティティ@dea-2e	SageMaker ML Lineage Tracking で、系譜を構成する要素。アーティファクト・アクション・コンテキストなどがある
 エントリ	ログに書き込まれる 1 件の記録。CloudWatch Logs では、ログイベントに当たる
-エントリポイント	コンテナや学習ジョブの起動時に、最初に実行されるスクリプトやコマンド
+エントリポイント	コンテナやトレーニングジョブの起動時に、最初に実行されるスクリプトやコマンド
 エントロピー	確率分布の不確かさを表す量。分布の差を測る KL ダイバージェンスや JS ダイバージェンスの計算に使う
 エンドポイント	リクエストや接続を受け付ける URL やアドレス。API・データベース・AWS のサービスなどが提供する
 エンドポイント@aif-1,clf-3c,dea-2e,mla-2a,mla-2c,mla-3a,mla-3b,mla-3c,mla-4a,mla-4b	SageMaker AI で、モデルをデプロイし、推論リクエストを受け付けて結果を返す接続先
@@ -2161,7 +2161,7 @@ vCPU	Virtual CPU（仮想 CPU）。インスタンス・コンテナ・関数な
 オレゴン	米国西部（オレゴン）リージョン（us-west-2）
 オンコール担当者	当番制で待機し、時間外も含めてインシデントの通知を受けて対応する担当者
 オンデマンド	事前の契約や容量の予約なしに、必要なときに利用し、使用した分だけ料金を支払う方式
-オンデマンド@clf-4a,clf-4b,mla-2a,saa-4	EC2 のオンデマンドインスタンス。長期の契約なしに、実行した秒数または時間の分だけ料金を支払う購入オプション
+オンデマンド@clf-4a,clf-4b,saa-4	EC2 のオンデマンドインスタンス。長期の契約なしに、実行した秒数または時間の分だけ料金を支払う購入オプション
 オンデマンド@dea-1a	Kinesis Data Streams では、容量が自動で調整されるモード。Amazon AppFlow では、フローを手動で実行する方法
 オンデマンド@dea-1b,dea-1f,dea-2a,dea-2d,mla-1a,saa-3	DynamoDB や Kinesis Data Streams の容量モード。容量を事前に指定せず、使用した分だけ料金を支払う
 オンデマンド@dea-1e	AWS Glue のトリガーの種類の 1 つ。スケジュールやイベントによらず、手動で起動する
@@ -2421,7 +2421,7 @@ vCPU	Virtual CPU（仮想 CPU）。インスタンス・コンテナ・関数な
 スキャン@aif-1	紙の文書や画像を光学的に読み取り、デジタルデータに変換すること
 スキャン@clf-2,clf-3b,dva-2b,dva-4c,mla-4c	ソフトウェアやコンテナイメージを検査し、既知の脆弱性を検出すること。AWS では Amazon Inspector などで行う
 スキャン@clf-3c,dea-4d,saa-3	クエリの実行時に、データを読み取ること。Amazon Athena では、スキャンしたデータ量に応じて料金がかかる
-スキャン@dva-1b,dva-1c,dva-4a,mla-1a	DynamoDB の Scan 操作。テーブルまたはインデックスのすべての項目を読み取るため、読み込みキャパシティーを多く消費する
+スキャン@dva-1b,dva-1c,mla-1a	DynamoDB の Scan 操作。テーブルまたはインデックスのすべての項目を読み取るため、読み込みキャパシティーを多く消費する
 スキーマ	データの構造の定義。テーブルでは列の名前とデータ型、JSON では項目の名前・値の型・必須の指定などを定める
 スキーマ@dea-4b,dea-4e	データベースの中で、テーブルやビューをまとめる名前空間。または、テーブルの列の名前とデータ型の定義
 スキーマレジストリ	Amazon EventBridge の機能で、イベントのスキーマを保存・管理する。Lambda の共有可能なテストイベントの保存にも使われる
@@ -2498,7 +2498,7 @@ vCPU	Virtual CPU（仮想 CPU）。インスタンス・コンテナ・関数な
 ストアドプロシージャ	データベースに保存し、CALL 文で呼び出して実行する、一連の SQL の処理
 ストップワード	「the」や「a」のように、出現頻度が高く、文の意味の区別にほとんど役立たない語。前処理で除くことが多い
 ストリーミング	データを連続的に送受信し、到着したデータから順に処理する方式。生成 AI では、応答を生成した部分から順に返す
-ストリーミング ETL	AWS Glue のジョブの種類。Kinesis や Kafka などのデータを連続的に読み取り、変換して、S3 などに書き込む
+ストリーミング ETL	連続的に届くデータを読み取り、変換して、保存先に書き込む処理。AWS Glue のストリーミングジョブや、Apache Flink で行う
 ストリーミング取り込み	Amazon Redshift の機能。Kinesis Data Streams や Amazon MSK のデータを、マテリアライズドビューに直接取り込む
 ストリーム	連続して発生するデータのレコードを、順に記録して配信するリソース。Kinesis Data Streams や DynamoDB Streams など
 ストリーム・ストリーミング	ストリームは、連続して発生するデータの流れとそのリソース。ストリーミングは、そのデータを到着した順に処理する方式
@@ -2895,7 +2895,7 @@ vCPU	Virtual CPU（仮想 CPU）。インスタンス・コンテナ・関数な
 パラメータ	API のリクエストやジョブの実行時に、動作を指定するために渡す値
 パラメータ@aif-2,aif-3b,aif-4,mla-2a	モデルのパラメータ。学習によって決まる重みなどの値で、数が多いほどモデルの規模が大きい
 パラメータ@aif-3a	推論パラメータ。温度・トップ P・最大トークン数など、モデルの応答のランダム性や長さを調整する設定値
-パラメータ@dva-3a,dva-3b	Systems Manager Parameter Store に、名前と値の組で保存する設定データ
+パラメータ@dva-3a	Systems Manager Parameter Store に、名前と値の組で保存する設定データ
 パラメータ@dva-3c	CloudFormation や AWS SAM のテンプレートで、スタックの作成時に外から指定する入力値（Parameters セクション）
 パラメータ@mla-2b,mla-2c	学習で決まるモデルの重みなどの値。実験の記録やチューニングでは、学習率などのハイパーパラメータも指す
 パラメータ@saa-1	Parameter Store では、名前と値の組で保存する設定データ。RDS のパラメータグループは、DB エンジンの設定値のまとまり
@@ -2951,7 +2951,7 @@ vCPU	Virtual CPU（仮想 CPU）。インスタンス・コンテナ・関数な
 ファイルパス	ファイルの場所を、ディレクトリの階層で表した文字列（src/app.py など）
 ファインチューニング	事前学習済みのモデルを、特定のタスクや分野のデータで追加学習させ、パラメータを調整すること
 ファインディング	検出結果。Amazon Inspector などのセキュリティサービスが検出した、問題の内容と重要度の報告
-ファセット	SageMaker Clarify で、バイアスを測定する対象の属性（年代・性別・地域など）。値でグループを分けて比較する
+ファセット	SageMaker Clarify（新規の受付は終了）で、バイアスを測定する対象の属性（年代・性別・地域など）。値でグループを分けて比較する
 ファミリー	インスタンスファミリー。用途ごとのインスタンスタイプの分類で、C はコンピューティング最適化、R はメモリ最適化
 ファミリー@mla-2b	モデルファミリー。同じ提供元の同じ系列のモデルのまとまり（Amazon Nova など）
 ファンアウト	1 つのメッセージやレコードを、複数の受信者に並列に配信すること。SNS と複数の SQS キューの組み合わせが代表的
@@ -3129,7 +3129,7 @@ vCPU	Virtual CPU（仮想 CPU）。インスタンス・コンテナ・関数な
 ページネーション	件数の多い API の結果を、複数のページに分けて返す方式。続きは、応答に含まれるトークンを指定して取得する
 ページネーター	AWS SDK で、ページに分かれた API の結果を、最後のページまで自動で続けて取得する機能
 ホスティング	アプリケーションやモデルをサーバー上で稼働させ、リクエストに応答できる状態で公開すること
-ホスト	アプリケーションなどを稼働させるサーバー。ホスト名は、ネットワーク上でサーバーを識別する名前（www.example.com など）
+ホスト	アプリケーションなどを稼働させるサーバー。「ホストする」は、サーバーで稼働させて提供すること
 ホスト@clf-4a	物理サーバー。EC2 の専有ホスト（Dedicated Hosts）は、物理サーバー 1 台を専有し、既存のライセンスを利用できる
 ホスト（ホスト名）	ネットワーク上でサーバーを識別する名前（www.example.com など）
 ホットシャード	Kinesis Data Streams で、パーティションキーの偏りにより読み書きが集中し、スループットの上限を超えるシャード
@@ -3170,7 +3170,7 @@ vCPU	Virtual CPU（仮想 CPU）。インスタンス・コンテナ・関数な
 マテリアライズド	クエリの結果を計算済みの状態で保存しておくこと。マテリアライズドビューは、その結果を参照するビュー
 マテリアライズドビュー	クエリの結果を事前に計算して保存しておくビュー。集計や結合を繰り返すクエリを高速にする
 マニフェスト	処理の対象となるファイルの場所を列挙した JSON 形式のファイル。Redshift の COPY や SageMaker AI の学習データの指定に使う
-マニフェスト@dva-3b,dva-3c,dva-4b,saa-2	Kubernetes で、作成する Deployment や Service などのオブジェクトを YAML などで定義したファイル
+マニフェスト@dva-3c,dva-4b,saa-2	Kubernetes で、作成する Deployment や Service などのオブジェクトを YAML などで定義したファイル
 マニュアル	製品の使い方や業務の手順を説明した文書
 マネージド	サーバーの準備・パッチ適用・バックアップなど、インフラストラクチャの運用と管理を AWS が行うこと
 マネージドインスタンス	Systems Manager で管理できるように、SSM Agent と権限を設定した EC2 インスタンスやサーバー（マネージドノード）
@@ -3198,7 +3198,7 @@ vCPU	Virtual CPU（仮想 CPU）。インスタンス・コンテナ・関数な
 メソッド	HTTP メソッド。リソースに対する操作の種類を表す（取得の GET、作成の POST、削除の DELETE など）
 メタストア	テーブルの定義やデータの場所などのメタデータを保存する場所。Apache Hive のほか、Glue Data Catalog も利用できる
 メタデータ	データの属性や構造を説明するデータ。テーブルの列名と型、オブジェクトの作成日時や種類など
-メタデータ@dva-4a,dva-4b	X-Ray で、トレースに追加の情報を記録する名前と値の組。注釈と異なり、索引が作られず検索には使えない
+メタデータ@dva-4a,dva-4b	X-Ray で、トレースに追加の情報を記録する名前と値の組。注釈と異なり、インデックスが作られず検索には使えない
 メタデータ@mla-2b,mla-3a,mla-3b,mla-3c	ナレッジベースで、文書に付ける属性（商品の分類や版など）。.metadata.json ファイルで付け、検索の絞り込みに使う
 メタデータの DB	Apache Airflow が、DAG の定義やタスクの実行状態を記録するデータベース。Amazon MWAA では Aurora PostgreSQL
 メタデータフォーム	SageMaker Catalog（Amazon DataZone）で、資産に業務のメタデータを追加するための入力項目を定義したフォーム
@@ -3232,7 +3232,7 @@ vCPU	Virtual CPU（仮想 CPU）。インスタンス・コンテナ・関数な
 モデル@dea-4e,dva-2c	Amazon Bedrock で推論に使う基盤モデル（FM）。モデル ID や推論プロファイルを指定して呼び出す
 モデル@dva-1a	Bedrock では、推論に使う基盤モデル。API Gateway では、本文のデータ構造を JSON スキーマで定義したもの
 モデルカード	モデルの用途、学習の詳細、評価の結果、リスクや制限を記録する文書。SageMaker Model Cards で作成できる
-モデルチューニング	自動モデルチューニング（AMT）。最適なハイパーパラメータを、複数の学習ジョブを実行して探索する SageMaker AI の機能
+モデルチューニング	自動モデルチューニング（AMT）。最適なハイパーパラメータを、複数のトレーニングジョブを実行して探索する SageMaker AI の機能
 モデル並列	1 つの GPU のメモリに収まらないモデルを分割し、複数の GPU に配置して学習する分散学習の方法
 モデル呼び出しのログ記録	Amazon Bedrock の機能。モデル呼び出しの入力・出力・メタデータを CloudWatch Logs や S3 に記録する。既定では無効
 モニタリング	監視。メトリクスやログを収集し、システムの状態や性能を継続的に確認すること
@@ -3241,7 +3241,7 @@ vCPU	Virtual CPU（仮想 CPU）。インスタンス・コンテナ・関数な
 モニター	AWS Cost Anomaly Detection で、サービス・アカウント・タグ・コストカテゴリなど、異常を検出する支出の範囲を定義したもの
 モバイル	スマートフォンやタブレットなどの携帯端末
 ユニバーサルターゲット	EventBridge Scheduler のターゲットの種類。多くの AWS サービスの API 操作を、Lambda を使わずに直接呼び出す
-ユーザー	IAM ユーザー。AWS アカウント内に作成する、長期的な認証情報を持つ、人やアプリケーション用のアイデンティティ
+ユーザー	アプリケーションやサービスを利用する人。IAM では、長期的な認証情報を持つ IAM ユーザーを指す
 ユーザー@clf-4a,dea-2e,mla-3a,mla-3b	アプリケーションやサービスを利用する人
 ユーザー@dea-2c,dea-4b,dea-4e	IAM ユーザーは、AWS アカウント内のアイデンティティ。DB のユーザーは、データベースに接続するためのアカウント
 ユーザーアクティビティログ	Amazon Redshift の監査ログの 1 つ。各クエリを、データベースで実行する前に記録する
@@ -3295,7 +3295,6 @@ vCPU	Virtual CPU（仮想 CPU）。インスタンス・コンテナ・関数な
 リセット	条件や値を初期の状態に戻すこと
 リセット@mla-4c	長期の API キーの値を新しく生成し、以前の値を使えなくすること
 リソース	EC2 インスタンス、S3 バケット、DynamoDB テーブルなど、AWS で作成して管理する対象
-リソース@dva-4c	Boto3 で、AWS のリソースをオブジェクトとして操作する高レベルのインターフェイス。スレッドセーフではない
 リソースに付ける、キーと値の組（例	タグ。リソースに付けるキーと値のペア（project = tea など）。アクセス制御（ABAC）やコスト配分に使う
 リソースの割り当て	AWS Backup のバックアッププランで、保護するリソースを ARN やタグで指定する設定
 リソースデータの同期	Systems Manager で、複数のアカウントとリージョンのインベントリなどのデータを、1 つの S3 バケットに集約する設定
@@ -3309,7 +3308,7 @@ vCPU	Virtual CPU（仮想 CPU）。インスタンス・コンテナ・関数な
 リトライ	再試行。失敗したリクエストや処理を、もう一度実行すること
 リニア	トラフィックを、一定の割合ずつ一定の間隔で新しいバージョンに移行するデプロイの方式
 リネージ	データの発生元、変換の過程、移動先をたどれるようにした記録。データリネージ
-リネージ@mla-3c	SageMaker ML Lineage Tracking。データセット・学習ジョブ・モデル・エンドポイントの関係を追跡する記録
+リネージ@mla-3c	SageMaker ML Lineage Tracking。データセット・トレーニングジョブ・モデル・エンドポイントの関係を追跡する記録
 リビジョン	デプロイや定義の特定の版。CodeDeploy のアプリケーションリビジョンや、ECS のタスク定義リビジョンなど
 リファクタリング	外部から見た動作を変えずに、コードの内部構造を改善すること
 リファクタリング@clf-1	移行戦略の 7 つの R の 1 つ（Refactor）。クラウドネイティブの機能を活用できるように、アーキテクチャを変更する
@@ -3810,3 +3809,25 @@ vCPU	Virtual CPU（仮想 CPU）。インスタンス・コンテナ・関数な
 高度なイベントセレクター	CloudTrail で、記録するイベントを、イベント名・リソースタイプ・ARN などの条件で絞り込む設定
 高解像度	CloudWatch のカスタムメトリクスで、1 秒単位のデータを保存する設定（StorageResolution が 1）
 高解像度@mla-3b	標準の 1 分より短い間隔で出力されるメトリクス。SageMaker AI の自動スケーリングでは、10 秒間隔のメトリクスを使える
+
+スキャン@dva-4a	ログやデータを読み取る処理。CloudWatch Logs Insights では、スキャンしたデータ量に応じて料金がかかる
+クエリ@dva-4a	CloudWatch Logs Insights で、ログを検索・集計する命令。fields・filter・stats などのコマンドを | でつなげて書く
+ホスト@dva-3a,dva-3b,mla-3a,mla-3b	サービスやモデルを、サーバーで稼働させて提供すること。AWS がホストする場合、サーバーの管理は AWS が行う
+オンデマンド@mla-2a,mla-3a,mla-4b	Bedrock の推論の方式の 1 つ。事前の契約なしに、処理したトークン数などに応じて料金を支払う
+ユーザー@dva-2b	AWS やデータベースを利用する人やアプリケーション。データベースでは、名前とパスワードで接続する単位
+メッセージ@dva-2b	AWS Encryption SDK が返すデータ。暗号文と、暗号化されたデータキーを 1 つにまとめた独自の形式
+リソース@dva-3a	API Gateway の REST API で、/orders のようなパスで表す要素。リソースごとに、GET や POST などのメソッドを定義する
+ステージ@dva-3a	API Gateway では、デプロイした API を参照する名前（test・prod など）。CodePipeline では、ソース・ビルド・デプロイなどの段階
+ライフサイクル@dva-3a	ECR のライフサイクルポリシーで管理する、イメージの保存から削除までの段階。条件に一致したイメージを、期限切れかアーカイブにする
+クエリ@dva-3b	クエリ文字列。URL の ? の後ろに、名前=値 の形で付けるパラメータ
+statusCode@dva-3b	応答の HTTP ステータスコードを表すキー。モック統合では、統合リクエストのマッピングテンプレートが返す値で、使う統合レスポンスが決まる
+CLI@dva-3b	Command Line Interface。コマンドを入力してソフトウェアを操作するツール。AWS のサービスを操作する AWS CLI など
+オプション@dva-3b	コマンドの動作を指定する設定。--event や --env-vars のように、-- を付けて書く
+公開@dva-3b	利用できる状態にすること。Lambda のバージョンの公開では、コードと設定を固定した、番号付きのバージョンを作成する
+イベント@dva-3b	発生した出来事の内容を表すデータ。Lambda 関数には、呼び出すときに JSON 形式で渡す
+環境変数@dva-3b	関数、コンテナ、コマンドに、コードの外部から渡すキーと値のペア。環境ごとに異なる設定値などに使う
+ランディングページ@dva-3b	Web サイトや API の URL を開いたときに、最初に表示されるページ
+マニフェスト@dva-3b	AWS Copilot で、サービスや環境の設定を記述する YAML ファイル（manifest.yml）
+Runtime@dva-3b	Lambda 関数の設定項目。python3.12 のように、コードを実行する言語とバージョンを指定する
+パラメータ@dva-3b	API のリクエストや関数に渡す値。クエリパラメータは、URL の ? の後ろに 名前=値 の形で付ける
+Config@dva-4c	botocore の Config クラス。Boto3 のクライアントの、再試行やタイムアウトなどの動作を設定する

@@ -64,7 +64,7 @@ _NOHEAD = set('、。）」』】・ー々ぁぃぅぇぉっゃゅょァィゥ�
 def wrap(t, w, fs):
     """英数字とカタカナの語の途中で切らずに、幅 w で折り返す"""
     out, cur = [], ''
-    for k in [z for v in re.findall(r"\d+ ?(?:[一-龥]{1,2}|つ)|[A-Za-z0-9_./:%\-+()*@#$&'\"=]+ ?|[ァ-ヶー]+|[一-龥々]{1,4}|.", str(t)) for z in (_KANA.split(v) if len(v) > 7 and v[0] >= 'ァ' and v[0] <= 'ヶ' else [v]) if z]:
+    for k in [z for v in re.findall(r"\d{1,3}(?:,\d{3})+ ?(?:[一-龥]{1,2}|つ)?|\d+ ?(?:[一-龥]{1,2}|つ)|[A-Za-z0-9_./:%\-+()*@#$&'\"=]+ ?|[ァ-ヶー]+|[一-龥々]{1,4}|.", str(t)) for z in (_KANA.split(v) if len(v) > 7 and v[0] >= 'ァ' and v[0] <= 'ヶ' else re.findall(r'[^_/]*[_/]+|[^_/]+', v) if tw(v, fs) > w and v[0] < '~' else [v]) if z]:
         if cur and tw((cur + k).rstrip(), fs) > w and k[0] not in _NOHEAD:
             tail = ''
             while cur and cur[-1] in '（「『': tail = cur[-1] + tail; cur = cur[:-1]
@@ -421,7 +421,7 @@ def _draw(size, title, frames=(), parts=None, lines=(), accent='#6D28D9', colw=N
     if inner: return body, say
     return f'<svg class="arch" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-label="{html.escape(say)}">{body}</svg>'
 
-OUT = {'users', 'user', 'client', 'mobile', 'internet', 'onprem', 'server', 'servers', 'device', 'git'}        # AWS の外に置く物
+OUT = {'users', 'user', 'client', 'mobile', 'internet', 'onprem', 'server', 'servers', 'device', 'git', 'ci-chat'}        # AWS の外に置く物
 PLAIN = OUT | {'tag', 'doc', 'docs'}                                         # 札に、公式のサービス名でなく、書いた名前をそのまま出す物
 def parse(text, side='', case=False):
     """図を文字で書く。1 行が 1 段で、| で列を区切る。そのあとに、枠と線を書く。
@@ -450,12 +450,12 @@ def parse(text, side='', case=False):
                 if part in ('', '.'): continue
                 m = re.match(r'(\w+)([+-]?)(?:@([\d.]+)(?:,([\d.]+))?)?=([\w-]+):?(.*?)(?:#((?:\d\.\d-)?\d+(?:,(?:\d\.\d-)?\d+)*))?(?:\{([^{}]*)\})?([!*]?)$', part)
                 if not m: raise ArchError(f'部品の書き方：{part}')
-                i, sd, cc, rr, ic, t, n, st, tn = m.groups(); st, _, z = (st or '').partition('→'); add = st[:1] == '+'; st = (z or st if side != '-' else st).strip().lstrip('+')
+                i, sd, cc, rr, ic, t, n, st, tn = m.groups(); st, _, z = (st or '').partition('→'); _z = z; add = st[:1] == '+'; st = (z or st if side != '-' else st).strip().lstrip('+=')
                 if i in P or i in hide: raise ArchError(f'id が重なる：{i}')
                 if sd and side and sd != side: hide.add(i); continue
                 nm, _, ro = t.strip().partition('／')
                 if not _ and ic not in PLAIN and not ic.startswith('ci-'): nm, ro = '', nm
-                n = [int(v) if v.isdigit() else v for v in n.split(',')] if n else []; o = dict(n=[] if case else n, cs=n if case else [], st=st, add=add and side == '-', tone={'!': 'bad', '*': 'key'}.get(tn, ('bad' if sd == '-' else 'key') if sd and side and not case else 'bad' if case and side == '-' and n else ''))
+                n = [int(v) if v.isdigit() else v for v in n.split(',')] if n else []; o = dict(n=[] if case else n, cs=n if case else [], st=st, add=add and side == '-', tone={'!': 'bad', '*': 'key'}.get(tn, ('bad' if sd == '-' else 'key') if sd and side and not case else 'bad' if case and side == '-' and n else {'-': 'bad', '+': 'key'}.get(side, '') if _z and not case else ''))
                 P[i] = (ic, nm.strip(), ro.strip(), float(cc or c), float(rr or row), o)
         row += 1
     lines = []
