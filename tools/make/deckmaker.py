@@ -14,9 +14,12 @@ def rich(t):
     t = esc(t); t = re.sub(r'\*\*(.+?)\*\*', r'<span class="accent">\1</span>', t)
     return re.sub(r'`(.+?)`', r'<code>\1</code>', t)
 
+def fit(t, w=1640, fs=64):
+    """見出しが 1 行に入る文字の大きさ"""
+    k = w / max(1, figs.tw(t, 1)) * .97; return '' if k >= fs else ' style="font-size:%dpx"' % max(44, k)
 class Deck:
-    def __init__(s, id, code, cert, title, part_title, hero, weights, on, accent='#6D28D9', guide='', date='', facts=None, lead='', next='', motif='', seed=7):
-        """id: dea-4b／code: DEA-C01／hero: (1 行目, 2 行目)／weights: [(分野, %)]／on: 強調する分野の番号（1 から）"""
+    def __init__(s, id, code, cert, title, part_title, hero, weights, on, accent='#6D28D9', guide='', date='', facts=None, lead='', next='', motif='', seed=7, frame='東京リージョン'):
+        """id: dea-4b／code: DEA-C01／hero: (1 行目, 2 行目)／weights: [(分野, %)]／on: 強調する分野の番号（1 から）／frame: 図の外側の枠の題"""
         s.__dict__.update({k: v for k, v in locals().items() if k != 's'}); figs.A[0] = accent; figs.USED.clear()
         s.sl, s.items_, s.srcs, s.myterms, s.no, s.nq, s.used, s.rng = [], [], [], {}, set(), 0, {}, random.Random(seed); s.pos = []
         s.chap = None; s.errs = []; s.icons = json.loads(P('icons.json')); s.allterms = json.loads(P('terms.json')); s.svcd = json.loads(P('svc.json')); s.allcases = []
@@ -72,8 +75,8 @@ class Deck:
     def items(s, rows):
         """[(番号, 原文, 日本語)]。番号は 4.2-S1 の形"""
         s.items_[-1][1].extend(rows)
-    def goal(s, title, zones, links, note, back_title=None, back_note=None, frame='東京リージョン'):
-        s.chap['goal'] = (title, zones, links, note, back_title, back_note, frame)
+    def goal(s, title, zones, links, note, back_title=None, back_note=None, frame=None):
+        s.chap['goal'] = (title, zones, links, note, back_title, back_note, frame or s.frame)
     def services(s, rows, name='道具'):
         """[(アイコン, 名前, 説明の文)]"""
         s.chap['svc'], s.chap['svcname'] = rows, name
@@ -98,22 +101,22 @@ class Deck:
         return s.nq
     def _case(s, n, c):
         t = s.chap['num']; cs = '%s ケース%d' % (t, n); w = '%s ケース%d' % (s.id, n); a0 = len(s.sl) + 1; r = c['right']
-        try: fig = s._raw(c['cmp_svg']) if c['cmp_svg'] else figs.compare(c['wrong'], r, c['need'], c['bad'], c['good'])
+        try: fig = s._raw(c['cmp_svg']) if c['cmp_svg'] else figs.compare(c['wrong'], r, c['need'], dict(dict(frame=s.frame), **c['bad']), dict(dict(frame=s.frame), **c['good']))
         except (FigError, KeyError) as e: fig = s._err(w + ' 比較', e)
         for nm, v in (('問題点', c['problem']), ('見分け方', c['key'])):
             if figs.tw(plain(v), 1) > 69: s._err(w, '%sが長い（%d 字、69 字まで）' % (nm, figs.tw(plain(v), 1)))
         ico = lambda k: '<svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#ci-%s"/></svg>' % k
-        s.add('<h2>ケース%d の正しい設計：<span class="accent">%s</span></h2>\n    <div class="ep">%s<div class="eptext"><p class="bad"><b>%s問題点</b>%s</p><p class="key"><b>%s見分け方（問題文のキーワード）</b>%s</p></div></div>' % (
-            n, esc(r), fig, ico('warn'), rich(c['problem']), ico('key'), rich(c['key'])), 'episode cmpslide', 'タスク %s のケース%d ・ 完成図の%s' % (t, n, NUMS[n - 1]),
+        s.add('<h2%s>ケース%d：<span class="accent">%s</span></h2>\n    <div class="ep">%s<div class="eptext"><p class="bad"><b>%s問題点</b>%s</p><p class="key"><b>%s見分け方（問題文のキーワード）</b>%s</p></div></div>' % (
+            fit('ケース%d：%s' % (n, r)), n, esc(r), fig, ico('warn'), rich(c['problem']), ico('key'), rich(c['key'])), 'episode cmpslide', 'タスク %s のケース%d ・ 完成図の%s' % (t, n, NUMS[n - 1]),
             '左がよくある間違い（%s）、右が正しい設計（%s）です。%s' % (c['wrong'], r, c['story']), cs)
         pages = [c['mech']] if isinstance(c['mech'], dict) else list(c['mech'] or [])
         for m in pages:
-            try: fig = s._raw(m['svg']) if m.get('svg') else figs.mech(m['rows'], m['steps'], plain(m['title']), **{k: v for k, v in m.items() if k in ('frame', 'fcolor', 'wide', 'H', 'panel')})
+            try: fig = s._raw(m['svg']) if m.get('svg') else figs.mech(m['rows'], m['steps'], plain(m['title']), **{k: v for k, v in dict(dict(frame=s.frame), **m).items() if k in ('frame', 'fcolor', 'wide', 'H', 'panel')})
             except FigError as e: fig = s._err(w + ' 図', e)
-            s.add('<h2>%s</h2>\n    %s' % (rich(m['title']), fig), 'figfill mech', 'ケース%d の続き ・ 構成と流れ' % n, c['story'] + ' ' + ' '.join(m['steps']), cs)
+            s.add('<h2%s>%s</h2>\n    %s' % (fit(plain(m['title'])), rich(m['title']), fig), 'figfill mech', 'ケース%d の続き ・ 構成と流れ' % n, c['story'] + ' ' + ' '.join(m['steps']), cs)
         for k in (c['code'] if isinstance(c['code'], list) else [c['code']] if c['code'] else []): s._code(k, n, cs, w)
         for k in (c['table'] if isinstance(c['table'], list) else [c['table']] if c['table'] else []):
-            s.add('<h2>%s</h2>\n    %s' % (rich(k['title']), s._table(k['head'], k['rows'], hi=k.get('hi', ()))), '', 'ケース%d の続き ・ %s' % (n, k['sec']), k.get('note') or ' '.join('%s：%s。' % (plain(x[0]), '、'.join(plain(y).rstrip('。') for y in x[1:])) for x in k['rows']), cs)
+            s.add('<h2%s>%s</h2>\n    %s' % (fit(plain(k['title'])), rich(k['title']), s._table(k['head'], k['rows'], hi=k.get('hi', ()))), '', 'ケース%d の続き ・ %s' % (n, k['sec']), k.get('note') or ' '.join('%s：%s。' % (plain(x[0]), '、'.join(plain(y).rstrip('。') for y in x[1:])) for x in k['rows']), cs)
         q = [s._quiz(x, cs, None) for x in c['quiz']]
         c['pages'], c['qs'], c['n'] = [a0, len(s.sl) - len(q)], q, n
     def _code(s, k, n, cs, w):
@@ -144,7 +147,7 @@ class Deck:
         pg = pages(list(enumerate(c['cases'], 1)), 8)
         for i, p in enumerate(pg, 1):
             tr = ''.join('<tr><th><span class="cnum">%s</span>ケース%d</th><td class="w"><div class="cl">%s<span>%s</span></div></td><td class="r"><div class="cl">%s<span>%s</span></div></td></tr>' % (circ(n), n, mk[0], esc(x['wrong']), mk[1], esc(x['right'])) for n, x in p)
-            s.add('<h2>%s で扱う <span class="accent">%d のよくある間違い</span>%s</h2>\n    <table class="caselist"><thead><tr><th></th><th>よくある間違い</th><th>正しい設計</th></tr></thead><tbody>%s</tbody></table>' % (t, N, '（%d/%d）' % (i, len(pg)) if len(pg) > 1 else '', tr), '', 'タスク %s ・ ケースの一覧' % t,
+            s.add('<h2>%s で扱う <span class="accent">%sのよくある間違い</span>%s</h2>\n    <table class="caselist%s"><thead><tr><th></th><th>よくある間違い</th><th>正しい設計</th></tr></thead><tbody>%s</tbody></table>' % (t, '%d %s' % (N, 'つ' if N < 10 else '個'), '（%d/%d）' % (i, len(pg)) if len(pg) > 1 else '', ' tight' if sum(figs.tw(x['right'], 1) > 21 or figs.tw(x['wrong'], 1) > 19 for _, x in p) > 2 else '', tr), '', 'タスク %s ・ ケースの一覧' % t,
                   '左の列がよくある間違い、右の列が正しい設計です。番号は完成図の番号と同じです。前のケースで直した構成が、次のケースの出発点になります。', t + ' 一覧')
         pg = pages(c['svc'], 5)
         for i, p in enumerate(pg, 1):
@@ -174,7 +177,7 @@ class Deck:
                     if r and r[-1][1] == q - 1: r[-1][1] = q
                     else: r.append([q, q])
                 out.append('<tr><th>%s</th><td><span class="en">%s</span><span class="ja">%s</span></td><td>%s</td><td>%s</td></tr>' % (iid, esc(en), esc(ja), '・'.join(sl), '・'.join('<span style="white-space:nowrap">%s</span>' % ('問%d' % a if a == b else '問%d〜問%d' % (a, b)) for a, b in r)))
-            per = 4; n = -(-len(out) // per)
+            per = getattr(s, 'cov_per', 4); n = -(-len(out) // per)  # 原文が長い章は、デッキ側で cov_per を小さくする
             for i in range(n):
                 s.add('<h2>対応表 %s%s：<span class="accent">%d項目</span>すべてに説明と問題</h2>\n    <table class="vs covtbl covitem"><thead><tr><th>項目</th><th>試験ガイドの項目（原文）と日本語の要点</th><th>スライド</th><th>確認問題</th></tr></thead><tbody>%s</tbody></table>' % (num, '・%d/%d' % (i + 1, n) if n > 1 else '', len(rows), ''.join(out[i * per:i * per + per])),
                       '', 'シラバス対応表 ・ タスク ' + num, '試験ガイドの項目ごとに、説明のスライドの番号と、確認問題の番号を並べた表です。', part='まとめ', subj=False)

@@ -1,0 +1,545 @@
+@ C ML と AI の／セキュリティの確保
+@ 3 みなと商店のいまの構成：**セキュリティの 12 個の問題**
+@ 5 4.3 の完成図：**IAM・VPC・監査・Guardrails による保護**
+@ 10 4.3 で使うサービス（3/3）：**Config・Security Hub CSPM・Macie・Bedrock**
+g 5 IAM・VPC・監査・Guardrails による保護
+| g=git:GitHub／ML のコード | . | b=codebuild:イメージのビルド#1{脆弱性を検査しない→push の前に検査} | e=ecr:推論のイメージ | i=inspector:脆弱性の検出#2{+依存関係は目視→コードも自動で検査} | h=securityhub:AWS Security Hub CSPM／検出結果の集約#9{+設定を検査しない→設定を自動で評価}
+| d=users:開発担当／ジョブの作成#5{VPC の指定は任意→VPC の指定が必須} | r=role:学習の実行ロール#4,10{管理者の権限を共有→ジョブごとに最小権限} | t=smtrain:SageMaker AI／トレーニングジョブ#6{外部に送信できる→ネットワーク分離} | v=endpoint:S3 ゲートウェイ型{+→} | s=s3:minato-ml#3{全員が読み書き可能→最小権限と KMS} | y=macie:機密データの検出{+→}
+| c=users:お客様 | . | l=lambda:AI チャット | p=endpoint:Bedrock の API#7{+NAT ゲートウェイ経由→プライベート接続} | f=bedrock:FM と Guardrails#12{入出力を検査しない→入出力を検査} | k=kms:ml-data キー{+→}
+| . | q=role:チャットの実行ロール#11{+長期のキーを使用→一時的な認証情報} | . | . | a=cloudtrail:API の操作の記録#8{+証跡がない→証跡を S3 に保存} | w=cwlogs:FM の入出力のログ{+→}
+| [cloud] * r q [region] b e i h t v s y l p f k a w [vpc] t v l p [private] t l
+| g>b; b>e push; i>e dash; i>h dash; d>r PassRole; r>t dash; t>v; v>s; y>s dash; y>h dash; c>l; q>l dash; l>p; p>f; k>s dash; f>a dash; f>w dash
+n 3 =5 セキュリティの 12 個の問題
+g 99 =5
+@ 99 4.3 のまとめ：**IAM・VPC・監査・Guardrails による保護**
+h 3 この章で学ぶこと：CI/CD（ケース 1〜2）：Inspector で、コンテナイメージと学習コードの脆弱性を検出します。
+h 3 この章で学ぶこと：IAM と VPC（ケース 3〜7）：最小権限、実行ロールの分離、条件キー、ネットワーク分離、VPC エンドポイントを設定します。
+h 3 この章で学ぶこと：監査と調査（ケース 8〜10）：CloudTrail、Security Hub CSPM、Macie で監査し、AccessDenied の原因を特定します。
+h 3 この章で学ぶこと：FM の保護（ケース 11〜12）：IAM ロールの一時的な認証情報で FM を呼び出し、Guardrails で入力と応答を検査します。
+h 3 読み方：みなと商店は、タスク 4.2 で性能とコストを最適化したモデル・FM・エージェントを、このデッキで保護します。
+h 3 読み方：赤い文は、いまの問題です。点線の枠の部品は、まだ使っていないサービスです。
+h 5 この章で学ぶこと：上の段：CodeBuild と Inspector がイメージとコードの脆弱性を検出し、Security Hub CSPM が検出結果を集約します。
+h 5 この章で学ぶこと：2 段目：トレーニングジョブは、ジョブごとの実行ロールを使い、プライベートサブネットで、ネットワーク分離を有効にして実行します。
+h 5 この章で学ぶこと：3 段目：AI チャットは、VPC エンドポイント経由で Bedrock を呼び出し、Guardrails で入力と応答を検査します。
+h 5 この章で学ぶこと：4 段目：API の操作は CloudTrail、FM の入力と出力は CloudWatch Logs に記録します。
+h 5 読み方：いまの構成と同じ配置です。青い文が、直した後の設定です。
+h 5 読み方：ケースの番号か、右の一覧の題を選ぶと、そのケースのページに移動します。
+h 8 この章で学ぶこと：Inspector は、push の前のイメージ、push の後のイメージ、学習コードの脆弱性を検出します。
+h 8 この章で学ぶこと：実行ロールは、ジョブごとに作成します。作成できるジョブの設定は、IAM ポリシーの条件キーで制限します。
+h 8 読み方：各サービスは、ケースの比較の図と、続きのページで順に出てきます。アイコンを選ぶと、公式のページを開けます。
+h 9 この章で学ぶこと：KMS はデータの暗号化、VPC は通信の経路の制限、CloudTrail は操作の記録に使います。
+h 9 この章で学ぶこと：SageMaker AI のネットワーク分離は、学習コンテナの外部との通信を禁止する設定です。
+h 9 読み方：各サービスは、ケースの比較の図と、続きのページで順に出てきます。アイコンを選ぶと、公式のページを開けます。
+h 10 この章で学ぶこと：Config は設定、Macie は S3 のデータの中身を検査します。Security Hub CSPM は、その検出結果を集約します。
+h 10 この章で学ぶこと：Bedrock のモデル呼び出しのログは、既定では無効です。Guardrails は、リクエストでガードレールを指定したときに適用されます。
+h 10 読み方：AWS Security Hub CSPM の以前の名前は、AWS Security Hub です（2025 年に変更）。
+h 10 読み方：現在の AWS Security Hub は、Security Hub CSPM・GuardDuty・Inspector・Macie の検出結果を関連付け、リスクに優先順位を付ける別のサービスです。
+h 10 読み方：アイコンを選ぶと、公式のページを開けます。
+@ 13 CodeBuild は、push の前に SBOM で脆弱性を評価する
+@ 14 Inspector は、イメージ・Lambda・EC2・コードをスキャンする
+@ 15 buildspec で、SBOM の作成とスキャンを push の前に実行する
+@ 16 ECR の拡張スキャンは、push の後もイメージを再評価する
+# 4.3-1 Inspector でコンテナイメージの脆弱性を push 前に検出する
+! 脆弱性を検査せずにデプロイ
+b 既知の脆弱性があるイメージが、本番環境の推論エンドポイントで動作する
+| g=git:推論のコード | b=codebuild:イメージのビルド | e=ecr:推論のイメージ | c=sagemaker:churn エンドポイント
+| . | i+=inspector:ScanSbom の評価 | . | .
+| [region] *
+| - g>b; b>e push; e>c bad 脆弱性を含む
+| + g>b; b>e 合格だけ push; e>c; b>i both SBOM
+f 13 SBOM の作成から push まで
+| . | i=inspector:Inspector Scan API | .
+| g=git:推論のコード | b=codebuild:イメージのビルド | e=ecr:推論のイメージ
+| . | . | c=sagemaker:churn エンドポイント
+| [region] *
+| g>b 1; b>i 2 SBOM; i>b 3 dash 脆弱性の一覧; b>e 4 合格だけ push; e>c
+s コンテナイメージをビルド：CodeBuild が、GitHub から推論のコードを取得し、コンテナイメージをビルドします。
+s SBOM を Inspector に送信：SBOM Generator で SBOM（ソフトウェア部品表）を作成し、ScanSbom API に送信します。
+s 脆弱性の一覧を受信：Inspector が、パッケージごとの脆弱性と重大度を返します。
+s 合格したイメージだけを push：重大な脆弱性があればビルドを失敗にし、ECR に push しません。
+m SBOM は、イメージに含まれるパッケージとバージョンの一覧です。ScanSbom は、CycloneDX 1.5 の SBOM を 1 回に 5,000 コンポーネントまで評価します。
+d ECR の基本スキャンと拡張スキャンは、push の後に実行されます。push の前に止めるには、ビルドの中でスキャンします。
+e 「コンテナイメージの SBOM を評価する API」と出たら、Inspector Scan の ScanSbom です。
+w ビルドの中のスキャンは、ビルドのときに 1 回だけです。push の後に公開された脆弱性は、ECR の拡張スキャンで検出します。
+c CodeBuild のサービスロールに、`inspector-scan:ScanSbom` の許可を追加します。
+x ScanSbom は結果を返すだけです。ビルドを失敗にする判定は、自作のスクリプトかプラグインのしきい値で行います。
+h 14 しくみと設定：EC2 のスキャンは、SSM エージェントを使う方法と、EBS スナップショットを使うエージェントレスの方法があります。
+h 14 しくみと設定：Lambda の標準スキャンは依存ライブラリ、コードスキャンは関数のコードの脆弱性を検出します。
+h 14 ほかの選択肢との違い：GuardDuty は、不審な通信や認証情報の悪用などの脅威を検出するサービスです。Inspector は、攻撃を受ける前に、ソフトウェアの脆弱性を検出します。
+h 14 試験での問われ方：「EC2・コンテナイメージ・Lambda の脆弱性を、自動で継続してスキャン」→ Amazon Inspector
+h 16 しくみと設定：拡張スキャンは、レジストリの設定で有効にし、リポジトリ名のフィルターで対象を指定します。
+h 16 しくみと設定：再スキャンの期間は、push した日と、最後に使用された日（または pull した日）から数えます。
+h 16 ほかの選択肢との違い：基本スキャンの手動の実行は、1 つのイメージにつき 24 時間に 1 回までです。
+h 16 試験での問われ方：「言語のパッケージも検査」「新しい脆弱性が公開されたときに再評価」→ 拡張スキャン
+h 16 注意：再スキャンの期間を過ぎると、Inspector はイメージの評価を停止し、検出結果を閉じます。長期間使うイメージには、長い期間を設定します。
+@ 20 Inspector は、プルリクエストのたびにコードをスキャンする
+@ 21 SAST・SCA・IaC スキャンで検出できる脆弱性の違い
+@ 22 CodeGuru Security は終了し、Inspector で代替する
+@ 23 ML と AI のセキュリティリスクと軽減策の対応
+# 4.3-2 Inspector のコードセキュリティで学習コードの脆弱性を検出する
+! 依存ライブラリを目視で確認
+b 依存ライブラリの既知の脆弱性と、テンプレートの設定ミスを見落とす
+| d=users:開発担当 | g=git:GitHub／学習コード | b=codebuild:学習イメージのビルド
+| m-=users:ML 担当／レビュー | . | i+=inspector:コードセキュリティ
+| [region] b i
+| - d>g プッシュ; m>g bad 目視で確認; g>b bad 脆弱性を含む
+| + d>g プッシュ; g>b; g>i both スキャンと結果
+f 20 プルリクエストから修正まで
+| . | . | h=securityhub:AWS Security Hub CSPM／検出結果の集約
+| d=users:開発担当 | g=git:GitHub／学習コード | i=inspector:コードセキュリティ
+| [region] h i
+| d>g 1 プルリクエスト; g>i 2 変更したコード; i>h 3 dash; i>d 4 dash 検出結果
+s プルリクエストを作成：開発担当が、学習コードの変更を GitHub にプッシュし、プルリクエストを作成します。
+s 変更したコードをスキャン：Inspector が、変更したコードに、SAST・SCA・IaC の 3 種類のスキャンを実行します。
+s 検出結果を集約：Security Hub CSPM が、Inspector から受信した検出結果を集約します。
+s 検出結果を確認して修正：開発担当が、検出結果の修正案を参考に、コードを修正します。
+m スキャンの開始は、プッシュ、プルリクエスト、定期実行（毎週か毎月）から選びます。GitHub と、セルフマネージドの GitLab に接続できます。
+d ECR の拡張スキャンは、ビルドした後のイメージのパッケージを検査します。コードセキュリティは、ビルドの前のコードを検査します。
+e 「コードの脆弱性をデプロイの前に自動で検出」と出たら、コードのスキャンです。試験ガイドの例は CodeGuru と Inspector です。
+w CodeGuru Security は 2025 年 11 月 20 日に終了しました。CodeGuru Reviewer も、新規の受付が終了しています。
+h 21 しくみと設定：SAST（静的アプリケーションセキュリティテスト）は、コードを実行せずに解析し、インジェクションなどの脆弱性を検出します。
+h 21 しくみと設定：SCA（ソフトウェア構成分析）は、依存ライブラリの名前とバージョンを、公開済みの脆弱性（CVE）の情報と照合します。
+h 21 しくみと設定：IaC スキャンは、CloudFormation や Terraform などのテンプレートの設定ミスを、デプロイの前に検出します。
+h 21 ほかの選択肢との違い：Config ルールは、デプロイした後のリソースの設定を評価します。IaC スキャンは、デプロイする前のテンプレートを評価します。
+h 21 試験での問われ方：「オープンソースのライブラリの既知の脆弱性」→ SCA ／ 「自社のコードを実行せずに解析」→ SAST
+h 22 しくみと設定：CodeGuru Security は、機械学習を使った静的解析で、コードの脆弱性を検出するサービスでした。
+h 22 ほかの選択肢との違い：CodeGuru Security は脆弱性の検出、CodeGuru Reviewer はコードレビューの自動化、CodeGuru Profiler は実行中のアプリケーションの性能の分析です。
+h 22 試験での問われ方：試験ガイドの例は、CodeGuru と Inspector です。コードの脆弱性なら CodeGuru、イメージ・EC2・Lambda の脆弱性なら Inspector を選びます。
+h 22 注意：実務では、コードの脆弱性の検出にも Inspector のコードセキュリティを使います。CodeGuru Reviewer も、新規の受付が終了しています。
+h 23 しくみと設定：プロンプトインジェクションを防ぐアプリケーションの対策は、責任共有モデルで顧客の責任です。
+h 23 しくみと設定：学習データの改ざん（データポイズニング）には、S3 の書き込みの最小権限、バージョニング、データの検証を組み合わせます。
+h 23 ほかの選択肢との違い：IAM・VPC・KMS は問題を防ぐ予防的統制、Inspector・Config・Macie は問題を検出する発見的統制です。
+h 23 試験での問われ方：「学習データを外部に送信させない」→ VPC とネットワーク分離 ／ 「悪意のある指示を含む入力」→ Guardrails のプロンプト攻撃フィルター
+@ 27 トレーニングジョブは、許可したプレフィックスと KMS キーだけを使う
+@ 28 学習の実行ロールに、S3 のプレフィックスと KMS キーだけを許可する
+@ 29 ML のアーティファクトごとの、アクセスを制限するポリシー
+@ 30 モデルグループは、リソースポリシーで別のアカウントに共有する
+# 4.3-3 IAM と KMS で学習データとモデルへのアクセスを最小権限にする
+! バケット全体に s3:* を許可
+b 学習に使わない raw/ の個人情報も、読み取りと削除ができる
+| r=role:学習の実行ロール | t=smtrain:SageMaker AI／トレーニングジョブ | w=s3:minato-ml／raw/ の個人情報
+| p-=tag:s3:* を許可／バケット全体 & c+=tag:限定した許可／操作とプレフィックス | k+=kms:ml-data キー | d=s3:minato-ml／train/ と models/
+| [cloud] * r p c [region] t w k d
+| - p>r dash; r>t dash; t>d; t>w bad 読み取りと削除
+| + c>r dash; r>t dash; t>d 読み書き; t>w x 許可なし; k>d dash
+f 27 実行ロールで許可する 3 つのアクセス
+| . | k=kms:ml-data キー | d=s3:minato-ml／train/ の学習データ
+| r=role:学習の実行ロール | t=smtrain:SageMaker AI／トレーニングジョブ | m=s3:minato-ml／models/ のモデル
+| . | . | w=s3:minato-ml／raw/ の個人情報
+| [cloud] * r [region] k d t m w
+| r>t dash; t>d 1 GetObject; k>d 2 dash Decrypt; t>m 3 PutObject; t>w 4 x
+s 学習データを読み取る：実行ロールのポリシーは、train/ のオブジェクトの GetObject だけを許可します。
+s KMS キーで復号：S3 が、ml-data キーで復号します。実行ロールには、kms:Decrypt の許可が必要です。
+s モデルを書き込む：kms:GenerateDataKey と PutObject の許可で、暗号化したモデルを models/ に保存します。
+s raw/ へのアクセスを拒否：許可のないプレフィックスへのリクエストを、AccessDenied で拒否します。
+m SSE-KMS で暗号化した大きいモデルをマルチパートアップロードするには、kms:GenerateDataKey と kms:Decrypt の両方が必要です。
+d IAM ポリシーは、ロールが実行できる操作を定義します。バケットポリシーは、バケットにアクセスできるプリンシパルを定義し、別のアカウントも許可できます。
+e 「S3 の許可はあるのに、暗号化したオブジェクトを読み取れない」と出たら、kms:Decrypt の許可とキーポリシーを確認します。
+w GetObject はオブジェクトの ARN（minato-ml/train/*）、ListBucket はバケットの ARN（minato-ml）に対して許可します。
+h 28 しくみと設定：解約予測のトレーニングジョブの実行ロールに付けるポリシーの例です。読み取りと書き込みのプレフィックスを分けています。
+h 28 しくみと設定：KMS のキーポリシーでも、この実行ロールにキーの使用を許可します。
+h 28 ほかの選択肢との違い：AmazonS3FullAccess や AmazonSageMakerFullAccess は、許可の範囲が広い AWS 管理ポリシーです。本番環境では、カスタマー管理ポリシーで限定します。
+h 28 注意：トレーニングジョブには、s3:ListBucket、ECR のイメージの pull、CloudWatch Logs への書き込みの許可も必要です。この例では省略しています。
+h 29 しくみと設定：リソースベースのポリシーは、S3 バケット・KMS キー・ECR リポジトリ・モデルグループに設定でき、別のアカウントのプリンシパルを許可できます。
+h 29 ほかの選択肢との違い：同じアカウントの S3 は、IAM ポリシーとバケットポリシーのどちらかの許可で足ります。KMS キーは、キーポリシーの許可が必ず必要です。
+h 29 試験での問われ方：「学習用のイメージを別のアカウントから pull」→ ECR のリポジトリポリシー ／ 「SSE-KMS のデータを別のアカウントに共有」→ カスタマーマネージドキーのキーポリシー
+h 29 注意：AWS マネージドキーのキーポリシーは変更できないため、別のアカウントには共有できません。
+h 30 しくみと設定：開発アカウントの解約予測のモデルグループを、本番アカウント（444455556666）に、参照だけの権限で共有する例です。PutModelPackageGroupPolicy で設定します。
+h 30 しくみと設定：本番アカウントでデプロイするには、sagemaker:CreateModel と、モデルの S3 オブジェクト、KMS キー、ECR のイメージへのアクセスも許可します。
+h 30 ほかの選択肢との違い：AWS RAM でも、モデルグループを別のアカウントと共有できます。
+h 30 注意：DescribeModelPackage の対象は、モデルグループではなく、モデルパッケージ（model-package/churn/*）の ARN です。
+@ 34 SageMaker AI は、PassRole で渡された実行ロールを引き受ける
+@ 35 IAM ロールは、引き受けるプリンシパルとジョブごとに分離する
+@ 36 iam:PassRole で、渡せるロールと渡す先のサービスを制限する
+@ 37 SageMaker Role Manager は、新規の受付が終了している
+# 4.3-4 ジョブごとの実行ロールで学習と推論の権限を分離する
+! すべてのジョブが 1 つの実行ロールを共有
+b 推論のコードの誤りや改ざんが、学習データにも影響する
+| r+=role:学習の実行ロール & s-@0,0.5=role:共有の実行ロール／AmazonS3FullAccess など | t=smtrain:SageMaker AI／トレーニングジョブ | d=s3:minato-ml／train/ の学習データ
+| q+=role:推論の実行ロール | e=sagemaker:churn エンドポイント | m=s3:minato-ml／models/ のモデル
+| [cloud] * r s q [region] t d e m
+| - s>t dash; s>e dash; t>d; e>m; e>d bad 変更と削除も可能
+| + r>t dash; q>e dash; t>d 読み取り; t>m 書き込み; e>m 読み取り
+f 34 CreateTrainingJob から実行ロールの引き受けまで
+| . | p=iam:開発担当のポリシー | r=role:学習の実行ロール
+| d=users:開発担当 | a=sagemaker:CreateTrainingJob | t=smtrain:SageMaker AI／トレーニングジョブ
+| . | . | s=s3:minato-ml／train/ の学習データ
+| [cloud] * p r [region] a t s
+| d>a 1 ロールの ARN; a>p 2 dash PassRole; a>t; t>r 3 dash AssumeRole; t>s 4 GetObject
+s トレーニングジョブの作成をリクエスト：開発担当が、MinatoTrainRole の ARN を指定して、CreateTrainingJob を呼び出します。
+s iam:PassRole の許可を評価：開発担当のポリシーに、このロールを SageMaker AI に渡す許可がないと、リクエストを拒否します。
+s 実行ロールを引き受ける：信頼ポリシーで許可された sagemaker.amazonaws.com が、ロールを引き受けます。
+s 実行ロールの権限で読み取る：学習コンテナが、許可されたプレフィックスだけを、一時的な認証情報で読み取ります。
+m IAM Access Analyzer のポリシー生成は、CloudTrail の最大 90 日のイベントから、使用した操作だけを許可するポリシーを作成します。
+d 信頼ポリシーは「誰がロールを引き受けるか」、iam:PassRole は「誰が、どのロールを、どのサービスに渡せるか」を制御します。
+e 「CreateTrainingJob が iam:PassRole の権限不足で失敗」と出たら、ジョブを作成する人のポリシーに、実行ロールの ARN に対する iam:PassRole を追加します。
+w iam:PassRole は API ではなく許可なので、CloudTrail に PassRole のイベントは記録されません。渡したロールは、CreateTrainingJob のイベントで確認します。
+x `iam:PassRole` の Resource を * にすると、ジョブに管理者のロールを渡し、コードから管理者の操作を実行できます（権限昇格）。
+c 実行ロールの信頼ポリシーの Principal には、`sagemaker.amazonaws.com` を指定します。
+h 35 しくみと設定：信頼ポリシーの Principal に、ロールを引き受けるサービスを指定します。担当者は、IAM Identity Center のアクセス許可セットを使います。
+h 35 しくみと設定：信頼ポリシーに aws:SourceAccount の条件を加えると、ほかのアカウントのリソースのために引き受けられること（混乱した代理の問題）を防げます。
+h 35 ほかの選択肢との違い：AWS の外のサーバーには、IAM ユーザーのアクセスキーではなく、IAM Roles Anywhere を使います。
+h 35 試験での問われ方：「学習と推論で必要なデータが異なる」→ ジョブごとの実行ロール ／ 「担当者のサインインを一元管理」→ IAM Identity Center
+h 37 しくみと設定：Role Manager は、データサイエンティストや MLOps などのペルソナと、ML アクティビティを選択して、IAM ロールを作成する機能です。
+h 37 ほかの選択肢との違い：Role Manager は、ML アクティビティごとに事前定義された権限を使います。IAM Access Analyzer は、CloudTrail の実際の使用履歴からポリシーを生成します。
+h 37 試験での問われ方：「ML のペルソナごとに、最小権限のロールをすばやく作成」→ SageMaker Role Manager
+h 37 注意：Role Manager は、新規の受付が終了しています。既存の利用者は引き続き利用できます。
+h 37 注意：S3 の GetObject などのデータイベントと iam:PassRole は、IAM Access Analyzer が生成するポリシーに含まれません。手動で追加します。
+@ 41 IAM の条件キーで、VPC のないトレーニングジョブの作成を拒否する
+@ 42 条件キーで、サブネット・KMS キー・ネットワーク分離を必須にする
+@ 43 SageMaker AI の条件キーで強制できる設定
+@ 44 ForAllValues だけでは、VPC を省略したジョブが許可される
+# 4.3-5 SageMaker AI の条件キーで VPC と暗号化の指定を強制する
+! VPC と KMS キーを指定しないジョブも許可
+b 会社の基準を満たさないトレーニングジョブが、インターネットに接続できる環境で実行される
+| d=users:開発担当 | p=iam:開発担当のポリシー | t-=smtrain:SageMaker AI／VPC のないジョブ & u+=smtrain:SageMaker AI／トレーニングジョブ
+| x-=internet:インターネット | c+=tag:条件キー／VpcSubnets など | k+=kms:ml-data キー
+| [cloud] * p c [region] t u k [vpc] u
+| - d>p ジョブを作成; p>t 条件なしで許可; t>x bad 接続できる
+| + d>p ジョブを作成; c>p dash; p>u 条件を満たす; k>u dash
+f 41 トレーニングジョブの作成のリクエストの評価
+| . | a=tag:VPC と KMS キーを指定／会社の基準どおり | . | .
+| d=users:開発担当 | b=tag:VpcConfig を省略／条件キーがない | p=iam:開発担当のポリシー | t=smtrain:SageMaker AI／トレーニングジョブ
+| . | c=tag:別のサブネットを指定／条件に一致しない | . | k=kms:ml-data キー
+| [cloud] * a b c p [region] t k [vpc] t
+| d>a,b,c; a>p 1; b>p 2 x; c>p 3 x; p>t 4; k>t dash
+s 基準どおりのジョブを許可：許可したサブネットと KMS キーを指定しているため、すべての条件を満たします。
+s VPC の省略を拒否：VpcConfig のないリクエストを、Null の条件で拒否します。
+s 許可のないサブネットを拒否：ForAllValues の条件と異なるサブネットの指定を拒否します。
+s VPC の中でジョブを作成：すべての条件を満たすジョブを、許可した VPC の中に作成します。
+m SageMaker AI の条件キーは、CreateTrainingJob などの作成の API を呼び出したときに、リクエストの値と照合されます。
+d Config ルールは、作成した後のリソースを評価します。IAM の条件キーは、基準を満たさないリソースの作成を拒否します。
+d 同じ条件キーを SCP（サービスコントロールポリシー）に書くと、組織のすべてのアカウントに適用できます。
+e 「基準を満たさないジョブの作成を防ぐ」→ IAM の条件キー ／ 「作成した後に検出する」→ Config ルール
+w ほかのポリシーが条件なしで CreateTrainingJob を許可していると、基準を満たさないジョブも作成できます。AmazonSageMakerFullAccess は外します。
+c Condition の中の複数の演算子は、すべて満たす必要があります。セキュリティグループも限定するには、`sagemaker:VpcSecurityGroupIds` を追加します。
+x VolumeKmsKeyId を指定できないインスタンス（ml.g5 など、ローカルストレージがあるタイプ）のジョブは、このポリシーでは作成できません。
+h 43 しくみと設定：sagemaker:VpcSecurityGroupIds でセキュリティグループ、sagemaker:OutputKmsKey で出力の暗号化キーも限定できます。
+h 43 ほかの選択肢との違い：sagemaker: で始まるキーは、作成するジョブの設定を評価します。aws:SourceVpce と aws:SourceIp は、呼び出し元のネットワークを評価します。
+h 43 試験での問われ方：「使用できるインスタンスタイプを制限」→ sagemaker:InstanceTypes ／ 「特定の VPC エンドポイントからの呼び出しだけを許可」→ aws:SourceVpce
+h 44 しくみと設定：ForAllValues は、リクエストの値がすべて条件の値に含まれるときに true になります。リクエストにキーがないときも true になります。
+h 44 しくみと設定：Null の条件の値を false にすると、リクエストにキーがあることが必須になります。
+h 44 ほかの選択肢との違い：ForAnyValue は、1 つでも一致する値があれば true になります。許可のないサブネットを混ぜたリクエストは拒否できません。
+h 44 試験での問われ方：「サブネットを条件で限定したのに、VPC のないジョブを作成できた」→ Null の条件を追加します。
+@ 48 トレーニングジョブは、VPC エンドポイント経由で S3 を読み取る
+@ 49 トレーニングジョブに、VPC・ネットワーク分離・暗号化を設定する
+@ 50 プライベートサブネットでの学習に必要な 4 つの設定
+@ 51 VPC 設定・ネットワーク分離・暗号化が保護する対象の違い
+# 4.3-6 VPC とネットワーク分離で学習データの持ち出しを防ぐ
+! インターネットに接続できる環境で学習
+b 悪意のあるライブラリが、学習データをインターネットに送信できる
+| t=smtrain:SageMaker AI／トレーニングジョブ | n-=nat:パブリックサブネット & v+=endpoint:S3 ゲートウェイ型 | g-=igw:VPC の出口 | x-=internet:外部のサイト
+| i+=tag:ネットワーク分離／外部との通信を禁止 | . | s=s3:minato-ml／学習データ | .
+| [region] t n v g i s [vpc] t n v g
+| - t>n; n>g; g>x bad 学習データ; g>s
+| + t>v; v>s 読み取り; i>t dash
+f 48 VPC の中での分散学習
+| d=users:ML 担当 | a=smtrain:SageMaker AI／学習インスタンス 1 | v=endpoint:S3 ゲートウェイ型 | s=s3:minato-ml／学習データ
+| x=internet:インターネット | b=smtrain:SageMaker AI／学習インスタンス 2 | . | k=kms:ml-data キー
+| [region] a b v s k [vpc] a b v [private] a b [sg] a b
+| d>a 1 VpcConfig; a>v 2 GetObject; v>s; a>b 3 both 暗号化; b>x 4 x; k>s dash
+s VPC を指定してジョブを作成：ML 担当がサブネットとセキュリティグループを指定し、SageMaker AI が ENI を作成して VPC に接続します。
+s エンドポイント経由で読み取る：ルートテーブルにより、S3 への通信はゲートウェイエンドポイントを経由します。
+s インスタンス間の通信を暗号化：同じセキュリティグループからの受信を許可し、分散学習のノード間の通信を暗号化します。
+s インターネットへの通信を遮断：NAT ゲートウェイへのルートがなく、ネットワーク分離も有効なため、コンテナは外部に接続できません。
+m ネットワーク分離を有効にすると、コンテナには AWS の認証情報も渡されません。S3 の入出力は、SageMaker AI が実行ロールで行います。
+m S3 のゲートウェイエンドポイントには、追加料金がかかりません。
+d VpcConfig は、通信の経路を VPC に限定します。ネットワーク分離は、コンテナの外部との通信をすべて禁止します。機密データの学習では、両方を設定します。
+e 「インターネットに接続せずに S3 のデータで学習」→ VpcConfig と S3 のゲートウェイエンドポイント
+w ゲートウェイエンドポイントの既定のポリシーは、すべてのバケットへのアクセスを許可します。エンドポイントポリシーで、minato-ml だけに限定します。
+c Estimator の引数は、CreateTrainingJob の `VpcConfig`・`EnableNetworkIsolation`・`EnableInterContainerTrafficEncryption`・`VolumeKmsKeyId` になります。
+x ローカルストレージ（NVMe）があるインスタンス（ml.g5 など）には、`volume_kms_key` を指定できません。ローカルストレージは、ハードウェアで暗号化されます。
+h 50 しくみと設定：VpcConfig には、サブネットを 16 個まで、セキュリティグループを 5 個まで指定できます。
+h 50 しくみと設定：EFA を使うインスタンスでは、同じセキュリティグループの中の送信と受信を、すべて許可します。
+h 50 ほかの選択肢との違い：ゲートウェイエンドポイントは、S3 と DynamoDB 用です。ほかの AWS のサービスには、インターフェイスエンドポイントを使います。
+h 50 試験での問われ方：「プライベートサブネットのトレーニングジョブが S3 に接続できない」→ S3 のゲートウェイエンドポイントと、サブネットのルートテーブルを確認します。
+h 50 注意：SageMaker Studio のドメインも、AppNetworkAccessType を VpcOnly（VPC 専用モード）にすると、インターネットに直接接続しません。
+h 51 しくみと設定：VpcConfig とネットワーク分離を両方設定すると、S3 の入出力は、SageMaker AI が指定した VPC を経由して行います。
+h 51 しくみと設定：コンテナ間の暗号化では、セキュリティグループで UDP 500 と ESP（プロトコル 50）を許可します。
+h 51 しくみと設定：ネットワーク分離は、AWS Marketplace のアルゴリズムでは必須です。Chainer と強化学習のマネージドコンテナでは使用できません。
+h 51 ほかの選択肢との違い：コンテナ間の暗号化は転送中のデータ、ボリュームの暗号化は保管中のデータを保護します。
+h 51 試験での問われ方：「分散学習のノード間の通信を暗号化」→ EnableInterContainerTrafficEncryption ／ 「学習コンテナの外部との通信を禁止」→ EnableNetworkIsolation
+@ 55 AI チャットは、インターフェイスエンドポイントで Bedrock を呼び出す
+@ 56 SageMaker AI と Bedrock の、API ごとの VPC エンドポイント
+@ 57 エンドポイントポリシーで、呼び出せる操作とリソースを制限する
+@ 58 VPC エンドポイントの通信を制御する 4 つの設定
+# 4.3-7 VPC エンドポイントで Bedrock の API をプライベートに呼び出す
+! NAT ゲートウェイ経由で Bedrock を呼び出す
+b VPC にインターネットへの経路が必要になり、外部への送信を遮断できない
+| l=lambda:AI チャット | n-=nat & p+=endpoint:bedrock-runtime | . | b=bedrock:Converse API
+| . | g-=igw:VPC の出口 & e+=tag:エンドポイントポリシー／許可する操作と FM | . | .
+| [region] l n p g e b [vpc] l n p g e
+| - l>n; n>g; g>b bad 外部への経路が必要
+| + l>p; p>b PrivateLink; e>p dash
+f 55 VPC の中から Bedrock と SageMaker AI を呼び出す経路
+| c=users:お客様 | l=lambda:AI チャット | p=endpoint:bedrock-runtime | b=bedrock:Converse API
+| . | . | q=endpoint:sagemaker.runtime | e=sagemaker:churn エンドポイント
+| [region] l p q b e [vpc] l p q [private] l p q [sg] p q
+| c>l; l>p 1 Converse; p>b 2 PrivateLink; l>q 3 InvokeEndpoint; q>e 4
+s Converse を呼び出す：プライベート DNS により、bedrock-runtime の DNS 名が、エンドポイントのプライベート IP アドレスに解決されます。
+s PrivateLink で送信：セキュリティグループとエンドポイントポリシーで許可したリクエストだけを送信します。
+s InvokeEndpoint を呼び出す：SageMaker AI の推論には、sagemaker.runtime のエンドポイントを使います。
+s 推論エンドポイントに送信：解約予測の推論のリクエストも、プライベートに送信します。
+m インターフェイスエンドポイントは、サブネットに ENI を作成します。可用性のために、2 つ以上の AZ のサブネットを指定します。
+d ゲートウェイエンドポイントは、S3 と DynamoDB 用で、ルートテーブルを使い、追加料金がかかりません。インターフェイスエンドポイントは、時間と処理したデータ量で課金されます。
+e 「NAT ゲートウェイの料金を減らし、S3 への通信もプライベートにする」と出たら、S3 のゲートウェイエンドポイントです。
+w NAT ゲートウェイ経由でも、AWS の API への通信は AWS のネットワークの中を通ります。違いは、VPC にインターネットへの経路が必要かどうかです。
+w VPC エンドポイントを作成しても、IAM の許可は必要です。Converse の呼び出しには、Lambda の実行ロールに bedrock:InvokeModel を許可します。
+c IAM ポリシーとエンドポイントポリシーの、両方で許可されたリクエストだけが成功します。
+x ポリシーを指定せずにエンドポイントを作成すると、すべての操作とリソースを許可する既定のポリシーが付きます。
+h 56 しくみと設定：サービス名は、com.amazonaws.ap-northeast-1.sagemaker.runtime のように、リージョンとサービス名の末尾で構成します。
+h 56 しくみと設定：モデルの一覧の取得やガードレールの作成などのコントロールプレーンの API には、bedrock のエンドポイントを使います。
+h 56 ほかの選択肢との違い：S3 には、インターフェイス型のエンドポイントもあります。オンプレミスから Direct Connect で S3 に接続するときに使います。
+h 56 試験での問われ方：「VPC の中から CreateTrainingJob を呼び出す」→ sagemaker.api ／ 「InvokeEndpoint を呼び出す」→ sagemaker.runtime
+h 56 注意：InvokeAgent は、Bedrock Agents（Classic）の API です。Bedrock Agents（Classic）は、新規の受付が終了しています。
+h 58 しくみと設定：aws:SourceVpce は特定の VPC エンドポイント、aws:SourceVpc は VPC 全体を条件に指定します。
+h 58 ほかの選択肢との違い：セキュリティグループは IP アドレスとポート、エンドポイントポリシーは API の操作とリソースを制御します。ゲートウェイエンドポイントには、セキュリティグループを関連付けられません。
+h 58 試験での問われ方：「指定した VPC からだけ S3 バケットにアクセスを許可」→ バケットポリシーの aws:SourceVpce か aws:SourceVpc
+h 58 注意：エンドポイント以外からのアクセスを拒否するバケットポリシーは、コンソールからのアクセスも拒否します。
+@ 62 CloudTrail は操作を、モデル呼び出しのログは本文を記録する
+@ 63 Bedrock と SageMaker AI の管理イベントとデータイベント
+@ 64 Bedrock のモデル呼び出しのログを、CloudWatch Logs と S3 に送信する
+@ 65 CloudTrail とモデル呼び出しのログの、記録内容と既定値
+# 4.3-8 CloudTrail とモデル呼び出しのログで操作と入出力を記録する
+! 証跡もモデル呼び出しのログもない
+b 90 日より前の操作と、FM に送信した内容を、後から調査できない
+| d=users:開発担当 | e=sagemaker:churn エンドポイント | h-=cloudtrail:イベント履歴だけ & t+=cloudtrail:証跡を S3 に保存
+| c=users:お客様 | b=bedrock:AI チャットの FM | w+=cwlogs:モデル呼び出しのログ
+| [region] *
+| - d>e 削除; e>h dash bad =90 日だけ; c>b bad 記録なし
+| + d>e 削除; e>t dash 管理イベント; c>b 問い合わせ; b>w dash 入力と出力
+f 62 操作の記録と、FM の入出力の記録
+| d=users:開発担当 | e=sagemaker:churn エンドポイント | t=cloudtrail:証跡 | s=s3:証跡のログ
+| c=users:お客様 | l=lambda:AI チャット | b=bedrock:FM の呼び出し | w=cwlogs:モデル呼び出しのログ
+| [region] *
+| d>e 1 DeleteEndpoint; e>t 2 dash; t>s 3; c>l; l>b 4 Converse; b>t dash; b>w 5 dash
+s 推論エンドポイントを削除：開発担当が、SageMaker AI の DeleteEndpoint を呼び出します。
+s 管理イベントを記録：CloudTrail が、操作した人、時刻、API の名前、送信元の IP アドレスを記録します。
+s 証跡のログを S3 に保存：証跡を作成すると、90 日を過ぎた操作も S3 のログで調査できます。
+s FM を呼び出す：AI チャットが Converse を呼び出します。この操作も、CloudTrail の管理イベントに記録されます。
+s 入力と出力の本文を記録：モデル呼び出しのログが、FM の入力と出力の本文を、CloudWatch Logs に送信します。
+m CloudTrail のイベント履歴では、証跡がなくても、過去 90 日の管理イベントを検索できます。
+m 証跡のログファイルの整合性の検証を有効にすると、ログの変更と削除を検出できます。
+d CloudTrail は「誰が、いつ、どの API を呼び出したか」、Config は「リソースの設定がどう変わったか」を記録します。
+e 「推論エンドポイントの削除を検知して通知」と出たら、CloudTrail の管理イベントを EventBridge のルールで検知し、SNS で通知します。
+w モデル呼び出しのログには、お客様が入力した個人情報も記録されます。保存先へのアクセスを制限し、KMS キーで暗号化します。
+c 画像と埋め込みは、`imageDataDeliveryEnabled` と `embeddingDataDeliveryEnabled` で、記録するかを指定します。
+x モデル呼び出しのログは、リージョンごとに設定します。設定していないリージョンの呼び出しは記録されません。
+h 63 しくみと設定：データイベントは、証跡の高度なイベントセレクターで、AWS::Bedrock::KnowledgeBase などのリソースタイプを指定して有効にします。
+h 63 ほかの選択肢との違い：管理イベントは、リソースの作成や削除などの操作です。データイベントは、リソースの中のデータに対する操作で、件数が多く、追加料金がかかります。
+h 63 試験での問われ方：「S3 の学習データを読み取った人を記録」→ S3 のデータイベント（GetObject）を有効にします。
+h 63 注意：InvokeAgent は、新規の受付が終了した Bedrock Agents（Classic）の API です。
+h 65 しくみと設定：CloudWatch Logs のデータ保護ポリシーは、データ識別子に一致した値をマスクします。logs:Unmask の許可があるユーザーだけが、元の値を表示できます。
+h 65 ほかの選択肢との違い：SageMaker AI の推論エンドポイントの入力と出力は、データキャプチャで S3 に保存します。モデル呼び出しのログの対象は、Bedrock だけです。
+h 65 試験での問われ方：「1 年前の API の操作を調査」→ 証跡を S3 に保存し、Athena で検索します。
+h 65 注意：CloudTrail Lake は、新規の受付が終了しています。長期の保存には、証跡と S3 を使います。
+@ 69 Config ルールと Macie の結果を、Security Hub CSPM に集約する
+@ 70 Security Hub CSPM の SageMaker のコントロールが評価する設定
+@ 71 監査と検出に使用する 5 つのサービスの違い
+@ 72 Macie のジョブで、学習データの機密データを検出する
+# 4.3-9 Security Hub CSPM と Macie で設定と機密データを検査する
+! 設定と学習データを検査していない
+b ネットワーク分離のないモデルと、学習データの中の個人情報に気付けない
+| u=users:ML 担当 | m=smmodel:SageMaker AI／解約予測のモデル | c+=config:設定の評価 | h+=securityhub:AWS Security Hub CSPM／検出結果の集約
+| . | s=s3:minato-ml／学習データ | y+=macie:機密データの検出 | .
+| [region] *
+| - u>m bad 分離なし; s>m bad 個人情報
+| + u>m; s>m; m>c dash; c>h dash; s>y dash; y>h dash
+f 69 設定・機密データ・脆弱性の検出結果の集約
+| m=smmodel:SageMaker AI／解約予測のモデル | c=config:Config ルール | h=securityhub:AWS Security Hub CSPM／検出結果の集約
+| s=s3:minato-ml／学習データ | y=macie:機密データの検出 | .
+| e=ecr:推論のイメージ | i=inspector:脆弱性の検出 | .
+| [region] *
+| m>c 1 dash 設定; c>h 2 dash 評価の結果; s>y 3 dash オブジェクト; y>h 4 dash 検出結果; e>i dash; i>h 5 dash 脆弱性
+s モデルの設定を記録：Config が、モデルの設定と変更の履歴を記録します。
+s Config ルールで評価：Security Hub CSPM の SageMaker.5 のコントロールが、ネットワーク分離の有無を評価します。
+s 学習データをスキャン：Macie が、S3 のオブジェクトの中の個人情報を検出します。
+s 機密データの検出結果を集約：Macie の設定で、機密データの検出結果の発行を有効にします。
+s イメージの脆弱性も集約：ケース1 で導入した Inspector の検出結果も、同じ画面で確認できます。
+m Security Hub CSPM のコントロールの多くは、Config ルールで評価します。先に、AWS Config でリソースの記録を有効にします。
+d GuardDuty は、不審な API の呼び出しや通信などの脅威を検出します。設定の誤りや S3 の中の個人情報は検出しません。
+e 「公開されている S3 バケットや、組織の外と共有している S3 バケットの検出」も、Macie のポリシーの検出結果で確認できます。
+w 日本の電話番号は、Macie のマネージドデータ識別子の対象ではありません。正規表現で、カスタムデータ識別子を作成します。
+c 自社の会員番号や日本の電話番号は、正規表現でカスタムデータ識別子を作成し、ジョブに `customDataIdentifierIds` で指定します。
+x 料金は、スキャンしたデータ量に応じてかかります。大容量のバケットでは、プレフィックスの条件や `samplingPercentage` で、スキャンの対象を限定します。
+h 70 しくみと設定：表は、代表的な 5 つのコントロールです。Config ルールの名前は、先頭の sagemaker- を省いています。
+h 70 しくみと設定：これらのコントロールは、AWS の基礎的なセキュリティのベストプラクティス（FSBP）標準に含まれます。標準を有効にすると、自動で評価されます。
+h 70 ほかの選択肢との違い：IAM の条件キー（ケース5）は、基準を満たさないリソースの作成を拒否します。コントロールは、作成した後の設定を検出します。
+h 70 試験での問われ方：「インターネットに直接接続できるノートブックインスタンスを継続して検出」→ Security Hub CSPM の SageMaker.1
+h 71 しくみと設定：Security Hub CSPM は、Config・Macie・Inspector などの検出結果を、共通の形式（ASFF）で集約します。
+h 71 ほかの選択肢との違い：GuardDuty は、CloudTrail や VPC フローログなどを分析して、不審な API の呼び出しや通信などの脅威を検出します。
+h 71 試験での問われ方：「設定の変更の履歴」→ Config ／ 「API を呼び出した人」→ CloudTrail ／ 「S3 の個人情報」→ Macie ／ 「パッケージの脆弱性」→ Inspector
+h 71 注意：Macie の機密データの検出結果は、既定では Security Hub CSPM に送信されません。Macie の発行の設定で有効にします。
+@ 76 AccessDenied のメッセージから、不足した許可だけを追加する
+@ 77 AccessDenied の、明示的な拒否と暗黙的な拒否の見分け方
+@ 78 AccessDenied のメッセージで、拒否したポリシーの種類を確認する
+@ 79 ML のワークロードの AccessDenied の症状と、確認する設定
+# 4.3-10 AccessDenied のメッセージで拒否したポリシーを特定する
+! AccessDenied の対処に管理者の権限を付与
+b 実行ロールに過剰な権限が残り、SCP による拒否は解消しない
+| u=users:ML 担当 | r=role:学習の実行ロール | t=smtrain:SageMaker AI／トレーニングジョブ | s=s3:minato-ml／raw/
+| . | . | m+=tag:拒否の理由／identity-based policy | .
+| [cloud] * r m [region] t s m
+| - u>r bad 管理者の権限; r>t dash; t>s bad 全操作が可能
+| + u>r 不足分だけ追加; r>t dash; t>s x 拒否; t>m dash
+f 76 AccessDenied の発生から修正まで
+| . | r=role:学習の実行ロール | .
+| u=users:ML 担当 | t=smtrain:SageMaker AI／トレーニングジョブ | s=s3:minato-ml／raw/
+| . | w=cwlogs:トレーニングジョブのログ | .
+| [cloud] * r [region] t s w
+| r>t dash; t>s 1 x GetObject; t>w 2 dash AccessDenied; w>u 3 dash メッセージ; u>r 4 許可を追加
+s S3 がリクエストを拒否：実行ロールのポリシーに raw/ の Allow がないため、S3 が GetObject を拒否します。
+s エラーをログに出力：学習コンテナのエラーメッセージを、CloudWatch Logs に出力します。
+s メッセージを確認：ML 担当が、拒否された操作とリソース、拒否したポリシーの種類を確認します。
+s 不足した許可だけを追加：必要なアクセスであれば、raw/ の GetObject だけを、実行ロールに追加します。
+m API の呼び出しの失敗は、CloudTrail のイベントの errorCode と errorMessage でも確認できます。
+d IAM Policy Simulator は、API を呼び出さずに、ポリシーの許可と拒否をテストします。IAM Access Analyzer は、ポリシーの検証と生成を行います。
+e 「管理者の権限があるのに拒否される」と出たら、SCP・アクセス許可の境界・明示的な Deny を確認します。
+w KMS キーの権限が不足しているときは、S3 の GetObject の失敗でも、メッセージの操作が kms:Decrypt になります。
+c `assumed-role/ロール名/セッション名` の形式から、どのロールで呼び出したかが分かります。
+x raw/ は学習に使わないデータです。この例では、許可を追加せずに、ジョブの入力のパスを train/ に修正します。
+h 77 しくみと設定：ポリシーの種類には、SCP、RCP、VPC エンドポイントポリシー、アクセス許可の境界、セッションポリシー、リソースベース、信頼ポリシー、アイデンティティベースがあります。
+h 77 しくみと設定：複数の種類のポリシーが拒否しても、メッセージに表示される種類は 1 つだけです。修正した後に、もう一度確認します。
+h 77 ほかの選択肢との違い：明示的な Deny は、どの Allow よりも優先されます。暗黙的な拒否は、必要な Allow を追加すると解消します。
+h 77 試験での問われ方：「with an explicit deny in a permissions boundary」→ アクセス許可の境界の Deny を修正します。
+h 79 しくみと設定：Bedrock のサーバーレスの FM は、2025 年 10 月から、モデルアクセスの申請なしで使用できます。使用できる FM の制限は、IAM ポリシーと SCP で行います。
+h 79 しくみと設定：Anthropic のモデルは、初回だけ、利用目的のフォームの提出が必要です。
+h 79 ほかの選択肢との違い：AccessDenied は権限の問題です。接続のタイムアウトは、ルートテーブル、セキュリティグループ、VPC エンドポイントなど、ネットワークの問題です。
+h 79 試験での問われ方：「S3 の許可はあるのに、学習データを読み取れない」→ KMS の kms:Decrypt の許可とキーポリシー
+@ 83 Lambda は、実行ロールの一時的な認証情報で Bedrock を呼び出す
+@ 84 Bedrock を呼び出す認証情報の、有効期限と用途の違い
+@ 85 IAM ポリシーで、長期の API キーの使用を拒否する
+@ 86 漏えいした Bedrock の API キーを無効にする方法
+# 4.3-11 IAM ロールの一時的な認証情報で Bedrock を呼び出す
+! コードに長期の API キーを記述
+b キーが漏えいすると、無効にするまで、第三者が FM を呼び出せる
+| r+=role:AI チャットの実行ロール | l=lambda:AI チャット | b=bedrock:Converse API
+| x-=users:第三者 | k-=tag:長期の API キー／コードに記述 | .
+| [cloud] * r k [region] l b k
+| - k>l dash; l>b 長期の API キー; x>b bad 漏えいしたキー
+| + r>l dash 一時的な認証情報; l>b Converse
+f 83 実行ロールの認証情報で FM を呼び出すまで
+| d=client:開発者の PC／長期の API キー | . | .
+| c=users:お客様 | l=lambda:AI チャット | b=bedrock:Converse API
+| . | r=role:AI チャットの実行ロール | .
+| [cloud] * r [region] l b
+| c>l; r>l 1 dash 認証情報; l>b 2 Converse; d>b 3 x
+s 一時的な認証情報を取得：Lambda が実行ロールを引き受け、期限付きの認証情報を実行環境に渡します。コードにキーは不要です。
+s Converse を呼び出す：SDK が、一時的な認証情報でリクエストに署名します。IAM が、実行ロールの許可（bedrock:InvokeModel）を評価します。
+s 長期の API キーを拒否：IAM ポリシーの条件で、長期の API キーの使用を拒否します。
+m 短期の API キーは、最大 12 時間か、生成した IAM のセッションの終了までの、短いほうの期間だけ有効です。
+d Secrets Manager は、データベースのパスワードや外部の API キーを保管します。AWS の API の呼び出しには、キーの保管が不要な IAM ロールを使います。
+e 「認証情報をコードに保存せず、自動で更新したい」と出たら、IAM ロールです。EC2・ECS・Lambda のどれでも同じです。
+w 長期の API キーの期限は、1〜36,600 日で指定します。指定しないと、無期限になります。
+c 長期の API キーの作成は、`iam:CreateServiceSpecificCredential` で制御します。条件キー `iam:ServiceSpecificCredentialAgeDays` で、期限も制限できます。
+x Condition を外すと、短期の API キーを使った呼び出しも拒否します。SCP に書くと、組織のすべてのアカウントに適用できます。
+x bedrock-mantle のエンドポイントでの呼び出しは、別の操作の `bedrock-mantle:CallWithBearerToken` で拒否します。
+h 84 しくみと設定：短期の API キーは、生成した IAM プリンシパルの権限を引き継ぎ、作成したリージョンだけで使用できます。
+h 84 しくみと設定：長期の API キーは、IAM ユーザーに関連付けられます。1 つの IAM ユーザーに、サービスごとに 2 つまで作成できます。
+h 84 ほかの選択肢との違い：API キーは、リクエストのヘッダーに付けて送信します。IAM の認証情報では、リクエストごとに SigV4 で署名します。
+h 84 試験での問われ方：「Lambda から FM を呼び出す」→ Lambda の実行ロール ／ 「開発者が API キーで FM を試用する」→ 長期の API キー
+h 86 しくみと設定：短期の API キーを無効にするには、キーを生成した IAM ロールの、アクティブなセッションを取り消します。
+h 86 しくみと設定：無効にした後に、CloudTrail で、API キーを使った呼び出し（callWithBearerToken が true のイベント）を調査します。
+h 86 ほかの選択肢との違い：長期の API キーは、期限か、無効にするまで使用できます。短期の API キーは、最大 12 時間で自動的に失効します。
+h 86 試験での問われ方：「長期の API キーが公開リポジトリに漏えい」→ まずキーを無効にし、次に使用の履歴を調査します。
+@ 90 Guardrails は、FM への入力と応答の両方を評価する
+@ 91 Guardrails の 6 種類のポリシーと検出対象
+@ 92 機密情報フィルターで、個人情報をマスクまたはブロックする
+@ 93 IAM の条件キーで、ガードレールの使用を必須にする
+@ 94 プロンプト攻撃フィルターは、入力タグの中の入力だけを評価する
+# 4.3-12 Bedrock Guardrails で個人情報とプロンプト攻撃を検査する
+! 入力と応答を検査せずに FM を呼び出す
+b 応答に個人情報が含まれ、プロンプト攻撃でシステムプロンプトの指示を無視される
+| c=users:お客様 | l=lambda:AI チャット | g+=bedrock:Bedrock Guardrails／入力と応答の評価 | f=bedrock:FM
+| x=users:攻撃者 | . | p+=tag:個人情報はマスク／攻撃はブロック | .
+| [region] *
+| - c>l 電話番号; x>l bad 攻撃の指示; l>f bad 検査なし
+| + c>l 電話番号; x>l 攻撃の指示; l>g; g>f; p>g dash
+f 90 入力の評価から、マスクした応答まで
+| . | . | b=tag:ブロックのメッセージ／FM を呼び出さない | .
+| c=users:お客様 | l=lambda:AI チャット | i=bedrock:Bedrock Guardrails／入力の評価 | f=bedrock:FM
+| . | . | o=bedrock:Bedrock Guardrails／応答の評価 | .
+| [region] * b
+| c>l; l>i 1 Converse; i>b 2 x 攻撃; i>f 3; f>o 4 応答; o>l 5 dash マスク済み
+s ガードレールを指定して呼び出す：AI チャットが、ガードレールの ID とバージョンを指定して、Converse を呼び出します。
+s プロンプト攻撃をブロック：入力から攻撃を検出すると、FM を呼び出さずに、設定したメッセージを返します。
+s 検査した入力を FM に送信：問題がない入力だけを、Bedrock の FM に送信します。
+s FM の応答を評価：応答にも、機密情報フィルターやコンテンツフィルターを適用します。
+s 個人情報をマスクして返す：電話番号を {PHONE} に置き換えた応答を、AI チャットに返します。
+m 入力の評価でブロックすると、FM の推論の料金はかかりません。かかるのは、ガードレールの評価の料金だけです。
+m ApplyGuardrail API を使うと、FM を呼び出さずにテキストだけを評価できます。SageMaker AI のモデルの入力と応答にも使えます。
+d Macie は、S3 に保存したデータの個人情報を検出します。Guardrails は、FM への入力と応答の個人情報を、呼び出しのたびに検査します。
+e 「個人情報を伏せて会話を続ける」→ マスク（ANONYMIZE） ／ 「個人情報を含む入力を受け付けない」→ ブロック（BLOCK）
+w 日本語の入力には、Standard 階層を使います。Classic 階層のコンテンツフィルターと拒否トピックは、日本語に対応していません。
+h 91 しくみと設定：コンテンツフィルターのカテゴリは、Hate・Insults・Sexual・Violence・Misconduct・Prompt Attack です。カテゴリごとに、フィルターの強度を設定します。
+h 91 ほかの選択肢との違い：コンテキストグラウンディングは、応答が参照元の情報に基づいているかをスコアで評価します。自動推論は、定義したルールとの矛盾を論理的に検証します。
+h 91 試験での問われ方：「RAG の応答のハルシネーションをブロック」→ コンテキストグラウンディング ／ 「特定の話題への回答を禁止」→ 拒否トピック
+h 91 注意：単語フィルターは、日本語に対応していません。日本語の話題は、Standard 階層の拒否トピックで制限します。
+h 92 しくみと設定：CreateGuardrail の、機密情報フィルターの設定例です。入力と応答で、別の動作（BLOCK・ANONYMIZE・NONE）を指定できます。
+h 92 しくみと設定：NONE を指定すると、検出した結果だけを返し、入力と応答は変更しません。
+h 92 注意：モデル呼び出しのログの入力には、マスクする前の値が記録されます。CloudWatch Logs のデータ保護を組み合わせます。
+h 92 注意：ツールの呼び出しの引数と、ツールの結果は、機密情報フィルターの対象ではありません。正規表現では、先読みと後読みを使用できません。
+h 93 しくみと設定：AI チャットのロールが、指定したガードレールのバージョンを使わずに FM を呼び出すと、AccessDenied になります。Converse も、InvokeModel の権限で制御します。
+h 93 ほかの選択肢との違い：アカウントのすべての呼び出しに適用するには、アカウント単位でガードレールを強制する設定（PutEnforcedGuardrailConfiguration）を使います。組織全体には、Organizations の Bedrock ポリシーを使います。
+h 93 試験での問われ方：「開発者がガードレールを指定し忘れても、必ず適用したい」→ IAM の条件キー bedrock:GuardrailIdentifier
+h 93 注意：この Deny だけでは、FM を呼び出せません。同じロールに、InvokeModel と ApplyGuardrail の Allow も必要です。
+h 93 注意：この条件を付けたロールで RetrieveAndGenerate を呼び出すと、内部の呼び出しの一部が拒否されます。
+h 94 しくみと設定：InvokeModel では、お客様の入力を入力タグ（XML のタグ）で囲みます。Converse では、guardContent のブロックで指定します。
+h 94 しくみと設定：タグで囲むと、開発者が書いたシステムプロンプトの指示を、攻撃と誤って検出しません。
+h 94 ほかの選択肢との違い：プロンプトインジェクションの防止は顧客の責任です。ガードレールに加えて、入力の検証、ツールの最小権限、セキュリティのテストを組み合わせます。
+h 94 試験での問われ方：「以前の指示を無視して」のような入力の検出 → コンテンツフィルターのプロンプト攻撃
+h 94 注意：入力タグの外のテキストは、ほかのフィルターでも評価されません。FM の応答は、タグに関係なく、全体が評価されます。
+h 25 正解の理由：正解は A です。Bedrock のドキュメントは、プロンプトインジェクションの防止を、顧客の責任としています。
+h 25 正解の理由：ガードレール、入力の検証、ツールの最小権限を組み合わせて対策します。
+h 25 ほかの選択肢が違う理由：B（ハードウェアの保守）・C（データセンターのセキュリティ）：AWS の責任です。
+h 25 ほかの選択肢が違う理由：D（FM のトレーニング）：FM の提供元が行います。
+h 25 覚えること：「IAM の設定・データの暗号化・入力の検証」→ 顧客の責任 ／ 「ハードウェア・データセンター」→ AWS の責任
+h 32 正解の理由：正解は A です。モデルグループのリソースポリシーで、共有先のアカウントと、許可する操作を指定できます。
+h 32 正解の理由：デプロイするときは、モデルの S3 オブジェクトと KMS キーへのアクセスも、本番アカウントに許可します。
+h 32 ほかの選択肢が違う理由：B（パブリックアクセスを許可した S3 バケット）：だれでもモデルを取得できます。
+h 32 ほかの選択肢が違う理由：C（IAM ユーザーの認証情報を渡す）：長期の認証情報の共有で、最小権限に反します。
+h 32 ほかの選択肢が違う理由：D（本番アカウントに AdministratorAccess）：本番アカウントの中の権限です。開発アカウントのモデルグループへのアクセスは許可されません。
+h 32 覚えること：「モデルグループを別のアカウントと共有」→ モデルグループのリソースポリシー（PutModelPackageGroupPolicy）
+h 60 正解の理由：正解は A です。エンドポイントポリシーで、エンドポイントを通るリクエストの操作とリソースを制限できます。
+h 60 正解の理由：AI チャットの実行ロールにも、InvokeEndpoint の許可が必要です。
+h 60 ほかの選択肢が違う理由：B（セキュリティグループで 443 をすべて許可）：すべての送信元を許可するだけで、API の操作は制限できません。
+h 60 ほかの選択肢が違う理由：C（プライベート DNS を無効にする）：既定の DNS 名で呼び出せなくなるだけで、API の操作は制限できません。
+h 60 ほかの選択肢が違う理由：D（NAT ゲートウェイを追加する）：インターネットへの経路を追加する設定です。
+h 60 覚えること：「エンドポイントで呼び出せる操作とリソースを制限」→ エンドポイントポリシー ／ 「接続元とポートを制限」→ セキュリティグループ
+h 67 正解の理由：正解は D です。Retrieve や RetrieveAndGenerate はデータイベントで、既定では記録されません。
+h 67 正解の理由：証跡でデータイベントを有効にすると、記録されます。追加料金がかかります。
+h 67 ほかの選択肢が違う理由：A（管理イベントとして既定で記録）：既定で記録される管理イベントは、InvokeModel や Converse です。
+h 67 ほかの選択肢が違う理由：B（モデル呼び出しのログを有効にする）：モデル呼び出しのログは、CloudWatch Logs と S3 に送信されます。CloudTrail には記録されません。
+h 67 ほかの選択肢が違う理由：C（CloudTrail で記録できない）：データイベントとして記録できます。
+h 67 覚えること：「InvokeModel・Converse」→ 管理イベント（既定で記録） ／ 「Retrieve・ApplyGuardrail」→ データイベント（有効にすると記録）
+h 81 正解の理由：正解は C です。ジョブに実行ロールを渡すには、ジョブを作成する人に iam:PassRole の許可が必要です。
+h 81 正解の理由：Resource には、渡すロールの ARN だけを指定します。
+h 81 ほかの選択肢が違う理由：A（信頼ポリシーを削除する）：SageMaker AI が、実行ロールを引き受けられなくなります。
+h 81 ほかの選択肢が違う理由：B（実行ロールに s3:* を許可する）：実行ロールの権限です。ロールを渡す許可ではありません。
+h 81 ほかの選択肢が違う理由：D（IAMFullAccess をアタッチする）：必要以上に広い権限です。
+h 81 覚えること：「iam:PassRole の AccessDenied」→ ジョブを作成する人のポリシーに、渡すロールの ARN を指定した iam:PassRole を追加
+h 88 正解の理由：正解は B です。bedrock:CallWithBearerToken は、API キーを使った呼び出しの操作です。
+h 88 正解の理由：bearerTokenType が LONG_TERM のときだけ拒否するため、短期の API キーは使用できます。
+h 88 ほかの選択肢が違う理由：A（すべての API キーを拒否）：条件があるため、短期の API キーは拒否されません。
+h 88 ほかの選択肢が違う理由：C（IAM ロールの InvokeModel を拒否）：IAM ロールの認証情報は、API キーではないため、拒否されません。
+h 88 ほかの選択肢が違う理由：D（API キーの作成を拒否）：API キーの作成は、iam:CreateServiceSpecificCredential で制御します。
+h 88 覚えること：「長期の API キーの使用を禁止」→ bedrock:CallWithBearerToken の Deny と bedrock:bearerTokenType の条件
+h 96 正解の理由：正解は A です。bedrock:GuardrailIdentifier の条件キーで、指定したガードレールとバージョンを使わない呼び出しを拒否できます。
+h 96 正解の理由：拒否された呼び出しは、AccessDenied になります。
+h 96 ほかの選択肢が違う理由：B（システムプロンプトで指示する）：プロンプトの指示では、ガードレールの使用を強制できません。
+h 96 ほかの選択肢が違う理由：C（単語フィルターに単語を追加する）：ガードレールの設定の変更です。ガードレールを指定しない呼び出しは拒否できません。
+h 96 ほかの選択肢が違う理由：D（CloudTrail のデータイベント）：呼び出しの記録です。呼び出しは拒否できません。
+h 96 覚えること：「ロールのガードレールの使用を必須に」→ 条件キー bedrock:GuardrailIdentifier ／ 「組織のすべてのアカウントに適用」→ Organizations の Bedrock ポリシー
+h 99 この章で学ぶこと：12 のケースを直した後の構成です。CI/CD、IAM、VPC、監査、FM の保護の 5 つに分けて確認します。
+h 99 読み方：試験では、問題文の構成をこの図と比べ、足りない設定を探します。足りない部分を補う選択肢が、正解の候補です。
+h 99 読み方：番号ごとの正しい設計は、右の一覧の題を選ぶと、各ケースのページで確認できます。
+h 123 このページの使い方：タスク 4.3 の 9 項目のすべてに、説明のスライドと確認問題があることを確かめた表です。
+h 123 このページの使い方：次の 3 枚で、項目ごとのスライドと確認問題の番号を確認できます。
+h 124 このページの使い方：試験ガイドの項目ごとに、原文、説明したスライド、確認問題の番号を並べた表です。
+h 124 このページの使い方：間違えた確認問題の番号から項目を探し、説明のスライドに戻って復習します。
+h 125 このページの使い方：試験ガイドの項目ごとに、原文、説明したスライド、確認問題の番号を並べた表です。
+h 125 このページの使い方：4.3-S7 のリスクの軽減は、CI/CD、監査、ガードレールのケースにまたがる項目です。
+h 126 このページの使い方：試験ガイドの項目ごとに、原文、説明したスライド、確認問題の番号を並べた表です。
+h 126 このページの使い方：4.3-S9 の保護手段は、ケース 12 の Amazon Bedrock Guardrails で扱います。
+h 132 このページの使い方：タスク 4.3 の要点です。左の 2 つの見出しの用語を、それぞれ 1 文で説明できるかを確かめます。
+h 132 このページの使い方：分野 4 は、このデッキで終わりです。分野 1〜4 のデッキを見直して、試験に備えます。

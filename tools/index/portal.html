@@ -1,112 +1,147 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AWS資格デッキの索引</title>
-<meta name="claude:search" content="AWS 認定資格の対策デッキを、サービス・やりたいこと・試験ガイドの項目から探し、該当ページへ直接飛べる索引。検索欄と試験の絞り込みがあり、ケースごとに、よくある間違い、正しい設計、見分け方、確認問題へのリンクが並ぶ。">
+<title>AWSサービス辞書とデッキの索引</title>
+<meta name="claude:search" content="AWS のサービスを、アイコン・何をするか・使う場面・似たサービスとの違い・代表的な構成で調べられる辞書。各サービスから、AWS 認定資格の対策デッキの該当ページへ直接飛べる。やりたいこと、試験ガイドの項目、デッキの一覧からも探せる。">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Zen+Kaku+Gothic+New:wght@700;900&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0E1B1E);--ink:light-dark(#16282C,#E4EFF0);--sub:light-dark(#536A70,#9DB4B8);--line:light-dark(#D3DFE1,#2A4045);--sea:light-dark(#0B5C68,#0A4650);--link:light-dark(#0B5C68,#7FD3DE);--soft:light-dark(#E9F2F3,#16292D);--bad:light-dark(#B3261E,#FF9C92);--hit:light-dark(#FFE08A,#6B5200)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0E1B1E);--ink:light-dark(#16282C,#E4EFF0);--sub:light-dark(#536A70,#9DB4B8);--line:light-dark(#D3DFE1,#2A4045);--sea:light-dark(#0B5C68,#0A4650);--link:light-dark(#0B5C68,#7FD3DE);--soft:light-dark(#EEF5F6,#16292D);--bad:light-dark(#B3261E,#FF9C92);--hit:light-dark(#FFE08A,#6B5200)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "BIZ UDPGothic","Hiragino Sans","Yu Gothic UI",Meiryo,sans-serif;overflow-x:clip}
-.w{max-width:1240px;margin:auto;padding:0 20px}
-header{background:var(--sea);color:#fff;padding:28px 0 0}
-h1{font:900 clamp(28px,4vw,40px)/1.15 "Zen Kaku Gothic New","BIZ UDPGothic",sans-serif;margin:0}
-header p{margin:8px 0 18px;color:#D5EBEE}
-#q{width:100%;height:60px;border:0;border-radius:12px;padding:0 20px;font:500 19px/1 inherit;font-family:inherit;color:#16282C;background:#fff}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "BIZ UDPGothic","Hiragino Sans","Yu Gothic UI",Meiryo,sans-serif;overflow-x:clip;overflow-wrap:anywhere}
+.w{max-width:1120px;margin:auto;padding:0 20px}
+header{background:var(--sea);color:#fff;padding:22px 0 0}
+h1{font:900 clamp(22px,3.4vw,32px)/1.2 "Zen Kaku Gothic New","BIZ UDPGothic",sans-serif;margin:0 0 14px}
+#q{width:100%;height:54px;border:0;border-radius:12px;padding:0 18px;font-family:inherit;font-size:17px;color:#16282C;background:#fff}
 #q::placeholder{color:#60777C}
 :focus-visible{outline:3px solid #F2B632;outline-offset:2px}
 button{font:inherit;color:inherit;cursor:pointer}
-#ex{display:flex;flex-wrap:wrap;gap:8px;padding:14px 0}
-#ex button{min-height:44px;padding:0 16px;border:1.5px solid #7FB6BE;border-radius:10px;background:none;color:#fff;font-weight:700}
-#ex button[aria-pressed=true]{background:#fff;color:#0B5C68;border-color:#fff}
-#tab{display:flex;overflow-x:auto;gap:4px}
-#tab button{flex:none;min-height:48px;padding:0 18px;border:0;border-radius:12px 12px 0 0;background:none;color:#D5EBEE;font-weight:700}
+#tab{display:flex;overflow-x:auto;gap:2px;margin-top:12px;scrollbar-width:none}
+#tab button{flex:none;min-height:48px;padding:0 16px;border:0;border-radius:12px 12px 0 0;background:none;color:#D5EBEE;font-weight:700}
 #tab button[aria-pressed=true]{background:var(--bg);color:var(--ink)}
-main.w{display:grid;grid-template-columns:320px minmax(0,1fr);gap:40px;padding-top:24px;padding-bottom:80px;align-items:start}
-#side{position:sticky;top:0;max-height:100vh;overflow:auto;padding:4px 4px 24px}
-#side h3{font-size:14px;color:var(--sub);margin:18px 0 4px}
-#side button{display:flex;justify-content:space-between;gap:12px;width:100%;min-height:40px;align-items:center;text-align:start;border:0;border-radius:8px;background:none;padding:6px 10px;line-height:1.35}
-#side button:hover{background:var(--soft)}
-#side button[aria-pressed=true]{background:var(--sea);color:#fff;font-weight:700}
-#side button span:last-child{color:var(--sub);font-size:14px;font-variant-numeric:tabular-nums}
-#side button[aria-pressed=true] span{color:#fff}
-h2{font:900 28px/1.25 "Zen Kaku Gothic New","BIZ UDPGothic",sans-serif;margin:4px 0}
-.note{color:var(--sub);margin:0 0 12px}
-#out h3{font-size:18px;margin:28px 0 0;padding:0 0 8px;border-bottom:2px solid var(--ink)}
-#out h3 small{font-weight:400;color:var(--sub);font-size:14px;margin-inline-start:8px}
-.c{padding:16px 0;border-bottom:1px solid var(--line)}
-.c .t{font-size:18px;font-weight:700;line-height:1.45}
+main.w{padding-top:18px;padding-bottom:72px}
+h2{font:900 clamp(24px,4vw,30px)/1.25 "Zen Kaku Gothic New","BIZ UDPGothic",sans-serif;margin:0}
+h3{font-size:18px;line-height:1.4;margin:32px 0 10px}
+.note{color:var(--sub);margin:0 0 12px;font-size:15px}
 a{color:var(--link);text-underline-offset:3px}
-.c .t a{text-decoration-thickness:2px}
-.c .m{color:var(--sub);font-size:14px}
-.c .x{margin:4px 0 0}.c .x b{color:var(--bad);font-weight:700}.c .k b{font-weight:700}
-.c .x,.c .k{font-size:15px}
-.p{display:flex;flex-wrap:wrap;gap:6px 8px;margin-top:10px}
-.p a{display:inline-flex;align-items:center;min-height:36px;padding:0 10px;border-radius:8px;background:var(--soft);font-size:14px;text-decoration:none;gap:6px}
-.p a:hover{text-decoration:underline}.p a span{color:var(--sub);font-variant-numeric:tabular-nums}
-.more{margin:20px 0;min-height:44px;padding:0 18px;border:1.5px solid var(--link);border-radius:10px;background:none;color:var(--link);font-weight:700}
-.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 20px;padding:12px 0;border-bottom:1px solid var(--line)}
+ul{margin:0;padding-inline-start:1.3em}li{margin:4px 0}
 mark{background:var(--hit);color:inherit;border-radius:3px}
-#back{display:none}
+.i{flex:none;display:grid;place-items:center;width:var(--z,40px);height:var(--z,40px);border-radius:8px;background:#fff;overflow:hidden;color:#0B5C68}
+.i svg{width:100%;height:100%;display:block}
+.i.t{background:#0B5C68;color:#fff;font-weight:700;font-size:calc(var(--z,40px)*.42)}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:0 28px}
+.s{display:flex;gap:12px;align-items:center;width:100%;min-height:64px;padding:8px 0;border:0;border-bottom:1px solid var(--line);background:none;text-align:start}
+.s b{display:block;line-height:1.35}.s>span>span{display:block;color:var(--sub);font-size:14px;line-height:1.45}
+.s:hover b{text-decoration:underline;text-underline-offset:3px}
+#jump{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none}
+#jump button,#ex button{flex:none;min-height:40px;padding:0 14px;border:1.5px solid var(--line);border-radius:20px;background:none;font-size:14px}
+#ex{display:flex;gap:8px;overflow-x:auto;padding:2px 0 12px;scrollbar-width:none}
+#ex button[aria-pressed=true]{background:var(--sea);border-color:var(--sea);color:#fff;font-weight:700}
+.back{min-height:44px;padding:0;border:0;background:none;color:var(--link);font-weight:700;margin-bottom:8px}
+.top{display:flex;gap:16px;align-items:center;--z:64px}.top p{margin:0;color:var(--sub);font-size:14px}
+.lead{font-size:19px;font-weight:700;line-height:1.55;margin:18px 0 6px}
+.two{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:0 48px;align-items:start}
+.two h3:first-child{margin-top:28px}
+.f{display:flex;align-items:center;gap:8px;padding:18px;border-radius:14px;background:var(--soft);margin-top:18px}
+.f ol{list-style:none;margin:0;padding:0;display:grid;gap:14px;flex:1 1 0}
+.f li{margin:0;display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;font-size:14px;line-height:1.35;--z:48px}
+.f li b{display:block}.f li small{font-size:13px;color:var(--sub)}
+.f li.me .i{outline:3px solid #F2B632;outline-offset:3px}
+.f .a{flex:none;width:26px;height:14px;color:var(--sub)}
+.v{list-style:none;padding:0}.v li{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line);margin:0;--z:32px}
+.v button{border:0;background:none;padding:0;color:var(--link);font-weight:700;text-decoration:underline;text-underline-offset:3px;text-align:start}
+.v p{margin:0;font-size:15px}
+.k{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0}.k li{margin:0;padding:4px 12px;border-radius:8px;background:var(--soft);font-size:15px}
+details{border-bottom:1px solid var(--line)}
+summary{min-height:52px;display:flex;align-items:center;gap:10px;cursor:pointer;font-weight:700;list-style:none;padding:8px 0}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";margin-inline:auto 6px;flex:none;width:9px;height:9px;border:solid var(--sub);border-width:0 2px 2px 0;transform:rotate(45deg)}
+details[open]>summary::after{transform:rotate(225deg)}
+summary small{color:var(--sub);font-weight:400;font-size:14px;white-space:nowrap}
+.c{padding:0 0 14px}.c p{margin:4px 0;font-size:15px}.c .x b{color:var(--bad)}
+.c .m{color:var(--sub);font-size:14px}
+details details{margin-inline-start:14px}details details summary{font-weight:400;min-height:48px;line-height:1.5}
+.p{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.p a{display:inline-flex;align-items:center;min-height:40px;padding:4px 12px;border-radius:8px;background:var(--soft);font-size:14px;text-decoration:none;gap:8px;line-height:1.4}
+.p a:hover{text-decoration:underline}.p a span{color:var(--sub);white-space:nowrap}
+.big{display:grid;gap:8px;margin:0;padding:0;list-style:none}.big li{margin:0}
+.big a{display:block;padding:12px 16px;border-radius:10px;background:var(--soft);text-decoration:none;font-weight:700;line-height:1.5}
+.big a:hover{text-decoration:underline}.big small{display:block;font-weight:400;color:var(--sub);font-size:14px}
 footer{border-top:1px solid var(--line);color:var(--sub);font-size:14px;padding:20px 0 48px}
-@media(max-width:860px){main.w{display:block}#ex{flex-wrap:nowrap;overflow-x:auto}#ex button{flex:none}#side{position:static;max-height:none}body.sel #side{display:none}body:not(.sel) #out{display:none}#back{display:inline-block;margin:0 0 14px}}
+@media(max-width:760px){.two{display:block}.g{grid-template-columns:1fr}
+.f{flex-direction:column;align-items:stretch;gap:4px;padding:16px}.f li{flex-direction:row;text-align:start;gap:14px;--z:42px}.f ol{gap:10px}.f .a{transform:rotate(90deg);margin:4px 0 4px 8px}}
 </style></head><body>
-<header><div class="w"><h1>AWS資格デッキの索引</h1><p id="st"></p>
-<input id="q" type="search" placeholder="サービス名や言葉で探す（例：Lambda タイムアウト、個人情報）" aria-label="索引を検索">
-<div id="ex" role="group" aria-label="試験で絞り込む"></div><div id="tab" role="group" aria-label="探し方"></div></div></header>
-<main class="w"><nav id="side" aria-label="一覧"></nav><section id="out" aria-live="polite"></section></main>
-<footer><div class="w">個人が作った非公式の学習資料です。AWS が作成・承認したものではありません。試験の範囲は、受験の前に公式の試験ガイドで確かめてください。<!--EXTRA--></div></footer>
+<header><div class="w"><h1>AWSサービス辞書とデッキの索引</h1>
+<input id="q" type="search" placeholder="サービス名や言葉で探す（例：SQS、個人情報）" aria-label="サービスとデッキを検索">
+<div id="tab" role="group" aria-label="探し方"></div></div></header>
+<main class="w" id="out" aria-live="polite"></main>
+<footer><div class="w">個人が作った非公式の学習資料です。AWS が作成・承認したものではありません。サービスの内容と提供状況は 2026年12月に確かめたものです。受験の前に、公式の試験ガイドと文書で確かめてください。<!--EXTRA--></div></footer>
+<div hidden><svg id="sprite" xmlns="http://www.w3.org/2000/svg"></svg></div>
 <script src="index/data.js"></script>
 <script>
-{const D=window.DECK_INDEX,$=i=>document.getElementById(i),E=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;};
+{const D=window.DECK_INDEX,SV=D.services,$=i=>document.getElementById(i),E=(t,c,...x)=>{const e=document.createElement(t);if(c)e.className=c;e.append(...x.filter(v=>v!=null));return e;};
+$('sprite').innerHTML=window.DECK_ICONS;
 const ALL=[],DK={};D.exams.forEach(x=>x.decks.forEach(d=>{d.x=x;DK[d.id]=d;d.cases.forEach(c=>{c.d=d;c.x=x;
- c.h=[c.title,c.wrong,c.right,c.need,c.key,...c.services.concat(c.also).map(s=>D.services[s].name),...c.pages.map(p=>p[2])].join(' ').toLowerCase();ALL.push(c);});}));
-let ex=new Set(),tab='s',sel=null,lim=40;
-const TABS={s:'サービスから',k:'やりたいことから',x:'試験ガイドの項目から',d:'デッキの一覧'};
-const ok=x=>!ex.size||ex.has(x.id),url=(d,a)=>d.url+(a?'#'+a:'');
-const link=(d,a,t)=>{const e=E('a',null,t);e.href=url(d,a);return e;};
+ c.h=[c.title,c.wrong,c.right,c.need,c.key,...c.services.concat(c.also).map(s=>SV[s].name),...c.pages.map(p=>p[2])].join(' ').toLowerCase();ALL.push(c);});}));
+for(const i in SV){const s=SV[i];s.h=[i,s.name,s.w,s.d,...s.q,...s.u].join(' ').toLowerCase();}
+let ex=new Set(),tab='s',sel=null;
+const TABS={s:'サービス',k:'やりたいこと',x:'試験ガイドの項目',d:'デッキの一覧'};
+const ok=x=>!ex.size||ex.has(x.id),out=$('out');
+const link=(d,a,...t)=>{const e=E('a',null,...t);e.href=d.url+(a?'#'+a:'');return e;};
 const words=()=>$('q').value.trim().toLowerCase().split(/\s+/).filter(Boolean);
-const hi=(e,t)=>{const w=words();if(!w.length){e.append(t);return e;}const r=new RegExp('('+w.map(s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')','gi');t.split(r).forEach((s,i)=>e.append(i%2?E('mark',null,s):s));return e;};
-const hits=()=>tab==='s'?ALL.filter(c=>c.services.includes(sel)):ALL.filter(c=>c.topics.includes(sel));
-const kase=c=>{const r=E('article','c'),t=E('div','t'),a=link(c.d,c.anchor,'');hi(a,c.title);t.append(a);
- r.append(E('div','m','タスク '+c.task+' ・ ケース'+c.n+(c.services.length?' ・ '+c.services.map(s=>D.services[s].name).join('、'):'')),t);
- const x=E('p','x');x.append(E('b',null,'✕ よくある間違い：'));hi(x,c.wrong);r.append(x);
- if(c.key){const k=E('p','x k');k.append(E('b',null,'見分け方：'));k.firstChild.style.color='inherit';hi(k,c.key);r.append(k);}
- const p=E('div','p');c.pages.slice(1).forEach(g=>{const l=link(c.d,g[0],'');l.append(E('span',null,g[1]+' p.'+g[0]),g[2]);p.append(l);});
- c.quiz.forEach(z=>p.append(link(c.d,'q'+z[0],'確認問題 '+z[0])));r.append(p);return r;};
-const list=(cs)=>{const o=$('out');let last,n=0;cs=cs.filter(c=>ok(c.x));
- cs.slice(0,lim).forEach(c=>{if(c.x!==last){last=c.x;const h=E('h3',null,c.x.code+' '+c.x.name);h.append(E('small',null,cs.filter(y=>y.x===c.x).length+' ケース'));o.append(h);}o.append(kase(c));});
- if(cs.length>lim){const b=E('button','more','残り '+(cs.length-lim)+' ケースを表示');b.onclick=()=>{lim=1e4;out();};o.append(b);}return cs.length;};
-const head=(t,n)=>{const o=$('out');o.textContent='';const b=E('button','more','一覧に戻る');b.id='back';b.onclick=()=>{sel=null;$('q').value='';go();};o.append(b,E('h2',null,t));if(n)o.append(E('p','note',n));};
-const item=(d,i)=>{const r=E('div','c');r.append(E('div','m',i.id));const t=E('div','t');hi(t,i.ja||i.en);r.append(t);const en=E('p','x');hi(en,i.en);if(i.ja)r.append(en);const p=E('div','p');
- i.slides.forEach(s=>p.append(link(d,s[0],'p.'+s[0]+(s[1]>s[0]?'〜'+s[1]:''))));(i.quiz.match(/\d+(?:〜\d+)?/g)||[]).forEach(q=>p.append(link(d,'q'+parseInt(q),'確認問題 '+q)));r.append(p);return r;};
-const out=()=>{const w=words(),o=$('out');
- if(w.length){head('「'+$('q').value.trim()+'」の検索結果');const cs=ALL.filter(c=>w.every(k=>c.h.includes(k))).map(c=>[c,w.every(k=>(c.title+c.right+c.key+c.services.map(s=>D.services[s].name)).toLowerCase().includes(k))?0:1]);
-  const xs=D.exams.map(x=>x.id);cs.sort((a,b)=>xs.indexOf(a[0].x.id)-xs.indexOf(b[0].x.id)||a[1]-b[1]);const n=list(cs.map(c=>c[0]));o.insertBefore(E('p','note',n?n+' ケース。題と見分け方に出てくるものを、試験ごとに先に並べています。':'見つかりませんでした。言葉を短くするか、試験の絞り込みを外してください。'),o.children[2]||null);return;}
- if(sel==null)return;
- if(tab==='s'){const s=D.services[sel];head(s.name,s.cat);list(hits());
-  const al=ALL.filter(c=>ok(c.x)&&c.also.includes(sel));if(al.length){o.append(E('h3',null,'図や説明に出てくるケース'));const p=E('div','p');al.forEach(c=>{const l=link(c.d,c.anchor,'');l.append(E('span',null,c.x.code+' '+c.task),c.title);p.append(l);});p.style.marginTop='14px';o.append(p);}}
- else if(tab==='k'){head(D.topics[sel]);list(hits());}
- else{const x=D.exams.find(x=>x.id===sel);head(x.code+' '+x.name,x.level);const g=E('a',null,'公式の試験ガイド');g.href=x.guide;o.children[2].append(' ・ ',g);
-  x.decks.forEach(d=>{const h=E('h3');h.append(link(d,'',d.title));h.append(E('small',null,d.slides+' 枚 ・ 確認問題 '+d.quizzes+' 問'));o.append(h);
-   if(tab==='x')d.items.forEach(i=>o.append(item(d,i)));else{const p=E('div','p');p.style.margin='12px 0 4px';d.cases.forEach(c=>p.append(link(d,c.anchor,c.title)));o.append(p);}});}};
-const side=()=>{const o=$('side');o.textContent='';const add=(id,name,n)=>{if(!n)return;const b=E('button');b.append(E('span',null,name),E('span',null,n));b.setAttribute('aria-pressed',id===sel&&!words().length);b.onclick=()=>{sel=id;$('q').value='';lim=40;go();if(matchMedia('(max-width:860px)').matches)scrollTo(0,0);else if(scrollY>$('side').offsetTop)scrollTo(0,$('out').offsetTop-10);};o.append(b);};
- const cs=ALL.filter(c=>ok(c.x)),cnt=(k,i)=>cs.filter(c=>c[k].includes(i)).length;
- if(tab==='s')D.cats.forEach(g=>{const r=Object.keys(D.services).filter(i=>D.services[i].cat===g).map(i=>[i,cnt('services',i)]).filter(r=>r[1]).sort((a,b)=>b[1]-a[1]);if(r.length){o.append(E('h3',null,g));r.forEach(r=>add(r[0],D.services[r[0]].name,r[1]));}});
- else if(tab==='k')Object.keys(D.topics).forEach(i=>add(i,D.topics[i],cnt('topics',i)));
- else D.exams.filter(ok).forEach(x=>add(x.id,x.code+' '+x.name,tab==='x'?x.decks.reduce((s,d)=>s+d.items.length,0):x.decks.length));};
-const go=()=>{if(sel!=null&&(tab==='x'||tab==='d')&&!ok({id:sel}))sel=first();document.body.classList.toggle('sel',sel!=null||!!words().length);side();out();
- $('ex').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.i?ex.has(b.dataset.i):!ex.size));$('tab').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.i===tab));
- try{history.replaceState(null,'',sel!=null&&!words().length?'#'+tab+'-'+sel:location.pathname+location.search);}catch(e){}};
-const btn=(p,i,t,f)=>{const b=E('button',null,t);b.dataset.i=i;b.onclick=f;$(p).append(b);};
-btn('ex','','すべての試験',()=>{ex.clear();go();});D.exams.forEach(x=>btn('ex',x.id,x.code,()=>{ex.has(x.id)?ex.delete(x.id):ex.add(x.id);go();}));
-const first=()=>tab==='s'?'s3':tab==='k'?Object.keys(D.topics)[0]:(D.exams.find(ok)||D.exams[0]).id;
-const wide=()=>!matchMedia('(max-width:860px)').matches;
-Object.keys(TABS).forEach(t=>btn('tab',t,TABS[t],()=>{tab=t;sel=wide()?first():null;$('q').value='';lim=40;go();}));
-let tm;$('q').addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(()=>{lim=40;go();},120);});
-const read=()=>{const m=/^#([skxd])-([\w-]+)$/.exec(location.hash),V=m&&{s:D.services,k:D.topics,x:Object.fromEntries(D.exams.map(x=>[x.id,1]))};
- if(m&&(V[m[1]]||V.x)[m[2]]){tab=m[1];sel=m[2];$('q').value='';}else if(sel==null&&wide())sel=first();go();};
-addEventListener('hashchange',read);
-$('st').textContent=D.exams.length+' 試験・'+Object.keys(DK).length+' デッキ・'+ALL.length+' ケースから、該当ページへ直接飛べます';read();}
+const hi=t=>{const w=words(),e=E('span');if(!w.length){e.append(t);return e;}const r=new RegExp('('+w.map(s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')','gi');t.split(r).forEach((s,i)=>e.append(i%2?E('mark',null,s):s));return e;};
+const icon=(k,n)=>{const e=E('span','i'+(k?'':' t'));e.setAttribute('aria-hidden','true');if(!k){e.append(n.replace(/^(Amazon|AWS|Apache) /,'')[0]);return e;}
+ const v=document.createElementNS('http://www.w3.org/2000/svg','svg'),u=document.createElementNS('http://www.w3.org/2000/svg','use');u.setAttribute('href','#'+k);v.append(u);e.append(v);return e;};
+const B=(c,f,...x)=>{const b=E('button',c,...x);b.type='button';b.onclick=f;return b;};
+const open=i=>{tab='s';sel=i;$('q').value='';go(true);};
+const card=i=>B('s',()=>open(i),icon(SV[i].ic,SV[i].name),E('span',null,E('b',null,hi(SV[i].name)),hi(SV[i].w)));
+const list=(c,a)=>E('ul',c,...a.map(t=>E('li',null,t)));
+const exams=()=>{const r=E('div');r.id='ex';r.setAttribute('role','group');r.setAttribute('aria-label','試験で絞り込む');const add=(id,t)=>{const b=B(null,()=>{if(!id)ex.clear();else ex.has(id)?ex.delete(id):ex.add(id);const y=scrollY,l=$('ex').scrollLeft;go();scrollTo(0,y);if($('ex'))$('ex').scrollLeft=l;},t);b.setAttribute('aria-pressed',id?ex.has(id):!ex.size);r.append(b);};
+ add('','すべての試験');D.exams.forEach(x=>add(x.id,x.code));return r;};
+const kase=c=>{const r=E('details'),s=E('summary',null,hi(c.title));r.append(s);r.addEventListener('toggle',()=>{if(!r.open||r.children[1])return;const b=E('div','c');
+ b.append(E('p','x',E('b',null,'よくある間違い：'),c.wrong),E('p',null,E('b',null,'正しい設計：'),c.right));if(c.key)b.append(E('p',null,E('b',null,'見分け方：'),c.key));
+ const p=E('div','p');p.append(link(c.d,c.anchor,'このケースのスライドを開く'));c.pages.slice(1).forEach(g=>p.append(link(c.d,g[0],E('span',null,g[1]),g[2])));
+ c.quiz.forEach(z=>p.append(link(c.d,'q'+z[0],'確認問題 '+z[0])));b.append(p);r.append(b);});return r;};
+const groups=(cs,o,first)=>{D.exams.filter(ok).forEach(x=>{const m=cs.filter(c=>c.x===x);if(!m.length)return;const g=E('details',null,E('summary',null,x.code+' '+x.name,E('small',null,m.length+' ケース')));
+  const fill=()=>{if(g.children.length<2)m.forEach(c=>g.append(kase(c)));};g.addEventListener('toggle',()=>g.open&&fill());if(first){fill();g.open=true;first=false;}o.append(g);});};
+const figure=f=>{const r=E('div','f');r.setAttribute('role','img');r.setAttribute('aria-label','代表的な構成：'+f.map(s=>s.map(n=>n[1]+'（'+n[2]+'）').join('と')).join(' から '));
+ f.forEach((s,i)=>{if(i){const v=E('span');v.innerHTML='<svg class="a" viewBox="0 0 26 14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1 7h23M18 1.500l6 5.500-6 5.500"/></svg>';r.append(v.firstChild);}
+  r.append(E('ol',null,...s.map(n=>E('li',n[3]?'me':null,icon(n[0],n[1]),E('span',null,E('b',null,n[1]),n[2]?E('small',null,n[2]):null)))));});return r;};
+const back=t=>B('back',()=>{sel=null;$('q').value='';go(true);},'‹ '+t);
+const service=i=>{const s=SV[i];out.append(back('サービスの一覧'),E('div','top',icon(s.ic,s.name),E('div',null,E('p',null,s.cat),E('h2',null,s.name))),E('p','lead',s.w),E('p',null,s.d));
+ if(s.f.length)out.append(figure(s.f));
+ const L=E('div',null,E('h3',null,'使う場面'),list(null,s.u),E('h3',null,'似たサービスとの違い'),E('ul','v',...s.v.map(v=>{const o=SV[v[0]];return E('li',null,icon(o.ic,o.name),E('div',null,B(null,()=>open(v[0]),o.name),E('p',null,v[1])));}))),
+ R=E('div',null,E('h3',null,'覚えること'),list(null,s.n),E('h3',null,'問題文に出る言葉'),list('k',s.q));
+ out.append(E('div','two',L,R));
+ const g=E('p',null);const a=E('a',null,'AWS の公式ドキュメント');a.href=s.url;g.append(a);out.append(g);
+ const all=ALL.filter(c=>c.services.includes(i)),cs=all.filter(c=>ok(c.x)),also=ALL.filter(c=>ok(c.x)&&c.also.includes(i));
+ out.append(E('h3',null,'スライドで詳しく学ぶ'));
+ if(!all.length&&!ALL.some(c=>c.also.includes(i))){out.append(E('p','note','このサービスを主題にしたスライドは、まだありません。'));return;}
+ out.append(exams());
+ const short=s.name.replace(/^(Amazon|AWS) /,'').split(/[（・ ]/)[0].toLowerCase(),best=cs.map((c,n)=>[c,(c.title.toLowerCase().includes(short)?0:2)+(c.services[0]===i?0:1),n]).sort((a,b)=>a[1]-b[1]||a[2]-b[2]).slice(0,3).map(r=>r[0]);
+ if(best.length)out.append(E('p','note','まず見るスライド'),E('ul','big',...best.map(c=>E('li',null,link(c.d,c.anchor,c.title,E('small',null,c.x.code+' ・ タスク '+c.task))))));
+ if(cs.length>best.length){out.append(E('p','note','試験ごとのケース'));out.lastChild.style.marginTop='22px';groups(cs,out);}
+ if(also.length){const d=E('details',null,E('summary',null,'図や説明に出てくるケース',E('small',null,also.length+' ケース'))),p=E('div','p');also.forEach(c=>p.append(link(c.d,c.anchor,E('span',null,c.x.code),c.title)));p.style.marginBottom='14px';d.append(p);out.append(d);}
+ if(!cs.length&&!also.length)out.append(E('p','note','選んだ試験のデッキには出てきません。'));};
+const home=()=>{const j=E('div');j.id='jump';out.append(j);D.cats.forEach((g,n)=>{const r=Object.keys(SV).filter(i=>SV[i].cat===g);if(!r.length)return;const h=E('h3',null,g);h.id='cat'+n;j.append(B(null,()=>h.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}),g));out.append(h,E('div','g',...r.map(card)));});};
+const item=(d,i)=>{const r=E('details',null,E('summary',null,E('small',null,i.id),E('span',null,i.ja||i.en))),b=E('div','c'),p=E('div','p');if(i.ja)b.append(E('p','m',i.en));
+ i.slides.forEach(s=>p.append(link(d,s[0],'p.'+s[0]+(s[1]>s[0]?'〜'+s[1]:''))));(i.quiz.match(/\d+(?:〜\d+)?/g)||[]).forEach(q=>p.append(link(d,'q'+parseInt(q),'確認問題 '+q)));b.append(p);r.append(b);return r;};
+const exam=x=>{const g=E('a',null,'公式の試験ガイド');g.href=x.guide;out.append(back('試験の一覧'),E('h2',null,x.code+' '+x.name),E('p','note',x.level+' ・ ',g));
+ x.decks.forEach(d=>{out.append(E('h3',null,link(d,'',d.title)),E('p','note',d.slides+' 枚 ・ 確認問題 '+d.quizzes+' 問'));if(tab==='x')d.items.forEach(i=>out.append(item(d,i)));
+  else{const t=E('details',null,E('summary',null,'ケースの一覧',E('small',null,d.cases.length+' ケース')));t.append(E('ul','big',...d.cases.map(c=>E('li',null,link(d,c.anchor,c.title)))));t.lastChild.style.marginBottom='14px';out.append(t);}});};
+const pick=(rows)=>out.append(E('div','g',...rows.map(r=>B('s',()=>{sel=r[0];go(true);},E('span',null,E('b',null,r[1]),E('span',null,r[2]))))));
+const go=top=>{const w=words();out.textContent='';
+ if(w.length){const s=Object.keys(SV).filter(i=>w.every(v=>SV[i].h.includes(v))).map(i=>[i,w.every(v=>(i+' '+SV[i].name).toLowerCase().includes(v))?0:1]).sort((a,b)=>a[1]-b[1]),cs=ALL.filter(c=>ok(c.x)&&w.every(v=>c.h.includes(v)));
+  if(s.length)out.append(E('h3',null,'サービス'),E('div','g',...s.slice(0,12).map(r=>card(r[0]))));
+  out.append(E('h3',null,'デッキのケース'),exams());if(cs.length)groups(cs,out,!s.length);else out.append(E('p','note','見つかりませんでした。言葉を短くするか、試験の絞り込みを外してください。'));}
+ else if(tab==='s')sel?service(sel):home();
+ else if(tab==='k'){if(sel){out.append(back('やりたいことの一覧'),E('h2',null,D.topics[sel]));out.lastChild.style.marginBottom='14px';out.append(exams());groups(ALL.filter(c=>c.topics.includes(sel)),out,true);}else pick(Object.keys(D.topics).map(i=>[i,D.topics[i],ALL.filter(c=>c.topics.includes(i)).length+' ケース']).filter(r=>r[2]!=='0 ケース'));}
+ else if(sel)exam(D.exams.find(x=>x.id===sel));
+ else pick(D.exams.map(x=>[x.id,x.code+' '+x.name,x.level+' ・ '+(tab==='x'?x.decks.reduce((n,d)=>n+d.items.length,0)+' 項目':x.decks.length+' デッキ')]));
+ $('tab').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',!w.length&&b.dataset.i===tab));
+ if(top){scrollTo(0,0);const h=w.length?'':'#'+tab+(sel?'-'+sel:'');try{if(location.hash!==h)history.pushState(null,'',h||location.pathname+location.search);}catch(e){}}};
+Object.keys(TABS).forEach(t=>{const b=B(null,()=>{tab=t;sel=null;$('q').value='';go(true);},TABS[t]);b.dataset.i=t;$('tab').append(b);});
+let tm;$('q').addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(()=>go(),120);});
+const read=()=>{const m=/^#([skxd])(?:-([\w-]+))?$/.exec(location.hash);tab='s';sel=null;if(m){tab=m[1];const V={s:SV,k:D.topics,x:DX,d:DX}[tab];if(m[2]&&V[m[2]])sel=m[2];}$('q').value='';go();},DX=Object.fromEntries(D.exams.map(x=>[x.id,1]));
+addEventListener('popstate',read);addEventListener('hashchange',read);read();}
 </script></body></html>

@@ -1,0 +1,579 @@
+p Redshift と DynamoDB のテーブルを設計する:1-4
+p アクセス許可とスキーマの変更を管理する:5-8
+p データリネージを記録する:9-10
+p データを最適化し、ベクトル検索を使う:11-12
+@ C データモデルと／スキーマの設計
+@ 3 タスク 2.4 の **12 のケース**：キー・スキーマ・リネージ・最適化
+@ 5 2.4 の完成図：**データモデルとスキーマの変更への対応**
+g 5 データモデルとスキーマの変更への対応
+| . | d=dynamodb:注文テーブル#3,4{日付のキーと二重書き込み→接尾辞と GSI} | a=lambda:注文の関数 | k=kinesis:注文のイベント | r=glue:Schema Registry#7{+検証せずに送信→互換性を検証} | .
+| p=onprem:取引先 | i=s3:売上のテーブル#6{CSV を列の位置で読み取る→Iceberg に変換} | g=glue:集計のジョブ | w=redshift:データウェアハウス#1,2{EVEN・ソートキーなし→分散キーとソートキー} | x=dms:Schema Conversion#8{+手作業で変換→自動で変換} | o=onprem:Oracle の DWH
+| u=users:分析の担当者 | q=athena:売上とログの検索 | m=smcatalog:データリネージ#9{+記録なし→入力と出力を記録} | t=sagemaker:トレーニングジョブ#10{表計算に記録→リネージを自動で記録} | b=bedrock:ナレッジベース#12{+全文検索→セマンティック検索} | e=users:店員
+| . | f=lakeformation:LF-Tag#5{+テーブルごとに付与→LF-Tag を継承} | l=s3:アクセスログ#11{非圧縮の CSV→日別の Parquet} | z=s3:学習データ | h=s3:手順書の PDF | .
+| [region] *
+| a>d; a>k; r>k dash; p>i; i>g; g>w; o>x; x>w; g>m dash; u>q; q>i; q>l; f>q dash; z>t; e>b; h>b
+g 94 =5
+@ 94 2.4 のまとめ図：**12 のケースを適用した構成**
+@ 11 Redshift は、分散スタイルで行を配置するスライスを決める
+@ 12 Redshift の CREATE TABLE で、分散スタイルを指定する
+@ 13 Redshift の分散スタイルは 4 種類で、既定は AUTO
+@ 17 Redshift は、条件の範囲外のブロックを読み取らない
+@ 18 ALTER TABLE で、注文日を先頭にしたソートキーを設定する
+@ 19 Redshift のソートキー：COMPOUND と INTERLEAVED の違い
+@ 20 Redshift の列の圧縮は、ENCODE AUTO が既定
+@ 24 接尾辞付きのパーティションキーで、書き込みを分散する
+@ 25 DynamoDB は、アクセスパターンを先に決めて設計する
+@ 26 DynamoDB のパーティションキーには、値の種類が多い属性を選ぶ
+@ 27 DynamoDB のキーの接尾辞を、注文 ID から計算する Python の関数
+@ 31 DynamoDB の GSI は、テーブルの項目を別のキーで複製する
+@ 32 CloudFormation で、DynamoDB テーブルに 2 つの GSI を定義する
+@ 33 DynamoDB の GSI と LSI の違い：キー・追加の時期・整合性
+@ 34 DynamoDB のスパースインデックスには、キーを持つ項目だけが入る
+@ 38 LF-Tag は、データベースからテーブルと列に継承される
+@ 39 AWS CLI で LF-Tag を作成し、LF-Tag の式で権限を付与する
+@ 40 LF-Tag のルール：継承・値の数・上限・付ける時期
+@ 44 Iceberg のスキーマの変更は、データファイルを書き換えない
+@ 45 Athena は、CSV を列の位置、Parquet を列の名前で対応させる
+@ 46 Athena の ALTER TABLE で、Iceberg のテーブルの列を変更する
+@ 47 Iceberg で変更できる内容：列の追加・削除・名前・順序・型
+@ 51 Glue Schema Registry は、互換性のないスキーマの登録を拒否する
+@ 52 AWS CLI で、スキーマと互換性モードを登録する
+@ 53 Glue Schema Registry の互換性モードは、BACKWARD が推奨
+@ 54 スキーマの変更への対応：Glue のクローラーと Redshift のルール
+@ 58 DMS Schema Conversion で変換し、DMS のタスクでデータを移行する
+@ 59 AWS SCT と DMS Schema Conversion の違い：利用方法と変換先
+@ 60 異種間のデータベース移行は、スキーマの変換とデータの移行に分ける
+@ 64 SageMaker Catalog は、ジョブの入力と出力をグラフで表示する
+@ 65 PostLineageEvent で送信する、OpenLineage の RunEvent の例
+@ 66 SageMaker Catalog は、OpenLineage 形式のイベントを受け取る
+@ 70 ML Lineage Tracking で、エンドポイントから学習データまでたどる
+@ 71 ML Lineage Tracking は、4 種類のエンティティを関連で結ぶ
+@ 72 query_lineage で、エンドポイントの上流を検索する
+@ 73 ML Lineage Tracking の関連の種類：ContributedTo・Produced など
+@ 77 Athena の CTAS で、パーティション分割した Parquet に変換する
+@ 78 Athena の CTAS で、パーティションとバケット化を指定する
+@ 79 Athena のスキャン量を減らす、パーティションと圧縮のルール
+@ 80 Parquet と ORC は、必要な列だけを読み取れる列指向形式
+@ 84 Bedrock のナレッジベースは、文書をベクトルに変換して検索する
+@ 85 Bedrock のナレッジベースの処理：チャンキングから回答まで
+@ 86 AWS CLI で、ナレッジベースのチャンキング戦略を指定する
+@ 87 Bedrock のナレッジベースのチャンキング戦略は 5 種類
+@ 88 ナレッジベースのベクトルストアと埋め込みモデルの選び方
+@ 116 試験ガイドの **6 項目**すべてに、説明と確認問題がある
+@ 117 対応表 2.4：**6 項目**の説明と確認問題（1/2）
+@ 118 対応表 2.4：**6 項目**の説明と確認問題（2/2）
+h 1 このページの使い方：AWS Certified Data Engineer - Associate（DEA-C01）の分野 2「データストアの管理」のうち、タスク 2.4「データモデルとスキーマの変化を設計する」の 6 つの項目を扱います。
+h 1 このページの使い方：右の絵は、キーの列で関連付けたテーブルのデータモデルを表しています。
+h 2 このページの使い方：DEA-C01 は、採点される 50 問と採点されない 15 問の、合わせて 65 問です。
+h 2 このページの使い方：合格ラインは 1,000 点中 720 点です。分野ごとの合格ラインはなく、全体の点数で合否が決まります。
+h 2 このページの使い方：タスク 2.4 の 6 つの項目は、スキーマの設計、データの特性の変化への対応、スキーマの変換、データリネージ、インデックス・パーティション・圧縮などの最適化、ベクトル化の概念です。
+h 3 この章で学ぶこと：データストアごとのキーの設計、権限とスキーマの変更の管理、データリネージ、データの最適化とベクトル検索を、12 のケースで学びます。
+h 3 この章で学ぶこと：みなと商店のデータチームは、クエリのパターンを決めずに、Redshift と DynamoDB のテーブルを作成していました。
+h 3 この章で学ぶこと：取引先の CSV やイベントのスキーマが変わるたびに処理が停止し、売上の数値のソースも確認できませんでした。
+h 3 読み方：ケースの番号を選ぶと、そのケースのページに移動します。
+h 4 この章で学ぶこと：タスク 2.4 は、データモデルとスキーマの変化（schema evolution）を設計するタスクです。
+h 4 この章で学ぶこと：テーブルの設計では、Redshift の分散スタイルとソートキー、DynamoDB のキーと GSI、Lake Formation の LF-Tag を学びます。
+h 4 この章で学ぶこと：スキーマの変更では、Iceberg、Glue Schema Registry、AWS SCT、DMS Schema Conversion を学びます。
+h 4 読み方：各ケースは、比較の図、構成と流れの図、設定の表やコード、確認問題の順に進みます。
+h 4 読み方：試験ガイドの 6 つの項目とページの対応は、116〜118 枚目の対応表で確認できます。
+h 5 この章で学ぶこと：Redshift は分散スタイルとソートキー、DynamoDB はパーティションキーと GSI を、クエリに合わせて設計します。
+h 5 この章で学ぶこと：Iceberg と Schema Registry でスキーマの変更に対応し、SageMaker Catalog と ML Lineage Tracking でデータのソースを追跡します。
+h 5 読み方：12 のケースを終えた後の構成です。色の付いた文字が、各ケースの正しい設計を表します。
+h 5 読み方：ケースの番号を選ぶと、そのケースのページに移動します。
+h 6 この章で学ぶこと：ケース1〜4 は Redshift と DynamoDB のテーブルの設計、ケース5 はデータレイクの権限、ケース6 はスキーマの変更への対応です。
+h 6 読み方：左がよくある間違い、右が正しい設計です。番号は完成図の番号と同じです。
+h 7 この章で学ぶこと：ケース7・8 はスキーマの検証と変換、ケース9・10 はリネージの記録、ケース11・12 はデータの最適化とベクトル検索です。
+h 7 読み方：左がよくある間違い、右が正しい設計です。番号は完成図の番号と同じです。
+h 8 この章で学ぶこと：Redshift は列指向のデータウェアハウス、DynamoDB はキーバリュー型の NoSQL データベースです。キーの設計の考え方が異なります。
+h 8 この章で学ぶこと：Lake Formation は、Glue Data Catalog のテーブルに対する権限を、データベース・テーブル・列・行の単位で管理します。
+h 8 読み方：右の文は、みなと商店での役割です。アイコンを選ぶと、公式のページを開けます。
+h 9 この章で学ぶこと：SageMaker Catalog はテーブルと ETL ジョブのリネージ、ML Lineage Tracking はモデルの学習とデプロイのリネージを記録します。
+h 9 この章で学ぶこと：Bedrock のナレッジベースは、文書のチャンキング、埋め込み、検索、回答の生成をまとめて実行します。
+h 9 読み方：右の文は、みなと商店での役割です。アイコンを選ぶと、公式のページを開けます。
+h 94 この章で学ぶこと：5 枚目の完成図と同じ図です。12 のケースの正しい設計を、すべて適用した構成です。
+h 94 読み方：問題文に書かれた現在の構成を、この図と比べます。図にあって問題文にない設定やサービスが、正解の候補です。
+h 94 読み方：ケースの番号を選ぶと、そのケースのページに移動します。
+~ data-section="DEA-C01 分野2 その5・データモデル ・ 3つの手" => data-section="DEA-C01 分野2 その5・データモデル ・ 学ぶテーマ"
+~ data-section="ケース7 の続き ・ データの性質の変化 ・ 受ける側のルール" => data-section="ケース7 の続き ・ データの特性の変化 ・ 検出と変更のルール"
+~ data-section="ケース9 の続き ・ Amazon SageMaker Catalog ・ 系譜のイベント" => data-section="ケース9 の続き ・ Amazon SageMaker Catalog ・ リネージのイベント"
+~ data-section="ケース9 の続き ・ Amazon SageMaker Catalog ・ 系譜の集め方" => data-section="ケース9 の続き ・ Amazon SageMaker Catalog ・ リネージの記録"
+~ data-section="ケース10 の続き ・ Amazon SageMaker AI ・ 系譜のエンティティ" => data-section="ケース10 の続き ・ Amazon SageMaker AI ・ リネージのエンティティ"
+~ data-section="ケース10 の続き ・ Amazon SageMaker AI ・ 系譜を問い合わせる" => data-section="ケース10 の続き ・ Amazon SageMaker AI ・ リネージの検索"
+~ data-section="ケース11 の続き ・ Amazon Athena ・ CTAS で置き方を変える" => data-section="ケース11 の続き ・ Amazon Athena ・ CTAS で形式を変換する"
+~ data-section="ケース11 の続き ・ Amazon Athena ・ 最適化の仕様" => data-section="ケース11 の続き ・ Amazon Athena ・ スキャン量の最適化"
+~ data-section="ケース11 の続き ・ Amazon Athena ・ 列の形式" => data-section="ケース11 の続き ・ Amazon Athena ・ 列指向形式"
+~ data-section="ケース12 の続き ・ Amazon Bedrock ・ ナレッジベースの仕組み" => data-section="ケース12 の続き ・ Amazon Bedrock ・ ナレッジベースの処理"
+~ data-section="ケース12 の続き ・ Amazon Bedrock ・ データソースのチャンクの分け方" => data-section="ケース12 の続き ・ Amazon Bedrock ・ データソースのチャンキング"
+~ data-section="ケース12 の続き ・ Amazon Bedrock ・ チャンクの分け方" => data-section="ケース12 の続き ・ Amazon Bedrock ・ チャンキング戦略"
+~ data-section="表の形を決める ・ 問題文のキーワード" => data-section="ケース1〜6 ・ 問題文のキーワード"
+~ data-section="変化に備え・たどって探す ・ 問題文のキーワード" => data-section="ケース7〜12 ・ 問題文のキーワード"
+~ <th>圧縮</th><th>使われる列と動作</th> => <th>圧縮エンコード</th><th>使われる列と動作</th>
+~ <th>作る時</th> => <th>作成と削除</th>
+~ <th>値</th><td>1 つの => <th>値の数</th><td>1 つの
+~ <th>変更</th><th>CSV</th> => <th>列の変更</th><th>CSV</th>
+~ <th>変更</th><th>内容</th> => <th>変更の種類</th><th>内容</th>
+~ <th>API</th><td><span class="tip" tabindex="0" data-tip="PostLineageEvent => <th>独自の処理</th><td><span class="tip" tabindex="0" data-tip="PostLineageEvent
+~ <th>項目</th><th>良い点</th></tr></thead><tbody><tr class="hi"><th>列の選択 => <th>項目</th><th>効果と設定</th></tr></thead><tbody><tr class="hi"><th>列の選択
+~ ">行グループ</span></th><td>既定は => ">行グループ</span>のサイズ</th><td>既定は
+~ DISTSTYLE KEY DISTKEY (order_id)<span class="tag">1</span></span><span class="line">SORTKEY (order_date);</span> => DISTSTYLE KEY DISTKEY (order_id);<span class="tag">1</span></span>
+~ <span class="line hl">ALTER COMPOUND SORTKEY (order_date, store_id);<span class="tag">1</span></span> => <span class="line hl">ALTER COMPOUND SORTKEY</span><span class="line hl">  (order_date, store_id);<span class="tag">1</span></span>
+~ <span class="line hl">    - {AttributeName: is_open, KeyType: RANGE}<span class="tag">2</span></span> => <span class="line hl">    - AttributeName: is_open</span><span class="line hl">      KeyType: RANGE<span class="tag">2</span></span>
+~ <span class="line hl">  --resource <span class="s">'{"Database":{"Name":"sales"}}'</span> \<span class="tag">1</span></span> => <span class="line hl">  --resource \</span><span class="line hl">  <span class="s">'{"Database":{"Name":"sales"}}'</span> \<span class="tag">1</span></span>
+~ <span class="line hl"> <span class="t">"inputs"</span>: [{<span class="t">"namespace"</span>: <span class="s">"minato.lake"</span>,<span class="tag">1</span></span><span class="line">             <span class="t">"name"</span> => <span class="line hl"> <span class="t">"inputs"</span>: [{<span class="tag">1</span></span><span class="line">    <span class="t">"namespace"</span>: <span class="s">"minato.lake"</span>,</span><span class="line">    <span class="t">"name"</span>
+~ <span class="line hl"> <span class="t">"outputs"</span>: [{<span class="t">"namespace"</span>: <span class="s">"minato.dwh"</span>,<span class="tag">2</span></span><span class="line">              <span class="t">"name"</span> => <span class="line hl"> <span class="t">"outputs"</span>: [{<span class="tag">2</span></span><span class="line">    <span class="t">"namespace"</span>: <span class="s">"minato.dwh"</span>,</span><span class="line">    <span class="t">"name"</span>
+~ 継承</span></td><td class="note">表の形を決める</td> => 継承</span></td><td class="note">アクセス許可</td>
+~ <td class="note">表の形を決める</td> => <td class="note">テーブルの設計</td>
+~ <td class="note">変化に備え、移す</td> => <td class="note">スキーマの変更</td>
+~ データリネージ</td><td class="note">たどれて、速く探せる</td> => データリネージ</td><td class="note">データリネージ</td>
+~ ML Lineage Tracking</span></td><td class="note">たどれて、速く探せる</td> => ML Lineage Tracking</span></td><td class="note">データリネージ</td>
+~ 列指向形式</td><td class="note">たどれて、速く探せる</td> => 列指向形式</td><td class="note">最適化</td>
+~ ナレッジベース</span></td><td class="note">たどれて、速く探せる</td> => ナレッジベース</span></td><td class="note">ベクトル検索</td>
+# 2.4-1 Redshift の分散スタイルで結合時のデータの移動を減らす
+! 注文と明細を EVEN で分散する
+b 同じ注文の行が別のノードにあり、結合のたびにノード間でデータを再分散する
+| q=quick:朝の売上レポート | r=redshift:注文と明細の結合 | a-=tag:ノード 1／注文 1 と明細 2 & c+=tag:ノード 1／注文 1 と明細 1
+| . | e-=tag:DISTSTYLE EVEN／行を順番に配置 & k+=tag:DISTSTYLE KEY／order_id の値で配置 | b-=tag:ノード 2／注文 2 と明細 1 & d+=tag:ノード 2／注文 2 と明細 2
+| [region] *
+| - q>r; r>a,b; e>r dash; a>b both bad 行を再分散
+| + q>r; r>c ノード内で結合; r>d; k>r dash
+f 11 COPY から結合まで
+| s=s3:注文と明細のファイル | k=tag:注文・明細テーブル／KEY（order_id） | a=tag:同じスライス／同じ order_id の行 | .
+| . | . | . | j=redshift:結合の SQL
+| p=s3:商品のファイル | l=tag:商品テーブル／DISTSTYLE ALL | b=tag:すべてのノード／商品テーブルの全行 | .
+| [region] *
+| s>k 1 COPY; k>a 2; p>l; l>b 3; a>j 4; b>j
+s 注文と明細を COPY で読み込む：どちらのテーブルも、DISTKEY に結合の列の order_id を指定しています。
+s order_id の値でスライスに配置する：同じ order_id の注文と明細の行が、同じスライスに配置されます。
+s 商品テーブルを全ノードにコピーする：更新の少ない商品テーブルは、ALL で各ノードにテーブル全体を配置します。
+s ノード間の再分散なしで結合する：結合する行が同じノードにあるため、ネットワーク経由の移動が不要です。
+m 結合の列を両方のテーブルの分散キー（DISTKEY）にすると、同じ値の行が同じスライスに配置され、結合時の再分散が不要になります。
+m 分散スタイルを指定しないテーブルは AUTO になります。サイズに応じて、ALL・KEY・EVEN がバックグラウンドで選ばれます。
+d 大きなテーブルどうしの結合は `KEY`、更新の少ないディメンションテーブルは `ALL`、結合しないテーブルは `EVEN`、判断できない場合は `AUTO` を選びます。
+d ソートキー（ケース2）は、読み取るブロックを減らす設定です。結合時のノード間の再分散は減りません。
+e 「結合でノード間のデータの再分散が多い」→ 結合の列を分散キーにする
+w `ALL` は、ストレージの使用量がノードの数の倍になり、ロードと更新に時間がかかります。
+w 値の偏った列を分散キーにすると、特定のスライスに行が集中します（データスキュー）。値の種類が多く、均等な列を選びます。
+h 12 しくみと設定：注文テーブルを order_id の値で分散し、更新の少ない商品テーブルを全ノードに配置する CREATE TABLE です。
+h 12 しくみと設定：明細テーブルにも `DISTKEY (order_id)` を指定します。片方だけでは、結合のときに再分散が発生します。
+h 12 しくみと設定：分散キーに指定できる列は、1 つのテーブルに 1 つだけです。
+h 12 ほかの選択肢との違い：分散キーは行を配置するスライスを、ソートキー（ケース2）はスライスの中での行の並び順を決めます。
+h 12 注意：分散スタイルは、作成後も ALTER TABLE の ALTER DISTSTYLE で変更できます。
+h 13 しくみと設定：AUTO は、小さいテーブルを ALL にし、大きくなると KEY か EVEN に、バックグラウンドで変更します。
+h 13 しくみと設定：小さなテーブルは、再分散の負荷も小さいため、ALL を指定しても大きな効果はありません。
+h 13 ほかの選択肢との違い：EVEN は、すべてのスライスに均等に配置しますが、結合のときに再分散が発生します。
+h 13 試験での問われ方：「更新の少ないディメンションテーブルを、ファクトテーブルと結合」→ DISTSTYLE ALL
+h 13 注意：EXPLAIN の結果で、再分散の有無を確認できます。DS_DIST_NONE と DS_DIST_ALL_NONE は再分散なし、DS_BCAST_INNER と DS_DIST_BOTH は再分散ありです。
+# 2.4-2 Redshift のソートキーで読み取るブロックを減らす
+! 注文テーブルにソートキーを設定しない
+b 直近 7 日の注文だけを集計するクエリでも、3 年分のすべてのブロックを読み取る
+| q=quick:直近 7 日の売上 | . | a=tag:7 日より前のブロック
+| . | r=redshift:3 年分の注文テーブル | .
+| n-=tag:ソートキーなし／行は順不同 & s+=tag:SORTKEY／order_date の順 | . | b=tag:直近 7 日のブロック
+| [region] *
+| - q>r; n>r dash; r>b; r>a bad 不要な読み取り
+| + q>r; s>r dash; r>b 読み取る; r>a x スキップ
+f 17 日付の条件で読み取るブロックを決めるまで
+| . | . | z=tag:ゾーンマップ／ブロックごとの最小値と最大値 | a=tag:2026-06〜11 のブロック／範囲外
+| q=quick:12 月の売上 | r=redshift:注文テーブル | . | .
+| . | k=tag:COMPOUND SORTKEY／order_date・store_id | . | b=tag:2026-12 のブロック／範囲内
+| [region] *
+| k>r 1 dash; q>r 2; r>z 3; z>a 4 x; z>b 5
+s 注文日の順に行を並べて保存する：order_date、store_id の順に並べ、1 MB のブロックに保存します。
+s 注文日の範囲で絞り込む：WHERE order_date >= '2026-12-01' を指定して、売上を集計します。
+s ブロックの最小値と最大値を確認する：Redshift が、列ごとの値の範囲をゾーンマップで確認します。
+s 範囲外のブロックをスキップする：最大値が 12 月 1 日より前のブロックは読み取りません。
+s 範囲内のブロックだけを読み取る：ディスクの I/O が減り、クエリの実行時間が短くなります。
+m Redshift は、1 MB のブロックごとに、列の最小値と最大値（ゾーンマップ）を記録します。条件の範囲外のブロックは読み取りません。
+m Redshift は、テーブルを `SORTKEY AUTO` で作成することを推奨しています。自動テーブル最適化が、クエリに合わせてソートキーを選びます。
+d `COMPOUND` は先頭の列から順に絞り込むクエリに、`INTERLEAVED` は複数の列を同じ重みで絞り込むクエリに効果があります。
+d 分散キー（ケース1）は、行を配置するスライスを決める設定です。読み取るブロックを減らす設定ではありません。
+e 「どの列で絞り込むかが、クエリごとに変わる」→ INTERLEAVED のソートキー
+w 並べ替えられていない行が増えると、スキップできるブロックが減ります。`VACUUM` で並べ替えます。VACUUM は、バックグラウンドでも自動で実行されます。
+h 18 しくみと設定：注文テーブルに、注文日と店舗 ID の順の COMPOUND ソートキーを設定する SQL です。
+h 18 しくみと設定：先頭の order_date で絞り込むと、範囲外のブロックをスキップします。store_id だけで絞り込むクエリでは、効果が小さくなります。
+h 18 しくみと設定：`ALTER SORTKEY AUTO` を実行すると、Redshift がクエリの傾向に合わせてソートキーを選びます。
+h 18 注意：WHERE 句でソートキーの列に関数を使うと、ゾーンマップを使えないことがあります。列の値をそのまま比較します。
+h 19 しくみと設定：ソートキーの種類を指定しない場合は、COMPOUND になります。
+h 19 しくみと設定：INTERLEAVED から COMPOUND には変更できますが、COMPOUND から INTERLEAVED には変更できません。
+h 19 試験での問われ方：「複数の列の、さまざまな組み合わせで絞り込む」→ INTERLEAVED ／ 「先頭の列の範囲で絞り込む」→ COMPOUND
+h 19 注意：日付や ID のように値が増え続ける列には、INTERLEAVED を使いません。更新のたびに並び順が崩れ、VACUUM REINDEX が必要になります。
+h 20 しくみと設定：AZ64・LZO・RAW は、ENCODE AUTO を外したときに、列のデータ型に応じて割り当てられる圧縮エンコードです。
+h 20 しくみと設定：ほかに、DELTA、MOSTLYn、RUNLENGTH、TEXT255、TEXT32K、ZSTD があります。
+h 20 しくみと設定：ALTER TABLE の `ALTER ENCODE AUTO` で、自動の調整に戻せます。
+h 20 ほかの選択肢との違い：ソートキーは読み取るブロックの数を、圧縮はブロックに入る行の数を増やして I/O を減らします。
+h 20 注意：RUNLENGTH は、ソートキーの列には推奨されません。
+# 2.4-3 DynamoDB のパーティションキーで書き込みを分散する
+! 注文日をパーティションキーにする
+b セールの日の書き込みが 1 つのパーティションキーに集中し、スロットリングが発生する
+| . | h-=tag:パーティションキー／注文日 & k+=tag:パーティションキー／注文日＋接尾辞 | x+=tag:2026-12-22.1
+| a=lambda:注文の関数 | d=dynamodb:注文テーブル | p-=tag:2026-12-22／当日の全注文
+| . | . | y+=tag:2026-12-22.200
+| [region] *
+| - a>d; h>d dash; d>p bad 書き込みが集中
+| + a>d; k>d dash; d>x; d>y
+f 24 接尾辞の計算から読み取りまで
+| a=lambda:注文の関数 | . | k=tag:接尾辞の計算／注文 ID から 1〜200 | x=tag:2026-12-07.1
+| g=lambda:注文の照会 | . | d=dynamodb:注文テーブル | y=tag:2026-12-07.126／注文 O-13397
+| s=lambda:日次の集計 | . | . | z=tag:2026-12-07.200
+| [region] *
+| a>k 1; k>d 2 PutItem; d>y 3; d>x; d>z; g>d 4 GetItem; s>d 5 Query
+s 注文 ID から接尾辞を計算する：文字コードを掛け合わせ、200 で割った余りに 1 を足します。
+s 注文日に接尾辞を付けて保存する：O-13397 の注文のパーティションキーは 2026-12-07.126 です。
+s 書き込みを 200 個のキーに分散する：1 日の注文が、1〜200 の接尾辞のキーに分かれます。
+s 1 件の注文を GetItem で読み取る：注文 ID から接尾辞を計算し、キーを直接指定できます。
+s 1 日分の注文を Query で読み取る：200 個の接尾辞のキーに Query を実行し、結果を結合します。
+m 1 つのパーティションの上限は、毎秒 3,000 読み込みユニットと 1,000 書き込みユニットです。接尾辞の種類だけ、書き込み先のキーが増えます。
+m 接尾辞を注文 ID から計算すると、同じ注文は必ず同じキーになり、GetItem で読み取れます。
+d 注文 ID や会員 ID のように、値の種類が多い属性は、そのままパーティションキーに使えます。注文日のように書き込みが集中する属性には、接尾辞を付けます。
+d キャパシティを増やしても、1 つのパーティションの上限は変わりません。
+e 「ProvisionedThroughputExceededException」「ホットパーティション」→ パーティションキーの設計を見直す
+w 1 日分の注文を読み取るには、すべての接尾辞に Query を実行し、アプリケーションで結果を結合します。
+h 25 しくみと設定：DynamoDB の開発者ガイドは、アクセスパターン（必要なクエリ）が決まるまで、スキーマの設計を始めないことを推奨しています。
+h 25 しくみと設定：関連する項目を 1 つのテーブルにまとめ、同じパーティションキーを付けると、1 回の Query でまとめて読み取れます。
+h 25 試験での問われ方：「リレーショナルデータベースから DynamoDB に移行。最初に行うこと」→ アクセスパターンを一覧にする
+h 25 注意：量の多い時系列のデータや、アクセスパターンが大きく異なるデータは、例外としてテーブルを分けます。
+h 26 しくみと設定：DynamoDB は、パーティションキーのハッシュ値で、項目を保存するパーティションを決めます。
+h 26 しくみと設定：アクセスするキーの種類が多いほど、読み取りと書き込みが多くのパーティションに分散します。
+h 26 ほかの選択肢との違い：ソートキーは、同じパーティションキーの項目の並び順を決めます。
+h 26 試験での問われ方：「特定のデバイスだけアクセスが多い」→ パーティションキーに接尾辞を付けるか、別の属性を組み合わせる
+h 27 しくみと設定：注文 ID の文字コードを順に掛け合わせ、200 で割った余りに 1 を足して、1〜200 の接尾辞を作る関数です。
+h 27 しくみと設定：同じ注文 ID からは、必ず同じ接尾辞が得られます。1 件の注文は、キーを計算して GetItem で読み取れます。
+h 27 ほかの選択肢との違い：乱数の接尾辞でも書き込みは分散しますが、読み取るときに接尾辞が分からないため、GetItem を使えません。
+h 27 注意：接尾辞の種類を増やすほど、1 日分を読み取る Query の回数も増えます。
+# 2.4-4 DynamoDB の GSI で主キー以外の属性から検索する
+! 店舗別のテーブルに二重で書き込む
+b 片方の書き込みが失敗すると、2 つのテーブルの注文の内容が一致しなくなる
+| m=mobile:会員 | a=lambda:注文の関数 | d=dynamodb:注文テーブル | .
+| . | . | t-=dynamodb:店舗別のテーブル & g+=dynamodb:GSI（店舗 ID） | b=lambda:店舗の検索の関数
+| [region] *
+| - m>a; a>d; a>t bad 二重書き込み; b>t bad 内容が不一致
+| + m>a; a>d; d>g dash; b>g Query
+f 31 書き込みから GSI での検索まで
+| . | . | i=dynamodb:GSI（by-store） | .
+| a=lambda:注文の関数 | d=dynamodb:注文テーブル | . | q=lambda:店舗の検索の関数
+| h=lambda:発送の関数 | . | o=dynamodb:GSI（open-by-store） | .
+| [region] *
+| a>d 1; d>i 2 dash; d>o 3 dash; h>d 4; q>i 5; q>o 6
+s 注文を is_open 付きで保存する：パーティションキーは、注文日と接尾辞です（ケース3）。未発送の間だけ is_open を付けます。
+s すべての注文を by-store に反映する：キーは store_id と day、射影は ALL です。
+s 未発送の注文だけを反映する：open-by-store のキーは store_id と is_open です。
+s 発送した注文の is_open を削除する：キーの属性がなくなり、open-by-store から項目が削除されます。
+s 店舗と日付で注文を検索する：by-store に Query を実行します。
+s 店舗の未発送の注文を検索する：項目の少ない open-by-store に Query を実行します。
+m GSI は、テーブルと別のパーティションキーとソートキーを持ちます。テーブルへの変更は、DynamoDB が非同期で GSI に反映します。
+m 2025 年 11 月から、GSI のパーティションキーとソートキーに、それぞれ最大 4 つの属性を指定できます。
+d GSI は後から追加でき、読み込みは結果整合性だけです。LSI はテーブルの作成時だけ作成でき、強力な整合性のある読み込みも選べます。
+d 2 つのテーブルに書き込む方法では、書き込みの失敗への対応をアプリケーションで実装する必要があります。
+e 「主キー以外の属性で検索」「Scan を使わない」→ GSI
+w GSI の書き込みキャパシティが不足すると、テーブルへの書き込みもスロットリングされます。
+h 32 しくみと設定：CloudFormation のテーブルの定義のうち、2 つの GSI の部分です。HASH がパーティションキー、RANGE がソートキーです。
+h 32 しくみと設定：by-store は ALL ですべての属性を射影します。open-by-store は KEYS_ONLY で、キーの属性だけを射影します。
+h 32 しくみと設定：is_open は未発送の注文だけに付けます。発送時に削除すると、その注文は open-by-store からも削除されます。
+h 32 注意：GSI のキーに使う属性は、AttributeDefinitions にも定義します。
+h 32 注意：KEYS_ONLY の GSI から、ほかの属性は取得できません。必要な場合は、主キーでテーブルを読み取ります。
+h 33 しくみと設定：GSI はテーブルと別のキャパシティを使います。LSI はテーブルのキャパシティを共有します。
+h 33 しくみと設定：GSI の数の上限（既定 20 個）は、引き上げを申請できます。LSI の 5 個は変更できません。
+h 33 試験での問われ方：「作成済みのテーブルに、別のキーの検索を追加」→ GSI ／ 「同じパーティションキーで、強力な整合性のある読み込み」→ LSI
+h 33 注意：LSI があるテーブルでは、同じパーティションキーの項目の合計が 10 GB までに制限されます。
+h 34 しくみと設定：開発者ガイドの例では、ゲームのスコアのうち、受賞した項目だけに Award 属性を付け、その属性をキーにした GSI を作成します。
+h 34 しくみと設定：インデックスの項目が少ないほど、ストレージと Query の読み込みキャパシティを節約できます。
+h 34 ほかの選択肢との違い：FilterExpression は、項目を読み取った後に絞り込みます。消費する読み込みキャパシティは減りません。
+h 34 試験での問われ方：「全体のごく一部の項目だけを、頻繁に検索」→ スパースインデックス
+# 2.4-5 Lake Formation の LF-Tag でテーブルの権限を管理する
+! テーブルごとに権限を付与する
+b 新しいテーブルへの権限の付与を忘れると、分析の担当者がクエリを実行できない
+| m=users:データの管理者 | e-=tag:名前付きリソース／テーブルごとに付与 & t+=lakeformation:LF-Tag（domain=sales） | d=gluecatalog:売上データベース
+| a=users:分析の担当者 | q=athena:売上の検索 | n=gluecatalog:新しいテーブル
+| [region] *
+| - m>e; e>d dash 既存のテーブルだけ; a>q; q>n x 権限なし
+| + m>t; t>d dash; d>n dash 継承; a>q; q>n SELECT
+f 38 LF-Tag の作成から検索まで
+| m=users:データの管理者 | t=lakeformation:LF-Tag（domain） | b=gluecatalog:sales データベース | o=gluecatalog:注文テーブル
+| . | p=tag:LF-Tag の式／domain=sales に SELECT | . | n=gluecatalog:新しいテーブル
+| a=users:分析の担当者 | q=athena:売上の検索 | . | .
+| [region] *
+| m>t 1; t>b 2; b>n 3 dash; b>o dash; m>p 4; p>q dash; a>q; q>n 5
+s LF-Tag のキーと値を作成する：create-lf-tag で、キー domain と、値 sales・hr を作成します。
+s データベースに LF-Tag を付ける：add-lf-tags-to-resource で、sales に domain=sales を付けます。
+s テーブルが LF-Tag を継承する：既存のテーブルと新しいテーブル、その列に、domain=sales が付きます。
+s LF-Tag の式で SELECT を許可する：grant-permissions で、分析の担当者に権限を付与します。
+s 新しいテーブルを検索する：追加の権限を付与しなくても、SELECT を実行できます。
+m この方式を、LF-Tag によるアクセスコントロール（LF-TBAC）と呼びます。権限は「domain=sales のテーブルに SELECT」のように、LF-Tag の式で付与します。
+m 新しいテーブルも、作成した時点でデータベースの LF-Tag を継承します。
+d 名前付きリソース方式は、テーブルを 1 つずつ指定する方法です。テーブルが少なく、増えない場合に適しています。
+d 行やセルの単位で制限する場合は、Lake Formation のデータフィルターを使います。
+e 「一部の担当者に、機密の列だけを見せない」→ 列に別の値の LF-Tag を付ける
+w テーブルや列に同じキーの別の値を付けると、継承した値が上書きされます。機密の列だけ、別の値にできます。
+w LF-Tag は、IAM のタグ（ABAC）とは別の機能です。
+h 39 しくみと設定：LF-Tag のキー domain を作成し、sales データベースに付け、LF-Tag の式で SELECT を許可する 3 つのコマンドです。
+h 39 しくみと設定：tag-policy.json には、対象の種類（TABLE）と、domain=sales という LF-Tag の式を記述します。
+h 39 しくみと設定：analyst.json には、権限を付与するプリンシパル（IAM ロールの ARN など）を記述します。
+h 39 注意：LF-Tag による SELECT を有効にするには、IAMAllowedPrincipals グループの既定の権限を取り消します。残っていると、IAM の権限だけでアクセスできます。
+h 39 注意：既定の権限を残したまま、選んだプリンシパルだけに Lake Formation の権限を適用するには、ハイブリッドアクセスモードを使います。
+h 40 しくみと設定：LF-Tag を付けたデータベースのテーブルと列が、その LF-Tag を継承します。テーブルや列で値を上書きすることもできます。
+h 40 しくみと設定：アカウントで作成できる LF-Tag は 10,000 個、1 つの LF-Tag の値は 1,000 個までです。どちらも引き上げを申請できます。
+h 40 試験での問われ方：「データベースのすべてのテーブルに同じ権限」→ データベースに LF-Tag を付け、継承させる
+h 40 注意：LF-Tag のキーと値は、保存するときに小文字に変換されます。
+# 2.4-6 Parquet と Iceberg でスキーマの変更に対応する
+! CSV を列の位置で読み取る
+b 取引先が CSV の途中に列を追加し、Athena が別の列を金額として集計する
+| p=onprem:取引先 | c=s3:届いた CSV | a=athena:売上の集計
+| . | g+=glue:Iceberg への変換 | i+=s3:Iceberg（Parquet）
+| [region] *
+| - p>c 列を追加; c>a bad 金額の列がずれる
+| + p>c 列を追加; c>g 列名で対応; g>i; i>a 列の ID で対応
+f 44 ALTER TABLE から読み取りまで
+| e=client:データエンジニア | q=athena:ALTER TABLE | m=s3:メタデータファイル
+| . | . | c=gluecatalog:Iceberg テーブルの定義
+| u=users:分析の担当者 | r=athena:売上の集計 | d=s3:データファイル（Parquet）
+| [region] *
+| e>q 1; q>m 2; q>c 3; u>r; r>c 4; r>d 5
+s ALTER TABLE で列を変更する：coupon_code の追加、qty の名前の変更、型の拡大などを実行します。
+s スキーマをメタデータに書き込む：列の ID と名前を記録します。データファイルは変更しません。
+s Data Catalog の参照先を更新する：テーブルの定義が、新しいメタデータファイルを参照します。
+s 現在のスキーマを取得する：クエリの実行時に、最新のメタデータから列の ID を確認します。
+s 列の ID でデータを読み取る：古いファイルにない coupon_code の列は、NULL になります。
+m Iceberg は、列ごとに一意の ID を割り当てます。列の追加・削除・名前の変更・並べ替え・型の拡大は、メタデータの変更だけで完了します。
+m Glue のジョブが、CSV のヘッダーの列名で値を対応させ、Iceberg のテーブルに書き込みます。
+d Athena は、CSV を列の位置、Parquet を既定で列の名前、Iceberg を列の ID で対応させます。
+d Parquet は途中への列の追加に対応できますが、列の名前を変更すると、古いファイルの値を読み取れません。
+e 「スキーマの進化（schema evolution）」「列の名前を変更しても、古いデータを読み取る」→ Iceberg
+w CSV のままでも、末尾への列の追加であれば、古いファイルと新しいファイルを同じテーブルで読み取れます。
+h 45 しくみと設定：Athena は、読み取り時にスキーマを適用する schema-on-read のエンジンです。ALTER TABLE を実行しても、S3 のデータは変わりません。
+h 45 しくみと設定：CSV の列の名前は、位置が同じであれば変更できます。途中への追加や削除では、後ろの列の位置がずれます。
+h 45 ほかの選択肢との違い：Parquet でも、SerDe の `parquet.column.index.access` を true にすると、列の位置で対応させます。
+h 45 試験での問われ方：「CSV から列を削除する必要がある」→ Parquet などの列指向形式に変換する
+h 46 しくみと設定：Iceberg の注文テーブルに列を追加し、名前を変更し、型を int から bigint に拡大し、不要な列を削除する SQL です。
+h 46 しくみと設定：どの変更も、メタデータだけを更新します。S3 のデータファイルは書き換えません。
+h 46 ほかの選択肢との違い：Redshift でも、2026 年 5 月から、Iceberg のテーブルの列を ALTER TABLE で変更できます。
+h 46 注意：Iceberg のテーブルでは、REPLACE COLUMNS を使えません。列ごとに ADD・CHANGE・DROP を実行します。
+h 47 しくみと設定：Athena で拡大できる型は、int → bigint、float → double、decimal の精度の 3 つです。
+h 47 しくみと設定：列の ID は、名前や順序を変更しても変わりません。古いデータファイルも、そのまま読み取れます。
+h 47 ほかの選択肢との違い：Redshift の通常のテーブルで変更できる型は、VARCHAR の長さだけです。
+h 47 注意：型の縮小（bigint から int など）はできません。
+# 2.4-7 Glue Schema Registry でスキーマの互換性を検証する
+! スキーマの変更を検証せずに送信する
+b アプリの担当者が項目名を変更すると、コンシューマーの Lambda 関数がエラーで停止する
+| a=lambda:注文の関数 | k=kinesis:注文のイベント | c=lambda:集計の関数
+| . | r+=glue:Schema Registry | .
+| [region] *
+| - a>k bad 項目名を変更; k>c bad 解析エラー
+| + a>r dash 互換性を検証; a>k; k>c; r>c dash スキーマを取得
+f 51 スキーマの登録からイベントの受信まで
+| e=client:アプリの開発者 | r=glue:Schema Registry | x=tag:互換性のない v2／登録を拒否 | .
+| . | . | . | .
+| . | a=lambda:注文の関数 | k=kinesis:注文のイベント | c=lambda:集計の関数
+| [region] *
+| e>r 1; r>x 2 x; a>r 3 both; a>k 4; k>c 5; r>c 6 dash
+s スキーマと互換性モードを登録する：create-schema で、order-created を Avro・BACKWARD で登録します。
+s 互換性のないバージョンを拒否する：新しいバージョンの登録時に、前のバージョンと比較します。
+s スキーマのバージョン ID を取得する：シリアライザーが、登録済みのスキーマかどうかを確認します。
+s バージョン ID を付けて送信する：イベントの本文に、スキーマ全体を含める必要はありません。
+s イベントを受信する：集計の関数が、ストリームからレコードを読み取ります。
+s スキーマを取得して逆シリアル化する：レコードのバージョン ID に対応するスキーマを使います。
+m スキーマは、Avro・JSON Schema・Protobuf の形式で登録します。新しいバージョンは、互換性モードに従って前のバージョンと比較されます。
+m Schema Registry は、Glue の機能として追加料金なしで利用できます。
+d `BACKWARD` は現在と 1 つ前のデータ、`FORWARD` は現在と次のバージョンのデータを、コンシューマーが読み取れる互換性です。`FULL` は両方を満たします。
+d Glue のクローラーは、保存済みのデータからスキーマを推測します。送信前のイベントは検証できません。
+e 「新しいコンシューマーが、古いスキーマのデータも読み取る」→ `BACKWARD`
+w `BACKWARD` では、コンシューマーを先に更新し、その後でプロデューサーを更新します。
+h 52 しくみと設定：注文のイベントのスキーマを Avro で登録し、互換性モードを BACKWARD にして、次のバージョンを登録するコマンドです。
+h 52 しくみと設定：互換性の検証は、2 つ目のバージョンの登録から始まります。
+h 52 しくみと設定：互換性モードは、後から update-schema で変更できます。
+h 52 ほかの選択肢との違い：プロデューサーのライブラリの設定で、新しいスキーマを自動で登録することもできます。
+h 52 注意：互換性を満たさないバージョンは登録されず、プロデューサーは新しい形式のイベントを送信できません。
+h 53 しくみと設定：BACKWARD_ALL・FORWARD_ALL・FULL_ALL は、1 つ前だけでなく、過去のすべてのバージョンと比較します。
+h 53 しくみと設定：Amazon MSK、Apache Kafka、Kinesis Data Streams、Managed Service for Apache Flink、Lambda と統合されています。
+h 53 試験での問われ方：「古いスキーマのデータも、新しいコンシューマーで読み取る」→ BACKWARD
+h 53 注意：NONE は検証しません。開発環境など、互換性が不要な場合だけに使います。
+h 54 しくみと設定：クローラーの SchemaChangePolicy で、スキーマの変更の検出時（UpdateBehavior）と、オブジェクトの削除の検出時（DeleteBehavior）の動作を設定します。
+h 54 しくみと設定：Redshift の SUPER 型は、JSON などの半構造化データをそのまま保存し、PartiQL で検索できます。
+h 54 試験での問われ方：「構造が変わる JSON を Redshift で分析」→ SUPER 型 ／ 「クローラーに定義を上書きさせない」→ UpdateBehavior を LOG
+h 54 注意：Redshift で VARCHAR を短くするときは、保存済みのデータの最大の長さより短くできません。
+h 54 注意：分散キーとソートキーの列は、ADD COLUMN では追加できません。
+# 2.4-8 AWS SCT と DMS Schema Conversion でスキーマを変換する
+! 1,200 個のプロシージャを手作業で変換する
+b 半年たっても変換が終わらず、自動で変換できない数も分からない
+| o=onprem:Oracle の DWH | s+=dms:Schema Conversion | r=redshift:新しい DWH
+| m-=tag:担当者の手作業／SQL を書き直す & c+=client:AWS SCT／デスクトップのアプリ | . | .
+| [region] r s
+| - o>m =1,200 個のプロシージャ; m>r bad 半年で未完了
+| + o>s テーブル・プロシージャ; s>r 変換して適用; o>c; c>r 変換して適用
+f 58 評価からデータの移行まで
+| . | e=s3:評価レポート | . | .
+| o=onprem:Oracle の DWH | s=dms:Schema Conversion | r=redshift:新しい DWH | d=users:データエンジニア
+| . | t=dms:データの移行のタスク | . | .
+| [region] *
+| o>s 1; s>e 2; s>r 3; d>r 4; o>t; t>r 5
+s ソースのスキーマを読み込む：移行プロジェクトで、Oracle と Redshift のデータプロバイダーを指定します。
+s 評価レポートを作成する：自動で変換できないオブジェクトと工数の見積もりを、PDF か CSV で保存します。
+s 変換したコードを適用する：テーブル、ビュー、プロシージャを Redshift に作成します。
+s 残りのコードを手作業で修正する：評価レポートに記載されたオブジェクトを書き直します。
+s DMS のタスクでデータを移行する：スキーマの適用後に、テーブルの行を Redshift に移行します。
+m 評価レポートで、自動で変換できる割合と、手作業が必要なオブジェクトを、変換の前に確認できます。
+m AWS SCT は、アプリケーションのコードに含まれる SQL も変換できます。
+d AWS SCT は PC にインストールするアプリケーション、DMS Schema Conversion は DMS のコンソールと API で使うマネージドの機能です。
+d データの移行は、DMS のタスクか、AWS SCT のデータ抽出エージェントで行います。
+e 「異なるデータベースエンジンへの移行（異種間移行）」→ スキーマの変換と、データの移行の 2 段階
+w 同じエンジンへの移行（同種間移行）では、スキーマの変換は不要です。
+h 59 しくみと設定：AWS SCT は、Teradata、Oracle、Netezza、Snowflake、BigQuery などのデータウェアハウスを、Redshift のスキーマに変換できます。
+h 59 しくみと設定：DMS Schema Conversion では、インスタンスプロファイル、データプロバイダー、移行プロジェクトを作成します。
+h 59 ほかの選択肢との違い：DMS のタスクは、データの行を移行します。プロシージャやビューは変換しません。
+h 59 試験での問われ方：「変換ツールをインストールせず、マネージドで変換」→ DMS Schema Conversion ／ 「アプリケーションの SQL も変換」→ AWS SCT
+h 59 注意：DMS Schema Conversion の生成 AI による変換は、2026 年 3 月から東京リージョンでも利用できます。対象は一部の移行元と移行先です。
+h 60 しくみと設定：AWS SCT の評価レポートは、自動で変換できない項目（アクションアイテム）と、同等のコードを作成する工数の見積もりを出力します。
+h 60 しくみと設定：DMS Schema Conversion は、変換したコードを移行プロジェクトに保存します。適用するまで、ターゲットのデータベースには書き込みません。
+h 60 試験での問われ方：「移行の工数を事前に見積もる」→ 評価レポート
+h 60 注意：セカンダリインデックスや外部キーは、DMS のタスクでは作成されません。変換したスキーマを先に適用します。
+# 2.4-9 SageMaker Catalog のデータリネージでソースとジョブを追跡する
+! ジョブの入力と出力を記録しない
+b 会議の売上の数値が 2 つあり、ソースと作成したジョブの調査に 3 日かかる
+| . | s=s3:注文の生データ | g=glue:集計のジョブ | r=redshift:売上テーブル
+| u=users:データチーム | . | l+=smcatalog:データリネージ | .
+| [region] *
+| - s>g; g>r; u>r bad ソースが不明
+| + s>g; g>r; g>l dash 入力と出力; u>l 上流を追跡
+f 64 リネージの記録から追跡まで
+| . | s=s3:raw_orders | g=glue:daily-sales のジョブ | r=redshift:daily_sales
+| b=onprem:社内のバッチ | . | l=smcatalog:リネージのグラフ | .
+| u=users:データチーム | . | . | .
+| [region] *
+| s>g 1; g>r 2; g>l 3 dash; b>l 4 dash; u>l 5
+s ジョブが raw_orders を読み取る：OpenLineage の RunEvent では、inputs にあたります。
+s 集計の結果を Redshift に書き込む：daily_sales テーブルは、RunEvent の outputs にあたります。
+s 入力と出力を自動で送信する：リネージを有効にした Glue のジョブが、実行のたびに RunEvent を送信します。
+s 社内のバッチは API で送信する：PostLineageEvent の API に、OpenLineage 形式の RunEvent を渡します。
+s グラフで上流のソースを確認する：daily_sales から、ジョブと raw_orders をたどります。
+m SageMaker Catalog は、OpenLineage 互換のイベントから、データセットとジョブのつながりをグラフで表示します。列単位のリネージも記録できます。
+m 2026 年 11 月に一般提供になった Glue 6.1 のジョブは、テーブルへの書き込みのたびに、リネージのイベントを Glue Data Catalog に自動で送信します。
+d データリネージはデータの流れ、CloudTrail は API の操作、Data Catalog はテーブルの定義を記録します。
+e 「数値の算出元を確認」「テーブルの変更の影響範囲を確認」→ データリネージ
+w Glue のジョブで自動の記録に対応するのは、Glue 5.0 以降の Spark DataFrame です。DynamicFrame は対象外です。
+h 65 しくみと設定：毎日の売上テーブルを作成したジョブの、OpenLineage の RunEvent です。inputs にソース、outputs に作成したテーブルを記述します。
+h 65 しくみと設定：この JSON を PostLineageEvent の API で送信すると、リネージのグラフに、ソース・ジョブ・テーブルのノードが追加されます。
+h 65 しくみと設定：facets の columnLineage に、入力の列と出力の列の対応を記述できます。
+h 65 ほかの選択肢との違い：Visual ETL のジョブでは、イベントを自分で作成する必要はありません。Spark の OpenLineage のリスナーが送信します。
+h 65 注意：1 件のイベントのサイズは 300 KB までです。
+h 66 しくみと設定：リネージのグラフには、カタログのアセットとサブスクライバー（利用しているプロジェクト）も表示されます。
+h 66 しくみと設定：ノートブックの Spark では、`%%configure` で OpenLineage のリスナーを設定します。共有環境のワークフローで実行すると、自動で記録されます。
+h 66 しくみと設定：EMR は、EMR Serverless 7.5、EMR on EC2 7.11、EMR on EKS 7.12 以降で対応しています。
+h 66 試験での問われ方：「AWS の外のツールのリネージも、カタログに登録」→ PostLineageEvent の API
+h 66 注意：IAM ベースのドメインでも、2026 年 7 月からデータリネージを利用できます。
+# 2.4-10 SageMaker ML Lineage Tracking で学習データを追跡する
+! 学習データとジョブを表計算に記録する
+b 手作業の記録に漏れがあり、監査で、モデルの学習データを証明できない
+| . | d=s3:学習データ | t=sagemaker:トレーニングジョブ | e=sagemaker:エンドポイント
+| u=users:監査の担当者 | x-=tag:表計算の記録／手作業 | l+=sagemaker:ML Lineage Tracking／リネージの記録 | .
+| [region] d t e l
+| - d>t; t>e; t>x bad 記録の漏れ; u>x
+| + d>t; t>e; t>l dash; u>l 上流を検索
+f 70 学習からリネージの検索まで
+| . | d=s3:学習データ | t=sagemaker:トレーニングジョブ | m=sagemaker:モデル
+| u=users:監査の担当者 | . | l=sagemaker:ML Lineage Tracking | e=sagemaker:エンドポイント
+| [region] *
+| d>t 1; t>m 2; m>e 3; t>l 4 dash; u>l 5
+s 学習データを読み込む：学習データとトレーニングジョブの関連は、ContributedTo です。
+s モデルのアーティファクトを作成する：トレーニングジョブとモデルの関連は、Produced です。
+s モデルをエンドポイントにデプロイする：エンドポイントは、Context のエンティティとして記録されます。
+s エンティティと関連を自動で記録する：SageMaker AI のジョブと Pipelines の実行が対象です。
+s エンドポイントから上流を検索する：query_lineage に Ascendants を指定し、学習データまでたどります。
+m 処理・学習・変換のジョブ、データセットやモデル、デプロイ、エンドポイントをエンティティとして記録し、関連（Association）で結びます。
+m 2026 年 11 月から、SageMaker AI のモデルやデータセットを Glue Data Catalog に自動で登録し、リネージを記録することもできます。
+d テーブルと ETL ジョブの追跡は SageMaker Catalog、モデルの学習とデプロイの追跡は ML Lineage Tracking を使います。
+d CloudTrail は API の呼び出しを記録しますが、学習データとモデルの関連は記録しません。
+e 「どのデータで学習したモデルか、監査で証明する」→ ML Lineage Tracking
+w SageMaker AI の外で作成したデータやモデルは、API でエンティティと関連を登録します。
+h 71 しくみと設定：ML Lineage Tracking は、データの準備からモデルのデプロイまでの、ワークフローのステップの情報を作成して保存します。
+h 71 しくみと設定：SageMaker AI のジョブと Pipelines は、エンティティを自動で作成します。独自のステップは、API で作成します。
+h 71 ほかの選択肢との違い：Model Registry はモデルのバージョンと承認の状態、ML Lineage Tracking はモデルの作成の過程を記録します。
+h 71 試験での問われ方：「ワークフローを再現」「モデルのガバナンスと監査」→ ML Lineage Tracking
+h 72 しくみと設定：需要予測のエンドポイントから、モデル、トレーニングジョブ、学習データへと上流をたどる Python（boto3）のコードです。
+h 72 しくみと設定：応答の Vertices にエンティティ、Edges に関連の種類が含まれます。
+h 72 しくみと設定：MaxDepth は、たどる関連の深さです。最大で 10 です。
+h 72 ほかの選択肢との違い：Descendants は下流、Both は両方向にたどります。学習データに問題があったときは、データから Descendants で影響するモデルを検索します。
+h 73 しくみと設定：関連の種類（AssociationType）は省略できます。どの種類を使うかは、SageMaker AI では制限されません。
+h 73 しくみと設定：監査では、モデルから Produced と ContributedTo をたどり、トレーニングジョブと学習データを確認します。
+h 73 試験での問われ方：「別のアカウントのエンティティと対応させる」→ SameAs
+# 2.4-11 パーティションと圧縮で Athena のスキャン量を減らす
+! 小さな非圧縮の CSV をスキャンする
+b 1 日分のアクセスログの検索でも、数百万の CSV をすべてスキャンし、料金と時間がかかる
+| . | f=firehose:アクセスログの配信 | s=s3:数百万の CSV | c+=athena:CTAS で変換
+| u=users:分析の担当者 | a=athena:ログの検索 | . | p+=s3:日別の Parquet
+| [region] *
+| - f>s 毎分配信; u>a; a>s bad 全件をスキャン
+| + f>s 毎分配信; s>c; c>p; u>a; a>p =1 日分だけ
+f 77 CTAS から検索まで
+| . | s=s3:非圧縮の CSV | . | p=s3:dt=2026-12-06
+| e=client:データエンジニア | c=athena:CTAS | . | q=s3:dt=2026-12-07
+| . | g=gluecatalog:access_opt の定義 | . | .
+| u=users:分析の担当者 | a=athena:ログの検索 | . | .
+| [region] *
+| e>c 1; s>c 2; c>q 3; c>p; c>g 4 dash; u>a; a>q 5
+s CTAS を実行する：format、write_compression、partitioned_by を指定します。
+s 小さな CSV を読み取る：元のテーブル access_raw から、数百万のファイルを 1 回だけ読み取ります。
+s 日付ごとに Parquet で保存する：Snappy で圧縮し、user_id で 16 個のファイルに分けます。
+s テーブルの定義を登録する：Data Catalog に、access_opt の列とパーティションを登録します。
+s 日付の条件で絞り込む：WHERE dt = '2026-12-07' で、1 日分のファイルだけを読み取ります。
+m Athena の料金は、スキャンしたデータの量で決まります。圧縮されたファイルでは、圧縮後のサイズで計算されます。
+m 小さなファイルは、128 MB 以上を目安にまとめます。ファイルを開く処理が減り、クエリが速くなります。
+d パーティションは読み取るファイル、列指向形式は読み取る列、圧縮はファイルのサイズを減らします。3 つを組み合わせます。
+d Firehose のレコード形式の変換は、JSON を Parquet か ORC に変換してから配信します。CSV は、先に Lambda 関数で JSON に変換します。
+e 「小さなファイルが多く、クエリが遅い」→ CTAS などで、ファイルを 128 MB 以上にまとめる
+w 1 回の CTAS で作成できるパーティションは 100 個までです。続きは INSERT INTO で追加します。
+w 細かく分割しすぎると、小さなファイルが増え、クエリが遅くなります。
+h 78 しくみと設定：小さな CSV のアクセスログを、日付でパーティション分割し、user_id でバケット化した Parquet のテーブルに変換する CTAS です。
+h 78 しくみと設定：パーティションの列（dt）は、SELECT の最後に指定します。
+h 78 しくみと設定：external_location には、ほかのデータがない S3 の場所を指定します。
+h 78 ほかの選択肢との違い：毎日の変換は、INSERT INTO か Glue の ETL ジョブで追加します。CTAS は、テーブルの新規作成だけに使います。
+h 78 注意：1 回の CTAS で作成できるパーティションは 100 個までです。
+h 79 しくみと設定：パーティションが少なすぎると不要なデータまで読み取り、多すぎると小さなファイルが増えます。よく使うクエリに合わせて分割します。
+h 79 しくみと設定：パーティション射影は、パーティションの一覧を設定から計算します。Data Catalog への登録と取得が不要になります。
+h 79 試験での問われ方：「パーティションが非常に多く、クエリの計画に時間がかかる」→ パーティション射影
+h 79 注意：GZIP などで圧縮したテキストのファイルは、分割して並列に読み取れません。Parquet は、圧縮しても行グループの単位で並列に読み取れます。
+h 80 しくみと設定：Parquet の行グループは既定で 128 MB、ORC のストライプは既定で 64 MB です。
+h 80 しくみと設定：ファイルに含まれる最小値と最大値の統計を使い、条件に合わない行グループをスキップします（述語プッシュダウン）。
+h 80 ほかの選択肢との違い：CSV と JSON は行指向です。1 列だけを使うクエリでも、行全体を読み取ります。
+h 80 注意：ファイルが小さすぎると、メタデータの読み取りの負荷が、列指向形式の利点を上回ります。
+# 2.4-12 Bedrock のナレッジベースで文書をセマンティック検索する
+! キーワードの一致だけで手順書を検索する
+b 店員が手順書と違う表現で検索すると、必要な手順書が見つからない
+| . | s=s3:手順書の PDF | m+=bedrock:基盤モデル
+| u@0,1.5=users:店員 | b+@1,1.5=bedrock:ナレッジベース | k-@2,1.5=opensearch:全文検索 & v+@2,1.5=opensearch:ベクトルインデックス
+| [region] *
+| - u>k bad 検索結果なし; s>k 登録
+| + u>b 質問; s>b 同期; b>v both ベクトル; b>m チャンク
+f 84 文書の同期から回答まで
+| . | s=s3:手順書の PDF | c=tag:チャンキング／最大 300 トークン・重複 20% | e=bedrock:埋め込みモデル
+| u=users:店員 | . | r=bedrock:ナレッジベース | v=opensearch:ベクトルインデックス
+| . | . | m=bedrock:基盤モデル | .
+| [region] *
+| s>c 1; c>e 2; e>v 3; u>r 4; r>v 5 both; r>m 6
+s 手順書を同期する：S3 のバケットをデータソースに設定し、チャンクに分割します。
+s チャンクをベクトルに変換する：埋め込みモデルが、文の意味を数値の配列で表します。
+s ベクトルストアに保存する：ベクトルと一緒に、元の文と文書の場所も保存します。
+s 店員が質問する：質問の文も、同じ埋め込みモデルでベクトルに変換します。
+s 意味の近いチャンクを検索する：ベクトルの距離が近い順に、チャンクを取得します。
+s 検索結果を基に回答を生成する：質問とチャンクをプロンプトに含め、引用元と一緒に回答します。
+m 同期（StartIngestionJob）のたびに、追加・更新・削除された文書だけを処理し、ベクトルストアに反映します。
+m 検索した文書を根拠に回答するため、ハルシネーションを減らせます。この方法を、検索拡張生成（RAG）と呼びます。
+d 全文検索は、キーワードの一致で順位を付けます。セマンティック検索は、表現が違っても、意味の近い文書を検索できます。
+d 2026 年 6 月に一般提供になったマネージドナレッジベースでは、ベクトルストアも Bedrock が管理します。
+e 「ベクトルストアを自分で構築しない」→ クイック作成か、マネージドナレッジベース
+w 埋め込みモデルと次元数は、ナレッジベースの作成後に変更できません。変更する場合は、ナレッジベースを作り直します。
+h 85 しくみと設定：1〜3 は文書の同期のとき、4 と 5 は質問のたびに実行されます。
+h 85 しくみと設定：インデックスには、ベクトルと一緒に、元の文書の場所も保存されます。回答に引用元を付けられます。
+h 85 ほかの選択肢との違い：Retrieve の API は 4 の検索結果だけを返し、RetrieveAndGenerate の API は 5 の回答まで返します。
+h 85 試験での問われ方：「ベクトル化」→ 文書を埋め込みモデルで数値の配列に変換し、意味の近さで検索できるようにすること
+h 86 しくみと設定：S3 の手順書をデータソースに設定し、最大 300 トークンのチャンクに分割するコマンドです。
+h 86 しくみと設定：maxTokens は 1〜8,192、overlapPercentage は 1〜99 で指定します。重複があると、チャンクの境界で文脈が途切れにくくなります。
+h 86 しくみと設定：ds.json には、データソースの種類（S3）とバケットの ARN を記述します。
+h 86 注意：データソースを作成した後、start-ingestion-job で同期するまで、文書は検索できません。
+h 86 注意：チャンキング戦略は、データソースの作成後に変更できません。変更する場合は、データソースを作り直します。
+h 87 しくみと設定：階層チャンキングでは、親と子の最大トークン数と、重複するトークン数を設定します。
+h 87 しくみと設定：セマンティックチャンキングでは、最大トークン数、前後の文を含める数（バッファサイズ）、分割のしきい値を設定します。
+h 87 ほかの選択肢との違い：独自の規則で分割する場合は、「なし」を選び、カスタム変換の Lambda 関数で分割します。
+h 87 試験での問われ方：「検索の精度を保ち、前後の文脈もモデルに渡す」→ 階層チャンキング
+h 88 しくみと設定：クイック作成では、Bedrock がベクトルストアとインデックスを作成します。作成済みのベクトルストアを使う場合は、ベクトルとメタデータのフィールド名を指定します。
+h 88 ほかの選択肢との違い：S3 Vectors は、検索の頻度が低い大量のベクトルを低コストで保存できます。OpenSearch Serverless は、高い頻度の検索に適しています。
+h 88 試験での問われ方：「ベクトルのストレージの費用を下げる」→ バイナリの埋め込み、少ない次元数、S3 Vectors
+h 88 注意：2026 年 9 月 30 日から、自分でベクトルストアを管理するナレッジベースでは、Confluence・SharePoint・Salesforce の新しいコネクタを作成できません。マネージドナレッジベースを使います。

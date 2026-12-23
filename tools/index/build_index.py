@@ -72,7 +72,7 @@ def deck(path):
             st = re.search(r'<b>解説</b>(.*?)</div>', b, re.S)
             c = cases[an] = dict(id='%s-%s' % (t, n), anchor=an, slide=i, task=t, n=int(n), title=hd or right,
                                  wrong=wrong, right=right or hd, need=text(need[1]) if need else '',
-                                 key=text(key[1]) if key else '', pages=[], quiz=[], _s={}, _t='')
+                                 key=re.sub(r'(?<=[ぁ-んァ-ヶー一-龥]) (?=[ぁ-んァ-ヶー一-龥])', '', text(key[1])) if key else '', pages=[], quiz=[], _s={}, _t='')
             if not c['need'] and st:
                 c['need'] = re.split(r'(?<=。)', text(st[1]))[0][:120] if text(st[1])[:1] != '左' else ''
                 if re.match(r'(?:前の|この)ケース', c['need']): c['need'] = ''

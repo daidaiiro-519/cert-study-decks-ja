@@ -1,0 +1,476 @@
+p ジョブの実行順序と開始条件を定義する:1-5
+p 失敗を再試行・後処理・再開し、大量の処理を並列化する:6-9
+p サーバーレスで大量のイベントを処理する:10-11
+p Glue ジョブの失敗を検知して通知する:12-12
+@ C データパイプラインの／オーケストレーション
+@ 3 オーケストレーションの設計：**実行順序・エラー処理・イベント処理・通知**
+@ 4 データパイプラインのオーケストレーション
+@ 13 Glue の条件付きトリガーは、**取り込みの成功後に変換ジョブを開始**する
+@ 14 AWS CLI の create-trigger で、**Glue の条件付きトリガー**を作成する
+@ 15 Glue ワークフローの仕様：**トリガーの種類・実行プロパティ・上限**
+@ 19 Glue のイベントトリガーは、**件数か時間の条件でワークフローを開始**する
+@ 20 Glue のイベントトリガーに、**BatchSize と BatchWindow** を設定する
+@ 21 Glue のバッチ条件：**BatchSize は 1〜100、BatchWindow は最大 900 秒**
+@ 25 Step Functions の .sync は、**Glue ジョブの完了を待って**次のステートに進む
+@ 26 Step Functions に **startJobRun.sync** を指定し、Glue ジョブの完了を待つ
+@ 27 Lambda 関数の連鎖と **Step Functions** の違い：順序・待機・履歴・再試行
+@ 31 Amazon MWAA は、**S3 に保存した DAG を読み込んで実行**する
+@ 32 MWAA の DAG は **dags/**、依存パッケージは **requirements.txt** に保存する
+@ 33 Amazon MWAA の仕様：**Airflow の環境の運用を AWS が担う**
+@ 37 EventBridge のルールで S3 のイベントを選択し、**ステートマシンを開始**する
+@ 38 S3 バケットの設定で、**EventBridge へのイベントの送信**を有効にする
+@ 39 EventBridge のイベントパターンで、**バケットとプレフィックス**を指定する
+@ 40 ワークフローの開始方法：**EventBridge Scheduler とルール**の使い分け
+@ 44 Step Functions の Retry は、**間隔を 2 倍に延ばしながら再試行**する
+@ 45 Step Functions の Retry に、**再試行の回数と間隔の倍率**を設定する
+@ 46 Step Functions の Retry の既定値：**1 秒後から 2 倍の間隔で最大 3 回**
+@ 50 Step Functions の Catch は、**再試行の上限後に後処理と通知**を実行する
+@ 51 Step Functions の Catch に、**エラー名と遷移先のステート**を設定する
+@ 52 Step Functions のエラー名：**States.ALL で捕捉できないエラー**もある
+@ 56 Step Functions の redrive は、**成功した結果を使い、失敗したジョブから再開**する
+@ 57 AWS CLI の **redrive-execution** で、失敗した実行を再開する
+@ 58 redrive の条件：**Standard ワークフローの終了から 14 日以内**
+@ 62 Step Functions の分散 Map は、**項目ごとに子ワークフローを並列に実行**する
+@ 63 分散 Map の定義：**入力の一覧・子ワークフロー・失敗の許容割合**
+@ 64 分散 Map の仕様：**最大 10,000 の子ワークフローを並列に実行**
+@ 68 クリックの加工は **Express**、月次の締めは **Standard ワークフロー**で実行する
+@ 69 Standard と Express ワークフローの違い：**実行時間・実行の保証・料金**
+@ 70 Step Functions の**ワークフローの種類は、作成後に変更できない**
+@ 74 Lambda は、**再試行の上限に達したイベントの記録を SQS に送信**する
+@ 75 Lambda の非同期呼び出しに、**再試行の回数と失敗時の送信先**を設定する
+@ 76 Lambda の失敗時の送信先と DLQ の違い：**送信先の記録は応答も含む**
+@ 80 Glue ジョブの失敗を **EventBridge で検知し、SNS で配信**する
+@ 81 EventBridge のイベントパターンで、**Glue ジョブの失敗とタイムアウト**を検知する
+@ 82 SNS のトピックに、**メールと SQS キュー**をサブスクライブする
+@ 83 失敗の通知に使う **SNS・SQS・DLQ・CloudWatch アラーム**の仕様
+@ 106 試験ガイドの **4 項目**すべてに、説明と確認問題がある
+@ 107 対応表 1.3：**4 項目**の説明と確認問題
+@ 5 1.3 の完成図：**ファイルの到着から失敗の通知まで自動化した構成**
+~ DEA-C01 分野1 その5・パイプライン ・ 4つの手 => DEA-C01 分野 1 その 5・パイプラインのオーケストレーション ・ 4 つのテーマ
+~ AWS Glue ・ 条件のトリガー" => AWS Glue ・ 条件付きトリガー"
+~ AWS Glue ・ イベントのトリガー" => AWS Glue ・ イベントトリガー"
+~ AWS Glue ・ バッチの条件" => AWS Glue ・ バッチ条件"
+~ ・ Glue のジョブを待つ" => ・ Glue ジョブの完了待ち"
+~ ・ 関数でつなぐのとの違い" => ・ Lambda 関数の連鎖との違い"
+~ ・ DAG の置き方" => ・ DAG の保存先"
+~ ・ S3 のイベントのパターン" => ・ S3 のイベントパターン"
+~ ・ 時刻とイベント" => ・ スケジュールとイベント"
+~ ・ Express を作る" => ・ Express ワークフローの作成"
+~ ・ Glue の失敗のパターン" => ・ Glue ジョブの失敗のイベントパターン"
+~ ・ メールとキューの購読" => ・ メールとキューのサブスクリプション"
+~ <th>ルール</th> => <th>仕様</th>
+~ <th>開始のトリガー</th> => <th>開始トリガー</th>
+~ <th>手順</th> => <th>処理の順序</th>
+~ <th>ステートマシン</th> => <th>Step Functions</th>
+~ <th>型</th> => <th>対象のワークフロー</th>
+~ <th>対象</th> => <th>対象の実行</th>
+~ <th>期限</th> => <th>再開の期限</th>
+~ <th>結果</th> => <th>結果の出力</th>
+~ <th>注意</th> => <th>特徴</th>
+~ <th>最長</th> => <th>最長の実行時間</th>
+~ <th>履歴</th> => <th>実行の履歴</th>
+~ <th>課金</th> => <th>料金</th>
+~ <th>中身</th> => <th>保存される内容</th>
+~ <th>成功の記録</th> => <th>成功時の記録</th>
+~ <th>キュー</th> => <th>SQS キュー</th>
+~ <th>DLQ の保持</th> => <th>DLQ の保持期間</th>
+~ <td class="note">つなぐ</td> => <td class="note">実行順序と開始条件</td>
+~ <td class="note">失敗に強くする</td> => <td class="note">エラー処理</td>
+~ <td class="note">サーバーレスで</td> => <td class="note">イベント処理</td>
+~ <td class="note">知らせる</td> => <td class="note">失敗の通知</td>
+~ >サーバーレス</span>で</td> => >イベント処理</span></td>
+~ <th><span class="tip" tabindex="0" data-tip="サーバーレス：サーバーのプロビジョニングと管理を AWS が行い、使用した分だけ料金を支払う実行モデル。AWS Lambda などが該当する">サーバーレス</span><span class="tip" tabindex="0" data-tip="バージョン：ソフトウェアの各時点の状態を識別する番号。Lambda では、発行した時点のコードと設定を固定したもので、変更できない">バージョン</span></th> => <th>MWAA Serverless</th>
+~ <th>実行の回数</th> => <th>実行の保証</th>
+~ <pre style="font-size:24px"><span class="line"><span class="t">"StartAt"</span>: <span class="s">"Transform"</span>,</span><span class="line"><span class="t">"States"</span>: {</span><span class="line">  <span class="t">"Transform"</span>: {</span><span class="line">    <span class="t">"Type"</span>: <span class="s">"Task"</span>,</span><span class="line">    <span class="t">"Resource"</span>:</span><span class="line hl">    <span class="s">"arn:aws:states:::glue:startJobRun.sync"</span>,<span class="tag">1</span></span><span class="line">    <span class="t">"Parameters"</span>: {</span><span class="line">      <span class="t">"JobName"</span>: <span class="s">"transform-sales"</span>},</span><span class="line hl">    <span class="t">"Next"</span>: <span class="s">"LoadDWH"</span>},<span class="tag">2</span></span><span class="line">  <span class="t">"LoadDWH"</span>: { ... }}</span></pre> => <pre style="font-size:24px !important;letter-spacing:-.045em;padding-left:26px"><span class="line"><span class="t">"StartAt"</span>: <span class="s">"Transform"</span>,</span><span class="line"><span class="t">"States"</span>: {</span><span class="line"> <span class="t">"Transform"</span>: {</span><span class="line">  <span class="t">"Type"</span>: <span class="s">"Task"</span>,</span><span class="line">  <span class="t">"Resource"</span>:</span><span class="line hl">  <span class="s">"arn:aws:states:::glue:startJobRun.sync"</span>,<span class="tag">1</span></span><span class="line">  <span class="t">"Parameters"</span>: {</span><span class="line">   <span class="t">"JobName"</span>: <span class="s">"transform-sales"</span>},</span><span class="line hl">  <span class="t">"Next"</span>: <span class="s">"LoadDWH"</span>},<span class="tag">2</span></span><span class="line"> <span class="t">"LoadDWH"</span>: { ... }}</span></pre>
+~ <pre style="font-size:24px"><span class="line"><span class="c"># DAG のファイルを環境 => <pre style="font-size:24px !important"><span class="line"><span class="c"># DAG のファイルを環境
+~ <pre style="font-size:26px"><span class="line"><span class="c"># 失敗した実行を、失敗したステートから => <pre style="font-size:24px !important"><span class="line"><span class="c"># 失敗した実行を、失敗したステートから
+~ <pre style="font-size:26px"><span class="line">aws s3api \</span> => <pre style="font-size:24px !important"><span class="line">aws s3api \</span>
+~ データのパイプラインをオーケストレーションする</ => データパイプラインをオーケストレーションする</
+~ <span class="line hl">    <span class="t">"object"</span>: {<span class="t">"key"</span>: [{<span class="t">"prefix"</span>: <span class="s">"daily/"</span>}]}<span class="tag">2</span></span> => <span class="line">    <span class="t">"object"</span>: {</span><span class="line hl">      <span class="t">"key"</span>: [{<span class="t">"prefix"</span>: <span class="s">"daily/"</span>}]}<span class="tag">2</span></span>
+~ <span class="line hl">  <span class="t">"detail-type"</span>: [<span class="s">"Glue Job State Change"</span>],<span class="tag">1</span></span> => <span class="line hl">  <span class="t">"detail-type"</span>: [</span><span class="line hl">    <span class="s">"Glue Job State Change"</span>],<span class="tag">1</span></span>
+~ >アラーム</span></th> => >CloudWatch アラーム</span></th>
+~ >ワーカー</span></th> => >ワーカー</span>の数</th>
+~ >失敗時の送信先</span></span></div></td></tr><tr><th>ケース12</th> => >失敗時の送信先</span>に記録を保存</span></div></td></tr><tr><th>ケース12</th>
+~ <b>requirements</b><span class="muted"> => <b>requirements.txt</b><span class="muted">
+~ <b>describe</b><span class="muted"> => <b>describe-execution</b><span class="muted">
+~ <b>logging</b><span class="muted"> => <b>logging-configuration</b><span class="muted">
+~ <b>retry</b><span class="muted"> => <b>maximum-retry-attempts</b><span class="muted">
+~ <b>State Change</b><span class="muted"> => <b>Glue Job State Change</b><span class="muted">
+~ >redrive</span></b><span class="muted"> => >redrive-execution</span></b><span class="muted">
+~ >Tolerated</span></b><span class="muted"> => >ToleratedFailurePercentage</span></b><span class="muted">
+~ >destination</span></b><span class="muted"> => >destination-config</span></b><span class="muted">
+g 5 ファイルの到着から失敗の通知まで自動化した構成
+| u=users:取引先・店の POS | s=s3:受け取りのバケット | e=eventbridge:ファイル到着のルール#5{5 分ごとに確認→到着時に開始} | f=sfn:夜のワークフロー#3,7,8{Lambda の連鎖→.sync・Catch・redrive} | r=redshift:売上の DWH#6{1 回の失敗で停止→Retry で再試行} | .
+| . | l=lambda:クリックの加工の関数#11{イベントを破棄→失敗時の送信先} | w=glue:POS のワークフロー#1,2{時刻をずらす→条件付きトリガーとバッチ条件} | g=glue:変換のジョブ | m=lambda:ファイル整形の関数#9{1 件ずつ→分散 Map で並列} | .
+| . | q=sqs:失敗時の送信先 | . | v=eventbridge:ジョブ失敗のルール#12{翌朝に確認→失敗を検知} | t=sns:失敗のトピック#12 | o=users:担当者
+| c=users:通販サイトの利用者 | k=kinesis:クリックのストリーム | x=sfn:Express ワークフロー#10{Standard で実行→回数と時間で課金} | d=dynamodb:クリックの集計 | y=mwaa:日次の分析の DAG#4{EC2 で運用→マネージドの環境} | h=users:分析チーム
+| [region] *
+| u>s; s>e; s>l; e>f 開始; e>w; f>r COPY; f>g .sync; f>m; g>v 状態の変化; v>t; t>o; l>q 失敗; h>y DAG; c>k; k>x Pipes; x>d
+g 89 =5
+@ 89 1.3 のまとめ図：**12 のケースの正しい設計を反映した構成**
+h 3 この章で学ぶこと：実行順序と開始条件（ケース1〜5）：Glue ワークフロー、Step Functions、Amazon MWAA、EventBridge を使います。
+h 3 この章で学ぶこと：エラー処理と並列処理（ケース6〜9）：Step Functions の Retry・Catch・redrive・分散 Map を使います。
+h 3 この章で学ぶこと：イベント処理（ケース10・11）：Express ワークフローと、Lambda の失敗時の送信先を使います。
+h 3 この章で学ぶこと：失敗の通知（ケース12）：EventBridge のルールで検知し、SNS と SQS に配信します。
+h 3 読み方：みなと商店の夜のジョブを、開始時刻をずらしただけの構成から改善します。
+h 3 読み方：ケースの番号を選ぶと、そのケースのページに移動します。
+h 4 この章で学ぶこと：タスク 1.3 は、データパイプラインのオーケストレーションを扱うタスクです。
+h 4 この章で学ぶこと：Lambda・EventBridge・Amazon MWAA・Step Functions・Glue ワークフローで、ETL のワークフローを作成します。
+h 4 この章で学ぶこと：性能・可用性・スケーラビリティ・回復力・耐障害性、サーバーレスのワークフロー、SNS と SQS による通知も学びます。
+h 4 読み方：各ケースは、比較の図、構成と流れの図、設定のコードと表、確認問題の順に進みます。
+h 4 読み方：試験ガイドの 4 項目とページの対応は、107 枚目の対応表で確認できます。
+h 5 この章で学ぶこと：EventBridge がファイルの到着を検知し、Step Functions と Glue のワークフローを開始します。
+h 5 この章で学ぶこと：Step Functions の中のエラーは Retry・Catch・redrive で処理し、Glue ジョブの失敗は EventBridge と SNS で通知します。
+h 5 読み方：12 のケースを終えた後の構成です。色の付いた文字が、各ケースの正しい設計を表します。
+h 5 読み方：ケースの番号を選ぶと、そのケースのページに移動します。
+h 8 この章で学ぶこと：Step Functions・Glue ワークフロー・MWAA は、処理の順序を管理するサービスです。呼び出すサービスと既存の資産で使い分けます。
+h 8 この章で学ぶこと：EventBridge は、ファイルの到着やジョブの失敗をきっかけに、ほかのサービスを呼び出します。
+h 8 読み方：右の文は、みなと商店での役割です。アイコンを選ぶと、公式のページを開けます。
+h 9 この章で学ぶこと：S3 はイベントの発生元、SNS と SQS は通知の配信と保存、CloudWatch は履歴の記録と監視に使います。
+h 9 読み方：右の文は、みなと商店での役割です。アイコンを選ぶと、公式のページを開けます。
+h 10 この章で学ぶこと：Retry・Catch・redrive は、どれも Step Functions の機能です。実行中のエラーは Retry と Catch、終了後の再開は redrive で扱います。
+h 10 読み方：右の文は、みなと商店での役割と、機能の説明です。
+h 11 この章で学ぶこと：分散 Map と Express は、どちらも大量の処理に使います。S3 の項目の一括処理は分散 Map、連続して届くイベントは Express です。
+h 11 この章で学ぶこと：失敗時の送信先は Lambda の非同期呼び出しの設定、DLQ は処理できないメッセージを保存する SQS キューです。
+h 11 読み方：右の文は、みなと商店での役割と、機能の説明です。
+h 38 しくみと設定：S3 バケット minato-pos で、EventBridge への通知を有効にするコマンドです。
+h 38 しくみと設定：イベントの種類やターゲットは、ここでは指定しません。EventBridge のルールで設定します。
+h 38 ほかの選択肢との違い：S3 イベント通知では、イベントの種類と送信先（Lambda・SQS・SNS）をバケットに設定します。EventBridge への通知と併用できます。
+h 38 注意：このコマンドは、バケットの通知の設定全体を置き換えます。既存の Lambda や SQS への通知も、同じ設定に含めます。
+h 39 しくみと設定：source・detail-type・detail の条件をすべて満たすイベントだけが、ターゲットのステートマシンに送信されます。
+h 39 しくみと設定：key には、prefix のほかに suffix も指定できます。`{"suffix": ".csv"}` で、CSV ファイルだけを選択できます。
+h 39 試験での問われ方：「特定のフォルダーに届いたファイルだけで、ワークフローを開始」→ イベントパターンの prefix
+h 39 注意：ワークフローが開始しない場合は、バケットの EventBridge への通知と、パターンのバケット名・キーを確認します。
+h 81 しくみと設定：Glue ジョブの失敗（FAILED）とタイムアウト（TIMEOUT）を選択する、EventBridge のルールのイベントパターンです。
+h 81 しくみと設定：特定のジョブだけを対象にする場合は、`detail` に `jobName` の条件を追加します。
+h 81 ほかの選択肢との違い：ジョブの成功（SUCCEEDED）も同じイベントで検知できます。成功後に次の Glue ジョブを開始する場合は、条件付きトリガー（ケース1）を使います。
+h 81 注意：SNS のトピックのアクセスポリシーで EventBridge からの発行を許可しないと、ルールに一致しても通知は届きません。
+h 82 しくみと設定：担当者のメールと復旧処理の SQS キューを、同じトピックに登録するコマンドです。1 回の発行が、両方に配信されます。
+h 82 しくみと設定：サブスクリプションフィルターポリシーを設定すると、サブスクリプションごとに、受信するメッセージを選択できます。
+h 82 ほかの選択肢との違い：1 つの SQS キューでは、1 件のメッセージを 1 つのコンシューマーが処理します。同じ通知を複数の宛先に送る場合は、SNS を使います。
+h 82 注意：SQS キューのアクセスポリシーで、SNS のトピックからの `sqs:SendMessage` を許可します。
+h 89 この章で学ぶこと：12 のケースの正しい設計を反映した構成です。5 枚目の完成図と同じ配置です。
+h 89 この章で学ぶこと：開始条件・実行順序・エラー処理・通知は、それぞれ別の機能が担当します。
+h 89 読み方：試験では、問題文の構成をこの図と比べ、足りない機能を補う選択肢を探します。
+h 89 読み方：ケースの番号を選ぶと、そのケースのページに移動します。
+# 1.3-1 Glue ワークフローで取り込みの成功後に変換を開始する
+! 開始時刻をずらして 2 つのジョブを実行
+b 取り込みが 2 時までに終わらない日は、変換ジョブが未完了のデータを処理する
+| s-=tag:スケジュール／毎日 1 時 & v+=tag:Glue ワークフロー／毎日 1 時に開始 | a=glue:取り込みのジョブ | p=s3:POS の売上
+| . | t+=tag:条件付きトリガー／SUCCEEDED が条件 | .
+| y-=tag:スケジュール／毎日 2 時 | b=glue:変換のジョブ | .
+| [region] *
+| - s>a; a>p 遅延; y>b; p>b bad 未完了のデータ
+| + v>a; a>p; a>t; t>b; p>b 完了したデータ
+f 13 取り込みの成功後に変換ジョブを開始するまで
+| t=tag:開始トリガー／毎日 1 時 | a=glue:取り込み ingest-pos | s=s3:POS の売上
+| . | c=tag:条件付きトリガー／after-ingest | .
+| p=tag:実行プロパティ／処理対象の日付 | b=glue:変換 transform-sales | o=s3:変換後の売上
+| [region] * [box Glue ワークフロー nightly-sales] t a c b p
+| t>a 1; a>s 2; a>c 3 SUCCEEDED; c>b 4 開始; p>b 5 dash; b>o
+s 開始トリガーで取り込みを開始する：スケジュール（cron 式）で、ワークフロー nightly-sales の最初のジョブを開始します。
+s POS の売上を S3 に取り込む：ジョブ ingest-pos が、その日の売上を保存します。
+s 条件付きトリガーが状態を評価する：after-ingest は、ingest-pos が SUCCEEDED になると条件を満たします。
+s 変換ジョブを開始する：条件を満たすと、transform-sales をすぐに開始します。失敗した日は開始しません。
+s 実行プロパティで日付を共有する：同じ実行のすべてのジョブが、処理対象の日付を読み書きできます。
+m 条件付きトリガーは、前のジョブやクローラーの状態（SUCCEEDED・STOPPED・FAILED・TIMEOUT）を条件にします。
+m 条件が複数あるときは、すべて満たす（AND）か、いずれかを満たす（ANY）かを選択します。
+m ワークフローのグラフと実行の履歴は、Glue のコンソールで確認できます。
+d Glue のジョブとクローラーだけの処理には、Glue ワークフローを使います。ほかのサービスも呼び出す場合は、Step Functions か MWAA を使います。
+d 開始時刻の間隔を広げても、取り込みがさらに遅れると、同じ問題が起きます。
+e 「Glue ジョブの依存関係を、ほかのサービスを追加せずに管理」→ Glue ワークフローとトリガー
+w 1 つのワークフローに設定できる開始トリガーは、1 つだけです。
+x --start-on-creation を省略すると、トリガーは無効の状態で作成されます。有効にするまで、変換ジョブは開始しません。
+t Glue のトリガーは 4 種類です。スケジュール・オンデマンド・イベントはワークフローの開始に、条件付きは 2 つ目以降のジョブに使います。
+t 実行プロパティはログに記録されることがあります。パスワードなどのシークレットは渡さず、Secrets Manager から取得します。
+# 1.3-2 Glue のバッチ条件で到着ファイルをまとめて処理する
+! ファイル 1 件ごとにワークフローを起動
+b 1 日に 2,000 回ワークフローが起動し、少量のデータのためにジョブの開始を繰り返す
+| s=s3:POS のファイル | e=eventbridge:ファイル到着のルール | c-=tag:イベントトリガー／バッチ条件なし & b+=tag:イベントトリガー／100 件か 900 秒
+| . | o=redshift:売上の DWH | j=glue:取り込みのジョブ
+| [region] *
+| - s>e =2,000 件/日; e>c; c>j bad =1 日 2,000 回; j>o
+| + s>e =2,000 件/日; e>b; b>j まとめて 1 回; j>o
+f 19 100 件か 900 秒でワークフローを開始するまで
+| s=s3:minato-pos | e=eventbridge:ファイル到着のルール | t=tag:イベントトリガー／on-pos-files | b=tag:バッチ条件／100 件か 900 秒
+| . | . | j=glue:取り込み load-pos | l=tag:同時実行数の上限／MaxConcurrentRuns
+| [region] * [box Glue ワークフロー pos-load] t b j l
+| s>e 1; e>t 2; b>t 3 dash; t>j 4; l>j 5 dash
+s S3 がファイルの到着を通知する：Object Created イベントを EventBridge に送信します。
+s ルールがワークフローを呼び出す：ルールのターゲットに、Glue ワークフロー pos-load を指定します。
+s 件数か時間の条件を満たすまで待つ：BatchSize の 100 件か、最初のイベントから 900 秒のうち、先に達した方です。
+s 取り込みジョブを 1 回だけ開始する：到着した複数のファイルを、1 回の実行でまとめて処理します。
+s 上限を超えた実行は開始しない：同時実行数の上限に達していると開始せず、再試行もしません。
+m バッチ条件は、イベントトリガー（EVENT）に設定します。件数か時間の条件に達すると、ワークフローを 1 回だけ開始します。
+m EventBridge のルールのターゲットに、Glue ワークフローを指定します。ルールの IAM ロールには `glue:notifyEvent` の権限が必要です。
+d 到着後すぐに処理する場合は 1 件ごとに、小さなファイルが多く、遅延を許容できる場合はバッチ条件でまとめて処理します。
+d スケジュールトリガーは、ファイルが届いていなくても決まった時刻に開始します。
+e 「小さなファイルが大量に届き、ワークフローの起動回数を減らしたい」→ イベントトリガーのバッチ条件
+w BatchWindow を省略すると、既定の 900 秒になります。待機する分だけ、処理の開始が遅れます。
+c ファイルが 1 日 2,000 件、均等に届く場合、100 件に達するまで約 72 分かかります。そのため、実際には 900 秒ごとに開始します。
+x BatchSize は必須です。BatchWindow だけのバッチ条件は設定できません。
+t Lambda の SQS のイベントソースマッピングにも、件数と時間でまとめる設定（バッチサイズとバッチウィンドウ）があります。
+# 1.3-3 Step Functions でジョブの順序と完了待ちを管理する
+! Lambda 関数でジョブの状態を繰り返し確認
+b 完了の確認と順序の制御が複数の関数に分散し、どの処理で停止したかが分からない
+| e=eventbridge:毎日 2 時に開始 | l-=lambda:ジョブを開始する関数 & f+=sfn:夜のワークフロー | g=glue:変換のジョブ
+| . | r=redshift:売上の DWH | p-=lambda:状態を確認する関数
+| [region] *
+| - e>l; l>g 開始; p>g bad 何度も確認; p>r COPY
+| + e>f; f>g .sync; f>r 完了後に COPY
+f 25 Glue ジョブの完了を待って DWH に読み込むまで
+| e=eventbridge:毎日 2 時に開始 | t=tag:Transform ステート／startJobRun.sync | g=glue:変換 transform-sales
+| . | n=tag:LoadDWH ステート／COPY を実行 | r=redshift:売上の DWH
+| [region] * [sfn Step Functions の夜のワークフロー] t n
+| e>t 1; t>g 2; g>t 3 dash; t>n 4; n>r 5
+s スケジュールで実行を開始する：EventBridge Scheduler が、毎日 2 時にステートマシンを開始します。
+s Glue ジョブを開始する：Transform ステートが、実行ロールの権限で StartJobRun を呼び出します。
+s ジョブの完了を待つ：.sync を付けると、ジョブが終わるまで次のステートに進みません。
+s LoadDWH ステートに進む：ジョブが成功すると、Next に指定したステートに進みます。
+s 変換後の売上を Redshift に読み込む：Redshift Data API で、COPY コマンドを実行します。
+m Standard ワークフローの料金は、状態遷移の数で決まります。.sync でジョブの完了を待つ時間には、料金がかかりません。
+m 分岐は Choice、並列処理は Parallel、一定時間の待機は Wait のステートで定義します。
+d `.sync` はジョブの完了を待つ統合パターンです。人の承認や外部システムの応答を待つ場合は、`.waitForTaskToken` を使います。
+d Lambda 関数の最長の実行時間は 30 分です（2026 年 11 月から。以前は 15 分）。長時間のジョブの完了待ちには向きません。
+e 「Glue・Lambda・Redshift の処理を順に実行し、分岐と再試行も定義」→ Step Functions
+w ステートの間で渡せるデータは 256 KiB までです。大きなデータは S3 に保存し、バケット名とキーを渡します。
+x 実行を中止すると、Step Functions は Glue ジョブの停止も試みます。ベストエフォートのため、停止しない場合もあります。
+t 関数の連鎖では、完了を待つ間も Lambda の料金がかかります。Standard ワークフローでは、待機中の料金はかかりません。
+t 処理の順序を変えるとき、関数の連鎖では各関数のコードを、Step Functions ではステートマシンの定義だけを変更します。
+# 1.3-4 Amazon MWAA で既存の Airflow の DAG を実行する
+! EC2 で Airflow を自前で運用
+b Airflow の更新・増設・障害の復旧を、担当者が手作業で行っている
+| u=users:分析チーム | s+=s3:dags フォルダー | m+=mwaa:Airflow の環境
+| . | e-=ec2:Airflow のサーバー | g=glue:分析のジョブ
+| [region] *
+| - u>e bad 更新と復旧が手作業; e>g
+| + u>s DAG を保存; s>m 同期; m>g 実行
+f 31 S3 の DAG を MWAA が実行するまで
+| d=users:分析チーム | s=s3:minato-airflow | c=mwaa:スケジューラー | m=aurora:メタデータデータベース
+| . | . | w=mwaa:ワーカー | g=glue:分析のジョブ
+| [region] * [vpc] c w
+| d>s 1 DAG を保存; s>c 2 dash; c>m 3 dash; c>w 4; w>g 5
+s DAG を S3 に保存する：Python のファイルを、環境のバケットの dags/ に保存します。
+s 30 秒ごとに DAG を同期する：MWAA が、新しいファイルと変更したファイルを読み込みます。
+s 実行の状態を記録する：DAG とタスクの状態を、AWS が管理する Aurora PostgreSQL に記録します。
+s ワーカーにタスクを割り当てる：スケジューラーが、依存関係の順にタスクを割り当てます。ワーカーの数は自動で増減します。
+s Glue ジョブを開始する：ワーカーが、DAG に定義されたタスクを実行します。
+m DAG は S3 から自動で同期されます。`requirements.txt` と `plugins.zip` の変更は、環境の更新で反映します。
+m ワーカーの数は、待機中のタスクの数に応じて、設定した最小数と最大数の間で自動で増減します。
+d 既存の Airflow の DAG やオペレーターを使う場合は MWAA、AWS のサービスをサーバーレスで連携する場合は Step Functions を使います。
+d MWAA Serverless は、環境を作成せずにワークフローを実行します。料金は、タスクの実行時間だけにかかります。
+e 「オンプレミスの Airflow の DAG を、最小限の変更で AWS に移行」→ Amazon MWAA
+w MWAA の環境は、DAG を実行していない間も時間単位で課金されます。
+x requirements.txt は、S3 に保存しただけでは反映されません。環境の更新で、オブジェクトの新しいバージョンを指定します。
+t EC2 で運用する Airflow では、バージョンの更新、ワーカーの増減、監視、障害の復旧を自社で行います。
+# 1.3-5 EventBridge でファイルの到着時にワークフローを開始する
+! Lambda 関数で 5 分ごとに S3 を確認
+b ファイルがないときも関数が実行され、届いた後も開始が最大 5 分遅れる
+| u=users:取引先 | s=s3:受け取りのバケット | e+=eventbridge:ファイル到着のルール & c-=lambda:S3 を確認する関数
+| . | . | f=sfn:取り込みのワークフロー
+| [region] *
+| - u>s; c>s bad =5 分ごとに確認; c>f bad 最大 5 分遅れ
+| + u>s; s>e Object Created; e>f すぐに開始
+f 37 ファイルの到着からワークフローの開始まで
+| u=users:取引先 | s=s3:minato-pos | e=eventbridge:既定のイベントバス | .
+| . | . | r=tag:ルール／Object Created・daily/ | f=sfn:取り込みのワークフロー
+| . | . | i=role:ルールの実行ロール | .
+| [region] *
+| u>s 1; s>e 2; e>r 3; r>f 4; i>r dash
+s 取引先がファイルを送信する：届く時刻は決まっていません。バケットの daily/ に保存されます。
+s S3 がイベントを送信する：EventBridge への通知を有効にすると、既定のイベントバスにイベントが届きます。
+s ルールで対象のイベントを選択する：Object Created のうち、キーが daily/ で始まるイベントだけに一致します。
+s ステートマシンを開始する：ルールが実行ロールの権限（states:StartExecution）で、ターゲットを開始します。
+m S3 バケットで EventBridge への通知を有効にすると、対象のイベントがすべて、既定のイベントバスに送信されます。
+m ルールのターゲットにステートマシンを指定します。ルールの IAM ロールには `states:StartExecution` の権限が必要です。
+d S3 イベント通知が直接送信できるのは、Lambda・SQS・SNS です。Step Functions を開始する場合は、EventBridge を使います。
+d 決まった時刻に開始する処理には、EventBridge Scheduler を使います。
+e 「S3 へのアップロードで、Step Functions のワークフローを自動で開始」→ S3 の EventBridge への通知とルール
+w 処理の結果を同じプレフィックスに保存すると、そのイベントで再び開始し、ループになります。入力と出力のプレフィックスを分けます。
+t EventBridge のルールにもスケジュールを設定できますが、時刻は UTC だけです。新しいスケジュールには、EventBridge Scheduler が推奨されています。
+# 1.3-6 Step Functions の Retry で一時的なエラーを再試行する
+! 1 回の COPY の失敗で実行全体が失敗
+b DWH の一時的な負荷で COPY が 1 回失敗しただけで、ワークフロー全体が失敗する
+| . | y+=tag:Retry／2 倍の間隔で 4 回まで | .
+| g=glue:変換のジョブ | f=sfn:夜のワークフロー | r=redshift:売上の DWH
+| . | x-=tag:実行全体が失敗／レポートは未更新 & d+=tag:次のステート／レポートを更新 | .
+| [region] *
+| - g>f 完了; f>r bad COPY が失敗; f>x bad
+| + g>f 完了; f>r COPY を再試行; y>f dash; f>d
+f 44 COPY の失敗を 4 回まで再試行する流れ
+| r=redshift:売上の DWH | f=sfn:LoadDWH ステート | n=tag:Done ステート／次の処理 | .
+| . | y=tag:Retry／States.TaskFailed | . | x=tag:実行の失敗／Catch があれば遷移
+| a=tag:再試行 1 回目／2 秒後 | b=tag:再試行 2 回目／4 秒後 | c=tag:再試行 3 回目／8 秒後 | d=tag:再試行 4 回目／16 秒後
+| [region] *
+| f>r 1 COPY; f>y 2 失敗; y>a 3; a>b; b>c; c>d; f>n 4 成功; d>x 5 bad
+s COPY を実行する：LoadDWH ステートが、変換後の売上を Redshift に読み込みます。
+s エラー名を Retry と照合する：ErrorEquals の States.TaskFailed に一致すると、再試行します。
+s 間隔を 2 倍に延ばして再試行する：IntervalSeconds が 2、BackoffRate が 2.0 なので、2・4・8・16 秒になります。
+s 成功したら次のステートに進む：一時的な負荷が解消すれば、再試行で成功します。
+s 4 回とも失敗すると終了する：MaxAttempts の回数に達すると、Catch に進むか、実行全体が失敗します。
+m Retry は、Task・Parallel・Map のステートに設定できます。エラー名ごとに、別の間隔と回数を指定できます。
+m `JitterStrategy` を `FULL` にすると、待機時間がランダムになり、多数の実行の再試行が同時に集中することを防ぎます。
+d スロットリングやタイムアウトなどの一時的なエラーは Retry、入力の誤りや権限の不足は Catch（ケース7）で処理します。
+d Glue ジョブの MaxRetries は、ジョブの実行だけを再試行する設定です。Redshift の COPY の失敗には使えません。
+e 「API のスロットリングから、コードを変更せずに自動で回復」→ Retry の指数バックオフ
+w Standard ワークフローでは、再試行も状態遷移として課金されます。
+x 再試行では、タスクが最初から実行されます。途中まで書き込まれていても重複しないように、冪等な処理にします。
+t Lambda の非同期呼び出しの再試行は、最大 2 回です。Step Functions の Retry では、回数と間隔をステートごとに設定できます。
+# 1.3-7 Step Functions の Catch で失敗後の後処理と通知を行う
+! 失敗した後の処理を定義していない
+b 書きかけのファイルが S3 に残り、失敗の通知もないため、翌朝の会議で古い数値を使う
+| s=s3:変換後の売上 | g=glue:変換のジョブ | f=sfn:夜のワークフロー | u=users:担当者
+| . | c+=lambda:後処理の関数 | n+=sns:失敗のトピック | .
+| [region] *
+| - f>g; g>s bad 書きかけで停止; f>u x 通知なし
+| + f>g; g>s; f>c Catch; c>s 削除; f>n; n>u メール
+f 50 再試行の上限から担当者への通知まで
+| l=tag:Transform ステート／Retry と Catch | r=glue:変換のジョブ | s=s3:書きかけのファイル | .
+| c=tag:CleanUp ステート／後処理 | a=lambda:後処理の関数 | . | .
+| n=tag:NotifyTeam ステート／通知 | t=sns:失敗のトピック | . | u=users:担当者
+| [region] * [sfn 夜のワークフロー] l c n
+| l>r 1; r>s 書きかけで停止; l>c 2 States.ALL; c>a; a>s 3 削除; c>n 4; n>t 5; t>u メール
+s Retry で変換ジョブを再試行する：Retry と Catch の両方がある場合は、Retry を先に実行します。
+s Catch で CleanUp に遷移する：States.ALL に一致すると、Next に指定したステートに遷移します。
+s 書きかけのファイルを削除する：後処理の関数が、途中まで出力されたファイルを削除します。
+s エラーの内容を通知に渡す：ResultPath の $.error に追加したエラーの内容を、次のステートに渡します。
+s SNS で担当者に通知する：失敗したステートとエラーの内容を、トピックからメールで配信します。
+m Catch には、捕捉するエラー名（ErrorEquals）と、遷移先のステート（Next）を設定します。複数の Catch は、上から順に評価されます。
+m `ResultPath` を指定すると、元の入力にエラーの内容を追加できます。省略すると、入力はエラーの内容で置き換わります。
+d Retry は同じステートを再実行し、Catch は別のステートに遷移します。両方を設定すると、Retry が先に実行されます。
+d EventBridge でも、実行の失敗（Step Functions Execution Status Change）を検知できます。後処理まで同じワークフローで行う場合は、Catch を使います。
+e 「再試行の上限後に、一時ファイルを削除して担当者に通知」→ Catch
+w Catch の後の処理が最後まで進むと、実行のステータスは成功になります。失敗として記録する場合は、通知の後に Fail ステートを追加します。
+x States.ALL は、ほかのエラー名と一緒に指定できません。Catch の最後の項目に、単独で指定します。
+t 一時的なエラーだけを再試行する場合は、States.ALL ではなく、States.Timeout やスロットリングの例外を個別に指定します。
+# 1.3-8 Step Functions の redrive で失敗したジョブから再開する
+! 失敗のたびに最初のジョブから再実行
+b 成功した 4 つのジョブも再実行するため、復旧に 3 時間余分にかかる
+| f=sfn:夜のワークフロー | n-=tag:新しい実行／最初から開始 & r+=tag:redrive／失敗したジョブから | .
+| a=glue:ジョブ 1〜4（成功済み） | b=glue:ジョブ 5（失敗） | c=glue:ジョブ 6（未実行）
+| [region] *
+| - f>n; n>a bad 再実行に 3 時間; a>b; b>c
+| + f>r; r>b 再開; a>b dash 結果を使用; b>c
+f 56 失敗した実行をジョブ 5 から再開する流れ
+| o=users:担当者 | x=sfn:夜のワークフロー | h=tag:実行の履歴／再開後も追記 | .
+| . | a=glue:ジョブ 1〜4（成功済み） | b=glue:ジョブ 5（失敗） | c=glue:ジョブ 6（未実行）
+| [region] *
+| o>x 1 redrive; x>h dash; a>b 2 dash; x>b 3; b>c 4
+s RedriveExecution を呼び出す：失敗の原因を取り除いた後、失敗した実行の ARN を指定します。
+s 成功したジョブの結果を使う：ジョブ 1〜4 は再実行せず、保存されている結果を使います。
+s 失敗したジョブ 5 から再開する：元の実行と同じ入力と定義で、ジョブ 5 を再実行します。
+s 残りのジョブ 6 に進む：ジョブ 5 が成功すると、最後のジョブまで実行します。
+m redrive した実行は、元の実行と同じ ARN・入力・定義を使います。再開後のイベントは、元の実行の履歴に追記されます。
+m Retry の再試行の回数は、redrive のときにリセットされます。
+d 新しい実行は、最初のステートから始まります。ステートマシンの定義を修正した場合は、redrive ではなく、新しい実行を開始します。
+d Retry は、実行が失敗で終了する前に自動で再試行します。redrive は、終了した実行を後から再開します。
+e 「長時間のワークフローの終盤で失敗し、原因を取り除いた後に続きだけを実行」→ redrive
+w 対象は Standard ワークフローで、実行の終了から 14 日以内です。`states:RedriveExecution` の権限も必要です。
+x redrive の前に、失敗の原因を取り除きます。原因が残っていると、同じステートで再び失敗します。
+t 分散 Map が失敗した場合は、親ワークフローを redrive すると、失敗した子ワークフローだけを再実行できます。
+# 1.3-9 Step Functions の分散 Map で大量のファイルを並列処理する
+! 大量のファイルを 1 件ずつ順番に処理
+b 10 万件の処理が翌日の昼までかかり、1 件の失敗でワークフロー全体が停止する
+| s=s3:整形前の 10 万件 | f-=sfn:1 件ずつのループ & m+=sfn:分散 Map | o=s3:整形後のファイル
+| . | l=lambda:整形の関数 | .
+| [region] *
+| - s>f 一覧; f>l bad 翌日の昼まで; l>o
+| + s>m 一覧; m>l 最大 1 万並列; l>o
+f 62 10 万件のファイルを並列に整形する流れ
+| s=s3:一覧 files.csv | m=sfn:分散 Map（CleanFiles） | t=tag:失敗の許容割合／5% まで
+| . | c=sfn:子ワークフロー（Express） | .
+| . | l=lambda:整形の関数 | o=s3:整形後のファイル
+| [region] *
+| s>m 1; m>c 2; c>l 3; l>o; m>t 4 dash
+s ItemReader で一覧を読み込む：S3 の CSV を 1 行ずつ、処理する項目として読み込みます。
+s 子ワークフローを並列に開始する：既定で最大 10,000 を並列に実行します。MaxConcurrency で制限できます。
+s 関数でファイルを整形する：子ワークフローごとに関数を呼び出し、結果を S3 に保存します。
+s 失敗の割合を評価する：ToleratedFailurePercentage の 5% を超えると、Map ステートが失敗します。
+m 入力には、S3 のオブジェクトの一覧、CSV・JSON・Parquet のファイル、S3 インベントリなどを使えます（ItemReader）。
+m `ItemBatcher` を設定すると、複数の項目を 1 つの子ワークフローにまとめ、実行の回数を減らせます。
+d インラインモードの Map は、同時実行が最大 40 で、入力は 256 KiB までです。超える場合は、分散モードを使います。
+d Glue の Spark ジョブは、大きなデータの結合や集計に使います。ファイルごとに独立した処理には、分散 Map が合います。
+e 「S3 の数百万のオブジェクトを、サーバーレスで並列に処理」→ 分散 Map
+w 子ワークフローの数に合わせて、Lambda の同時実行数も増えます。アカウントの上限（既定 1,000）を超えないように、MaxConcurrency を設定します。
+x 子ワークフローを EXPRESS にする場合、1 つの子ワークフローは 5 分以内に終わる必要があります。長い処理には STANDARD を使います。
+t Parallel ステートは、種類の異なる処理を並列に実行します。Map ステートは、同じ処理を項目ごとに実行します。
+# 1.3-10 Express ワークフローで大量の短い処理を実行する
+! 大量の短い処理を Standard で実行
+b 1 件ごとの状態遷移に課金され、クリックの件数に比例して料金が増える
+| k=kinesis:毎秒数百件のクリック | p=eventbridge:EventBridge Pipes／1 件ごとに開始 | s-=sfn:Standard ワークフロー & x+=sfn:Express ワークフロー | d=dynamodb:クリックの集計
+| . | . | c-=tag:状態遷移の数で課金／件数に比例 & w+=tag:回数と時間で課金／短い処理に適する | .
+| [region] *
+| - k>p; p>s; s>c bad 料金が増加; s>d
+| + k>p; p>x; x>w; x>d
+f 68 クリックの加工と月次の締めの使い分け
+| k=kinesis:クリックのストリーム | p=eventbridge:EventBridge Pipes／1 件ごとに開始 | x=sfn:click-enrich（Express） | d=dynamodb:クリックの集計
+| . | . | w=cwlogs:実行の履歴 | .
+| . | e=eventbridge:毎月の締めの開始 | y=sfn:月次の締め（Standard） | r=redshift:売上の DWH
+| [region] *
+| k>p 1; p>x 2; x>d 3; x>w 4 dash; e>y 5; y>r
+s クリックを読み取る：EventBridge Pipes が、ストリームから 1 秒に数百件のクリックを読み取ります。
+s Express の実行を開始する：非同期で、1 件ごとに数秒の処理を開始します。最長 5 分です。
+s 冪等な処理で集計する：非同期の Express は、同じ処理を 2 回以上実行することがあります。
+s CloudWatch Logs に履歴を出力：Express の履歴は Step Functions に残らないため、ログを設定します。
+s 月次の締めは Standard で実行する：6 時間かかり、2 回実行してはならない処理に使います。
+m Express ワークフローは、1 秒に 100,000 回を超える開始に対応します。料金は、実行の回数・時間・メモリで決まります。
+m 非同期の Express は結果を待たずに開始し、同期の Express は処理の完了を待って結果を返します。
+d Standard は最長 1 年実行でき、実行は厳密に 1 回です。長時間の処理や、支払いのように重複が許されない処理に使います。
+d 分散 Map（ケース9）は、S3 にある大量の項目の一括処理に使います。連続して届くイベントには、Express を使います。
+e 「IoT やストリーミングのイベントを、短時間で大量に処理」→ Express ワークフロー
+w Express では、`.sync`・`.waitForTaskToken`・分散 Map を使えません。失敗した実行の redrive もできません。
+x Standard から Express に変える場合は、新しいステートマシンを作成し、呼び出し元に設定した ARN を変更します。
+t 長い処理の一部だけが大量で短い場合は、Standard の親ワークフローから、Express の子ワークフローを開始します。
+# 1.3-11 Lambda の失敗時の送信先に失敗したイベントを保存する
+! 再試行の上限後にイベントを破棄
+b 失敗したイベントの記録が残らず、原因の調査も再処理もできない
+| s=s3:クリックのログ | l=lambda:クリックの加工の関数 | o=s3:加工後のデータ
+| . | x-=tag:イベントを破棄／記録なし & q+=sqs:失敗時の送信先 | r+=lambda:再処理の関数
+| [region] *
+| - s>l 非同期; l>o; l>x bad =2 回の再試行後
+| + s>l 非同期; l>o; l>q 失敗の記録; q>r
+f 74 失敗したイベントを SQS に送信するまで
+| s=s3:クリックのログ | k=tag:Lambda の内部キュー／最長 1 時間保持 | l=lambda:enrich-click | o=s3:加工後のデータ
+| . | . | q=sqs:失敗時の送信先 | r=lambda:再処理の関数
+| [region] *
+| s>k 1; k>l 2; l>k 3 dash エラー; l>o; l>q 4 失敗の記録; q>r 5
+s S3 が関数を非同期で呼び出す：Lambda は、イベントを内部キューに保存し、すぐに応答します。
+s 内部キューから関数を実行する：正常に終了すると、加工後のデータを S3 に保存します。
+s エラーの場合は 2 回まで再試行する：1 回目は 1 分後、2 回目はその 2 分後に再試行します。
+s 失敗の記録を SQS に送信する：リクエスト、応答、失敗の理由を含む記録を、OnFailure の送信先に送ります。
+s 原因を取り除いて再処理する：記録に含まれる元のイベントを使い、後から処理できます。
+m 非同期呼び出しでは、Lambda がイベントを内部キューに保存し、呼び出し元にすぐ応答します。
+m 送信先の記録には、リクエストと応答の内容、失敗の理由、呼び出した回数が含まれます。
+d DLQ に届くのは、イベントの本体と、エラーコードなどの属性です。関数の応答は含まれません。
+d Kinesis や SQS のイベントソースマッピングは、非同期呼び出しではありません。SQS の失敗は、ソースキューの DLQ に移動します。
+e 「非同期で呼び出した関数の失敗を、コードを変更せずに記録し、後で再処理」→ 失敗時の送信先
+w 関数の実行ロールに、送信先への書き込みの権限（SQS なら `sqs:SendMessage`）が必要です。
+x 最大経過時間（60 秒〜6 時間）を過ぎたイベントも、残りの再試行を行わずに、失敗時の送信先に送信されます。
+t 再処理を自動化する場合は SQS、記録を長期間保存する場合は S3 を、失敗時の送信先に指定します。
+# 1.3-12 EventBridge と SNS で Glue ジョブの失敗を通知する
+! ジョブの失敗をログに記録するだけ
+b 担当者が翌朝まで失敗に気付かず、後続の処理が古いデータのまま進む
+| g=glue:夜のジョブ | l-=cwlogs:失敗のログ & e+=eventbridge:ジョブ失敗のルール | u=users:担当者
+| q+=sqs:復旧処理のキュー | n+=sns:失敗のトピック | .
+| [region] *
+| - g>l 記録; l>u bad 翌朝に確認
+| + g>e FAILED; e>n; n>u メール; n>q
+f 80 Glue ジョブの失敗から通知と復旧処理まで
+| g=glue:夜のジョブ | e=eventbridge:ジョブ失敗のルール | n=sns:失敗のトピック | u=users:担当者
+| . | . | q=sqs:復旧処理のキュー | .
+| . | a=cloudwatch:DLQ のアラーム | d=sqs:デッドレターキュー | .
+| [region] *
+| g>e 1; e>n 2; n>u 3 メール; n>q 4; q>d 5 bad; d>a 6 dash
+s ジョブの状態の変化を送信する：Glue が、Glue Job State Change イベントを EventBridge に送信します。
+s 失敗のイベントをトピックに発行する：ルールで FAILED と TIMEOUT を選択し、ターゲットの SNS に送信します。
+s 担当者にメールで通知する：メールのサブスクリプションは、受信者が確認すると有効になります。
+s 復旧処理のキューにも配信する：1 回の発行が、すべてのサブスクリプションに届きます。
+s 処理できない通知を DLQ に移動する：受信回数が maxReceiveCount を超えたメッセージが対象です。
+s DLQ をアラームで監視する：メッセージが残っていることを検知し、担当者が原因を調べます。
+m Glue は、ジョブの状態が変わると `Glue Job State Change` イベントを EventBridge に送信します。
+m 入力トランスフォーマーを設定すると、ジョブ名とエラーの内容を、読みやすい通知の文に変換できます。
+d CloudWatch アラームは、メトリクスがしきい値を超えたときに通知します。ジョブの状態の変化は、EventBridge で検知します。
+d Step Functions の中の失敗は Catch（ケース7）、Lambda の非同期呼び出しの失敗は送信先（ケース11）、Glue ジョブの失敗は EventBridge で扱います。
+e 「Glue ジョブの失敗を、コードを書かずにメールで通知」→ EventBridge のルールと SNS
+w SNS のトピックのアクセスポリシーで、EventBridge（events.amazonaws.com）からの発行を許可します。
+t 標準キューのメッセージは、DLQ に移動しても、最初に送信された日時から保持期間を数えます。そのため、DLQ の保持期間を長くします。

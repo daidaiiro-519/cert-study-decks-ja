@@ -1,9 +1,9 @@
-"""「枠 | 部品 | 線」の 1 行の書き方を、共通の部品 tools/make/arch.py に渡して構成図にする。
+"""「枠 | 部品 | 線」の 1 行の書き方を、部品 tools/make/scs/arch.py に渡して構成図にする。
   枠    'cloud@1,0-3,1'  'vpc VPC 10.0.0.0/16@1,0-2,1'   種類 題@左の列,上の段-右の列,下の段（題は省ける）
   部品  'a alb ALB/公開の入口 1,0'                        id アイコン 公式名/この会社での役目 列,段（末尾 ! は問題のある所、アイコンが - なら文字の札）
   線    'a>b'  'a>b:1'  'a>b=HTTPS'  'a>b!'               :番号  =短い文（空白は _）  ! は止まる・問題のある流れ"""
 import html, os, re, sys
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))   # 図の部品は、このフォルダの arch.py（SCS のデッキを作った時の版）
 import arch
 from scs_icons import FRAME, find
 arch.WID.update({'M': 100, 'W': 100, '%': 100})                             # 字幅の表に無い字（無いと狭く見積もり、「AWS WAF」などの赤い枠が文字に触れる）

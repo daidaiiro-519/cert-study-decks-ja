@@ -1,0 +1,555 @@
+@ C ML・AI リソースの／プロビジョニング
+@ 3 みなと商店のいまの構成：**料金・構築・推論・RAG の 12 個の問題**
+@ 5 3.2 の完成図：**SageMaker AI・Bedrock・AgentCore の構成**
+g 5 SageMaker AI・Bedrock・AgentCore の構成
+| . | y=agentcore:AgentCore／Memory#11{+会話を保存しない→短期・長期メモリ} | f=sagemaker:SageMaker AI／FM の推論#8{最小 1 台→最小 0 台} | . | i=ecr:学習用のイメージ#4{一から作成→事前構築を拡張} | .
+| u=users:お客様 | r=agentcore:AgentCore／Runtime#12{+開発担当の PC→セッションを分離} | k=bedrock:ナレッジベース#9{既定のチャンキング→階層チャンキング} | o=opensearch:ベクトルストア#10{全店舗を検索→店舗で絞り込み} | t=smtrain:SageMaker AI／トレーニングジョブ | p=smplan:トレーニングプラン／学習用の GPU#2{+学習の当日に起動→期間と台数を予約}
+| b=sdk:デプロイ#6{+コンソールで作成→3 つの API で作成} | e=sagemaker:SageMaker AI／解約予測の推論#7{CPU 使用率で増減→呼び出し数で増減} | v=endpoint:S3 への接続#5{+インターネット経由→VPC 内で接続} | d=s3:文書とモデル | s=sfn:学習とデプロイ | c=cfn:VPC とロール#3{+コンソールで構築→スタックで構築}
+| m=users:ML 担当 | x=savingsplans:常時稼働の推論#1{+オンデマンド料金→使用量を確約} | . | . | . | .
+| [cloud] * -b [region] * -x -b [vpc] e v
+| u>r; r>y; r>f 生成; r>k 検索; k>o; d>k dash 同期; i>t dash; p>t dash; t>d モデル; s>t .sync; c>s; m>b; b>e; e>v; v>d; x>e dash 割引
+n 3 =5 料金・構築・推論・RAG の 12 個の問題
+g 97 =5
+@ 97 3.2 のまとめ図：**12 個の間違いを直した構成**
+@ 12 Savings Plans の割引は、確約した金額まで自動で適用される
+@ 13 SageMaker AI の料金の方式は、稼働時間と中断の可否で選ぶ
+@ 14 SageMaker AI Savings Plans の割引率・期間・適用範囲
+@ 15 サーバーレス推論に Provisioned Concurrency を設定する
+@ 19 トレーニングプランは、前払いで GPU の期間と台数を予約する
+@ 20 トレーニングプランで予約できる期間・台数・対象
+@ 21 GPU を確保する方法は、期間と中断の可否で選ぶ
+@ 25 CloudFormation で環境を、Step Functions で学習の手順を自動化する
+@ 26 CloudFormation のスタック間は、Export と ImportValue で値を渡す
+@ 27 サブネットの ID を、別のスタックから Fn::ImportValue で参照する
+@ 28 Step Functions の .sync に対応する SageMaker AI の API
+@ 29 createTrainingJob.sync で、学習の完了を待ってからデプロイする
+@ 33 事前構築のイメージを拡張し、ECR からトレーニングジョブに渡す
+@ 34 SageMaker AI のコンテナを用意する 5 つの方法
+@ 35 Dockerfile の FROM に、事前構築のイメージを指定する
+@ 36 拡張したイメージは、ECR に push してトレーニングジョブで使う
+@ 40 推論のコンテナは、VPC のサブネットから S3 に接続する
+@ 41 推論エンドポイントを VPC に接続するための設定
+@ 42 CreateModel の VpcConfig に、サブネットとセキュリティグループを指定する
+@ 43 VPC エンドポイントのポリシーで、呼び出せる API を制限する
+@ 47 SageMaker AI では、モデル・設定・エンドポイントの順に作成する
+@ 48 SageMaker Python SDK・Boto3・AWS CLI によるデプロイの違い
+@ 49 Boto3 の 3 つの API でモデルをデプロイする
+@ 50 AWS CLI の wait で、エンドポイントの InService を待つ
+@ 54 ターゲット追跡は、1 台あたりの呼び出し数で台数を増減する
+@ 55 エンドポイントの自動スケーリングに使うメトリクス
+@ 56 エンドポイントの自動スケーリングのポリシーと既定値
+@ 57 ターゲット追跡のポリシーに、目標値とクールダウンを設定する
+@ 61 0 台からのスケールアウトは、アラームとステップスケーリングで行う
+@ 62 GPU のスケーリングは、モデルのコピーとインスタンスの両方に設定する
+@ 63 NoCapacityInvocationFailures のアラームで、0 台からスケールアウトする
+@ 67 階層チャンキングは、子チャンクで検索し、親チャンクを返す
+@ 68 ナレッジベースのチャンキング戦略は、文書の構造で選ぶ
+@ 69 ナレッジベースのベクトルストアの特徴と制約
+@ 70 データソースに階層チャンキングを設定し、増分で同期する
+@ 74 Retrieve の filter で、条件に一致するチャンクだけを検索する
+@ 75 メタデータフィルターの演算子と、指定できる値
+@ 76 Retrieve の filter に、店舗と分類の条件を指定する
+@ 77 検索の要件ごとに使う、ナレッジベースの設定と API
+@ 81 AgentCore Memory は、会話のイベントから好みを抽出して保存する
+@ 82 エージェントの状態は、保持する期間で保存先を選ぶ
+@ 83 AgentCore の長期メモリは、戦略と名前空間で管理する
+@ 84 CreateEvent で会話を保存し、RetrieveMemoryRecords で好みを検索する
+@ 85 Bedrock Agents Classic と AgentCore の、状態の保存先の違い
+@ 89 AgentCore Runtime は、セッションごとに microVM を分離する
+@ 90 AgentCore Runtime のデプロイ方法：コードの zip とコンテナイメージ
+@ 91 ECR のイメージから AgentCore Runtime を作成する
+@ 92 エージェントの基盤に使う AgentCore の 5 つのサービス
+h 3 この章で学ぶこと：ケース1・2 は、推論の料金の割引と、学習用の GPU の容量の予約です。
+h 3 この章で学ぶこと：ケース3〜6 は、環境の構築の自動化、コンテナの拡張、VPC への接続、モデルのデプロイの自動化です。
+h 3 この章で学ぶこと：ケース7・8 は推論の自動スケーリング、ケース9・10 はナレッジベース、ケース11・12 はエージェントの状態と実行環境です。
+h 3 読み方：タスク 3.1 で、モデルと FM をデプロイした後の構成です。「ケース7」のような札は、問題がある部分を示し、赤い文がいまの問題です。
+h 3 読み方：右の一覧の行を選ぶと、そのケースのページに移動します。
+h 5 この章で学ぶこと：解約予測の推論エンドポイントは、VPC 内で S3 に接続し、呼び出し数に合わせて台数を増減します。
+h 5 この章で学ぶこと：VPC とロールは CloudFormation のスタックで作成し、学習からデプロイまでの手順は Step Functions で実行します。
+h 5 この章で学ぶこと：AI チャットのエージェントは AgentCore Runtime で実行し、ナレッジベースの検索と、Memory の好みを回答に使います。
+h 5 読み方：3 枚目と同じ配置で、12 のケースの問題をすべて直した後の構成です。札の文は、直した後の設定を示します。
+h 5 読み方：実線は、リクエストとデータの流れです。点線は、同期・予約・割引のように、処理の流れではない関係です。
+h 97 このページの使い方：5 枚目の完成図と同じ構成です。ケースの番号ごとに、よくある間違いと正しい設計を説明できるか確認します。
+h 97 このページの使い方：試験では、問題文の構成をこの図と比べ、足りない設定を探します。足りない設定を補う選択肢が正解です。
+h 97 このページの使い方：説明できない番号があれば、右の一覧から、そのケースのページに戻ります。
+~ <span>手作業</span> => <span>コンソールの手作業で環境を構築</span>
+~ <tr><th>数</th> => <tr><th>台数</th>
+~ <span class="st-when">形態素解析のライブラリ</span> => <span class="st-when">日本語の問い合わせ分類のモデルを学習</span>
+~ <td>guardrailConfiguration</td><td>RetrieveAndGenerate</td> => <td>guardrailConfiguration</td><td>Retrieve・RetrieveAndGenerate</td>
+~ >スケジュール</span></th> => >スケジュール</span>に基づくスケーリング</th>
+~  ・ 0 へのスケール" =>  ・ 0 台へのスケーリング"
+~  ・ 0 からの起動" =>  ・ 0 台からのスケールアウト"
+@ 109 用語集（10/22）：**QUERY〜SageMakerInferenceComponent…**
+@ 110 用語集（11/22）：**SageMakerVariant…〜Step Functions**
+~ .glcols{display:grid;grid-template-columns:1fr 1fr; => .glcols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+~ <td>runtime.sagemaker</td> => <td>com.amazonaws.region.<wbr>sagemaker.runtime</td>
+~ dl.gl dt{font-weight:700;font-size:26px;line-height:1.45} => dl.gl dt{font-weight:700;font-size:26px;line-height:1.45;overflow-wrap:anywhere}
+~ onedConcurrency を設定できます。</aside> => onedConcurrency を設定できます。サーバーレス推論で設定するのは、メモリ、最大同時実行数、Provisioned Concurrency で、インスタンスタイプは選びません。</aside>
+~ Provisioned Concurrency です。インスタンスタイプは選びません。</aside> => Provisioned Concurrency で、インスタンスタイプは選びません。</aside>
+~ ンスタンスタイプも、購入した後に変更できません。</aside> => ンスタンスタイプも、購入した後に変更できません。購入済みのプランに対してできるのは、期間の延長と、対象のリソースの追加・削除です。台数とインスタンスタイプの変更、取り消しはできません。</aside>
+~ 変更できません。購入した後にできるのは、期間の延長と対象の追加です。 => 変更できません。購入済みのプランに対してできるのは、期間の延長と、対象のリソースの追加・削除です。
+~ 変更できません。購入済みのプランに対してできるのは、期間の延長と対象の追加です。 => 変更できません。購入済みのプランに対してできるのは、期間の延長と、対象のリソースの追加・削除です。
+~ イプは、Dockerfile では設定しません。</aside> => イプは、Dockerfile では設定しません。拡張した学習のイメージで起動しないときは、SAGEMAKER_PROGRAM（名前）と SAGEMAKER_SUBMIT_DIRECTORY（場所）を確認します。</aside>
+~ 呼び出すときに使う VPC エンドポイントです。</aside> => 呼び出すときに使う VPC エンドポイントです。VPC に接続した推論のコンテナは、S3 の VPC エンドポイントか NAT ゲートウェイがないと、モデルを取得できません。</aside>
+~ ん。D のパブリックサブネットは必要ありません。</aside> => ん。D のパブリックサブネットは必要ありません。推論の VpcConfig には、異なる AZ の 2 つ以上のサブネットと、1〜5 個のセキュリティグループを指定します。</aside>
+~ まだ作成していない設定を指定することになります。</aside> => まだ作成していない設定を指定することになります。エンドポイント設定は変更できません。モデルや台数を変えるときは、新しい設定を作成して update_endpoint を呼び出します。</aside>
+~ の台数は、更新が完了したかどうかに関係しません。</aside> => の台数は、更新が完了したかどうかに関係しません。InService を待つ方法は、AWS CLI の wait endpoint-in-service か、Boto3 の get_waiter です。</aside>
+~ スケーリングは、問題文の構成では使っていません。</aside> => スケーリングは、問題文の構成では使っていません。増減の繰り返しは ScaleInCooldown を長く、増える速さの不足は ScaleOutCooldown を短くします。</aside>
+~  への接続は、スケーリングの動作に関係しません。</aside> =>  への接続は、スケーリングの動作に関係しません。ターゲット追跡だけでは、コピーが 0 の状態から増やせません。アラームとステップスケーリングのポリシーを追加します。</aside>
+~ tartIngestionJob で同期します。</aside> => tartIngestionJob で同期します。S3 の文書を追加・変更・削除したら、StartIngestionJob で同期します。同期するまで、検索の結果は変わりません。</aside>
+~ は、notEquals を使ったときの結果です。</aside> => は、notEquals を使ったときの結果です。すべての条件に一致は andAll、どれかの条件に一致は orAll、リストのどれかの値に一致は in です。</aside>
+~ Maker AI の自動スケーリングの設定です。</aside> => Maker AI の自動スケーリングの設定です。利用者ごとの分離は、名前空間に actorId を含め、検索でも本人の名前空間を指定して行います。</aside>
+~ ECR は、コンテナイメージの正しい保存先です。</aside> => ECR は、コンテナイメージの正しい保存先です。AgentCore Runtime のコンテナイメージは、既定では linux/arm64 でビルドします。</aside>
+~ >ProvisionedConcurrency</span></b> => >Provisioned<wbr>Concurrency</span></b>
+~ <b>create_endpoint_config</b> => <b>create_endpoint_<wbr>config</b>
+~ >NoCapacity<wbr>InvocationFailures</span></b> => ><small style="font-size:.9em">NoCapacity<wbr>InvocationFailures</small></span></b>
+~ >NoCapacityInvocationFailures</span></b> => ><small style="font-size:.9em">NoCapacity<wbr>InvocationFailures</small></span></b>
+~ table.vsid tbody th{white-space:normal;overflow-wrap:anywhere;word-break:break-all; => table.vsid tbody th{white-space:normal;overflow-wrap:anywhere;word-break:normal;
+~ table.vsid tbody th .tip{word-break:break-all} => table.vsid tbody th .tip{word-break:normal}
+~ <b>levelConfigurations</b> => <b>level<wbr>Configurations</b>
+~ >SageMakerVariantInvocationsPerInstance</span></th> => >SageMakerVariant<wbr>InvocationsPerInstance</span></th>
+~ >SageMakerVariantConcurrentRequestsPerModelHighResolution</span></th> => >SageMakerVariant<wbr>ConcurrentRequestsPerModel<wbr>HighResolution</span></th>
+~ >SageMakerInferenceComponentConcurrentRequestsPerCopyHighResolution</span></th> => >SageMakerInferenceComponent<wbr>ConcurrentRequestsPerCopy<wbr>HighResolution</span></th>
+# 3.2-1 SageMaker AI Savings Plans で常時稼働の推論の料金を下げる
+! 常時稼働の推論をオンデマンド料金で実行
+b 1 年以上同じ量を使い続けるのに、割引のない料金を支払う
+| . | a=ec2:通販サイト | e=sagemaker:解約予測の推論
+| m+=users:ML 担当 | p-=tag:オンデマンド料金／確約なし & s+=savingsplans:1 時間あたりの確約 | b=costexplorer:毎月の料金
+| [cloud] * [region] a e
+| - a>e =24 時間 呼び出し; e>b 使用量; p>b bad dash 割引なし
+| + a>e =24 時間 呼び出し; m>s 購入; s>b dash 最大 64% 割引; e>b 使用量
+f 12 Savings Plans の購入から割引の適用まで
+| m=users:ML 担当 | x=costexplorer:確約額の推奨 | .
+| . | s=savingsplans:1 時間あたりの確約 | d=tag:割引料金／確約額までの使用量
+| . | e=sagemaker:学習・推論・ノートブック | o=tag:オンデマンド料金／確約額を超えた使用量
+| [cloud] * [region] e
+| m>x 1; m>s 2 購入; s>d dash; e>d 3; e>o 4
+s Cost Explorer で推奨額を確認：過去の使用量から計算した、1 時間あたりの確約額の推奨が表示されます。
+s Savings Plans を購入：期間（1 年か 3 年）、1 時間あたりの確約額（USD）、支払い方法を指定します。
+s 使用量に割引を自動で適用：確約額に達するまで、学習・推論・ノートブックの使用量に割引料金が適用されます。
+s 超過分はオンデマンド料金で請求：確約額を超えた使用量には、割引のないオンデマンド料金がかかります。
+m 支払い方法は、全額前払い・一部前払い・前払いなしの 3 つです。前払いの割合が大きいほど、割引率が高くなります。
+m 確約額の推奨は、過去 7 日・30 日・60 日のどれかの使用量から計算します。
+d Compute Savings Plans の対象は、EC2・Fargate・Lambda です。SageMaker AI の使用量には適用されません。
+d マネージドスポットトレーニングは学習だけが対象で、中断されることがあります。
+e 「中断してもよい学習」はマネージドスポットトレーニング、「期間を決めた GPU」はトレーニングプランです。
+w Savings Plans は料金の割引で、容量の予約ではありません。確約した金額は、使わない時間の分も請求されます。
+h 13 しくみと設定：マネージドスポットトレーニングの料金は、オンデマンドより最大 90% 安くなります。
+h 13 しくみと設定：マネージドスポットトレーニングは、EnableManagedSpotTraining を有効にし、CheckpointConfig にチェックポイントの S3 の場所を指定します。
+h 13 しくみと設定：サーバーレス推論の Provisioned Concurrency は、指定した数の実行環境を常に準備します。準備している時間の料金がかかります。
+h 13 ほかの選択肢との違い：Savings Plans は割引だけで、容量を予約しません。トレーニングプランは、期間と台数を指定して容量を予約します。
+h 13 試験での問われ方：「中断しても再開できる学習」はマネージドスポットトレーニング、「使用量を予測できない」はオンデマンドです。
+h 13 注意：マネージドスポットトレーニングは、学習の機能です。推論エンドポイントには設定できません。
+h 14 しくみと設定：確約は、1 時間あたりの金額（USD）で指定します。確約額を超えた使用量には、オンデマンド料金がかかります。
+h 14 しくみと設定：使用量が増えたときは、プランを追加で購入します。購入済みのプランの確約額は、増やすことも減らすこともできません。
+h 14 ほかの選択肢との違い：Compute Savings Plans の対象は EC2・Fargate・Lambda です。SageMaker AI には、専用の Savings Plans を購入します。
+h 14 試験での問われ方：「インスタンスタイプやリージョンを変更しても、割引を続けたい」と出たら、SageMaker AI Savings Plans です。
+h 14 注意：Bedrock の料金には適用されません。Bedrock で一定の処理能力を確保するときは、Provisioned Throughput を使います。
+c Provisioned Concurrency は、指定した数の実行環境を常に準備し、コールドスタートを避けます。超えた分は、オンデマンドの同時実行で処理します。
+x 呼び出しがない時間も、準備している分の料金がかかります。サーバーレス推論では、GPU を使えません。
+# 3.2-2 トレーニングプランで学習用の GPU を予約する
+! 学習の当日にオンデマンドで GPU を起動
+b 需要の高い GPU は、当日に必要な台数を確保できないことがある
+| m=users:ML 担当 | t=smtrain:SageMaker AI／FM のトレーニングジョブ | g=tag:ml.p5.48xlarge／GPU インスタンス 4 台
+| . | p+=smplan:トレーニングプラン／2 週間・4 台を予約 | .
+| [region] *
+| - m>t 当日に開始; t>g x 容量不足
+| + m>p 前払いで予約; m>t; p>g dash 容量を確保; t>g 実行
+f 19 トレーニングプランの予約から学習の実行まで
+| m=users:ML 担当 | o=tag:SearchTrainingPlanOfferings／予約できる期間と料金 | .
+| . | p=smplan:トレーニングプラン／2 週間・4 台 | g=tag:ml.p5.48xlarge／予約した 4 台
+| . | t=smtrain:SageMaker AI／FM のトレーニングジョブ | .
+| [region] *
+| m>o 1; m>p 2 前払い; p>g 3 dash 開始日; m>t 4; t>g 5
+s 予約できる候補を検索：インスタンスタイプ・台数・期間・開始日の条件に合う候補と、料金を取得します。
+s トレーニングプランを前払いで購入：CreateTrainingPlan で候補を指定します。開始日までの状態は Scheduled です。
+s 開始日に GPU の容量を確保：状態が Active になり、予約した台数を使えるようになります。
+s トレーニングジョブにプランの ARN を指定：ResourceConfig の TrainingPlanArn に指定します。
+s 予約した GPU で学習を実行：オンデマンドの空き容量に左右されずに、学習を開始できます。
+m 購入した後にできる変更は、期間の延長と、対象のリソースの追加・削除です（追加・削除は 2026 年 12 月から）。台数の変更と取り消しはできません。
+m 購入したプランは、AWS RAM で、組織内のほかのアカウントと共有できます（2026 年 12 月から）。
+d Savings Plans は料金の割引で、GPU の容量を確保しません。スポットインスタンスは、容量が不足すると中断されます。
+e 「当日に GPU の容量が不足した」と出たら、料金の割引ではなく、容量を予約する方法を選びます。
+w 料金は全額前払いです。学習が早く終わっても、残りの期間の分は返金されません。
+h 20 しくみと設定：連続した期間を確保できないときは、2 つの期間に分けた候補が表示されます。最短で、購入の 30 分後から開始できます。
+h 20 しくみと設定：プランは、最終日の 11:30（UTC）に終了します。終了する前に、チェックポイントを S3 に保存します。
+h 20 ほかの選択肢との違い：EC2 の Capacity Blocks for ML は、EC2 インスタンスを自分で管理するときの予約です。トレーニングプランは、SageMaker AI で使います。
+h 20 試験での問われ方：「予約の期間を延ばしたい」は延長で対応できます。「台数を増やしたい」は、新しいプランの購入が必要です。
+h 20 注意：開始日の前に、データとコードの準備を終えておきます。準備が遅れて使わなかった時間も、料金に含まれます。
+h 21 しくみと設定：マネージドスポットトレーニングでは、MaxWaitTimeInSeconds に、空き容量を待つ時間と実行時間の合計の上限を指定します。
+h 21 しくみと設定：トレーニングプランの容量を使うには、CreateTrainingJob の ResourceConfig に TrainingPlanArn を指定します。
+h 21 ほかの選択肢との違い：オンデマンドは、前払いも予約も不要です。ただし、GPU の空き容量がないと、ジョブを開始できません。
+h 21 ほかの選択肢との違い：トレーニングジョブの InstancePreferences に、インスタンスタイプを優先順位の順に 5 つまで指定できます。予約ではないので、空きは保証されません。
+h 21 試験での問われ方：「期限までに必ず学習を終える」はトレーニングプラン、「中断してもよいので、コストを下げる」はスポットです。
+h 21 注意：スポットでは、チェックポイントを S3 に保存しないと、中断した後に、学習を最初からやり直すことになります。
+# 3.2-3 CloudFormation と Step Functions で構築と学習を自動化する
+! コンソールの手作業で環境を構築
+b 設定の抜けが起き、検証用アカウントで同じ構成を再現できない
+| m=users:ML 担当 | c-=tag:マネジメントコンソール／手順書を見て入力 & f+=cfn:VPC とロールのスタック | v=vpcsvc:検証用の VPC
+| . | s+=sfn:学習とデプロイの手順 | t=smtrain:SageMaker AI／解約予測のトレーニングジョブ
+| [acct 検証用アカウント] *
+| - m>c 手作業; c>v bad 設定の抜け; c>t bad 手順の抜け
+| + m>f 作成; f>v; m>s 実行; s>t .sync
+f 25 スタックの作成から学習とデプロイまで
+| . | n=cfn:ネットワークのスタック | v=vpcsvc:サブネットと SG
+| m=users:ML 担当 | l=cfn:ML のスタック | s=sfn:学習とデプロイの手順
+| . | e=sagemaker:推論エンドポイント | t=smtrain:SageMaker AI／解約予測のトレーニングジョブ
+| [region] *
+| m>n 1; n>v; n>l 2 dash サブネットの ID; m>l ; l>s 3; s>t 4 .sync; s>e 5
+s ネットワークのスタックを作成：VPC とサブネットを作成し、サブネットの ID を Outputs の Export で公開します。
+s ML のスタックがサブネットの ID を参照：Fn::ImportValue で、公開された値を読み取ります。
+s 実行ロールとステートマシンを作成：学習からデプロイまでの手順を、Step Functions に定義します。
+s トレーニングジョブの完了を待機：createTrainingJob.sync は、ジョブが完了するまで次のステートに進みません。
+s モデルとエンドポイントを作成：CreateModel、CreateEndpointConfig、CreateEndpoint を順に呼び出します。
+m Export の名前は、アカウントとリージョンの中で一意にします。参照されている間は、値の変更とスタックの削除ができません。
+m AWS CDK は、Python や TypeScript で定義した構成を、CloudFormation のテンプレートに変換してデプロイします。
+d SageMaker Pipelines は、ML のワークフロー専用の機能です。Step Functions は、ほかの AWS サービスも組み合わせられます。
+e 「失敗した手順を自動で再試行する」と出たら、Step Functions の Retry です。
+w .sync は、標準ワークフローだけで使えます。Express ワークフローでは使えません。
+h 26 しくみと設定：エクスポートした値は、ほかのスタックが参照している間、変更も削除もできません。
+h 26 しくみと設定：Export の名前に ${AWS::StackName} を含めると、アカウントとリージョンの中で名前が重複しません。
+h 26 ほかの選択肢との違い：Fn::GetStackOutput（2026 年 5 月に追加）は、Export がなくても使えます。別のアカウントやリージョンのスタックの出力も参照できます。
+h 26 試験での問われ方：「別のスタックで作成した VPC やサブネットの ID を使う」と出たら、Export と Fn::ImportValue です。
+h 26 注意：Fn::GetStackOutput は、参照元のスタックの削除を防ぎません。削除を防ぐときは、Fn::ImportValue を使います。
+h 27 しくみと設定：ネットワークのスタックが公開した ID を、エンドポイントのスタックが VpcConfig で参照します。どのアカウントでも、同じテンプレートを使えます。
+h 27 しくみと設定：参照しているスタックは、AWS CLI の list-imports で確認できます。
+h 27 試験での問われ方：「スタックを削除できない」と出たら、エクスポートした値を参照しているスタックを、先に更新するか削除します。
+h 27 注意：推論エンドポイントの VpcConfig には、異なる AZ の 2 つ以上のサブネットが必要です。実際のテンプレートでは、2 つの ID を公開します。
+h 28 しくみと設定：.sync は、ジョブの完了まで次のステートに進みません。ジョブが失敗したときは、Retry と Catch で処理できます。
+h 28 ほかの選択肢との違い：Lambda でジョブの状態を繰り返し確認する方法と違い、.sync では、状態を確認するコードが不要です。
+h 28 ほかの選択肢との違い：SageMaker AI の統合では、タスクトークンでコールバックを待つ方式（.waitForTaskToken）は使えません。
+h 28 試験での問われ方：「バッチ変換の完了を待ってから、結果を処理する」と出たら、createTransformJob.sync です。
+h 28 注意：CreateEndpoint は .sync に対応していません。InService になるまで待つには、Wait と DescribeEndpoint を組み合わせます。
+h 29 しくみと設定：TrainingJobName.$ のように、名前の末尾に .$ を付けると、ステートマシンの入力の値を使えます。
+h 29 しくみと設定：ロールの ARN は、CloudFormation の DefinitionSubstitutions で、スタックで作成したロールの値に置き換えます。
+h 29 試験での問われ方：「学習の完了前にモデルの作成が始まった」と出たら、Resource の末尾に .sync があるかを確認します。
+h 29 注意：ステートマシンのロールには、ジョブの作成のほかに、ジョブの状態の確認と、EventBridge のルールの作成の権限が必要です。
+h 29 注意：コードは、ステートマシンの一部です。実際には、AlgorithmSpecification・ResourceConfig・OutputDataConfig なども指定します。
+# 3.2-4 事前構築の SageMaker AI コンテナにライブラリを追加する
+! 学習用のコンテナを一から作成
+b CUDA と PyTorch のバージョンが合わず、トレーニングジョブが失敗する
+| . | p+=ecr:事前構築の PyTorch | .
+| d-=tag:Dockerfile／FROM ubuntu & b+=tag:Dockerfile／FROM 事前構築の PyTorch | r=ecr:学習用のイメージ | t=smtrain:SageMaker AI／問い合わせ分類の学習
+| [cloud] p t r [region] p t r
+| - d>r docker push; r>t bad CUDA の不一致
+| + p>b dash ベースイメージ; b>r docker push; r>t 学習で使用
+f 33 事前構築のイメージの拡張から学習まで
+| . | p=ecr:事前構築の PyTorch | .
+| d=tag:Dockerfile／ライブラリを追加 | r=ecr:minato-pytorch | .
+| m=users:ML 担当 | t=smtrain:SageMaker AI／問い合わせ分類の学習 | s=s3:モデルアーティファクト
+| [cloud] p r t s [region] p r t s
+| m>d; p>d 1 dash FROM; d>r 2 docker push; r>t 3 dash image_uri; t>s 4
+s 事前構築のイメージを取得：AWS が管理する ECR のレジストリにログインし、Dockerfile の FROM に指定します。
+s 拡張したイメージを ECR に push：RUN pip install でライブラリを追加してビルドし、自社のリポジトリに push します。
+s トレーニングジョブがイメージを取得：image_uri に ECR の URI を指定すると、SageMaker AI がイメージを取得して起動します。
+s モデルアーティファクトを S3 に保存：SAGEMAKER_PROGRAM のスクリプトで学習し、/opt/ml/model の内容を S3 に保存します。
+m 事前構築のイメージは、AWS のアカウントの ECR にあります。docker login に使う認証トークンの有効期間は、12 時間です。
+d requirements.txt は、ジョブの開始のたびに、pip のパッケージをインストールします。
+d 独自のコンテナ（BYOC）は、事前構築のイメージがないフレームワークや言語を使うときに選びます。
+e 「CUDA のバージョンを管理したくない」→ 事前構築のコンテナ
+w タグを上書きできる設定では、同じタグの中身が変わることがあります。ECR のタグを IMMUTABLE にすると防げます。
+h 34 しくみと設定：表の上の方法ほど、自分で管理する範囲が小さくなります。要件を満たす方法のうち、管理の負担が小さいものを選びます。
+h 34 ほかの選択肢との違い：requirements.txt は、ジョブの開始のたびに pip でインストールします。拡張したイメージは、インストール済みの状態で起動します。
+h 34 試験での問われ方：「OS のパッケージも追加したい」と出たら、requirements.txt ではなく、コンテナの拡張です。
+h 34 試験での問われ方：「事前構築のイメージが対応していない言語やフレームワーク」と出たら、独自のコンテナ（BYOC）です。
+h 34 注意：独自のコンテナでは、CUDA とフレームワークの組み合わせ、セキュリティの更新を、自分で管理します。
+h 35 しくみと設定：事前構築の PyTorch の学習用のイメージに、日本語の形態素解析のライブラリ（fugashi・unidic-lite）を追加する Dockerfile です。
+h 35 しくみと設定：TAG には、PyTorch・Python・CUDA のバージョンを含むタグを指定します。AWS が、検証済みの組み合わせで提供しています。
+h 35 しくみと設定：/opt/ml/code には学習のスクリプトを置きます。学習したモデルは /opt/ml/model に保存すると、S3 にアップロードされます。
+h 35 ほかの選択肢との違い：RUN では、pip のほかに、OS のパッケージもインストールできます。requirements.txt で追加できるのは、pip のパッケージだけです。
+h 35 試験での問われ方：「学習のスクリプトが起動しない」と出たら、SAGEMAKER_PROGRAM と SAGEMAKER_SUBMIT_DIRECTORY を確認します。
+h 35 注意：ビルドの前に FROM のレジストリに、push の前に自社のレジストリにログインします。どちらも、docker login が必要です。
+h 36 しくみと設定：docker login に使う認証トークンの有効期間は、12 時間です。CI では、ビルドのたびに取得します。
+h 36 しくみと設定：ECR のライフサイクルポリシーで古いイメージを削除し、イメージスキャンで脆弱性を検出します。
+h 36 ほかの選択肢との違い：推論に使うコンテナは、ポート 8080 で /invocations と /ping に応答する必要があります。学習用のコンテナには不要です。
+h 36 試験での問われ方：「事前構築のイメージの更新を取り込みたい」と出たら、FROM のタグを新しくして再ビルドし、ECR に push します。
+h 36 注意：latest のような同じタグを上書きすると、どのイメージで学習したかを追跡できません。バージョンごとにタグを付けます。
+# 3.2-5 VpcConfig で推論の通信を VPC 内に閉じる
+! 推論のコンテナがインターネット経由で S3 に接続
+b 会員のデータを扱うコンテナが、インターネットと通信できる
+| a=ec2:通販サイト | e-@2,0=sagemaker:解約予測の推論 & f+=sagemaker:解約予測の推論 | v+=endpoint:S3 のゲートウェイ型 | i-=internet:インターネット
+| . | c+=tag:VpcConfig／サブネットと SG | s=s3:モデルアーティファクト | .
+| [region] * [vpc] a f v
+| - a>e 推論; e>i bad; i>s bad モデルを取得
+| + a>f 推論; c>f dash; f>v; v>s モデルを取得
+f 40 VpcConfig を設定した推論エンドポイントの通信
+| . | . | x=eni:ENI／推論のコンテナ | . | .
+| m=users:ML 担当 | e=sagemaker:SageMaker AI／解約予測の推論 | y=eni:ENI／推論のコンテナ | g=endpoint:S3 のゲートウェイ型 | s=s3:モデルアーティファクト
+| . | . | i=endpoint:SageMaker Runtime 用 | a=ec2:通販サイト | .
+| [region] * [vpc] x g i a y [private サブネット 1a] x [private サブネット 1c] y
+| m>e 1; e>x,y 2 dash; y>g 3; x>g; g>s; a>i 4; i>e
+s VpcConfig を指定してモデルを作成：CreateModel に、プライベートサブネットとセキュリティグループを指定します。
+s サブネットに ENI を作成：推論のコンテナは、別々の AZ にある 2 つ以上のサブネットの ENI で通信します。
+s ゲートウェイ型で S3 に接続：起動するときに、モデルアーティファクト（model.tar.gz）を、VPC エンドポイント経由で取得します。
+s VPC の中から推論を呼び出す：通販サイトは、SageMaker Runtime の VPC エンドポイント経由で InvokeEndpoint を呼び出します。
+m S3 のゲートウェイ型の VPC エンドポイントは、追加料金なしで使えます。サブネットのルートテーブルに関連付けます。
+d EnableNetworkIsolation を有効にすると、コンテナは外部と通信できません。モデルは、SageMaker AI が取得します。
+d NAT ゲートウェイでも S3 に接続できますが、処理したデータ量の料金がかかります。
+e 「コンテナの通信をすべて禁止する」は EnableNetworkIsolation、「VPC 内のデータベースには接続する」は VpcConfig です。
+w VpcConfig で制御するのは、コンテナからの通信です。エンドポイントを呼び出せる人は、IAM ポリシーで制限します。
+h 41 しくみと設定：VpcConfig には、サブネットを 1〜16 個、セキュリティグループを 1〜5 個指定できます。推論では、異なる AZ の 2 つ以上のサブネットが必要です。
+h 41 ほかの選択肢との違い：EnableNetworkIsolation は、コンテナの通信をすべて禁止します。VpcConfig は、VPC 内のリソースとの通信を許可します。
+h 41 ほかの選択肢との違い：ゲートウェイ型の VPC エンドポイントに対応するのは、S3 と DynamoDB です。SageMaker Runtime には、インターフェイス型で接続します。
+h 41 試験での問われ方：「コンテナから S3 に接続できない」と出たら、S3 の VPC エンドポイント、ルートテーブル、送信ルールを確認します。
+h 41 注意：サブネットの空き IP アドレスが不足すると、自動スケーリングでインスタンスを追加できません。
+c インスタンスを 2 台以上にすると、異なる AZ に分散して配置されます。1 つの AZ に障害が起きても、推論を続けられます。
+x セキュリティグループの送信ルールで HTTPS（443）を許可しないと、コンテナは S3 の VPC エンドポイントに接続できません。
+h 43 しくみと設定：プライベート DNS を有効にすると、通常のホスト名（runtime.sagemaker.リージョン.amazonaws.com）で、VPC エンドポイントに接続できます。
+h 43 しくみと設定：ポリシーを設定しない VPC エンドポイントは、すべてのアクションとリソースへのアクセスを許可します。
+h 43 ほかの選択肢との違い：IAM ポリシーの条件キー aws:sourceVpce を使うと、指定した VPC エンドポイントからの呼び出しだけを許可できます。
+h 43 試験での問われ方：「VPC の外からの推論の呼び出しも拒否する」と出たら、IAM ポリシーの aws:sourceVpce の条件です。
+h 43 注意：推論の呼び出しは SageMaker Runtime 用、モデルの作成は SageMaker API 用の VPC エンドポイントです。別々に作成します。
+# 3.2-6 Boto3 と AWS CLI でモデルのデプロイを自動化する
+! コンソールの手作業でモデルをデプロイ
+b 画面ごとの入力で設定の値を間違え、作り直しになる
+| . | . | o=smmodel:SageMaker AI モデル／解約予測 v4
+| m=users:ML 担当 | c-=tag:マネジメントコンソール／3 つの画面に入力 & b+=sdk:Boto3 の 3 つの API | g-=tag:エンドポイント設定／台数の入力ミス & h+=tag:エンドポイント設定
+| . | . | e=sagemaker:推論エンドポイント
+| [cloud] o g h e [region] o g h e
+| - m>c 手作業; c>o; c>g bad; c>e
+| + m>b 実行; b>o; b>h; b>e
+f 47 Boto3 の 3 つの API によるデプロイ
+| . | o=smmodel:SageMaker AI モデル／churn-v4 | i=ecr:推論のイメージ
+| b=sdk:デプロイのスクリプト | g=tag:エンドポイント設定／churn-cfg-v4 | s=s3:モデルアーティファクト
+| . | e=sagemaker:推論エンドポイント | a=ec2:通販サイト
+| [cloud] o i g s e a [region] o i g s e a
+| b>o 1; b>g 2; b>e 3; o>i dash; o>s dash; g>o dash モデル名; e>g dash 設定名; a>e 4 推論
+s モデルを作成：create_model に、推論のイメージ（ECR）と、モデルアーティファクト（S3）の場所を指定します。
+s エンドポイント設定を作成：create_endpoint_config に、モデルの名前、インスタンスタイプ、台数を指定します。
+s エンドポイントを作成：create_endpoint に、設定の名前を指定します。モデルの入れ替えでは update_endpoint を使います。
+s InService の後に推論を呼び出す：作成と更新は非同期です。状態が InService になるまで待ちます。
+m UpdateEndpoint は、新しいインスタンスを起動し、トラフィックを切り替えてから、前のインスタンスを削除します。更新の間も、推論を続けられます。
+d SageMaker Python SDK の V3 では、ModelBuilder クラスでデプロイします。
+d 複数の環境に同じ構成を作成するときは、CloudFormation や AWS CDK を使います。
+e 「デプロイの API の順番」は、create_model、create_endpoint_config、create_endpoint です。
+w エンドポイント設定は変更できません。台数やモデルを変えるときは、新しい設定を作成します。使用中の設定は削除しません。
+h 48 しくみと設定：SageMaker Python SDK の V3 では、ModelBuilder クラスが、V2 の Model クラスと Predictor クラスの後継です。
+h 48 しくみと設定：update_endpoint は、新しいインスタンスを起動し、トラフィックを切り替えてから、前のインスタンスを削除します。
+h 48 ほかの選択肢との違い：環境ごとに同じ構成を管理するときは、CloudFormation や AWS CDK を使います。変更の前に、変更セットで差分を確認できます。
+h 48 試験での問われ方：「ノートブックから少ないコードでデプロイ」は SageMaker Python SDK、「シェルスクリプトで自動化」は AWS CLI です。
+h 48 注意：エンドポイントの作成と更新は非同期です。どの方法でも、InService になってから推論を呼び出します。
+h 49 しくみと設定：ProductionVariants に複数のモデルを指定し、InitialVariantWeight で、トラフィックの比率を設定できます。
+h 49 ほかの選択肢との違い：サーバーレス推論では InstanceType の代わりに ServerlessConfig を、非同期推論では AsyncInferenceConfig を指定します。
+h 49 試験での問われ方：「推論を停止せずに、新しいモデルに入れ替える」と出たら、新しい設定を作成し、update_endpoint を呼び出します。
+h 49 注意：エンドポイント設定は、作成した後に変更できません。名前にバージョンを付けて新しく作成すると、前の設定に戻せます。
+h 50 しくみと設定：wait endpoint-in-service は、30 秒ごとに状態を確認します。120 回確認しても InService にならないと、エラーで終了します。
+h 50 しくみと設定：update-endpoint の DeploymentConfig で、カナリアデプロイと、CloudWatch アラームによる自動ロールバックを設定できます。
+h 50 ほかの選択肢との違い：describe-endpoint は、呼び出した時点の状態を返すだけです。wait は、InService になるまで待機します。
+h 50 試験での問われ方：「デプロイの直後のテストが、ときどき失敗する」と出たら、InService を待っていないことが原因です。
+h 50 注意：更新中（Updating）の推論は、前のモデルが処理します。新しいモデルのテストは、InService になってから行います。
+# 3.2-7 InvocationsPerInstance で推論を自動スケーリングする
+! CPU 使用率だけで台数を増やす
+b リクエストが急増しても、CPU 使用率が上がるまで台数が増えない
+| a=ec2:通販サイト | e=sagemaker:SageMaker AI／解約予測の推論 | s=tag:Application Auto Scaling／ターゲット追跡
+| . | w-=cloudwatch:CPU 使用率 & x+=cloudwatch:InvocationsPerInstance | .
+| [region] *
+| - a>e リクエストの急増; e>w; w>s; s>e bad 追加が遅れる
+| + a>e リクエストの急増; e>x; x>s; s>e 台数を追加
+f 54 InvocationsPerInstance によるスケールアウト
+| a=ec2:通販サイト | e=sagemaker:解約予測の推論 | n=tag:ml.m5.xlarge／2 台から 4 台
+| . | w=cloudwatch:InvocationsPerInstance | s=tag:Application Auto Scaling／台数を変更
+| . | . | p=tag:ターゲット追跡のポリシー／目標値 70
+| [region] *
+| a>e 1; e>n dash 振り分け; e>w 2; p>s dash; w>s 3 アラーム; s>n 4
+s 推論のリクエストが急増：セールの開始で、インスタンス 1 台あたりの呼び出し数が増えます。
+s 呼び出し数を CloudWatch に送信：InvocationsPerInstance（1 台あたり 1 分間の呼び出し数）が、1 分ごとに記録されます。
+s 目標値の超過をアラームで検知：ターゲット追跡のポリシーが作成した CloudWatch アラームが、目標値 70 の超過を検知します。
+s インスタンスの台数を追加：Application Auto Scaling が、1 台あたりの呼び出し数が目標値に戻るように、台数を増やします。
+m 目標値は、負荷テストで調べた 1 台の最大 RPS × 安全係数（0.5 から始める）× 60 で計算します。60 を掛けるのは、メトリクスが 1 分間の呼び出し数だからです。
+d 1 回の推論が長い生成 AI では、呼び出し数より、同時リクエスト数のほうが負荷を正確に表します。
+d 非同期推論はバックログの数、サーバーレス推論は Provisioned Concurrency の使用率で、スケーリングします。
+e 「CPU 使用率が上がる前に、レイテンシーが悪化する」と出たら、呼び出し数か同時リクエスト数のメトリクスに変えます。
+w インスタンスの起動には数分かかります。開始時刻が決まっているセールでは、スケジュールで最小台数を先に増やします。
+h 55 しくみと設定：通常のメトリクスは 1 分ごと、高解像度メトリクスは 10 秒ごとに記録されます。間隔が短いほど、急増に速く反応できます。
+h 55 しくみと設定：推論コンポーネントには、コピーあたりの呼び出し数（SageMakerInferenceComponentInvocationsPerCopy）も使えます。
+h 55 ほかの選択肢との違い：サーバーレス推論では、SageMakerVariantProvisionedConcurrencyUtilization を使います。
+h 55 ほかの選択肢との違い：非同期推論では、ApproximateBacklogSizePerInstance を使います。
+h 55 試験での問われ方：「数十秒で急増するリクエスト」と出たら、名前に HighResolution が付くメトリクスを選びます。
+h 55 注意：GPU で推論するモデルでは、CPU 使用率は負荷を正しく表しません。
+h 56 しくみと設定：register-scalable-target で最小と最大の台数を登録し、put-scaling-policy でポリシーを設定します。
+h 56 ほかの選択肢との違い：ターゲット追跡は、CloudWatch アラームを自動で作成します。ステップスケーリングは、アラームを自分で作成します。
+h 56 ほかの選択肢との違い：スケジュールは、開始時刻が決まっているセールに使います。ターゲット追跡は、リクエストが増えた後に反応します。
+h 56 試験での問われ方：「台数が短い間隔で増減する」はクールダウンを長く、「スケールアウトが遅い」は短くします。
+h 56 注意：インスタンスを 0 台までスケールインできるのは、推論コンポーネントか非同期推論を使う場合です。
+c この JSON は、AWS CLI の put-scaling-policy の --target-tracking-scaling-policy-configuration に指定します。
+x 目標値が高すぎると、台数が増える前に、1 台の処理能力を超えます。負荷テストの結果から、目標値を決めます。
+# 3.2-8 推論コンポーネントで GPU を 0 台までスケールインする
+! 夜間も GPU のインスタンスを 1 台稼働
+b 呼び出しのない夜間も、GPU のインスタンスの料金がかかる
+| a=lambda:AI チャット | i=sagemaker:FM の推論コンポーネント | g-=tag:GPU インスタンス／最小 1 台 & h+=tag:GPU インスタンス／最小 0 台
+| . | w+=cloudwatch:容量不足のアラーム | .
+| [region] *
+| - a>i 夜間は呼び出しなし; i>g bad =1 台が稼働し続ける
+| + a>i 朝の最初の呼び出し; i>w; w>h ステップスケーリング; i>h dash 配置
+f 61 0 台からのスケールアウト
+| . | h=tag:GPU インスタンス／0 台から 1 台 | .
+| a=lambda:AI チャット | i=sagemaker:推論コンポーネント qa-model | .
+| . | w=cloudwatch:NoCapacityInvocationFailures | p=tag:ステップスケーリングのポリシー／コピーを 1 つ追加
+| [region] *
+| a>i 1; i>w 2; w>p 3 アラーム; p>i 4; i>h 5
+s 0 台の状態で推論を呼び出す：コピーもインスタンスもないため、呼び出しはエラーになります。
+s 容量不足の失敗を記録：CloudWatch の NoCapacityInvocationFailures に、失敗の数が記録されます。
+s CloudWatch アラームがポリシーを実行：ターゲット追跡は、コピーが 0 の状態からは増やせません。
+s コピーの数を 0 から 1 に増加：ステップスケーリングのポリシーが、推論コンポーネントのコピーを追加します。
+s GPU のインスタンスを起動：コピーを配置するために、マネージドインスタンススケーリングが台数を増やします。
+m エンドポイントの MinInstanceCount と、推論コンポーネントの MinCapacity の両方を 0 に設定します。
+d 非同期推論は、推論コンポーネントを使わなくても、バリアントの MinCapacity を 0 に設定できます。
+d サーバーレス推論も、使わない間は料金がかかりませんが、GPU を使えません。
+e 「リアルタイム推論で、夜間は 0 台」は推論コンポーネント、「結果を後で受け取る推論で、0 台」は非同期推論です。
+w 0 台から増えるまでの数分間は、呼び出しがエラーになります。アプリで再試行するか、SQS のキューに保存します。
+h 62 しくみと設定：推論コンポーネントには、コピー 1 つあたりの GPU の数とメモリを指定します。1 つのエンドポイントに、複数のモデルを配置できます。
+h 62 しくみと設定：ManagedInstanceScaling は、コピーの数に合わせて、MinInstanceCount から MaxInstanceCount の範囲で台数を増減します。
+h 62 ほかの選択肢との違い：コピーの数は Application Auto Scaling が、インスタンスの台数は SageMaker AI のマネージドインスタンススケーリングが増減します。
+h 62 試験での問われ方：「EKS で管理する HyperPod のノードを、Pod に合わせて増減する」と出たら、Karpenter です。
+h 62 注意：コピーの数が 0 でも、MinInstanceCount が 1 なら、GPU のインスタンスの料金はかかり続けます。
+c しきい値が 1 以上なので、1 回の失敗でもアラームの状態になります。実行するポリシーは、コピーを 1 つ追加します。
+x ディメンションには、エンドポイントではなく、推論コンポーネントの名前を指定します。
+# 3.2-9 ナレッジベースの階層チャンキングで文脈を保つ
+! 長いマニュアルを既定のチャンキングで分割
+b 手順の途中で切れたチャンクが返り、回答が不完全になる
+| d=s3:保存方法のマニュアル | c-=tag:既定のチャンキング／約 300 トークン & h+=tag:階層チャンキング／親 1,500・子 300 | o=opensearch:ベクトルストア
+| a=lambda:AI チャット | k=bedrock:ナレッジベース | .
+| [region] *
+| - d>c 同期; c>o bad 手順の途中で分割; k>o 検索; k>a bad 途中までの手順
+| + d>h 同期; h>o 親子に分割; k>o 子チャンクを検索; k>a 親チャンクを返す
+f 67 階層チャンキングの取り込みと検索
+| d=s3:保存方法のマニュアル | c=tag:階層チャンキング／親 1,500・子 300 トークン | m=bedrock:埋め込みモデル
+| . | . | o=opensearch:ベクトルストア
+| a=lambda:AI チャット | k=bedrock:ナレッジベース | .
+| [region] * [box ナレッジベースの取り込み] c m
+| d>c 1 同期; c>m 2; m>o 3 ベクトル; k>o 4 検索; k>a 5
+s S3 の文書を同期：StartIngestionJob は、追加・変更・削除された文書だけを処理します。
+s 文書を親チャンクと子チャンクに分割：親は広い文脈（1,500 トークン）、子は検索用の短い文（300 トークン）です。
+s 埋め込みモデルでベクトルに変換：チャンクをベクトルに変換し、ベクトルストアに保存します。
+s 質問に近い子チャンクを検索：短い子チャンクと比較するので、質問に近い箇所を正確に見つけます。
+s 親チャンクに置き換えて返す：子チャンクの前後の文脈を含む、親チャンクを AI チャットに返します。
+m チャンキングの設定は、データソースの作成後に変更できません。変えるときは、データソースを作り直して同期します。
+d セマンティックチャンキングは、意味の切れ目で分割しますが、FM の料金がかかります。固定サイズは、長さと重複だけを指定します。
+e 「固定サイズのチャンクを大きくする」という選択肢は、文脈は増えますが、検索の精度が下がるので、正解ではありません。
+w numberOfResults は、子チャンクの数です。同じ親チャンクは 1 つにまとめるので、返る件数が少なくなることがあります。
+h 68 しくみと設定：階層チャンキングには、親と子の最大トークン数と、隣のチャンクと重複させるトークン数（overlapTokens）を指定します。
+h 68 しくみと設定：チャンキングの後に Lambda 関数を実行し、チャンクの加工やメタデータの追加もできます。
+h 68 ほかの選択肢との違い：固定サイズは長さで、セマンティックは意味の切れ目で分割します。階層は、検索する単位と、返す単位を分けます。
+h 68 試験での問われ方：「話題の切れ目で分割」はセマンティック、「事前に分割した文書」はチャンキングなし（NONE）です。
+h 68 注意：チャンクを大きくすると、プロンプトに含めるトークンの数が増え、FM の入力の料金が上がります。
+h 69 しくみと設定：Titan Text Embeddings V2 の次元数は、1,024・512・256 から選べます。ベクトルストアの索引も、同じ次元数で作成します。
+h 69 しくみと設定：ナレッジベースの種類に MANAGED を選ぶと、ベクトルストアも Bedrock が管理します。
+h 69 ほかの選択肢との違い：S3 Vectors は保存の料金が低い選択肢です。ナレッジベースの HYBRID 検索は、OpenSearch Serverless・Aurora・MongoDB Atlas などで使えます。
+h 69 試験での問われ方：「既存の PostgreSQL に保存」は Aurora の pgvector、「文書どうしの関係を検索」は Neptune Analytics の GraphRAG です。
+h 69 注意：埋め込みモデルとベクトルストアは、作成した後に変更できません。変更するときは、ナレッジベースを作り直します。
+h 69 注意：S3 Vectors の検索の API（QueryVectors）は、2026 年 11 月からハイブリッド検索にも対応しました。
+c StartIngestionJob は非同期です。GetIngestionJob で、完了したことと、処理に失敗した文書の数を確認できます。
+x S3 の文書を更新しても、同期するまで、検索の結果は変わりません。
+# 3.2-10 メタデータフィルターで検索対象の店舗を限定する
+! 全店舗の文書をフィルターなしで検索
+b お客様が選んだ店舗ではない、別の店舗の営業時間を回答する
+| a=lambda:AI チャット | k=bedrock:ナレッジベース | o=opensearch:3 店舗のチャンク
+| . | n-=tag:フィルターなし／全店舗が対象 & f+=tag:filter／store = minato-2 | .
+| [region] *
+| - a>k =2 号店の質問; n>k dash; k>o bad 別の店舗も一致
+| + a>k =2 号店の質問; f>k dash; k>o =2 号店だけを検索
+f 74 メタデータフィルターを使う検索
+| . | . | d=s3:文書と .metadata.json
+| u=users:お客様 | a=lambda:AI チャット | k=bedrock:ナレッジベース
+| . | f=bedrock:基盤モデル | o=opensearch:ベクトルストア
+| [region] *
+| d>k 1 dash 同期; u>a 2; a>k 3 Retrieve; k>o 4 both; a>f 5
+s 文書とメタデータを同期：文書ごとの .metadata.json に書いた、store や category の属性をチャンクと一緒に保存します。
+s 質問と店舗を受け取る：お客様が選んだ店舗（minato-2）を、アプリが受け取ります。
+s Retrieve に filter を指定：vectorSearchConfiguration の filter に、store の条件を指定します。
+s 条件に一致するチャンクだけを検索：ほかの店舗のチャンクは、検索の対象になりません。
+s 基盤モデルで回答を生成：検索した 2 号店のチャンクを、プロンプトに含めて渡します。
+m 文書と同じ場所に「ファイル名.metadata.json」を置き、metadataAttributes に属性を書きます。属性を変えたら、もう一度同期します。
+d リランクは、検索した結果を関連の高い順に並べ替えます。検索の対象を店舗で限定するときは、フィルターを使います。
+e アプリが条件を決めるときは filter、「質問の文から条件を自動で作る」と出たら、暗黙のフィルターです。
+w フィルターの値は、アプリで確認した利用者の情報から作ります。質問の文だけで決めると、対象外の文書が返ることがあります。
+h 75 しくみと設定：andAll と orAll は、それぞれ最大 5 つの条件を組み合わせ、1 段まで入れ子にできます。
+h 75 ほかの選択肢との違い：種類が MANAGED のナレッジベースでは、startsWith と stringContains を使えません。
+h 75 ほかの選択肢との違い：notEquals は、そのキーがない文書も返します。対象を限定するときは、equals か in を使います。
+h 75 試験での問われ方：「2026 年以降の文書だけ」は greaterThanOrEquals、「複数の分類のどれかに一致」は in です。
+h 75 注意：大小の比較は、数値の属性だけに使えます。年を文字列で保存すると、比較できません。
+c numberOfResults は、返すチャンクの最大の数です。既定は 5、最大は 100 です。
+x filter の key は、.metadata.json の属性の名前と一致させます。名前が違うと、チャンクが返りません。
+h 77 しくみと設定：暗黙のフィルターには、属性のキー・型・説明（最大 25 個）と、フィルターを生成するモデルを指定します。
+h 77 しくみと設定：HYBRID は、ベクトル検索とキーワード検索を組み合わせます。OpenSearch Serverless・Aurora・MongoDB Atlas などが対応しています。
+h 77 ほかの選択肢との違い：Retrieve はチャンクだけを返し、回答の生成はアプリで行います。RetrieveAndGenerate は、回答の生成まで行います。
+h 77 試験での問われ方：「商品コードの完全一致も必要」は HYBRID、「検索した結果の順番を改善」はリランカーです。
+h 77 注意：クエリの分解とリランカーは、モデルの呼び出しが増えるので、料金とレイテンシーが増えます。
+# 3.2-11 AgentCore Memory の長期メモリで好みを保持する
+! 会話の状態を保存しないエージェント
+b 会話が終わるたびに好みを忘れ、同じことを聞き直す
+| u=users:お客様 | a=client:AI チャット／エージェント | f=bedrock:基盤モデル
+| . | . | m+=agentcore:Memory
+| [region] f m
+| - u>a 会話; a>f 好みなし; a>u bad 好みを聞き直す
+| + u>a 会話; a>f 好みを含む; a>m 保存と検索
+f 81 会話の保存から好みの検索まで
+| u=users:お客様 | a=client:AI チャット／エージェント | e=agentcore:短期メモリ（イベント）
+| . | . | t=tag:USER_PREFERENCE 戦略／好みを抽出
+| . | . | l=agentcore:長期メモリ（レコード）
+| [region] *
+| u>a; a>e 1 CreateEvent; e>t 2 dash; t>l 3; a>l 4
+s 会話を短期メモリに保存：CreateEvent で、actorId（会員）と sessionId（会話）ごとに発言を保存します。
+s 戦略が会話から好みを抽出：USER_PREFERENCE 戦略が、イベントを非同期で処理します。
+s 長期メモリの名前空間に保存：「辛いものが苦手」を、会員ごとの名前空間のレコードに保存します。
+s 次の会話で好みを検索：RetrieveMemoryRecords が、名前空間の中をセマンティック検索します。
+m 短期メモリのイベントには、保存期間（eventExpiryDuration、最長 3,650 日）を設定します。
+m 1 つの Memory に、複数の戦略を設定できます。好みと要約を、別々の名前空間に保存できます。
+d Runtime のセッションの状態は、セッションが終わると消去されます。次の会話でも使う情報は、Memory に保存します。
+e 「会話をまたいで好みを記憶」は長期メモリ、「同じ会話の続き」は短期メモリです。
+w 長期メモリの抽出は非同期です。CreateEvent の直後に検索しても、新しい好みが見つからないことがあります。
+h 82 しくみと設定：Runtime のセッションは最長 8 時間で、15 分（既定）の無操作で終了します。終了すると、microVM のメモリとファイルは消去されます。
+h 82 しくみと設定：filesystemConfigurations でセッションストレージ（プレビュー）を設定すると、同じセッションを再開したときに、ファイルを引き継げます。
+h 82 ほかの選択肢との違い：DynamoDB に状態を保存する場合は、テーブルの設計と好みの抽出を自分で実装します。Memory は、保存・抽出・検索を行います。
+h 82 試験での問われ方：「会話の状態を保存する仕組みを、自分で構築したくない」と出たら、AgentCore Memory です。
+h 82 注意：注文や会員の情報のような業務のデータは、Memory ではなく、データベースに保存します。
+h 83 しくみと設定：検索の namespace は、名前空間の完全一致です。namespacePath を指定すると、その階層の下をまとめて検索します。
+h 83 しくみと設定：CUSTOM の戦略では、抽出と統合に使うプロンプトとモデルを指定できます。
+h 83 ほかの選択肢との違い：SEMANTIC は事実、USER_PREFERENCE は好み、SUMMARIZATION はセッションの要約、EPISODIC は一連のやり取りと結果を保存します。
+h 83 試験での問われ方：「利用者ごとに情報を分離する」と出たら、名前空間に actorId を含めます。
+h 83 注意：長期メモリのレコードは、有効期限（recordExpirySpecification、31 日以上）を設定しないかぎり、期限切れになりません。
+c role には、USER のほかに ASSISTANT や TOOL も指定できます。エージェントの回答も保存すると、会話の続きに使えます。
+x actorId には、認証した会員の ID を使います。利用者が入力した値を使うと、別の会員の情報が返るおそれがあります。
+h 85 しくみと設定：sessionAttributes は、同じ sessionId の間、保持されます。promptSessionAttributes は、1 回の InvokeAgent の間だけ保持されます。
+h 85 しくみと設定：Classic の idleSessionTTLInSeconds は最長 90 分です。Runtime の idleRuntimeSessionTimeout の既定は、15 分です。
+h 85 ほかの選択肢との違い：Classic は、アクショングループでツールを定義します。AgentCore は、任意のフレームワークで作成したエージェントを実行します。
+h 85 試験での問われ方：「1 回の呼び出しだけで使う値」は promptSessionAttributes、「会話の間、使い続ける値」は sessionAttributes です。
+h 85 注意：Bedrock Agents Classic は、新規の受付を終了しています。新しく作成するときは、AgentCore を使います。
+# 3.2-12 AgentCore Runtime でエージェントをデプロイする
+! 開発担当の PC でエージェントを実行
+b PC を閉じると停止し、お客様ごとのセッションも分離されない
+| u=users:お客様 | p-=client:開発担当の PC／エージェント & r+=agentcore:Runtime のエージェント | m=agentcore:Memory
+| . | i+=ecr:エージェントのイメージ | .
+| [region] r m i
+| - u>p bad PC の停止で応答なし; p>m 会話を保存
+| + u>r セッション ID; r>m 会話を保存; i>r dash
+f 89 イメージのデプロイからセッションの分離まで
+| d=client:開発担当の PC | i=ecr:エージェントのイメージ | .
+| u=users:お客様 | r=agentcore:Runtime のエージェント | x=tag:microVM／お客様 A のセッション
+| . | m=agentcore:Memory | y=tag:microVM／お客様 B のセッション
+| [region] *
+| d>i 1 docker push; i>r 2 dash; u>r 3; r>x,y 4; r>m dash 会話を保存
+s エージェントのイメージを ECR に push：既定のプラットフォームに合わせて、linux/arm64 でビルドします。
+s ECR のイメージから Runtime を作成：CreateAgentRuntime に、イメージの URI と実行ロールを指定します。
+s セッション ID を付けて呼び出す：InvokeAgentRuntime に、33 文字以上の runtimeSessionId を指定します。
+s セッションごとに microVM を起動：専用の CPU・メモリ・ファイルシステムで実行し、セッションの終了後に消去します。
+m Runtime を更新するたびに、新しいバージョンが作成されます。DEFAULT エンドポイントは、最新のバージョンを指します。
+m 既定のコンピューティングタイプは microVM です。数日にわたるセッションや GPU が必要なときは、Instances（セッションは最長 14 日）を選びます。
+d Lambda は、1 回の実行が最長 30 分です。Runtime は、1 つのセッションを最長 8 時間まで継続できます。
+e 「LangGraph など、任意のフレームワークで作成したエージェントを、そのままデプロイする」と出たら、AgentCore Runtime です。
+w x86_64 のイメージは、プラットフォームバージョン V2 で CPU アーキテクチャを指定した場合だけ使えます。
+h 90 しくみと設定：コードの zip では、S3 の場所、ランタイム（PYTHON_3_13 など）、エントリポイントを指定します。
+h 90 しくみと設定：コンテナイメージでは、ECR のイメージの URI を指定します。
+h 90 しくみと設定：10 GB は、プラットフォームバージョン V2 の上限です。東京リージョンでは、2026 年 11 月から V2 が既定です。
+h 90 しくみと設定：2 GB を超えるイメージでは、メモリの最小値（minimumMemoryInMiB）も指定します。
+h 90 ほかの選択肢との違い：コードの zip は、Dockerfile と ECR が不要です。コンテナイメージは、OS のパッケージも含められます。
+h 90 試験での問われ方：「既存のコンテナの CI/CD を使う」はコンテナイメージ、「試作をすぐにデプロイする」はコードの zip です。
+h 90 注意：コンテナイメージでは、言語のランタイムと OS の脆弱性の更新を、自分で行います。
+c networkMode を VPC にすると、エージェントから VPC 内のデータベースなどに接続できます。サブネットとセキュリティグループを指定します。
+x 実行ロールには、ECR のイメージの取得、Bedrock のモデルの呼び出し、CloudWatch Logs への書き込みの権限が必要です。
+h 92 しくみと設定：Gateway は、Lambda 関数や OpenAPI で定義した API を、MCP のツールとしてエージェントに公開します。
+h 92 しくみと設定：Identity は、エージェントの認証と、外部サービスの API キーや OAuth トークンの管理を行います。
+h 92 しくみと設定：2026 年 7 月以降に作成したエージェントでは、Observability のトレースとログが、CloudWatch の同じロググループに保存されます。
+h 92 ほかの選択肢との違い：5 つのサービスは、別々に使えます。Lambda で実行するエージェントからも、Memory と Gateway を呼び出せます。
+h 92 試験での問われ方：「既存の API をツールとして公開」は Gateway、「エージェントの動作をトレースで確認」は Observability です。
+h 92 注意：モデルとツールの呼び出しをトレースに記録するには、エージェントに ADOT（aws-opentelemetry-distro）を追加します。
