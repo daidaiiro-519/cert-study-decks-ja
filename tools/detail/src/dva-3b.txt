@@ -1,103 +1,458 @@
-@ 86 CodeBuild の reports で、テスト結果とカバレッジを残す
-@ 85 Kiro のフックで、ファイルの保存時にテストを実行する
-@ 84 Kiro のフックと CodeBuild のレポートで、テストを自動化する
-@ 79 Amazon Q Developer の /test で単体テストを作る手順
-@ 78 Amazon Q Developer の /test は、テストケースを特定して生成する
-@ 74 AWS Copilot CLI は、サポートが終了した
-@ 73 AWS Copilot は、--env と --tag でデプロイ先を指定する
-@ 72 AWS Copilot は、環境ごとに VPC とクラスターを作成する
-@ 68 Amplify Hosting のウェブプレビューの上限と制約
-@ 67 Amplify Hosting は、ブランチごとに URL を発行する
-@ 66 Amplify Hosting は、ブランチと PR ごとにデプロイする
-@ 62 API Gateway の Canary は、ログで判断して昇格する
-@ 61 API Gateway の --canary-settings で、一部に新しい版を出す
-@ 60 API Gateway の Canary の設定を、ステージに追加する
-@ 56 Lambda の加重エイリアスの条件と確認の方法
-@ 55 エイリアスの routing-config で、重みを指定する
-@ 54 Lambda のエイリアスは、公開した 2 つのバージョンに分割する
-@ 50 CDK のテストは、きめ細かなアサーションを中心にする
-@ 49 CDK の Template クラスで、合成の結果をテストする
-@ 48 CDK のアサーションは、合成したテンプレートを検証する
-@ 44 SAM と CloudFormation の検証コマンドは、検証する内容で選ぶ
-@ 43 デプロイの前に、sam validate --lint を実行する
-@ 42 cfn-lint は、テンプレートをリソース仕様で検証する
-@ 38 API Gateway のモック統合の用途と注意
-@ 37 モック統合には、2 つのマッピングテンプレートを設定する
-@ 36 API Gateway のモック統合は、統合リクエストで statusCode を決める
-@ 32 API Gateway コンソールの［テスト］タブの入力と結果
-@ 31 sam local start-api は、ローカルに HTTP サーバーを起動する
-@ 30 API Gateway の API は、start-api と［テスト］タブでテストする
-@ 26 共有イベントの表示と編集には、schemas のアクセス許可が必要
-@ 25 Lambda コンソールで、共有可能なテストイベントを使う
-@ 24 Lambda の共有可能なテストイベントは、スキーマとして保存される
-@ 20 Lambda のテストイベントの 3 つの作成方法
-@ 19 S3 や SQS のテストイベントを、generate-event で生成する
-@ 18 sam local generate-event は、サービスと種類の順に指定する
-@ 14 SAM CLI のローカルのテストで確認できないこと
-@ 13 sam local invoke の --env-vars で、テスト用の値を渡す
+@ C アプリケーションの／テストの自動化
+@ 3 みなと商店のいまの構成：**アプリケーションのテストの 13 の問題**
+@ 4 アプリケーションのテスト
+@ 5 3.2 の完成図：**SAM CLI・モック統合・CodeBuild によるテストの自動化**
+g 5 SAM CLI・モック統合・CodeBuild によるテストの自動化
+| u=user:開発者 | q=amazonq:Amazon Q Developer／単体テストの生成#12{+手作業で記述→境界条件も生成} | s=sam:関数・API の実行#1,2,4{本番環境でテスト→ローカルでテスト} | v=sam:テンプレートの検証#6{デプロイ後に発見→lint で検出} | k=cdk:在庫の基盤#7{lint だけで確認→アサーション} | g=git:Git リポジトリ
+| j=users:画面のチーム | p=apigw:決済の API#5{実際に決済→モック統合} | t=dynamodb:テスト用の注文テーブル | x=lambda:注文の関数 | r=eventbridge:スキーマレジストリ#3{+各自で保存→チームで共有} | e=ecs:在庫サービス#11{手作業で作成→Copilot の環境}
+| h=users:顧客 | a=apigw:注文の API#9{変更を 100% に適用→Canary 10%} | o=lambda:注文の関数#8{新バージョンに 100%→新バージョンに 5%} | d=dynamodb:注文テーブル | b=codebuild:テストの実行#13{+手動で実行→自動で実行と記録} | w=amplify:画面のホスティング#10{main だけで確認→PR ごとの URL}
+| [box 開発者の PC] q s v k [cloud] p t x r e a o d b w [region] p t x r e a o d b w [box テスト環境] p t x r e [box 本番環境] a o d
+| u>q; q>s; s>t; v>x; k>g; j>p; r>x; x>t; g>e; g>b; g>w; h>a; a>o; o>d
+n 3 =5 アプリケーションのテストの 13 の問題
+g 91 =5
+~ <pre style="font-size:24px"><span class="line"><span class="t">phases</span>: => <pre style="font-size:24px;letter-spacing:-.02em"><span class="line"><span class="t">phases</span>:
+~ DVA-C03 分野3 中編・テスト => DVA-C03 分野 3 中編・テスト
+~ <span class="line">copilot svc deploy --name stock \</span><span class="line">  --env test --tag 8b71e04</span><span class="line">copilot svc deploy --name stock \</span><span class="line hl">  --env prod --tag 8b71e04<span class="tag">2</span></span> => <span class="line"># image.location: (ECR の URI)/stock:${TAG}</span><span class="line hl">export TAG=8b71e04<span class="tag">2</span></span><span class="line">copilot svc deploy --name stock --env test</span><span class="line">copilot svc deploy --name stock --env prod</span>
+~ <b>--tag</b> => <b>TAG</b>
+~ AI ツール ・ /test の流れ => AI ツール ・ 単体テストを生成する手順
+~ AI ツール ・ Q Developer の日程 => AI ツール ・ Q Developer のサポート終了
+~ 呼び出される。手書きの => 呼び出される。<span style="white-space:nowrap">手書きの</span>
+~ する前に検出したい。どうするか。</p> => する前に検出したい。<span style="white-space:nowrap">どうするか。</span></p>
+~ </span>を 1 つ作成する。テストのコードで => </span>を <span style="white-space:nowrap">1 つ</span>作成する。テストのコードで
+~ <a href="https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/validate-cfn-lint.html"> => <a style="letter-spacing:-.03em" href="https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/validate-cfn-lint.html">
+~ # 誤りがない場合だけデプロイ => # 検証に成功した場合だけデプロイ
+~ "item": "apple" => "item": "aji"
+~ が 1 つあることを確認する => が <span style="white-space:nowrap">1 つある</span>ことを確認する
+~ 引数を指定せずに sam local generate-event を実行する => 引数を指定せずに sam local <span style="white-space:nowrap">generate-event</span> を実行する
+~ ・Canary リリース・Amplify・AI ツール</p> => ・<span style="white-space:nowrap">Canary リリース</span>・Amplify・AI ツール</p>
 @ 12 SAM CLI は、Docker のコンテナで関数を実行する
-# 3.2-1 sam local invoke で関数をローカルで実行する
-m Docker のコンテナで Lambda の実行環境を再現します。`--env-vars` で環境変数、`--event` でイベントを渡します。
-d 単体テストはコードだけ、`sam local` は Lambda に近い環境、`sam remote invoke` はデプロイした関数でのテストです。
-e 「デプロイせずに関数を実行」と出たら、`sam local invoke` です。
-w ローカルでは IAM の権限やタイムアウト以外の制限を、完全には再現できません。
+@ 13 sam local invoke の --env-vars で、テスト用のテーブル名を渡す
+@ 14 sam local invoke のオプションと、検証できない範囲
+@ 18 sam local generate-event は、サービス名とイベントの種類で指定する
+@ 19 S3 の put イベントを generate-event で生成し、関数に渡す
+@ 20 Lambda のテストイベントの 3 つの作成方法と、共有の方法
+@ 24 Lambda の共有可能なテストイベントは、スキーマレジストリに保存される
+@ 25 Lambda のテストイベントの共有設定：プライベートと共有可能
+@ 26 共有可能なテストイベントには、schemas の権限が必要
+@ 30 start-api はローカルの API、［テスト］タブは AWS 上の API をテストする
+@ 31 sam local start-api は、ローカルに HTTP サーバーを起動する
+@ 32 API Gateway コンソールの［テスト］タブの入力と結果
+@ 36 API Gateway のモック統合は、統合リクエストで statusCode を決める
+@ 37 モック統合には、2 つのマッピングテンプレートを設定する
+@ 38 API Gateway のモック統合の用途と注意
+@ 42 cfn-lint は、リソースプロバイダースキーマでテンプレートを検証する
+@ 43 デプロイの前に、sam validate --lint を実行する
+@ 44 SAM と CDK のテストの方法は、検証する内容で選ぶ
+@ 48 CDK のアサーションは、合成したテンプレートを検証する
+@ 49 CDK の Template クラスで、合成したテンプレートをテストする
+@ 50 CDK のテストは、きめ細かなアサーションを中心にする
+@ 54 Lambda の加重エイリアスは、呼び出しを 2 つのバージョンに分割する
+@ 55 エイリアスの routing-config で、新しいバージョンの重みを指定する
+@ 56 Lambda の加重エイリアスの条件と確認の方法
+@ 60 API Gateway の Canary リリースは、ステージの中でリクエストを分割する
+@ 61 create-deployment の --canary-settings で、Canary の割合を指定する
+@ 62 API Gateway の Canary リリースは、ログとメトリクスで昇格を判断する
+@ 66 Amplify Hosting は、ブランチと PR ごとにデプロイする
+@ 67 Amplify Hosting は、ブランチごとに URL を発行する
+@ 68 Amplify Hosting のウェブプレビューの上限と制約
+@ 72 AWS Copilot は、環境ごとに VPC と ECS クラスターを作成する
+@ 73 AWS Copilot の 2 つの環境に、同じタグのイメージをデプロイする
+@ 74 AWS Copilot CLI は、2026 年 6 月 12 日にサポートが終了した
+@ 78 Amazon Q Developer は、指定したコードを読んで単体テストを生成する
+@ 79 Amazon Q Developer のチャットで単体テストを生成する手順
+@ 80 Q Developer の IDE プラグインは、2027 年 4 月 30 日にサポートが終了する
+@ 84 Kiro のフックと CodeBuild のレポートで、テストを自動化する
+@ 85 Kiro のフックで、ファイルの保存時にテストを実行する
+@ 86 CodeBuild の reports で、テスト結果とカバレッジを記録する
+@ 114 試験ガイドの 5 項目すべてに、説明と確認問題がある
+@ 115 対応表 3.2：5 項目の説明と問題（1/2）
+@ 116 対応表 3.2：5 項目の説明と問題（2/2）
+h 2 このページの使い方：DVA-C03 は、採点される 50 問と採点されない 15 問の、合わせて 65 問です。
+h 2 このページの使い方：合格は 1,000 点中 720 点で、合計スコアで判定されます。
+h 2 このページの使い方：分野 3 のテストとデプロイは、採点の 22% です。
+h 2 このページの使い方：タスク 3.2 のスキルは 5 項目です。テストの開発と検証、モック API、テストイベント、アプリケーションの環境、AI ツールによるテストの自動化を扱います。
+h 3 読み方：枠は、テストを実行する場所です。上から、開発者の PC、テスト環境、本番環境の順に並んでいます。
+h 3 読み方：赤い文は、いまの問題です。点線の部品は、まだ使っていないサービスです。
+h 3 読み方：「ケース7」のような札は、その問題を直すケースの番号です。選ぶと、そのケースのページに移動します。
+h 3 要点：13 の問題の多くは、誤りがデプロイの後か本番環境で見つかることです。このデッキでは、デプロイの前に見つけるテストを追加します。
+h 5 読み方：開発者の PC では、関数、API、テンプレート、CDK のスタックを、デプロイの前にテストします。
+h 5 読み方：テスト環境では、テスト用のテーブルとモック統合を使うため、本番環境のデータと決済サービスに影響しません。
+h 5 読み方：本番環境では、加重エイリアスと Canary リリースで、一部の呼び出しだけを新しいバージョンに送ります。
+h 5 要点：Git リポジトリへのプッシュで、CodeBuild がテストを実行し、Amplify がブランチごとの画面をデプロイします。
+h 91 読み方：問題文に書かれた現在の構成を、この図と比べます。欠けているテストの方法を補う選択肢が、正解の候補です。
+h 91 要点：「デプロイせずに」なら SAM CLI と cfn-lint、「バックエンドなしで」ならモック統合を選びます。
+h 91 要点：一部だけに送る方法は、関数の変更なら Lambda の加重エイリアス、API の変更なら API Gateway の Canary リリースです。
+h 91 要点：「変更のたびに自動で」なら、CodeBuild のビルドでテストを実行し、テストレポートで結果を確認します。
+# 3.2-1 sam local invoke で Lambda 関数をローカルで実行する
+! 本番環境にデプロイしてテスト
+b テストの注文が、本番環境の注文テーブルに書き込まれる
+| d-=client:開発者の PC & c+=sam:SAM CLI | p-=lambda:注文の関数 & f+=lambda:注文の関数／Docker コンテナ | t-=dynamodb:注文テーブル{テストの注文が混ざる→} & y+=dynamodb:テスト用の注文テーブル
+| [box 開発者の PC] c f [cloud] p t y [box 本番環境] p t [box テスト環境] y
+| - d>p sam deploy; p>t bad
+| + c>f 実行; f>y
+f 12 sam local invoke の実行から、応答の確認まで
+| . | e=tag:events/order.json／イベント | v=tag:locals.json／環境変数 | .
+| u=user:開発者 | s=sam:SAM CLI | f=lambda:注文の関数／Docker コンテナ | t=dynamodb:テスト用の注文テーブル
+| [box 開発者の PC] e v s f [cloud] t [region] t [box テスト環境] t
+| u>s 1; e>s dash; v>f dash; s>f 2; f>t 3; s>u 4 dash
+s sam local invoke を実行：関数の論理 ID と、イベントと環境変数のファイルを指定します。
+s 関数をコンテナで実行：SAM CLI が、Lambda の実行環境に近い Docker コンテナで、関数を 1 回実行します。
+s テスト用のテーブルに書き込む：関数は、環境変数 TABLE のテーブル名と開発者の認証情報で、テスト環境の DynamoDB に接続します。
+s 応答とログを確認：応答は標準出力（stdout）、ログは標準エラー出力（stderr）に出ます。
+m `sam local invoke` は、テンプレートに書いたランタイム、タイムアウト、メモリの設定で、関数をコンテナで実行します（②）。
+m `--env-vars` の JSON には、関数の論理 ID ごとに環境変数を記述します。コードを変更せずに、接続先のテーブルを切り替えられます（③）。
+m 環境変数の値は、`--env-vars`、シェルの環境変数、テンプレートの順に優先されます。テンプレートに定義していない変数は、関数に渡されません。
+m コンテナの実行には、Docker のほかに、オープンソースの Finch も使えます。
+d 単体テストはコードだけ、`sam local invoke` はローカルのコンテナの関数、`sam remote invoke` はデプロイした関数をテストします。
+e 「デプロイした Lambda 関数を CLI で呼び出す」とあれば、`sam local invoke` でなく `sam remote invoke` です。
+w ローカルの関数は、実行ロールでなく、開発者の認証情報で AWS のサービスを呼び出します。権限の不足は、テスト環境で確認します。
+c `--env-vars` の JSON の `Parameters` キーに書いた環境変数は、テンプレートのすべての関数に適用されます。
+c `--debug-port` を付けると、IDE のデバッガーを関数に接続できます。
+x `.aws-sam` ディレクトリがあると、その中のビルド済みの成果物が使われます。コードを変更したら、`sam build` を実行します。
+t `sam sync --watch` は、コードの変更をテスト環境のスタックに自動で反映します。実行ロールや API の設定は、クラウドで確認します。
 # 3.2-2 sam local generate-event でテストイベントを生成する
-m `sam local generate-event s3 put --bucket minato` のように、サービスと操作を選んで JSON を作れます。
-d コンソールの［テスト］タブにもテンプレートがあります。CLI なら、ファイルに保存してテストで繰り返し使えます。
-e 「S3 や SQS の実際と同じ構造のイベント」と出たら、このコマンドです。
-w 生成されるのは見本の値です。異常な値や空の値のイベントも、自分で追加します。
-# 3.2-3 共有可能なテストイベントをチームで使う
-m 共有したイベントは、EventBridge スキーマレジストリに保存され、同じアカウントの利用者が使えます。
-d プライベートのイベントは、作った本人だけが使えます。リポジトリに JSON を置く方法なら、変更の履歴も残ります。
-e 「チームで同じテストイベントを使う」と出たら、共有可能なテストイベントです。
-w 使う人には、スキーマレジストリを読む権限が必要です。
-# 3.2-4 sam local start-api で API を通してテストする
-m `http://127.0.0.1:3000` で API が動き、ルートの設定とリクエストの形も確認できます。
-d `sam local start-lambda` は Lambda の呼び出し口、`start-api` は HTTP の API をローカルに作ります。
-e 「API Gateway を含めて PC で確認」は `start-api`、「デプロイした API のメソッドを確認」は［テスト］タブです。
-w ローカルの API では、オーソライザーや使用量プランなどは同じようには動きません。
-# 3.2-5 API Gateway のモック統合で決まった応答を返す
-m 統合リクエストで状態コードを選び、統合レスポンスのマッピングテンプレートで、返す本文を決めます。
-d モック統合は API Gateway だけで応答します。Lambda で偽の応答を返す方法より、費用も手間も少なくなります。
-e 「バックエンドが完成する前に、画面の開発を進める」と出たら、モック統合です。
-w モック統合に対応するのは REST API です。HTTP API では使えません。
-# 3.2-6 sam validate --lint でテンプレートの誤りを見つける
-m cfn-lint は、プロパティの名前、型、値の範囲、リージョンで使えないタイプも確認します。
-d 変更セットは「何が変わるか」、lint は「書き方が正しいか」の確認です。
-e 「デプロイの前に、パイプラインでテンプレートを検証」と出たら、lint をビルドの段階に入れます。
-w `sam validate` だけでは、基本的な確認しか行いません。`--lint` を付けます。
+! イベントを手書き
+b ローカルのテストは成功しても、実際のイベントの構造と異なり、本番環境で KeyError になる
+| d-=tag:エディター／開発者が手書き & c+=sam:SAM CLI | h-=tag:event.json／Records がない & g+=tag:events/s3.json／Records がある | f=lambda:画像の関数／ローカル
+| . | b=s3:商品画像のバケット | p=lambda:画像の関数
+| [box 開発者の PC] d c h g f [cloud] b p [box 本番環境] b p
+| - d>h 作成; h>f テストは成功; b>p bad KeyError: 'Records'
+| + c>g 生成; g>f --event; b>p 同じ構造
+f 18 S3 の put イベントの生成から、関数の呼び出しまで
+| . | j=tag:events/s3.json／S3 の put イベント | . | .
+| u=user:開発者 | s=sam:SAM CLI | f=lambda:画像の関数／Docker コンテナ | b=s3:テスト用の画像バケット
+| [box 開発者の PC] j s f [cloud] b [region] b [box テスト環境] b
+| u>s 1 both; s>j 2; j>f 3; f>b 4
+s サービスと種類を調べる：引数なしで実行するとサービスの一覧、サービス名を付けるとイベントの種類の一覧が表示されます。
+s イベントの JSON を生成：s3 put に --bucket と --key を付けて、テスト用のバケット名とキーを入れ、ファイルに保存します。
+s 関数にイベントを渡す：sam local invoke の --event にファイルを指定し、ローカルのコンテナで関数を呼び出します。
+s S3 の画像を取得：関数は Records からバケット名とキーを読み取り、テスト用のバケットの画像を取得します。
+m `sam local generate-event` は、S3、SQS、SNS、DynamoDB、API Gateway などのイベントを生成します（①）。
+m オプションを省略すると、`example-bucket` や `test/key` のようなサンプルの値が入ります（②）。
+m 同じファイルを `sam remote invoke` の `--event-file` に指定すると、デプロイした関数にも同じイベントを渡せます（③）。
+m API Gateway のイベントは、REST API 用の `aws-proxy` と、HTTP API 用の `http-api-proxy` から選びます。
+d Lambda コンソールのテンプレートでも、同じ構造のイベントを作成できます。`generate-event` は、ファイルに保存して Git で管理できます。
+e 「S3 や SQS のイベントを、サービスを使わずに再現する」とあれば、`sam local generate-event` です。
+w 生成される値はサンプルです。空のキーや不正な値など、エラー処理をテストするイベントは、開発者が追加します。
+c `s3 put --help` で、イベントに指定できるオプションの一覧が表示されます。
+x S3 のイベントのキーは、URL エンコードされています。空白や日本語を含むキーは、関数でデコードしてから使います。
+t `generate-event` で生成した JSON は、`sam remote test-event put` で、共有可能なテストイベントとして保存できます。
+# 3.2-3 Lambda の共有可能なテストイベントをチームで使う
+! テストイベントを各自で保存
+b 開発者ごとにイベントの内容が異なり、テストの結果も一致しない
+| a=user:開発者 A | x-=tag:プライベートのイベント／数量 1 | .
+| . | r+@1,0.5=eventbridge:スキーマレジストリ | f@2.2,0.5=lambda:注文の関数
+| b@0,1=user:開発者 B | y-@1,1=tag:プライベートのイベント／数量 10 | .
+| [cloud] x y r f [acct テスト環境のアカウント] x y r f
+| - a>x; b>y; x>f; y>f bad 結果が異なる
+| + a>r 共有して保存; b>r 同じイベント; r>f
+f 24 共有可能なテストイベントの保存から、関数の呼び出しまで
+| a=user:開発者 A | . | .
+| . | f=lambda:注文の関数 | r=eventbridge:スキーマレジストリ
+| b=user:開発者 B／SAM CLI | . | .
+| [cloud] f r [acct テスト環境のアカウント] f r
+| a>f 1; f>r 2 dash; b>r 3; b>f 4
+s 共有可能なイベントとして保存：開発者 A が、Lambda コンソールでテストイベントを作成し、イベント共有設定で「共有可能」を選びます。
+s スキーマとして保存：イベントは、EventBridge のスキーマレジストリ lambda-testevent-schemas に、スキーマとして保存されます。
+s 同じイベントを取得：開発者 B は、sam remote test-event get でも、同じイベントを取得できます。schemas の権限が必要です。
+s 同じイベントで関数を呼び出す：sam remote invoke の --test-event-name に、イベントの名前を指定します。
+m 共有可能なテストイベントは、同じアカウントのユーザーが表示、編集し、関数の呼び出しに使えます（③④）。
+m 表示、共有、編集には、`schemas:CreateSchema` などのスキーマレジストリの API の権限が必要です。
+m SAM CLI では、`sam remote test-event` の put でファイルから保存し、get・list・delete で取得や削除ができます。
+d プライベートテストイベントは、作成者だけが使えます。JSON を Git で管理する方法は、変更の履歴とレビューが残ります。
+e 「同じアカウントのユーザーと共有」とあれば共有可能、「追加の権限なしで自分だけが使う」とあればプライベートです。
+w 関数を削除しても、共有可能なテストイベントのスキーマは残ります。不要なスキーマは、EventBridge で削除します。
+t 別の AWS アカウントの開発者は、共有可能なテストイベントを使えません。JSON ファイルを Git リポジトリで共有します。
+c 最小権限にするときは、`Resource` を、レジストリ `lambda-testevent-schemas` とそのスキーマの ARN に限定します。
+x プライベートテストイベントだけを使う開発者には、schemas の許可は不要です。
+# 3.2-4 sam local start-api と［テスト］タブで API をテストする
+! 関数だけをテスト
+b API Gateway のメソッドやマッピングの設定の誤りに、公開するまで気づけない
+| e-=tag:テストイベント／API を通さない & h+=tag:curl／POST /orders | s+=sam:start-api | f=lambda:注文の関数／ローカル
+| u-=users:顧客 & k+=client:コンソール／［テスト］タブ | a-=apigw:注文の API & b+=apigw:注文の API | p-=lambda:注文の関数 & q+=lambda:注文の関数
+| [box 開発者の PC] e h s f [cloud] a p b q [box 本番環境] a p [box テスト環境] b q
+| - e>f 関数だけをテスト; u>a; a>p bad 未テスト
+| + h>s; s>f; k>b; b>q
+f 30 ローカルの API と、AWS 上の API のテスト
+| . | s=sam:start-api（ポート 3000） | f=lambda:注文の関数／Docker コンテナ | .
+| u=user:開発者 | . | . | t=dynamodb:テスト用の注文テーブル
+| . | a=apigw:注文の API | q=lambda:注文の関数 | .
+| [box 開発者の PC] s f [cloud] a q t [region] a q t [box テスト環境] a q t
+| u>s 1; s>f 2; u>a 3; a>q 4; f>t; q>t
+s ローカルの API を呼び出す：start-api を起動し、curl で http://127.0.0.1:3000/orders に POST のリクエストを送ります。
+s パスとメソッドで関数を選ぶ：テンプレートの API のパスとメソッドに一致する関数を、Docker コンテナで実行します。
+s コンソールの［テスト］タブで入力：AWS 上の REST API のメソッドを選び、クエリ文字列、ヘッダー、本文を入力します。
+s 実際の関数を呼び出す：マッピングと統合の設定も適用され、ステータス、レイテンシー、本文、ログが表示されます。
+m start-api は、テンプレートの API の定義からパスとメソッドを作成し、Lambda プロキシ統合の形式のイベントを関数に渡します（②）。
+m Lambda オーソライザーも、ローカルのコンテナで実行されます。`--disable-authorizer` を付けると無効になります。
+m ［テスト］タブのログはシミュレートされたものですが、関数の呼び出しとテーブルへの書き込みは、実際に行われます（④）。
+d `sam local start-lambda` は、AWS CLI や SDK から関数を呼び出すエンドポイントを、ローカルで起動します。
+e 「コンソールで、メソッドにリクエスト本文を渡してテスト」とあれば、API Gateway の［テスト］タブです。
+w start-api では、マッピングテンプレートや、Cognito・IAM の認可は再現されません。AWS 上の API でテストします。
+c `--env-vars` は、`start-api` でも使えます。テスト用のテーブル名を渡して、本番環境のテーブルへの書き込みを防ぎます。
+c `--warm-containers EAGER` を付けると、起動したコンテナを使い続けるため、2 回目以降の応答が速くなります。
+x テンプレートを変更したら、`start-api` を起動し直します。`.aws-sam` ディレクトリがあるときは、コードの変更にも `sam build` が必要です。
+t ［テスト］タブは、prod などのステージを通さずにメソッドを呼び出します。使用量プランは、ステージの URL を呼び出して確認します。
+t CLI の `test-invoke-method` は、`--body` で本文を渡せるため、スクリプトから繰り返しテストできます。
+# 3.2-5 API Gateway のモック統合でバックエンドなしに応答を返す
+! テストで決済サービスを呼び出す
+b テストで実際の決済が実行される。実装前の API は呼び出せない
+| u=users:画面のチーム | a=apigw:決済の API | v-@2.2=server:決済サービス & m+=tag:モック統合／200 と決済結果
+| [cloud] a m [box テスト環境] a m [vendor 決済代行会社] v
+| - u>a テスト; a>v bad 実際に決済
+| + u>a テスト; a>m both 固定の応答
+f 36 モック統合が応答を返すまで
+| . | . | q=tag:統合リクエスト／statusCode: 200 | .
+| u=users:画面のチーム | a=apigw:決済の API | m=tag:モック統合 | v=server:決済サービス
+| . | . | r=tag:統合レスポンス 200／決済結果の本文 | .
+| [cloud] a q m r [region] a q m r [box テスト環境] a q m r [vendor 決済代行会社] v
+| u>a 1; a>q 2; q>m; m>v x 呼び出さない; m>r 3; r>u 4 dash
+s 決済の API を呼び出す：画面のチームが、POST /payments に決済のリクエストを送ります。
+s statusCode を決める：統合リクエストのマッピングテンプレートが、statusCode に 200 を返します。
+s 統合レスポンスを選ぶ：200 に一致する統合レスポンスのマッピングテンプレートが、応答の本文を作ります。
+s 固定の決済結果を返す：決済サービスを呼び出さずに、paymentId と AUTHORIZED を返します。
+m 統合リクエストのマッピングテンプレートは、`{"statusCode": 200}` のように、返すステータスコードを決めます（②）。
+m `$input.params` でクエリ文字列を評価すると、200 と 500 を切り替えて、エラーのときの画面もテストできます。
+m モック統合でも、API Gateway のリクエストの料金はかかります。関数やサーバーを用意する必要はありません。
+d Lambda 関数で固定の応答を返す方法は、関数の作成と実行の料金が必要です。モック統合は、API Gateway の設定だけで応答を返します。
+e 「バックエンドの完成を待たずに、API を使う側の開発を進める」とあれば、モック統合です。
+w モック統合は、REST API と WebSocket API で使えます。HTTP API では使えません。
+x Content-Type がどのテンプレートにも一致しないリクエストの扱いは、パススルー動作（passthroughBehavior）の設定で決まります。
+t HTTP 統合と Lambda 統合は、バックエンドを呼び出します。モック統合は、API Gateway の中で応答を生成します。
+# 3.2-6 sam validate --lint でテンプレートの誤りを検出する
+! テンプレートの誤りをデプロイ後に発見
+b プロパティの誤りに、sam deploy を実行するまで気づけない
+| t-=tag:template.yaml／Timeout: "30s" & y+=tag:template.yaml／"30s" を 30 に修正 | s+=sam:validate --lint
+| f=lambda:注文の関数 | c=cfn:注文のスタック
+| [box 開発者の PC] t y s [cloud] c f [box テスト環境] c f
+| - t>c sam deploy; c>f x 更新に失敗
+| + y>s 検証; s>c 成功後; c>f 更新
+f 42 template.yaml の検証から、デプロイまで
+| . | t=tag:template.yaml | k=tag:検証のルール／スキーマ・.cfnlintrc | .
+| d=user:開発者 | s=sam:SAM CLI と cfn-lint | . | c=cfn:注文のスタック
+| [box 開発者の PC] t k s [cloud] c [region] c [box テスト環境] c
+| d>s 1; t>s dash; k>s 2 dash; s>d 3 dash; s>c 4
+s sam validate --lint を実行：SAM CLI が、cfn-lint で template.yaml を検証します。AWS にはデプロイしません。
+s スキーマとルールに照合：CloudFormation のリソースプロバイダースキーマと、設定ファイルのカスタムルールに照合します。
+s 誤りの行とルールの番号を表示：Timeout が "30s" のときは、E3012 のエラーになります。整数で指定します。
+s 成功した場合だけデプロイ：&& でつなぐと、失敗した場合は sam deploy が実行されません。
+m cfn-lint は、プロパティの名前、型、値の範囲、必須の項目を、リソースプロバイダースキーマと照合します（②）。
+m エラーは E、警告は W で始まる番号と一緒に表示します（③）。
+m 検証のオプションを設定ファイル `.cfnlintrc` に定義し、Git で共有すると、チームの検証の内容を統一できます。
+m `--region` を指定すると、そのリージョンで使えないリソースタイプも検出します。
+d `--lint` を付けない `sam validate` は、基本的な検証だけです。変更セットは、スタックの変更内容をデプロイ前に表示する機能です。
+e 「パイプラインで、デプロイの前にテンプレートを検証する」とあれば、`sam validate --lint` をビルドのコマンドに加えます。
+w cfn-lint は、実行ロールの権限の不足や、リソースの定義の漏れを検出しません。
+c リージョンを指定しないと、us-east-1 で検証されます。東京リージョンなら、`--region ap-northeast-1` を付けます。
+x 警告だけが見つかったときも、`sam validate --lint` は失敗として終了します。適用しないルールは、設定ファイルに書きます。
+t CloudFormation Guard は、暗号化が有効かなど、組織のポリシーに合うかどうかを、ルールで検証するツールです。
 # 3.2-7 CDK のアサーションでテンプレートをテストする
-m `Template.fromStack()` で作ったテンプレートに、`hasResourceProperties` や `resourceCountIs` で確認します。
-d スナップショットテストは前回との違いの検出、きめ細かなアサーションは決まりを満たすかの確認です。
-e 「CDK で定義した S3 バケットが暗号化されていることをテスト」と出たら、アサーションです。
-w テンプレートのテストでは、実際に作れるかまでは分かりません。統合テストには `integ-tests` を使います。
-# 3.2-8 Lambda の加重エイリアスで新しいバージョンに一部を送る
-m エイリアス `live` に、バージョン 5 を 90%、バージョン 6 を 10% のように割り当てます。
-d CodeDeploy を組み合わせると、割合の変更とロールバックが自動になります。加重エイリアスだけなら、手動で変えます。
-e 「新しいバージョンに 10% だけ送る」と出たら、加重エイリアスです。
-w エイリアスは最大 2 つのバージョンを指せます。`$LATEST` は、割り当てに使えません。
-# 3.2-9 API Gateway の Canary リリースで一部のリクエストをテストする
-m ステージに canary を作り、割合を決めます。ログとメトリクスは、本番と分けて記録されます。
-d Lambda の加重エイリアスは関数の変更、Canary リリースは API の設定（ルート、マッピング、統合）の変更をテストします。
-e 「API の新しいデプロイを、同じステージの一部のリクエストで試す」と出たら、Canary リリースです。
-w 問題がなければ canary を昇格し、問題があれば canary を削除します。
-# 3.2-10 Amplify のブランチとプレビューで画面を確認する
-m ブランチごとに別の環境と URL が作られ、プルリクエストのプレビューは、マージか終了のときに消えます。
-d Amplify Hosting は Web の画面とその裏側、CodePipeline は幅広い構成のデプロイに向きます。
-e 「プルリクエストごとに、確認用の URL」と出たら、Amplify のウェブプレビューです。
-w 公開のリポジトリでは、誰でもプレビューを作らせることができます。バックエンドの権限に注意します。
-# 3.2-11 Copilot の環境で本番と同じ構成のテスト環境を作る
-m `copilot env init` で環境、`copilot svc deploy --env test` でその環境へのデプロイを行います。
-d CDK や CloudFormation は、すべてのリソースを自分で定義します。Copilot は、ECS の標準の構成を短いマニフェストで作ります。
-e 「ECS」「CLI だけで、テストと本番の環境」と出たら、Copilot の環境です。
-w Copilot CLI は 2026 年 6 月 12 日にサポートが終了しました。新しく作る場合は、ECS Express Mode か CDK を使います。
-# 3.2-12 Amazon Q Developer の /test で単体テストを生成する
-m 選んだ関数の正常な場合、境界の値、エラーの場合のテストを作ります。結果は、人が確認してから取り込みます。
-d `/review` はコードの問題の検出、`/doc` は文書の作成、`/dev` は機能の実装です。
-e 「単体テストを短い時間で増やす」と出たら、AI のツールでの生成です。
-w Q Developer の IDE プラグインは、2027 年 4 月 30 日にサポートが終了します。後継は Kiro です。
+! lint だけで確認
+b SNS のサブスクリプションの定義を誤って削除しても、lint はエラーを出さない
+| a=cdk:StockStack | l-=tag:cfn-lint／エラーなし & t+=tag:pytest／サブスクリプション = 1
+| f=lambda:在庫の関数 | n=sns:注文の通知
+| [box 開発者の PC] a l t [cloud] n f [box テスト環境] n f
+| - a>l 合成; l>n デプロイ; n>f x 通知が届かない
+| + a>t 合成; t>n 成功後; n>f 通知
+f 48 CDK のスタックの合成から、アサーションによる検証まで
+| . | a=cdk:StockStack | m=tag:合成したテンプレート／CloudFormation | .
+| d=user:開発者 | t=tag:pytest／assertions モジュール | . | c=cfn:在庫のスタック
+| [box 開発者の PC] a m t [cloud] c [region] c [box テスト環境] c
+| d>t 1; t>a 2; a>m; m>t 3 dash; t>c 4
+s pytest を実行：テストのコードが、CDK のアプリから StockStack のインスタンスを作成します。
+s スタックを合成：Template.from_stack が、スタックを CloudFormation テンプレートに合成します。AWS にはデプロイしません。
+s リソースの数とプロパティを照合：SNS のサブスクリプションの数と、関数の Runtime の値を、期待値と比べます。
+s 成功した場合だけデプロイ：テストに成功したら、cdk deploy で在庫のスタックを更新します。
+m 合成だけで AWS にデプロイしないため、変更のたびに実行しても、リソースの作成を待つ必要がありません（②）。
+m きめ細かなアサーションは、「このリソースに、この値のプロパティがある」ことを確認し、リグレッションを検出します（③）。
+m `has_resource_properties` は、既定では部分一致です。指定していないプロパティがあっても、テストは失敗しません。
+d cfn-lint は、CloudFormation のスキーマに合うかを検証します。アサーションは、このスタックに必要なリソースがあるかを検証します。
+e 「合成したテンプレート全体を、以前の結果と比較する」とあれば、スナップショットテストです。
+w テンプレートのテストでは、リソースを実際に作成できるかは確認できません。`integ-runner` の統合テストで、デプロイして確認します。
+c `Match` クラスを使うと、配列の一部の一致や、プロパティがないことも確認できます。
+x この例では、`aws_cdk` と StockStack の import を省略しています。
+t スナップショットの差分が意図した変更なら、スナップショットを更新します。更新の前に、差分を確認します。
+# 3.2-8 Lambda の加重エイリアスで呼び出しの一部を新しいバージョンに送る
+! すべての呼び出しを新しいバージョンに送る
+b 新しいバージョンの不具合が、すべての注文に影響する
+| u=users:顧客 | a=apigw:注文の API | l=lambda:エイリアス prod | v+=lambda:バージョン 7
+| . | . | . | w=lambda:バージョン 8
+| [cloud] a l v w [box 本番環境] a l v w
+| - u>a; a>l; l>w bad =100%
+| + u>a; a>l; l>v =95%; l>w =5%
+f 54 加重エイリアスによる呼び出しの分割と確認
+| . | . | . | v=lambda:バージョン 7
+| u=users:顧客 | a=apigw:注文の API | l=lambda:エイリアス prod | .
+| d=user:開発者 | m=cloudwatch:バージョン別のエラー | . | w=lambda:バージョン 8
+| [cloud] a l v w m [region] a l v w m [box 本番環境] a l v w m
+| d>l 1; u>a; a>l; l>v 2 =95%; l>w 3 =5%; w>m 4 dash
+s エイリアスに重みを設定：update-alias の --routing-config で、バージョン 8 の重みを 0.05 にします。
+s バージョン 7 が 95% を処理：重みを付けない最初のバージョンが、残りの呼び出しを処理します。
+s バージョン 8 が 5% を処理：実際の注文の一部だけで、新しいバージョンをテストします。
+s バージョンごとのエラーを比較：CloudWatch の ExecutedVersion ディメンションで、エラー数と所要時間を比べます。
+m 加重エイリアスが指せるのは、公開済みの 2 つのバージョンまでです。実行ロールと、デッドレターキュー（DLQ）の設定も、同じである必要があります。
+m API Gateway はエイリアス prod を呼び出すため、割合を変えても API の変更は不要です（②③）。
+m エラーが増えなければ重みを増やし、増えたら重みを外して、すべての呼び出しをバージョン 7 に戻します（④）。
+d CodeDeploy は、`LambdaCanary10Percent5Minutes` などの設定で、割合の変更とロールバックを自動で行います。
+e 「CloudWatch アラームで自動的にロールバックする」とあれば、CodeDeploy によるデプロイです。
+w `$LATEST` は、加重エイリアスに指定できません。先に `publish-version` でバージョンを公開します。
+c 重みは、0.0〜1.0 の値で指定します。割合を増やすときは、同じコマンドを 0.1、0.5 のように値を変えて実行します。
+x `AdditionalVersionWeights` に指定できるバージョンは 1 つだけです。3 つ以上のバージョンには分割できません。
+t 予約済み同時実行数は、同時に実行できる数の上限です。呼び出しの割合を分ける加重エイリアスとは、目的が異なります。
+# 3.2-9 API Gateway の Canary リリースで API の変更をテストする
+! API の変更をすべてのリクエストに適用
+b マッピングテンプレートの誤りが、すべてのリクエストに影響する
+| u=users:顧客 | s=apigw:prod ステージ | v+=tag:デプロイ d-8／変更前のマッピング | f=lambda:注文の関数
+| . | . | w=tag:デプロイ d-9／変更後のマッピング | .
+| [cloud] s v w f [box 本番環境] s v w f
+| - u>s; s>w bad =100%; w>f x 本文の誤り
+| + u>s; s>v =90%; s>w =10%; v>f; w>f
+f 60 Canary リリースの作成から、昇格まで
+| u=users:顧客 | . | v=tag:デプロイ d-8／本稼働リリース | p=lambda:prod エイリアス
+| . | s=apigw:prod ステージ | . | .
+| d=user:開発者 | l=cwlogs:実行ログ | w=tag:デプロイ d-9／Canary リリース | t=lambda:test エイリアス
+| [cloud] s v w p t l [region] s v w p t l [box 本番環境] s v w p t l
+| d>s 1; u>s; s>v =90%; s>w 2 =10%; w>t 3; v>p; s>l 4 dash
+s Canary リリースを作成：create-deployment の --canary-settings で、prod ステージに percentTraffic=10 を設定します。
+s リクエストの 10% を d-9 に送る：残りの 90% は、変更前のデプロイ d-8 が処理します。
+s ステージ変数を Canary だけ上書き：lambdaAlias を test に上書きし、Canary のリクエストだけ test エイリアスを呼び出します。
+s ログを確認して昇格：Canary のログは、名前の末尾が /Canary のロググループにも出ます。問題がなければ昇格します。
+m 同じ URL のまま、リクエストを本稼働リリースと Canary リリースにランダムに分割します（②）。
+m `stageVariableOverrides` は、Canary のリクエストだけに使うステージ変数です。呼び出すエイリアスを切り替えられます（③）。
+m 昇格すると、Canary のデプロイとステージ変数がステージに反映され、割合は 0% に戻ります（④）。
+d Lambda の加重エイリアスは関数のコードの変更、Canary リリースは API の定義（マッピング、統合、認可など）の変更をテストします。
+e 「同じステージの URL のまま、API の変更を一部のリクエストに適用」とあれば、Canary リリースです。
+w 昇格しても、Canary 設定はステージに残ります。通常のデプロイに戻すには、Canary 設定を削除します。
+w Canary リリースは、REST API の機能です。HTTP API にはありません。
+c 問題があったときは、ステージから Canary 設定を削除します。すべてのリクエストが、本稼働リリースに送られます。
+x Canary リリースは、既存のステージにだけ作成できます。存在しないステージの名前を指定すると、エラーになります。
+t 昇格は、Canary のデプロイとステージ変数をステージに反映し、割合を 0% に戻す操作です。Canary 設定は残るため、別に削除します。
+# 3.2-10 Amplify のブランチとウェブプレビューで画面の変更を確認する
+! main ブランチだけで確認
+b 確認していない画面が、本番環境に公開される
+| d=users:画面のチーム | g=git:Git リポジトリ | p+=amplify:dev と PR の URL | c+=users:レビュー担当者／画面を確認
+| . | . | a=amplify:main の URL | u=users:顧客
+| [cloud] p a [box テスト環境] p [box 本番環境] a
+| - d>g main にマージ; g>a; a>u bad 未確認の画面
+| + d>g dev・PR; g>p; p>c; g>a マージ後; a>u
+f 66 ブランチとプルリクエストごとのデプロイ
+| . | . | e=amplify:dev ブランチの URL | .
+| d=users:画面のチーム | g=git:Git リポジトリ | p=amplify:PR のプレビューの URL | .
+| . | . | m=amplify:main ブランチの URL | u=users:顧客
+| [cloud] e p m [region] e p m [box テスト環境] e p [box 本番環境] m
+| d>g 1; g>e 2; g>p 3; g>m 4; m>u
+s dev にプッシュ、PR を作成：画面のチームが、dev ブランチにプッシュし、main へのプルリクエスト（PR）を作成します。
+s dev ブランチをデプロイ：統合後の画面を、dev ブランチ専用の URL で確認します。本番環境の URL には影響しません。
+s PR ごとのプレビューを作成：PR ごとに一意の URL が作られ、PR を閉じると、URL と一時的なバックエンドが削除されます。
+s 確認後に main にマージ：Amplify Hosting が main ブランチをデプロイし、本番環境の画面を更新します。
+m ブランチをアプリに接続すると、ブランチ専用の URL が作られ、以後のプッシュは自動でデプロイされます（②）。
+m プレビューは、プルリクエストにコミットを追加するたびに更新されます（③）。
+m 環境変数は、ブランチごとに設定できます。dev ブランチの画面だけ、テスト環境の API を呼び出すようにできます。
+d Amplify Hosting は、ウェブアプリケーションのホスティングに使います。CodePipeline は、承認を含む幅広いデプロイに使います。
+e 「プルリクエストごとに一意の URL」とあれば、ウェブプレビューです。「ブランチごとの環境」とあれば、ブランチのデプロイです。
+w パブリックリポジトリでは、バックエンドを含むアプリなど、IAM サービスロールが必要なアプリのプレビューを有効にできません。
+h 67 しくみと設定：ブランチをアプリに接続すると、ブランチ専用の URL が作られます。以後のプッシュで、そのブランチだけが自動でデプロイされます。
+h 67 しくみと設定：環境変数と Basic 認証は、ブランチごとに設定できます。
+h 67 ほかの選択肢との違い：ブランチの URL は、接続を解除するまで残ります。プレビューの URL は、プルリクエストを閉じると削除されます。
+h 67 注意：ブランチの URL は、既定ではだれでも開けます。公開前の画面は、Basic 認証でアクセスを制限します。
+h 67 注意：2026 年 11 月 30 日に、新しい Amplify の提供が始まりました。環境（preview、production など）ごとに URL を分けます。
+h 67 注意：このページのブランチは、Amplify Hosting の機能です。Amplify Hosting の既存のアプリは、引き続きサポートされます。
+h 68 しくみと設定：プレビューは、プルリクエストを作成するとデプロイされ、コミットを追加すると更新されます。
+h 68 しくみと設定：開いているプルリクエストは、アプリごとのブランチの上限 50 に数えられます。不要なプルリクエストは閉じます。
+h 68 ほかの選択肢との違い：プルリクエストごとのバックエンドは、ほかのテストの影響を受けません。既存のバックエンドの共有は、作成の時間と料金を減らせます。
+h 68 注意：パブリックリポジトリの制約は、第三者のコードが、アプリの IAM ロールの権限で実行されるのを防ぐためです。
+# 3.2-11 AWS Copilot の環境で本番と同じ構成のテスト環境を作成する
+! テスト環境を手作業で作成
+b テスト環境に ALB がなく、本番環境と同じ条件でテストできない
+| c-@0,0.5=client:コンソールと CLI & k+@0,0.5=client:Copilot CLI | b+=alb:ALB／ | t=ecs:在庫サービス | r+@3,0.5=ecr:同じタグ
+| . | a=alb:ALB／ | p=ecs:在庫サービス | .
+| [cloud] b t a p r [vpc テスト環境の VPC] b t [vpc 本番環境の VPC] a p
+| - c>a; a>p; c>t bad 手作業（ALB なし）
+| + k>a; a>p; k>b; b>t; r>t dash; r>p dash
+f 72 test 環境と prod 環境の作成とデプロイ
+| . | . | b=alb: | t=ecs:在庫サービス | .
+| d=client:開発チーム／Copilot CLI | c=cfn:環境のスタック | . | . | r=ecr:タグ 8b71e04
+| . | . | a=alb: | p=ecs:在庫サービス | .
+| [cloud] * [region] * [vpc test 環境の VPC] b t [vpc prod 環境の VPC] a p
+| d>c 1; c>b 2; c>a 2; b>t; a>p; r>t 3; r>p 4
+s 環境の定義を作成：copilot env init で test 環境を追加し、マニフェストを作成します。
+s 環境のリソースを作成：copilot env deploy が、CloudFormation で VPC と ECS クラスターを作成します。ALB は環境の中で共有します。
+s test 環境にデプロイ：環境変数 TAG を 8b71e04 にし、copilot svc deploy --env test で、イメージをデプロイします。
+s 同じタグを prod 環境にデプロイ：テストに成功したら、TAG を変えず、--env prod でデプロイします。
+m 環境ごとに、マルチ AZ の VPC、パブリックとプライベートのサブネット、ECS クラスターが作成されます（②）。
+m 同じタグのイメージを使うため、テストしたコンテナと本番環境のコンテナが一致します（④）。
+m `copilot env init` の `--profile` に別のアカウントのプロファイルを指定すると、環境をアカウントで分けられます。
+d CDK と CloudFormation は、VPC や ALB を自分で定義します。Copilot は、マニフェストから ECS の標準的な構成を生成します。
+e 「ECS のアプリケーションを、同じ構成の複数の環境に、CLI でデプロイする」とあれば、Copilot の環境です。
+w Copilot CLI は、2026 年 6 月 12 日にサポートが終了しました。新しい構築には、ECS Express Mode か CDK を使います。
+c タグの 8b71e04 は、タスク 3.1 でイミュータブルにしたコミット ID です。同じタグは、いつも同じイメージを指します。
+x `--tag` は、Copilot が Dockerfile からビルドするイメージのタグです。既存のイメージは、`image.location` で指定します。
+t ECS Express Mode は、コンテナイメージから ECS のサービスを作成し、ALB、セキュリティグループ、Auto Scaling も用意します。
+# 3.2-12 Amazon Q Developer で単体テストを生成する
+! 単体テストを手作業で記述
+b 境界条件のテストが漏れ、数量 0 の注文でエラーになる
+| d-=user:開発者 & q+=amazonq:Amazon Q Developer／IDE のチャット | t-=tag:単体テスト／正常な注文だけ & g+=tag:単体テスト／数量 0 と null 値も | f=lambda:注文の関数／ローカル
+| u=users:顧客 | . | p=lambda:注文の関数
+| [box 開発者の PC] q t g f [cloud] p [box 本番環境] p
+| - d>t 記述; t>f 成功; u>p bad 数量 0 の注文でエラー
+| + q>g 生成; g>f 誤りを検出; u>p 数量 0 の注文も処理
+f 78 Amazon Q Developer による単体テストの生成と実行
+| . | o=tag:orders.py／注文の関数のコード | . | .
+| d=user:開発者 | i=tag:IDE／Q Developer のチャット | . | q=amazonq:Amazon Q Developer／
+| . | t=tag:単体テスト／test_orders.py | m=tag:モック／DynamoDB | .
+| [box 開発者の PC] o i t m [cloud] q
+| d>i 1; o>i 2 dash; i>q both; i>t 3; t>m 4
+s チャットで単体テストを依頼：IDE のチャットで @orders.py を指定し、境界条件を含む単体テストの生成を依頼します。
+s コードと既存のテストを読み取る：Q Developer が、ワークスペースの関数のコードと、テストの書き方を読み取ります。
+s 差分を確認して追加：開発者が差分を確認します。期待値が仕様と異なれば、修正を依頼します。
+s モックを使って pytest を実行：DynamoDB の呼び出しはモックを使い、AWS に接続しません。
+m 境界条件、null 値、off-by-one エラーなどのテストケースを特定し、既存のテストの書き方に合わせて記述します（②③）。
+m ファイルの変更とコマンドの実行は、開発者の許可を得て行います（④）。
+m プロジェクトの `.amazonq/rules` に、テストの命名やモックの使い方を書くと、チームの全員の生成に反映されます。
+d Amazon Q Developer は、テストのコードを生成します。CodeBuild は、そのテストを実行して結果を記録します。
+e 選択肢に `/test` とあれば、Amazon Q Developer で単体テストを生成する、以前のコマンドです。
+w 生成されたテストの期待値が、仕様と合うかどうかは、開発者が確認します。
+w IDE プラグインは、2026 年 5 月 15 日に新規登録を終了し、2027 年 4 月 30 日にサポートが終了します。後継は Kiro です。
+h 79 しくみと設定：チャットで `@` を入力すると、ファイルやフォルダーを指定できます。`@workspace` は、ワークスペース全体から関連するコードを探します。
+h 79 しくみと設定：「既存のテストと同じライブラリを使う」のように条件を書くと、プロジェクトの書き方に合うテストになります。
+h 79 しくみと設定：以前の `/test` コマンドの機能は、2025 年に、チャットのエージェント機能に統合されました。
+h 79 試験での問われ方：「単体テストの作成にかかる時間を減らす」「テストカバレッジを上げる」とあれば、Amazon Q Developer での生成を選びます。
+h 79 注意：生成されたテストが成功しても、期待値が仕様と異なることがあります。差分は、開発者が確認します。
+h 80 しくみと設定：既存の利用者は、2027 年 4 月 30 日まで IDE プラグインを使えます。
+h 80 しくみと設定：マネジメントコンソールの Q Developer は、2026 年 11 月 5 日に AWS assistant に改称され、引き続き使えます。
+h 80 ほかの選択肢との違い：Kiro は、スペック（仕様）とフックを使って開発する IDE と CLI です。テストの生成と、保存時の実行を自動化できます。
+h 80 試験での問われ方：試験ガイドの項目は「AWS の AI ツールを使用して、テストを生成し、反復的なテストのワークフローを自動化する」です。
 # 3.2-13 CodeBuild でテストの実行とレポートを自動化する
-m `buildspec.yml` の `reports` に JUnit XML などの場所を書くと、成功の割合とカバレッジの推移が見られます。
-d CodeBuild は変更のたびにサーバー側で実行、Kiro のフックは開発者の PC で保存のたびに実行します。
-e 「テストが失敗したら、デプロイを止める」と出たら、パイプラインのテストのステージです。
-w テストのコマンドが 0 以外を返さないと、失敗してもビルドが成功になります。
+! テストの実行を開発者に任せる
+b テストが実行されず、既存の機能の不具合（リグレッション）に気づけない。結果も記録されない
+| k-=user:開発者 & h+=kiro:保存時にテスト | g=git:Git リポジトリ | b+=codebuild:pytest | r+=tag:テストレポート／カバレッジ 82%
+| . | . | . | f=lambda:注文の関数
+| [box 開発者の PC] h [cloud] b r f [box 本番環境] f
+| - k>g テストは任意; g>f bad 不具合もデプロイ
+| + h>g; g>b; b>r 記録; b>f 成功時だけ
+f 84 Kiro のフックと、CodeBuild のビルドでのテスト
+| k=kiro:フック（File Save） | . | r=tag:テストレポート／合否の推移 | .
+| t=tag:単体テスト／モックを使用 | . | b=codebuild:buildspec.yml | s=s3:レポートの保存先
+| g=git:Git リポジトリ | . | c=tag:カバレッジレポート／カバレッジの推移 | .
+| [box 開発者の PC] k t [cloud] b r c s [region] b r c s
+| k>t 1; t>g 2; g>b 3; b>r 4; b>c 4; r>s dash; c>s dash
+s ファイルの保存時にテストを実行：Kiro のフックが、エージェントによるファイルの保存時に単体テストを実行します。
+s 変更をリポジトリにプッシュ：単体テストに成功した変更を、Git リポジトリにプッシュします。
+s ビルドですべてのテストを実行：CodeBuild が、buildspec.yml のコマンドで、すべてのテストを毎回実行します。
+s レポートを作成：reports セクションの設定で、合否とカバレッジを記録します。レポートは 30 日で期限切れになります。
+m Kiro のフックは、エージェントがファイルを保存したときに、シェルコマンドか、エージェントへのプロンプトを実行します（①）。
+m テストのコマンドが 0 以外の終了コードを返すと、ビルドは失敗します（③）。
+m テストレポートの `file-format` の既定は JUNITXML です。カバレッジは、COBERTURAXML や JACOCOXML などを指定します（④）。
+d Kiro のフックは、開発者の PC で、保存のたびに実行します。CodeBuild は、すべての開発者の変更に、同じテストを実行します。
+e 「テストが失敗したら、デプロイを止める」とあれば、CodePipeline に、CodeBuild のテストのステージを加えます。
+w ファイルの保存のフックは、開発者がエディタで保存した変更には反応しません。すべてのコミットを、CodeBuild でもテストします。
+w レポートは、作成から 30 日で期限切れになります。長く保存するときは、S3 バケットにエクスポートします。
+h 85 しくみと設定：フックには、トリガー、対象のファイル、実行する動作を設定します。`src/**/*.py` は、src 以下のすべての Python のファイルです。
+h 85 しくみと設定：この例は、Kiro のドキュメントの「Test coverage maintainer」に合わせた設定です。
+h 85 ほかの選択肢との違い：動作には、プロンプトのほかにシェルコマンドも選べます。テストの実行だけなら、pytest のコマンドを設定します。
+h 85 注意：ファイルのトリガーは、エージェントの変更にだけ反応します。開発者がエディタで保存した変更は、CodeBuild でテストします。
+h 86 しくみと設定：`--cov` と `--cov-report=xml` は pytest-cov のオプションで、Cobertura 形式の `coverage.xml` を出力します。
+h 86 しくみと設定：`reports` の下の名前は、レポートグループです。CodeBuild が、プロジェクト名を付けたレポートグループを作成します。
+h 86 ほかの選択肢との違い：テストレポートは、テストケースの合否と実行時間を記録します。コードカバレッジレポートは、ラインとブランチの割合を記録します。
+h 86 試験での問われ方：「テスト結果の分析」とあれば、失敗したテストの出力を Kiro や Amazon Q Developer に渡し、原因と修正案を調べます。
+h 86 注意：1 つのプロジェクトのレポートグループは、5 つまでです。`file-format` を省略すると、JUNITXML として処理されます。

@@ -1,95 +1,464 @@
-@ 83 ヘルスチェック・プローブ・canary は、確認する場所で異なる
-@ 82 canary は、スケジュールで公開 URL にアクセスする
-@ 81 CloudWatch Synthetics の canary は、利用者と同じ操作で確認する
-@ 77 liveness は再起動、readiness はトラフィックから除外
-@ 76 Kubernetes のマニフェストで、3 つのプローブを設定する
-@ 75 Kubernetes のプローブは、失敗したときの動作が異なる
-@ 71 ALB のヘルスチェックの既定値と状態
-@ 70 ALB のヘルスチェックのパスを、CLI で変更する
-@ 65 ECS サービスは、UNHEALTHY のタスクを停止して新しく起動する
-@ 64 ECS のタスク定義で、healthCheck を指定する
-@ 63 ECS は、UNHEALTHY のタスクを置き換える
-@ 59 OpenTelemetry への移行先は、計装と収集の方法で選ぶ
-@ 57 X-Ray の SDK から、OpenTelemetry へ移行する
-@ 53 X-Ray のトレースに必要なアクセス許可とサンプリング
-@ 52 X-Ray のアクティブトレースを、CLI で有効にする
-@ 51 X-Ray のトレースは、関数とステージの両方で有効にする
-@ 47 SNS のアクセスポリシーで、EventBridge からの発行を許可する
-@ 46 EventBridge のルールで、デプロイの状態の変化だけを照合する
-@ 45 デプロイの結果は、EventBridge のルールで照合する
-@ 44 CodePipeline などのデプロイの状態は、EventBridge に送信される
-@ 40 クォータの使用率のアラームを作成する 5 つの手順
-@ 39 サービスクォータの使用率は、SERVICE_QUOTA 関数で計算する
-@ 38 サービスクォータは、使用率をアラームで監視する
-@ 34 CloudWatch アラームは、3 つの値で評価を設定する
-@ 33 CloudWatch アラームは、N 個のうち M 個の超過で判断する
-@ 32 CloudWatch アラームは、評価期間で状態を決める
-@ 27 PutMetricData で送信するときは、まとめて送信する
-@ 26 注文数などの業務の数値は、EMF でメトリクスにする
-@ 25 CloudWatch は、EMF のログからメトリクスを抽出する
-@ 21 Lambda は、指定したレベルより詳細なログを送信しない
-@ 20 Lambda のログ記録の設定を、CLI で変更する
-@ 19 Lambda は、設定したログレベル以上のログだけを送信する
-@ 15 Lambda のログを JSON 形式にすると、キーで検索できる
-@ 14 Python の logging で、ログにキーを追加する
-@ 13 Lambda の JSON ログは、フィールドの名前で検索できる
-# 4.2-1 構造化ログを JSON 形式で出力する
-m Lambda のログ形式を JSON にすると、時刻、レベル、リクエスト ID が自動で項目になります。
-d テキストのログは `parse` で文字列を切り出しますが、JSON なら `filter level = "ERROR"` のように、そのまま検索できます。
-e 「ログを項目で検索、集計」と出たら、JSON の構造化ログです。
-w パスワードやカード番号を、項目として出力しません。
-# 4.2-2 ApplicationLogLevel でログの量を設定から変える
-m アプリのログは `ApplicationLogLevel`、`START` や `REPORT` などは `SystemLogLevel` で制御します。
-d 環境変数でレベルを変える方法は、コードの側に処理が必要です。関数の設定なら、標準のロガーのまま変えられます。
-e 「コードを変えずに DEBUG のログを止める」と出たら、この設定です。
-w ログ形式が JSON のときだけ使えます。
-# 4.2-3 EMF でカスタムメトリクスをログから作る
-m 決められた JSON をログに出すと、CloudWatch が非同期でメトリクスを作ります。Powertools for AWS Lambda を使うと、短く書けます。
-d `PutMetricData` は API の呼び出しの時間と料金がかかります。EMF は、ログに書くだけです。
-e 「関数の応答を遅くせずに、業務のメトリクスを記録」と出たら、EMF です。
-w ディメンションに注文番号などの種類の多い値を入れると、メトリクスの数と料金が増えます。
+@ 3 みなと商店のいまの構成：**ログ記録とモニタリングの 12 の問題**
+@ 5 4.2 の完成図：**CloudWatch・X-Ray・SNS によるモニタリングと通知**
+@ 13 Lambda の JSON ログは、**フィールドの名前で検索**できる
+@ 14 Python の logging の extra で、**JSON のログにキーを追加**する
+@ 15 Lambda のログ形式を JSON にすると、**検索とログレベルの制御**ができる
+@ 19 Lambda は、**設定したログレベル以上のログだけ**を送信する
+@ 20 Lambda の**ログ形式とログレベル**を、CLI で設定する
+@ 21 ApplicationLogLevel と SystemLogLevel の**既定値は INFO**
+@ 25 CloudWatch は、**EMF のログからメトリクスを抽出**する
+@ 26 EMF の JSON で、**名前空間・ディメンション・値**を定義する
+@ 27 PutMetricData は、**複数の値を 1 回のリクエスト**で送信できる
+@ 28 EMF は**ログ**、PutMetricData は **API** でメトリクスを送信する
+@ 32 CloudWatch アラームは、**評価期間のデータポイント**で状態を判定する
+@ 33 CloudWatch アラームは、**N 個のデータポイント中 M 個の超過**で ALARM になる
+@ 34 CloudWatch アラームの評価は、**期間・評価期間・データポイント**で決まる
+@ 38 Lambda の同時実行の使用率を、**SERVICE_QUOTA で計算**して通知する
+@ 39 サービスクォータの使用率は、**SERVICE_QUOTA 関数**で計算する
+@ 40 クォータの使用率の**アラームを作成する 5 つの手順**
+@ 44 CodeDeploy の**デプロイの状態の変化**は、EventBridge に送信される
+@ 45 EventBridge の**イベントパターン**で、デプロイの成功と失敗を照合する
+@ 46 CodeDeploy と CodePipeline のイベントは、**detail-type と state** で照合する
+@ 47 **SNS のアクセスポリシー**で、EventBridge からの発行を許可する
+@ 51 X-Ray のトレースは、**Lambda の関数と API のステージの両方**で有効にする
+@ 52 Lambda と API Gateway の X-Ray のトレースを、**CLI で有効**にする
+@ 53 Lambda と API Gateway は、トレースの**アクセス許可とサンプリング**が異なる
+@ 57 OpenTelemetry のスパンは、**CloudWatch エージェントで X-Ray に送信**する
+@ 58 X-Ray の**セグメントと注釈**は、OpenTelemetry の**スパンと属性**に対応する
+@ 59 X-Ray SDK は **ADOT**、デーモンは **CloudWatch エージェント**に移行する
+@ 63 ECS サービスは、UNHEALTHY のタスクを**新しいタスクに置き換える**
+@ 64 ECS のタスク定義の **healthCheck** に、コマンドと間隔を指定する
+@ 65 ECS の healthCheck は、**既定で 30 秒間隔、3 回の失敗**で UNHEALTHY にする
+@ 69 ALB は、**ヘルスチェックに成功したターゲット**にだけルーティングする
+@ 70 ALB の**ヘルスチェックのパス**を、CLI で変更する
+@ 71 ALB のヘルスチェックは、**既定で 30 秒間隔、2 回の失敗**で unhealthy にする
+@ 75 Kubernetes の 3 つのプローブは、**失敗したときの動作**が異なる
+@ 76 Kubernetes のマニフェストで、**3 つのプローブ**を設定する
+@ 77 liveness の失敗は**再起動**、readiness の失敗は**トラフィックから除外**
+@ 81 Synthetics の canary は、公開 URL にアクセスして**成功率を記録**する
+@ 82 Synthetics の canary は、**最短 1 分の間隔**でスクリプトを実行する
+@ 83 ヘルスチェック・プローブ・canary は、**確認する場所と動作**が異なる
+@ 88 4.2 のまとめ図：**12 の間違いを直したログ記録とモニタリングの構成**
+@ 108 試験ガイドの **5 項目**すべてに、説明と確認問題がある
+@ 109 対応表 4.2：**5 項目**の説明と問題（1/2）
+@ 110 対応表 4.2：**5 項目**の説明と問題（2/2）
+~ <b>Application</b> => <b>ApplicationLogLevel</b>
+~ <b>System</b> => <b>SystemLogLevel</b>
+~ <b>Resolution</b> => <b>StorageResolution</b>
+~ <b>actions</b> => <b>alarm-actions</b>
+~ <b>events</b> => <b>Principal</b>
+~ <b>Publish</b> => <b>sns:Publish</b>
+~ <b>target-health</b> => <b>describe-target-health</b>
+~ タスク 4.2 の<br><span class="accent">まとめ</span> => 4.2 ログ記録と<br><span class="accent">モニタリングのまとめ</span>
+~ <th><span class="tip" tabindex="0" data-tip="ステージ：API Gateway で、デプロイした API のスナップショットを参照する名前（prod・dev など）。設定やログはステージごとに管理する">ステージ</span></th><td>CodePipeline Stage => <th>CodePipeline のステージ</th><td>CodePipeline Stage
+~ <th><span class="tip" tabindex="0" data-tip="アクション：CloudWatch アラームでは、状態が変わったときに実行する処理（SNS への通知など）。CodePipeline では、ステージの中の処理の単位">アクション</span></th><td>CodePipeline <span class="tip" tabindex="0" data-tip="Effect・Action・Resource：IAM ポリシーのステートメントの要素。順に、許可か拒否か、対象の操作、対象のリソースを指定する">Action</span> Execution => <th>CodePipeline のアクション</th><td>CodePipeline Action Execution
+~ CodePipeline</span></th><td>CodePipeline  => CodePipeline</span> のパイプライン</th><td>CodePipeline 
+~ <th><span class="tip" tabindex="0" data-tip="ロードバランサー：受信したトラフィックを、複数のターゲット（EC2 インスタンス、コンテナなど）に分散する Elastic Load Balancing のリソース">ロードバランサー</span></th> => <th>ALB のヘルスチェック</th>
+~ <th><span class="tip" tabindex="0" data-tip="プローブ：Kubernetes で、kubelet がコンテナの状態を定期的に診断する仕組み。liveness・readiness・startup の 3 種類がある">プローブ</span></th><th> => <th>項目</th><th>
+g 5 CloudWatch・X-Ray・SNS によるモニタリングと通知
+| u=users:顧客 | a=apigw:注文の API#7{トレースが無効→トレースを有効化} | f=lambda:注文の関数#1{プレーンテキストのログ→JSON 形式のログ} | l=cwlogs:ロググループ#2{DEBUG も送信→INFO 以上を送信} | m=cloudwatch:CloudWatch メトリクス／注文の件数#3{+件数はログだけ→EMF で作成} | .
+| . | y=cloudwatch:CloudWatch Synthetics／canary#12{+内部からだけ確認→外部から 5 分ごと} | x=xray:トレースの保存 | s=ecs:配送のサービス#8{X-Ray SDK で計装→OpenTelemetry で計装} | w=cloudwatch:CloudWatch アラーム／注文の関数のエラー#4{+見るだけ→しきい値で通知} | .
+| . | b=alb:会員サイト#10{/ だけを確認→/health を確認} | k=eks:会員の Pod#11{liveness で DB を確認→プローブを使い分け} | i=ecs:在庫のサービス#9{ヘルスチェックなし→healthCheck を設定} | n=sns:通知のトピック | t=users:開発チーム
+| . | v=ec2:会員のサーバー | c=codedeploy:会員のデプロイ | e=eventbridge:デプロイのルール#6{+翌朝コンソールで確認→成功と失敗を通知} | q=cloudwatch:CloudWatch アラーム／クォータの使用率#5{+監視しない→80% 超で通知} | .
+| [region] *
+| u>a; u>b; a>f; f>l ログ; l>m dash EMF; m>w Errors; w>n; q>n; e>n; n>t メール; y>a; f>x dash トレース; s>x dash トレース; s>i; b>k; b>v; c>v デプロイ; c>e dash 状態の変化
+n 3 =5 ログ記録とモニタリングの 12 の問題
+g 88 =5
+h 3 この章で学ぶこと：構造化ログ、カスタムメトリクス、アラームとイベントの通知、トレース、ヘルスチェック、外部からの監視を、AWS の設定とコードで実装します。
+h 3 読み方：赤い文は、ケース1〜12 で直す問題です。点線の枠は、まだ使っていないサービスです。
+h 3 読み方：注文は API Gateway と Lambda、配送と在庫は ECS、会員サイトは ALB の後ろの EC2 と EKS で動いています。
+h 5 この章で学ぶこと：ログ：注文の関数は、JSON 形式のログを CloudWatch Logs に送信し、EMF のログから注文の件数のメトリクスを作成します。
+h 5 この章で学ぶこと：通知：エラー、クォータの使用率、デプロイの結果を、SNS から開発チームにメールで通知します。
+h 5 この章で学ぶこと：トレース：API Gateway、注文の関数、配送のサービスのトレースを、X-Ray に保存します。
+h 5 この章で学ぶこと：ヘルスチェック：ECS と EKS は異常なコンテナを、ALB は異常なターゲットを検出します。canary は、外部から注文の API を確認します。
+h 5 読み方：実線はリクエストと通知、点線は非同期の送信です。ケースの札を選ぶと、そのケースのページに移動します。
+h 6 この章で学ぶこと：ケース1〜3 はログとカスタムメトリクス、ケース4〜6 はアラームとイベントによる通知を扱います。
+h 6 読み方：よくある間違いは、問題文の現在の構成や、誤った選択肢に出てくる設計です。
+h 6 読み方：各ケースの正しい設計が、次のケースの構成になります。ケースの番号は、完成図の札の番号と同じです。
+h 7 この章で学ぶこと：ケース7・8 はトレース、ケース9〜11 はヘルスチェック、ケース12 は外部からの監視を扱います。
+h 7 読み方：ケース9〜12 は、確認する対象が異なります。ECS はコンテナ、ALB はターゲット、EKS は Pod、canary は公開したエンドポイントです。
+h 7 読み方：ケースの番号は、完成図の札の番号と同じです。
+h 11 この章で学ぶこと：ケース1〜5・7・12 は注文の API、ケース8・9 は配送と在庫のサービス、ケース6・10・11 は会員サイトの改善です。
+h 11 読み方：タスク 4.2 の 12 のケースを、みなと商店の成長の順に並べた表です。ケースの番号を選ぶと、そのケースのページに移動します。
+h 11 読み方：会社の状況は物語の設定です。数字は、AWS の仕様ではありません。
+h 8 この章で学ぶこと：ログはイベントの記録、メトリクスは時系列の数値、トレースは 1 つのリクエストの経路と処理時間の記録です。
+h 8 この章で学ぶこと：モニタリングは、決めた指標の異常を検出します。オブザーバビリティは、ログ・メトリクス・トレースから、システム内部の状態と原因を調べられる性質です。
+h 8 この章で学ぶこと：CloudWatch はメトリクスとアラーム、CloudWatch Logs はログの保存と検索、Service Quotas はクォータの確認と引き上げに使います。
+h 8 読み方：アイコンを選ぶと、公式ページを開けます。各サービスは、ケースの図と説明で順に出てきます。
+h 9 この章で学ぶこと：EventBridge はイベントの内容、CloudWatch アラームはメトリクスのしきい値を、通知の条件にします。
+h 9 この章で学ぶこと：X-Ray は、トレースの保存、検索、トレースマップの表示を行います。ADOT は、アプリケーションからトレースを送信する側のツールです。
+h 9 読み方：アイコンを選ぶと、公式ページを開けます。各サービスは、ケースの図と説明で順に出てきます。
+h 10 この章で学ぶこと：ECS は異常なタスクの置き換え、ALB は異常なターゲットの除外、EKS はコンテナの再起動と Service からの除外を行います。
+h 10 この章で学ぶこと：CloudWatch Synthetics は、利用者と同じ公開のエンドポイントにアクセスし、可用性とレイテンシーを確認します。
+h 10 読み方：アイコンを選ぶと、公式ページを開けます。各サービスは、ケースの図と説明で順に出てきます。
+h 26 しくみと設定：`_aws` の `CloudWatchMetrics` に定義したキーだけが、メトリクスになります。ほかのキーは、ログのキーとして検索に使えます。
+h 26 しくみと設定：`Timestamp` は、1970 年 1 月 1 日（UTC）からのミリ秒で指定します。このコードでは、秒の値に 1,000 を掛けています。
+h 26 ほかの選択肢との違い：`_aws` の定義がない通常の JSON のログからは、メトリクスは作成されません。メトリクスフィルターなどの設定が必要です。
+h 26 注意：1 つの定義に含められるメトリクスは、100 個までです。ディメンションには、値の種類が少ないキーを選びます。
+h 27 しくみと設定：Values と Counts を使うと、1 つのメトリクスに 150 種類までの値を、1 回のリクエストで送信できます。
+h 27 しくみと設定：1 回のリクエストに含められるメトリクスは 1,000 個までで、サイズの上限は 1 MB です。
+h 27 ほかの選択肢との違い：標準の解像度は 1 分単位、高解像度は 1 秒単位で保存します。10 秒や 30 秒の期間のアラームには、高解像度を選びます。
+h 27 注意：データポイントの保持期間は、1 分未満が 3 時間、1 分が 15 日、5 分が 63 日、1 時間が 455 日（15 か月）です。
+h 27 注意：名前空間は `AWS/` で始めません。関数の実行ロールには、`cloudwatch:PutMetricData` の許可が必要です。
+h 40 しくみと設定：使用量のメトリクスは、CloudWatch の名前空間 AWS/Usage にあります。この手順では、同じ m1 を SERVICE_QUOTA の引数にも使います。
+h 40 しくみと設定：Lambda の同時実行数では、m1 に ClaimedAccountConcurrency、SERVICE_QUOTA の引数に ConcurrentExecutions（m2）を指定します。
+h 40 ほかの選択肢との違い：Service Quotas のコンソールでは、クォータのページで使用率のしきい値を選び、数式を書かずにアラームを作成できます。
+h 40 注意：使用量のメトリクスに対応していないクォータでは、使用率のアラームを作成できません。
+h 45 しくみと設定：イベントパターンに指定したキーが、すべて一致したイベントだけを、ターゲットに送信します。
+h 45 しくみと設定：値は配列で指定し、どれか 1 つに一致すれば照合に成功します。このパターンでは FAILURE か SUCCESS です。
+h 45 ほかの選択肢との違い：`state` を省略すると、START や STOP などのイベントも一致し、デプロイのたびに通知が増えます。
+h 45 試験での問われ方：「特定のアプリケーションのデプロイの完了だけを通知したい」という問題では、`detail` の application と state を指定します。
+h 47 しくみと設定：EventBridge から SNS トピックへの発行は、トピックのアクセスポリシーで `events.amazonaws.com` に許可します。
+h 47 ほかの選択肢との違い：ターゲットが Lambda や SNS ならリソースベースのポリシー、Kinesis Data Streams や Step Functions なら IAM ロールで許可します。
+h 47 試験での問われ方：「イベントパターンは一致しているのに、メールが届かない」という問題では、トピックのアクセスポリシーを確認します。
+h 47 注意：トピックをカスタマー管理の KMS キーで暗号化しているときは、キーポリシーでも EventBridge に許可を付与します。
+h 59 しくみと設定：ADOT は、AWS がサポートする OpenTelemetry のディストリビューションです。SDK、自動計装のエージェント、コレクターを提供します。
+h 59 しくみと設定：CloudWatch エージェントは、OTLP（ポート 4317・4318）でスパンを受け取り、X-Ray に送信します。メトリクスとログも収集できます。
+h 59 ほかの選択肢との違い：送信先が AWS だけなら CloudWatch エージェント、AWS 以外の送信先も使うなら OpenTelemetry Collector を選びます。
+h 59 注意：ポートの競合を防ぐため、X-Ray デーモンを停止してから、CloudWatch エージェントかコレクターを起動します。
+h 83 しくみと設定：ECS・ALB・EKS のヘルスチェックは、異常なタスク、ターゲット、Pod を自動で置き換えるか除外します。canary は、異常をメトリクスとアラームで通知します。
+h 83 ほかの選択肢との違い：ECS と EKS はコンテナの中か同じノードから、ALB は VPC の中から確認します。DNS、証明書、API の認可の問題は、canary で検出できます。
+h 83 試験での問われ方：「応答しないコンテナの置き換え」なら ECS の healthCheck、「失敗するターゲットの除外」なら ALB のヘルスチェックを選びます。
+h 83 試験での問われ方：「再起動せずにトラフィックから除外」なら readiness プローブ、「利用者と同じ経路で確認」なら canary を選びます。
+h 86 このページの使い方：問題文にこの語が出てきたら、右の答えを最初に検討します。
+h 86 試験での問われ方：ログの検索が目的なら JSON 形式、送信量の削減ならログレベル、件数のグラフやアラームならカスタムメトリクスを選びます。
+h 86 試験での問われ方：数値のしきい値で通知するなら CloudWatch アラーム、デプロイなどの状態の変化で通知するなら EventBridge のルールを選びます。
+h 87 このページの使い方：問題文にこの語が出てきたら、右の答えを最初に検討します。
+h 87 試験での問われ方：確認する対象がコンテナなら ECS の healthCheck か EKS のプローブ、ターゲットなら ALB、公開したエンドポイントなら canary を選びます。
+h 87 試験での問われ方：失敗したときに、再起動するなら liveness プローブ、トラフィックから除外するだけなら readiness プローブを選びます。
+h 89 このページの使い方：左がよくある間違い、右が正しい設計で使うサービスと設定です。問題文の状況が左のどれに当たるかを探し、右の答えを選びます。
+h 89 試験での問われ方：ログの問題では、キーでの検索、送信量の削減、メトリクスの作成のどれが目的かを確認します。
+h 89 試験での問われ方：通知の問題では、エラーの数、クォータの使用率、デプロイの状態のどれを条件にするかを確認します。
+h 90 このページの使い方：左がよくある間違い、右が正しい設計で使うサービスと設定です。ケースの番号は、完成図の札の番号と同じです。
+h 90 試験での問われ方：トレースの問題では、関数と API の設定で有効にするのか、コードを計装するのかを確認します。
+h 90 試験での問われ方：ヘルスチェックの問題では、失敗したときに、置き換え、ルーティング先からの除外、再起動、通知のどれが必要かを確認します。
+h 88 このページの使い方：問題文の現在の構成をこの図と比べ、足りない設定を探します。足りない設定を補う選択肢が正解です。
+h 88 このページの使い方：ログの検索は JSON 形式、送信量はログレベル、件数は EMF、エラーはアラームと SNS、デプロイの結果は EventBridge と SNS です。
+h 88 このページの使い方：遅延の特定はトレース、異常の検出と除外はヘルスチェック、外部からの確認は canary です。
+h 114 このページの使い方：2 つのまとまりの用語を見て、どのサービスの、どの設定かを説明できるかを確かめます。
+h 114 このページの使い方：説明できない用語があれば、［目次・検索］から用語集かケースのページに戻って確認します。
+h 114 このページの使い方：次のデッキでは、タスク 4.3 のアプリケーションの最適化を扱います。
+# 4.2-1 Lambda のログを JSON 形式の構造化ログにする
+! print でプレーンテキストのログを出力
+| f=lambda:注文の関数 | l=cwlogs:ロググループ | d=client:開発者
+| p-=tag:print の出力／注文 A-1024 を保存 & j+=tag:JSON のログ／order_id: A-1024 | . | .
+| [region] *
+| - f>l テキスト; p>f dash; d>l bad キーで絞り込めない
+| + f>l JSON; j>f dash; d>l order_id で検索
+f 13 JSON のログを order_id で検索するまで
+| c=tag:logger.info の extra／order_id を渡す | . | .
+| f=lambda:注文の関数（JSON 形式） | l=cwlogs:ロググループ | .
+| . | q=cwlogs:CloudWatch Logs Insights／クエリ | d=client:開発者
+| [region] *
+| c>f 1; f>l 2 JSON; l>q 3 dash; d>q 4 order_id
+s ログに order_id のキーを追加：コードは logging の extra で、order_id をキーとして渡します。
+s JSON 形式のログを送信：ログ形式が JSON の関数は、timestamp・level などのキーを付けて、CloudWatch Logs に送信します。
+s JSON のフィールドを自動検出：Logs Insights が、JSON のキーをフィールドとして検出します。
+s order_id でログを絞り込む：開発者は filter order_id = "A-1024" のように、フィールドの名前で検索します。
+m `filter order_id = "A-1024"` で絞り込み、`stats count(*) by bin(1h)` で時間ごとの件数を集計できます。
+m 入れ子のキーは、`user.id` のように、親のキーとドットでつないで指定します。
+d プレーンテキストのログでは、`parse` でフィールドを抽出する必要があります。JSON なら、キーをそのまま指定できます。
+d Logs Insights はログを検索する機能、メトリクスフィルターは一致したログの件数などをメトリクスにする機能です。
+e 「ログをユーザー ID ごとに集計したい」という問題でも、JSON 形式の構造化ログを選びます。
+w パスワードやカード番号は、ログに出力しません。CloudWatch Logs のデータ保護ポリシーを使うと、機密データを検出してマスクできます。
+c ログ形式が JSON なら、Powertools for AWS Lambda がなくても、標準の logging で JSON のログを出力できます。
+x ログ形式がプレーンテキスト（既定）のままだと、extra で渡したキーは出力されません。
+t プレーンテキストでも、`filter @message like /A-1024/` のような文字列の検索はできます。キーを指定した絞り込みと集計はできません。
+t ログ形式は関数ごとに設定します。JSON にすると、Lambda が出力するシステムログも JSON になります。
+# 4.2-2 ApplicationLogLevel で Lambda のログレベルを制御する
+! コードでログレベルを DEBUG に固定
+| d=client:開発者 | s-=tag:logger.setLevel／DEBUG に固定 & c+=tag:ApplicationLogLevel／本番は INFO | .
+| . | f=lambda:注文の関数 | l=cwlogs:ロググループ
+| [region] *
+| - d>s コードを変更; s>f dash 再デプロイ; f>l bad DEBUG も送信
+| + d>c 設定だけ変更; c>f dash; f>l INFO 以上だけ
+f 19 送信するログをログレベルで決める
+| . | a=tag:INFO 以上／コードのログ | p=tag:ApplicationLogLevel／INFO | .
+| f=lambda:注文の関数 | b=tag:TRACE・DEBUG／コードのログ | . | l=cwlogs:ロググループ
+| . | s=tag:platform.report／Lambda のログ | y=tag:SystemLogLevel／INFO | .
+| [region] *
+| f>a,b,s; a>p 1; b>p 2 x; p>l; s>y 3; y>l
+s INFO 以上のログを送信：ApplicationLogLevel が INFO の場合、INFO から FATAL までのログを送信します。
+s TRACE・DEBUG は送信しない：指定したレベルより詳細なログは、送信されません。取り込みの料金もかかりません。
+s システムログのレベルを制御：開始や終了の記録（platform.report など）は、Lambda が出力するシステムログです。別の設定でレベルを決めます。
+m `level` のキーがない JSON の出力は、INFO のログとして扱われます。
+m コードで `setLevel` などを設定すると、関数の設定より優先されます。ログレベルは、関数の設定だけで指定します。
+d 環境変数で切り替える方法では、環境変数を読み取って `setLevel` を呼び出すコードが必要です。
+d ロググループの保持期間を短くしても、送信するログの量と取り込みの料金は減りません。
+e 「本番環境だけ DEBUG のログを送信しないようにしたい」という問題では、ログ形式を JSON にし、ApplicationLogLevel を指定します。
+w ApplicationLogLevel を WARN にすると、INFO の業務のログと、`level` のない EMF のログも送信されません。
+c CloudFormation と AWS SAM では、関数の `LoggingConfig` に同じ項目を指定します。
+x `update-function-configuration` は、$LATEST の設定を変更します。発行済みのバージョンには反映されません。
+t ApplicationLogLevel は関数のコードが出力するログ、SystemLogLevel は Lambda が出力するログに適用されます。
+t SystemLogLevel を WARN にすると、実行時間と使用メモリを記録する platform.report も、正常に終了した呼び出しでは送信されません。
+# 4.2-3 EMF でログからカスタムメトリクスを作成する
+! 注文の件数をログに出力するだけ
+| f=lambda:注文の関数 | l=cwlogs:ロググループ | k+=cloudwatch:CloudWatch メトリクス／OrderCount | t=users:開発チーム
+| g-=tag:通常の JSON のログ／count: 1 & e+=tag:EMF の JSON／_aws と OrderCount | . | . | .
+| [region] *
+| - f>l ログ; g>f dash; t>l bad 毎回クエリで集計
+| + f>l EMF; e>f dash; l>k dash 抽出; t>k グラフで確認
+f 25 EMF のログがメトリクスになるまで
+| e=tag:EMF の JSON／_aws と OrderCount | . | .
+| f=lambda:注文の関数 | l=cwlogs:ロググループ | .
+| . | m=cloudwatch:CloudWatch メトリクス／Minato/Orders | t=users:開発チーム
+| [region] *
+| e>f dash; f>l 1 EMF; l>m 2 dash; f>m 3 PutMetricData; t>m 4
+s EMF の JSON をログに出力：関数は、_aws の定義と値を含む JSON を標準出力に書き、CloudWatch Logs に送信します。
+s ログからメトリクスを抽出：CloudWatch Logs が、EMF のログからカスタムメトリクスを非同期で作成します。
+s PutMetricData で直接送信：PutMetricData は、API でメトリクスを直接送信します。関数は、API の応答を待ちます。
+s メトリクスをグラフに表示：開発チームは、名前空間 Minato/Orders の OrderCount を、グラフとアラームに使います。
+m EMF は標準出力に JSON を書くだけで使えます。Powertools for AWS Lambda の Metrics を使うと、`_aws` の定義を書かずに済みます。
+m ディメンションの値の組み合わせごとに、1 つのカスタムメトリクスになります。
+d `PutMetricData` は、API の応答を待つ時間と、リクエストの料金がかかります。EMF には、ログの取り込みの料金がかかります。
+d メトリクスフィルターは、既存のログから件数や値を抽出します。コードを変更できないときに使います。作成前のログは対象外です。
+e 「関数の応答時間に影響を与えずに、業務のカスタムメトリクスを記録したい」という問題では、EMF を選びます。
+w 注文番号のように値の種類が多いキーをディメンションにすると、カスタムメトリクスの数と料金が増えます。注文番号は、ログのキーにだけ入れます。
+t カスタムメトリクスの料金は、どちらの方法でもかかります。
+t PutMetricData は 1 回に 1,000 個、EMF は 1 つの定義に 100 個までのメトリクスを含められます。
+t EC2 や ECS でも、CloudWatch エージェントを使って EMF のログを送信できます。
 # 4.2-4 CloudWatch アラームと SNS でエラーを通知する
-m 「5 分間のうち 3 回」のように、評価の期間と回数を決めます。データがないときの扱いも選びます。
-d 複合アラームは、複数のアラームの組み合わせで通知し、不要な通知を減らします。
-e 「しきい値を超えたら、担当者にメール」と出たら、CloudWatch アラームと SNS です。
-w メールのサブスクリプションは、受け取る人が確認のリンクを押すまで届きません。
-# 4.2-5 サービスクォータの使用率をアラームで監視する
-m `AWS/Usage` のメトリクスと、`SERVICE_QUOTA()` 関数で使用率を計算し、80% などでアラームにします。
-d Trusted Advisor は決まったクォータの確認、Service Quotas は現在の値の確認と引き上げの申請です。
-e 「上限に達する前に知る」と出たら、使用率のアラームと、引き上げの申請です。
-w 引き上げには時間がかかることがあります。セールの前に、早めに申請します。
-# 4.2-6 EventBridge でデプロイの結果を通知する
-m CodeDeploy や CodePipeline の状態の変化は、イベントとして届きます。`state` が `FAILURE` などの条件で絞ります。
-d CloudWatch アラームは数値のしきい値、EventBridge は出来事をきっかけにします。
-e 「パイプラインが失敗したら、すぐに通知」と出たら、EventBridge のルールと SNS です。
-w 入力トランスフォーマーで、読みやすい文章に変えてから送れます。
-# 4.2-7 Lambda と API Gateway でアクティブトレースを有効にする
-m Lambda は関数の設定、API Gateway はステージの設定で有効にします。片方だけでは、途中からの記録になります。
-d アクティブトレースは自分でサンプリングを決め、パススルーは、上流が決めたトレースだけを記録します。
-e 「API から DB まで、つながったトレース」と出たら、すべての段階で有効にします。
-w すべてのリクエストは記録されません。割合は、サンプリングルールで変えます。
-# 4.2-8 OpenTelemetry でアプリを計装する
-m AWS Distro for OpenTelemetry（ADOT）は、トレースとメトリクスを X-Ray や CloudWatch に送ります。自動計装なら、コードの変更が少なくて済みます。
-d X-Ray SDK は AWS 専用、OpenTelemetry は業界の標準で、送り先を変えられます。
-e 「ベンダーに依存しない計装」と出たら、OpenTelemetry です。
-w X-Ray SDK とデーモンはメンテナンスモードです。新しい計装には OpenTelemetry が推奨されています。
+! Errors をダッシュボードで見るだけ
+| f=lambda:注文の関数 | m=cloudwatch:CloudWatch メトリクス／Errors | d-=cloudwatch:CloudWatch ダッシュボード／エラーのグラフ & a+=cloudwatch:CloudWatch アラーム／Errors > 5 | t=users:開発チーム
+| . | . | n+=sns:通知のトピック | u-=users:顧客
+| [region] *
+| - f>m dash; m>d dash; t>d 見るだけ; u>t bad 問い合わせ
+| + f>m dash; m>a 評価; a>n; n>t メール
+f 32 Errors のデータポイントからメールの通知まで
+| f=lambda:注文の関数 | m=cloudwatch:CloudWatch メトリクス／Errors | . | .
+| . | p=tag:評価期間（3 個）／7・2・9 | a=cloudwatch:CloudWatch アラーム／しきい値 5 | .
+| . | . | n=sns:通知のトピック | t=users:開発チーム
+| [region] *
+| f>m 1 dash; m>p 2 =60 秒の合計; p>a 3 =2 個が超過; a>n 4 ALARM; n>t 5 メール
+s Errors メトリクスを送信：Lambda は、関数のエラーの数を標準のメトリクス Errors として、CloudWatch に送信します。
+s 60 秒ごとにエラー数を集計：期間（Period）の 60 秒ごとに合計し、1 つのデータポイントにします。
+s 3 個のうち 2 個の超過で判定：7 と 9 の 2 個がしきい値 5 を超え、ALARM になります。連続している必要はありません。
+s 通知を SNS トピックに発行：アラームの状態が変わると、アクションに指定した SNS トピックに発行します。
+s 開発チームにメールを送信：サブスクリプションを確認済みの開発チームに、メールが届きます。
+m 評価の対象は、期間 × 評価期間の時間です。60 秒 × 3 なら、直近 3 分のデータで判定します。
+m Errors は、Lambda が自動で送信する標準のメトリクスです。コードを変更せずに、アラームを作成できます。
+d 複合アラームは、複数のアラームの状態を AND や OR で組み合わせます。同時に起きた障害の通知を、1 つにまとめられます。
+d 異常検出のアラームは、固定のしきい値の代わりに、過去のデータから予測した範囲を使います。
+e 「エラーがしきい値を超えたら、担当者にメールで通知したい」という問題では、CloudWatch アラームと SNS トピックを選びます。
+w SNS のメールのサブスクリプションは、受信者が確認のリンクを選ぶまで有効になりません。通知も届きません。
+c 期間（Period）に 10 秒、20 秒、30 秒を指定できるのは、高解像度（StorageResolution 1）のメトリクスだけです。
+c エラー率で判定するときは、メトリクスの数式 `Errors / Invocations * 100` にアラームを作成します。
+x `--treat-missing-data` を省略すると missing になり、呼び出しがない時間帯は INSUFFICIENT_DATA になります。
+t 欠落データだけのとき、missing は INSUFFICIENT_DATA、notBreaching は OK、breaching は ALARM、ignore は現在の状態の維持です。
+t アラームのアクションには、SNS の通知のほか、EC2 Auto Scaling、EC2 の停止や復旧、Lambda 関数の呼び出しを指定できます。
+# 4.2-5 サービスクォータの使用率を CloudWatch アラームで監視する
+! 同時実行数のクォータを監視しない
+| u=users:顧客 | a=apigw:注文の API | f=lambda:注文の関数
+| t+=users:開発チーム | n+=sns:通知のトピック | q-=tag:同時実行数のクォータ／1,000 に到達 & w+=cloudwatch:CloudWatch アラーム／使用率 > 80%
+| [region] *
+| - u>a; a>f x スロットリング; q>f dash
+| + u>a; a>f; f>w dash 同時実行数; w>n; n>t メール
+f 38 使用率の計算からクォータの引き上げまで
+| m=cloudwatch:CloudWatch メトリクス／使用中 820 | e=tag:メトリクスの数式／820 ÷ 1,000 × 100 | w=cloudwatch:CloudWatch アラーム／使用率 > 80% | .
+| q=tag:SERVICE_QUOTA 関数／クォータ 1,000 | . | n=sns:通知のトピック | t=users:開発チーム
+| . | . | s=tag:Service Quotas／引き上げをリクエスト | .
+| [region] *
+| m>e 1; q>e 2; e>w 3 =82%; w>n 4 ALARM; n>t メール; t>s 5
+s 使用中の同時実行数を取得：ClaimedAccountConcurrency は、使用中の数と、予約などで割り当て済みの数の合計です。
+s クォータの値を取得：SERVICE_QUOTA 関数が、メトリクスに対応するクォータの値（1,000）を返します。
+s クォータの使用率を計算：使用中の数をクォータの値で割り、使用率を計算します。この例では 82% です。
+s 使用率 80% 超で通知：クォータに達する前にアラームが ALARM になり、SNS からメールが届きます。
+s クォータの引き上げをリクエスト：開発チームは、Service Quotas で同時実行数のクォータの引き上げをリクエストします。
+m Lambda の同時実行数のクォータは、リージョンごと、アカウントごとに既定で 1,000 です。アカウントのすべての関数で共有します。
+m 使用率は、最大値（Maximum）の統計で評価します。平均では、短い時間の急増を見逃します。
+d Throttles のアラームは、スロットリングが起きてから通知されます。使用率のアラームは、クォータに達する前に通知されます。
+d Service Quotas の自動管理を有効にすると、クォータに近づいたときに AWS User Notifications で通知されます。
+e 「上限の 80% に達したら担当者に通知したい」という問題では、使用率の数式のアラームと SNS を選びます。
+w 引き上げは、リクエストの審査に時間がかかる場合があります。セールの前に、余裕をもってリクエストします。
+t ConcurrentExecutions は実行中の数です。ClaimedAccountConcurrency は、予約済み同時実行とプロビジョニングされた同時実行の割り当て分も含みます。
+t SERVICE_QUOTA 関数は、クォータに対応する使用量のメトリクスを指定したときだけ使えます。
+# 4.2-6 EventBridge と SNS でデプロイの結果を通知する
+! デプロイの失敗を翌朝コンソールで確認
+| c=codedeploy:会員のデプロイ | v=ec2:会員のサーバー | .
+| e+=eventbridge:成功・失敗のルール | n+=sns:通知のトピック | t=users:開発チーム
+| [region] *
+| - c>v bad =02:10 に失敗; t>c bad 翌朝に確認
+| + c>v デプロイ; c>e dash 状態の変化; e>n; n>t メール
+f 44 デプロイの終了からメールの通知まで
+| c=codedeploy:会員のデプロイ | b=eventbridge:デフォルトのイベントバス | .
+| . | r=tag:ルールのイベントパターン／SUCCESS・FAILURE | .
+| p=tag:アクセスポリシー／EventBridge を許可 | n=sns:通知のトピック | t=users:開発チーム
+| [region] *
+| c>b 1 dash; b>r 2; r>n 3; p>n 4 dash; n>t 5 メール
+s デプロイの状態の変化を送信：デプロイの状態が変わると、CodeDeploy がデフォルトのイベントバスにイベントを送信します。
+s イベントパターンと照合：ルールが、source・detail-type・state を照合します。START は一致しません。
+s イベントを SNS トピックに送信：一致したイベントを、ルールのターゲットに指定した SNS トピックに送信します。
+s トピックへの発行を許可：トピックのアクセスポリシーで、events.amazonaws.com に sns:Publish を許可します。
+s 開発チームにメールで通知：SNS が、確認済みのサブスクリプションにメールを送信します。
+m 同じイベントを複数のターゲットに送信できます。ターゲットは、1 つのルールに 5 つまでです。
+m 入力トランスフォーマーを使うと、イベントの JSON を、読みやすい通知の文に変換してから SNS に送信できます。
+d CloudWatch アラームの条件はメトリクスのしきい値、EventBridge のルールの条件はイベントの内容です。
+d CodeDeploy のトリガーの通知先は SNS トピックです。EventBridge のルールは、Lambda や SQS もターゲットに選べます。
+e 「パイプラインの失敗をメールで通知したい」という問題でも、EventBridge のルールと SNS を選びます。
+w ルールは、デフォルトのイベントバスに作成します。カスタムイベントバスには、AWS サービスのイベントは届きません。
+t state の値はサービスごとに異なります。CodeDeploy は FAILURE、CodePipeline は FAILED です。
+t パイプライン全体の結果なら Pipeline、承認やビルドなど個別の処理の結果なら Action のイベントを照合します。
+# 4.2-7 Lambda と API Gateway で X-Ray のトレースを有効にする
+! 関数とステージのトレースが無効
+| u=users:顧客 | a-=apigw:ステージのトレース：無効 & b+=apigw:ステージのトレース：有効 | f-=lambda:PassThrough（既定） & g+=lambda:Active
+| . | x@1.5=xray:トレースの保存 | .
+| [region] *
+| - u>a; a>f; a>x x; f>x x 記録なし
+| + u>b; b>g; b>x dash; g>x dash セグメント
+f 51 API と関数を 1 つのトレースに記録するまで
+| u=users:顧客 | a=apigw:注文の API のステージ | f=lambda:注文の関数（Active）
+| . | x@1.5=xray:トレースの保存 | .
+| . | d=client:開発者 | .
+| [region] *
+| u>a 1; a>f 2 トレースヘッダー; a>x 3 dash; f>x 4 dash; d>x 5
+s ステージでトレースを開始：トレースを有効にしたステージが、サンプリングルールに従って、記録するリクエストを選びます。
+s 関数にトレースヘッダーを渡す：トレース ID とサンプリングの決定を、X-Amzn-Trace-Id ヘッダーで関数に渡します。
+s API のセグメントを送信：API Gateway が、API の処理時間を X-Ray に記録します。
+s 関数のセグメントを送信：Active の関数が、同じトレース ID でセグメントを送信します。
+s トレースマップで遅延を確認：開発者は、1 つのトレースで API と関数の処理時間を比べます。
+m Lambda は、1 回の呼び出しに 2 つのセグメントを記録します。AWS::Lambda はサービスの処理、AWS::Lambda::Function は関数の実行です。
+m API Gateway がサンプリングを決めたリクエストでは、Active の関数も、その決定に従います。
+d 既定の PassThrough は、トレースヘッダーを下流に渡すだけで、セグメントを X-Ray に送信しません。
+d アクティブトレースだけでは、DynamoDB などの呼び出しは記録されません。サブセグメントの記録には、コードの計装が必要です。
+e 「API Gateway と Lambda のどちらが遅いかを調べたい」という問題では、両方で X-Ray のトレースを有効にします。
+w トレースはサンプリングされるため、すべてのリクエストは記録されません。件数の集計には、メトリクスを使います。
+c CloudFormation では、関数の `TracingConfig` に `Mode: Active`、ステージの `TracingEnabled` に `true` を指定します。
+x CLI で有効にした場合、実行ロールのアクセス許可は自動では追加されません。AWSXRayDaemonWriteAccess などを付与します。
+t 上流のサービスがサンプリングを決めている場合、Lambda はトレースヘッダーの決定に従います。毎秒 1 件と 5% は、上流の決定がない場合の動作です。
+t HTTP API のステージには、X-Ray のトレースの設定がありません。この設定があるのは、REST API のステージです。
+# 4.2-8 OpenTelemetry でアプリケーションを計装する
+! 新しいサービスを X-Ray SDK で計装
+| s=ecs:配送のサービス | d-=tag:X-Ray デーモン／メンテナンスモード & c+=cloudwatch:CloudWatch エージェント／サイドカー | x=xray:トレースの保存
+| k-=tag:X-Ray SDK／メンテナンスモード & o+=tag:OpenTelemetry の SDK／ADOT | . | .
+| [region] *
+| - k>s bad 新機能の追加なし; s>d セグメント; d>x
+| + o>s dash 計装; s>c スパン; c>x セグメント
+f 57 OpenTelemetry のスパンを X-Ray に保存するまで
+| o=tag:OpenTelemetry の SDK／スパンと属性 | . | .
+| s=ecs:配送のサービス | c=cloudwatch:CloudWatch エージェント／サイドカー | .
+| . | x=xray:トレースの保存 | d=client:開発者
+| [region] *
+| o>s 1; s>c 2 OTLP; c>x 3 セグメント; d>x 4 注釈で検索
+s アプリを OpenTelemetry で計装：アプリに OpenTelemetry の SDK か ADOT を組み込み、処理ごとにスパンと属性を記録します。
+s OTLP でスパンを送信：アプリは、同じタスクの CloudWatch エージェントに、OTLP でスパンを送信します。
+s スパンをセグメントに変換：エージェントがスパンをセグメントとサブセグメントに変換し、X-Ray に送信します。
+s 注釈でトレースを検索：aws.xray.annotations に order_id を指定すると、注釈として検索できます。
+m 自動計装を使うと、HTTP や AWS SDK の呼び出しのスパンは、コードをほとんど変更せずに記録できます。
+m 独自の処理は、コードでスパンを開始し、`order_id` などの属性を追加します。
+d X-Ray SDK の送信先は X-Ray だけです。OpenTelemetry は標準の仕様で、計装のコードを変えずに送信先を変更できます。
+e 「ベンダーに依存しない方法でトレースを計装したい」という問題では、OpenTelemetry と ADOT を選びます。
+w X-Ray SDK とデーモンは、2026 年 2 月 25 日からメンテナンスモードです。X-Ray のサービス自体は、引き続き使えます。
+t 注釈は、フィルタ式 `annotation.order_id = "A-1024"` で検索できます。メタデータは、トレースの詳細で表示できますが、検索できません。
+t サーバーのスパンは受け取ったリクエスト、それ以外のスパンは、外部への呼び出しや内部の処理を表します。
 # 4.2-9 ECS のタスク定義でコンテナのヘルスチェックを設定する
-m `command`、`interval`、`timeout`、`retries`、`startPeriod` を設定します。起動に時間がかかるアプリは、`startPeriod` を長くします。
-d コンテナのヘルスチェックは中からの確認、ALB のヘルスチェックは通信の経路を含む確認です。
-e 「プロセスは動いているが、応答しない」と出たら、ヘルスチェックです。
-w 確認に使う `curl` などが、イメージに入っている必要があります。
-# 4.2-10 ALB のヘルスチェックに専用のパスを使う
-m `/health` で、アプリの起動と、欠かせない依存先への接続だけを短く確認し、200 を返します。
-d 浅いチェックはプロセスだけ、深いチェックは依存先まで確認します。
-e 「ヘルスチェックは成功しているのに、利用者にはエラー」と出たら、確認のパスと内容の見直しです。
-w 依存先まで確認すると、DB の一時的な障害で、すべてのターゲットが外れることがあります。
-# 4.2-11 Kubernetes のプローブを役割で使い分ける
-m liveness は再起動、readiness は通信の対象から外す、startup は起動が終わるまで、ほかのプローブを待たせます。
-d DB の障害は、再起動しても直りません。依存先の確認は、readiness に入れます。
-e 「再起動を繰り返す」と出たら、liveness の条件が厳しすぎないかを確認します。
-w `initialDelaySeconds` やしきい値が短いと、正常な起動の途中でも、再起動されます。
-# 4.2-12 CloudWatch Synthetics の canary で外部から監視する
-m 決めた間隔で、スクリプトが API や画面を操作し、画面の画像と通信の記録を残します。
-d canary は合成の通信での監視、CloudWatch RUM は本物の利用者のブラウザからの計測です。
-e 「利用者がいない夜間も、動作を確認」と出たら、canary です。
-w 注文を作るテストは、本物の注文と区別できるデータで行います。
+! コンテナのヘルスチェックを設定しない
+| s=ecs:配送のサービス | a=ecs:在庫のタスク | n+=ecs:新しいタスク
+| . | h-=tag:healthCheck なし／RUNNING のまま & g+=tag:healthCheck／3 回続けて失敗 | .
+| [region] *
+| - s>a bad 応答なし; h>a dash
+| + s>a x; g>a dash UNHEALTHY; a>n dash 置き換え; s>n
+f 63 応答しないタスクを置き換えるまで
+| h=tag:タスク定義の healthCheck／curl -f localhost | t=ecs:在庫のタスク | .
+| s=ecs:配送のサービス | . | v=ecs:在庫の ECS サービス
+| . | n=ecs:新しいタスク | .
+| [region] *
+| h>t 1 =30 秒ごと; t>v 2 dash UNHEALTHY; v>n 3 起動; s>n 4
+s コンテナ内でコマンドを実行：interval（既定 30 秒）ごとに、コンテナ内で curl -f を実行し、応答を確認します。
+s 3 回の失敗で UNHEALTHY：失敗が retries の回数（既定 3 回）続くと、コンテナとタスクは UNHEALTHY になります。
+s 異常なタスクを置き換え：ECS サービスが新しいタスクを起動し、古いタスクを停止します。
+s 新しいタスクが呼び出しに応答：配送のサービスからの在庫の確認は、新しいタスクに送信されます。
+m 終了コード 0 が成功、0 以外が失敗です。`CMD-SHELL` はコンテナのシェルで実行し、`CMD` は引数をそのまま実行します。
+m タスクの状態は、必須コンテナ（essential）の結果で決まります。1 つでも UNHEALTHY なら、タスクも UNHEALTHY です。
+d ALB のヘルスチェックは、コンテナ内のコマンドではなく、ネットワーク経由のリクエストの応答で判定します。
+d Dockerfile の HEALTHCHECK は、ECS では監視されません。タスク定義の healthCheck に指定します。
+e 「プロセスは動作しているが、応答しない」という問題では、タスク定義の healthCheck を選びます。
+w コマンドに使う `curl` などが、コンテナイメージに入っている必要があります。入っていないと、正常なコンテナも UNHEALTHY になります。
+w サービスに属さない単独のタスクは、UNHEALTHY になっても置き換えられません。
+c startPeriod の間でも、一度成功すれば、その後の失敗は再試行の回数に数えられます。
+x 時間のかかる処理をコマンドに入れると、timeout（既定 5 秒）を超え、失敗と判定されます。
+t interval は 5〜300 秒、timeout は 2〜60 秒、retries は 1〜10 回、startPeriod は 0〜300 秒の範囲で指定します。
+t UNKNOWN は、確認の結果がまだないか、healthCheck が設定されていない状態です。
+# 4.2-10 ALB のヘルスチェックに専用のパス /health を指定する
+! 静的なトップページだけを確認
+| u=users:会員 | b-=alb:パス / を確認 & c+=alb:パス /health を確認 | v=ec2:サーバー A
+| . | . | w=ec2:サーバー B（障害中）
+| [region] *
+| [vpc] b c v w
+| [box ターゲットグループ] v w
+| - u>b; b>v; b>w bad ログインが失敗
+| + u>c; c>v; c>w x =503
+f 69 ヘルスチェックの結果でルーティング先を選ぶ
+| . | h=tag:ヘルスチェックの設定／/health・30 秒（既定） | v=ec2:サーバー A
+| u=users:会員 | b=alb:会員サイト | .
+| . | . | w=ec2:サーバー B（障害中）
+| [region] *
+| [vpc] b v w h
+| [box ターゲットグループ] v w
+| h>b 1 dash; b>v 2 =200; b>w 3 x =503; u>b 4
+s /health にリクエストを送信：ALB が、各ターゲットの /health に定期的に GET を送信します。間隔は、既定で 30 秒です。
+s 200 の応答で healthy：成功が続くと（既定 5 回）healthy になり、ルーティング先になります。
+s 503 の応答で unhealthy：失敗が続くと（既定 2 回）unhealthy になり、ルーティング先から除外されます。
+s 正常なターゲットだけにルーティング：会員のリクエストは、healthy のサーバー A にだけ届きます。
+m `/health` では、アプリケーションの主要な処理や空きディスクなど、そのサーバーの状態を確認し、処理できるときだけ 200 を返します。
+m unhealthy のターゲットへのヘルスチェックは続きます。成功が既定で 5 回続くと、healthy に戻ります。
+d ALB のヘルスチェックは、ルーティング先を選ぶ確認です。インスタンスの置き換えには、Auto Scaling グループで ELB のヘルスチェックを有効にします。
+e 「ターゲットは healthy だが、アプリケーションがエラーを返す」という問題でも、ヘルスチェックのパスを見直します。
+w データベースのような共通の依存先まで確認すると、一時的な障害で、全ターゲットが同時に unhealthy になることがあります。
+c 間隔 15 秒なら、失敗が 2 回続く約 30 秒で unhealthy、成功が 3 回続く約 45 秒で healthy と判定します。
+x サーバーのセキュリティグループで、ALB からの通信を許可します。許可がないと、Target.Timeout で unhealthy になります。
+t 間隔は 5〜300 秒、タイムアウトは 2〜120 秒、しきい値は 2〜10 回、成功コードは 200〜499 の範囲で指定します。
+t ターゲットが Lambda 関数の場合、ヘルスチェックは既定で無効です。
+t initial は登録中か最初のヘルスチェックの途中、draining は登録解除の待機中の状態です。
+# 4.2-11 Kubernetes の liveness・readiness プローブを使い分ける
+! liveness プローブで DB への接続を確認
+| s=tag:Service／会員 | k=eks:会員の Pod | r=rds:会員のデータベース
+| . | p-=tag:livenessProbe／DB への接続を確認 & l+=tag:livenessProbe／/healthz（プロセス） | q+=tag:readinessProbe／/ready（依存先）
+| [region] *
+| - s>k; k>r x 接続不可; p>k bad 全 Pod を再起動
+| + s>k x 除外; k>r x 接続不可; l>k dash 成功; q>k dash 失敗
+f 75 データベースに接続できないときの動作
+| u=tag:startupProbe／/startup | l=tag:livenessProbe／/healthz | .
+| s=tag:Service／会員 | k=eks:会員の Pod | r=rds:会員のデータベース
+| . | q=tag:readinessProbe／/ready | .
+| [region] *
+| u>l 1 dash 成功後; l>k 2 dash; q>k 3 dash; k>r x 接続不可; s>k 4 x
+s 起動の完了を startup で確認：成功するまで、liveness と readiness は実行されません。起動が遅いコンテナに使います。
+s liveness の失敗で再起動：プロセスだけを確認します。kubelet は、失敗したコンテナを再起動します。
+s readiness で依存先を確認：データベースへの接続も確認します。失敗しても、再起動はされません。
+s Pod を Service から除外：readiness が失敗した Pod には、トラフィックが送信されません。
+m プローブは、ノードの kubelet が実行します。方法には、HTTP の GET、TCP の接続、コマンドの実行、gRPC があります。
+m 既定値は、間隔（periodSeconds）10 秒、タイムアウト 1 秒、失敗のしきい値（failureThreshold）3 回です。
+d コンテナを再起動しても、データベースの障害は解決しません。復旧した後も、起動が終わるまでリクエストを処理できません。
+d ECS の healthCheck は、失敗したタスクを置き換えます。Kubernetes では、再起動と除外を、別のプローブで設定します。
+e 「Pod が再起動を繰り返す」なら liveness、「起動中の Pod にリクエストが届く」なら readiness の設定を見直します。
+w liveness プローブの間隔やしきい値が短すぎると、起動の途中や負荷が高いときに、正常なコンテナも再起動されます。
+c `/healthz` はプロセスだけ、`/ready` はデータベースなどの依存先も確認する処理を、アプリケーションに実装します。
+x 起動が 150 秒を超えると、startup プローブの失敗でコンテナが再起動されます。起動にかかる最長の時間に合わせて設定します。
+t readiness プローブは、コンテナの実行中ずっと実行されます。成功に戻ると、Pod は再び Service のエンドポイントに追加されます。
+t startup プローブが失敗のしきい値に達すると、コンテナは再起動されます。
+# 4.2-12 CloudWatch Synthetics で公開 API を外部から監視する
+! AWS の内部からだけ確認
+| u=users:顧客 | a=apigw:注文の API | f-=lambda:注文の関数 & c+=cloudwatch:CloudWatch Synthetics／canary（5 分ごと）
+| t=users:開発チーム | n+=sns:通知のトピック | w-=cloudwatch:CloudWatch アラーム／Errors は 0 件 & v+=cloudwatch:CloudWatch アラーム／SuccessPercent
+| [region] *
+| - u>a x 接続できない; a>f; f>w dash; w>t x 通知されない
+| + u>a; c>a 公開 URL; c>v dash; v>n; n>t メール
+f 81 canary のアクセスからメールの通知まで
+| a=apigw:注文の API | c=cloudwatch:CloudWatch Synthetics／canary（5 分ごと） | s=s3:実行の結果 | .
+| . | w=cloudwatch:CloudWatch アラーム／SuccessPercent | . | .
+| . | n=sns:通知のトピック | . | t=users:開発チーム
+| [region] *
+| c>a 1 公開 URL; c>s 2 dash; c>w 3 dash; w>n 4 ALARM; n>t 5 メール
+s 公開 URL にアクセス：canary のスクリプトが、利用者と同じ公開 URL にリクエストを送信します。
+s 結果を S3 に保存：実行ごとに、ログ、スクリーンショット、HAR ファイルを保存します。
+s 成功率をメトリクスに記録：CloudWatchSynthetics 名前空間に、SuccessPercent や Duration を記録します。
+s 成功率の低下を検出：成功率がしきい値を下回ると、アラームが ALARM になります。
+s 開発チームにメールで通知：利用者が少ない深夜でも、SNS からメールが届きます。
+m canary の実体は Lambda 関数です。ブループリントから、ハートビート、API、リンク切れ、画面操作のスクリプトを作成できます。
+m 実行のデータは、既定で 31 日保持されます。
+d CloudWatch RUM は、実際の利用者のブラウザから、読み込み時間やエラーを収集します。利用者がいない時間帯は、データがありません。
+d Errors のメトリクスは、リクエストが関数に届かないと増えません。
+e 「利用者がいない時間帯も、可用性を確認したい」という問題でも、canary を選びます。
+w 注文を登録する canary は、テスト用と分かる値を使い、実際の注文の集計から除外します。
+t スケジュールは、`rate(1 minute)`〜`rate(1 hour)` か cron 式で指定します。`rate(0 minute)` は 1 回だけの実行です。
+t VPC の中のエンドポイントを確認するときは、canary に VPC の設定を追加します。

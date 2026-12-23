@@ -47,7 +47,7 @@ def pages(s):
             return c
         lo, hi = max(H), sum(H)
         while hi - lo > 2: mid = (lo + hi) / 2; lo, hi = (lo, mid) if len(cut(mid)) <= N else (mid, hi)
-        if hi <= 702: break
+        if hi <= 686: break
     C = cut(hi)
     while len(C) < N and max(map(len, C)) > 1: j = max(range(len(C)), key=lambda j: (len(C[j]) > 1, sum(H[i] for i in C[j]))); c = C[j]; z = -(-len(c) // 2); C[j:j + 1] = [c[:z], c[z:]]
     C += [[] for _ in range(N - len(C))]; nm = lambda i: re.split('（|・', html.unescape(T[i][0]))[0] or html.unescape(T[i][0]); out, at = [], 0
