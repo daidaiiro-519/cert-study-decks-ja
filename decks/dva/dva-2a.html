@@ -479,7 +479,7 @@ ol.numlist::before{grid-column:1/-1;font-size:19px;line-height:1.35;font-weight:
 ol.numlist li{margin:0;padding:0;font-size:20px;line-height:1.25;color:inherit}ol.numlist li::before{content:none!important}
 ol.numlist a{display:flex;gap:10px;align-items:flex-start;color:var(--text)!important;text-decoration:none!important;border:0;border-radius:6px}ol.numlist a:hover,ol.numlist a.on{background:color-mix(in srgb,var(--accent) 14%,transparent)}
 ol.numlist b{flex:none;min-width:80px;padding:0 8px;box-sizing:border-box;height:25px;border-radius:12.5px;background:var(--accent);color:#fff;font-size:16px;line-height:25px;text-align:center;white-space:nowrap}ol.numlist.now b{background:#B42318}
-.ep.withnum ol.numlist{flex:none;width:424px;margin:0;grid-template-columns:minmax(0,1fr);gap:9px}.ep.withnum ol.numlist.many{gap:4px}.ep.withnum ol.numlist.many li{font-size:18px;line-height:1.2}.ep.withnum ol.numlist.many b{min-width:32px;padding:0 6px;height:23px;line-height:23px;font-size:15.5px}
+.ep.withnum ol.numlist{flex:none;width:424px;margin:0;grid-template-columns:minmax(0,1fr);gap:9px}.ep.withnum ol.numlist.many{gap:4px}.ep.withnum ol.numlist.many li{font-size:18px;line-height:1.2}.ep.withnum ol.numlist.many b{min-width:32px;padding:0 6px;height:23px;line-height:23px;font-size:15.5px}.ep.withnum ol.numlist.many.word b{min-width:72px;font-size:15px}
 .plan{display:grid;grid-template-columns:1fr 1fr;gap:26px;flex:1 1 0;align-content:stretch;max-width:1664px;margin-top:8px}.plan.n3,.plan.n5{grid-template-columns:repeat(3,1fr)}
 .plan>div{background:var(--surface);border:1px solid var(--line);border-top:8px solid var(--accent);border-radius:16px;padding:24px 28px}
 .plan h3{font-size:30px;line-height:1.35;margin:0 0 16px;color:var(--text)}.plan ol.numlist{display:flex;flex-direction:column;gap:12px;margin:0}.plan ol.numlist::before{content:none!important}.plan ol.numlist li{font-size:24px;line-height:1.3}
@@ -1533,7 +1533,7 @@ body.export .dpanel,body.export .detail{display:none}
 
   <!-- 84 -->
   <section class="slide" data-slug="85" data-section="用語集" data-part="まとめ">
-    <h2 style="font-size:60px">用語集（8/15）：<span class="accent">アイデンティティベース〜インストーラー</span></h2>
+    <h2>用語集（8/15）：<span class="accent">アイデンティティベース〜インストーラー</span></h2>
     <div class="glcols"><dl class="gl"><div><dt>アイデンティティベース</dt><dd>アイデンティティベースのポリシー。IAM ユーザー・グループ・ロールにアタッチし、実行できる操作を定義するポリシー</dd></div><div><dt>アカウント</dt><dd>AWS アカウント。リソース・アクセス許可・請求を管理する単位。ほかのアカウントのリソースとは既定で分離される</dd></div><div><dt>アクセスキー</dt><dd>IAM ユーザーなどの長期的な認証情報。アクセスキー ID とシークレットアクセスキーの組で、API リクエストの署名に使う</dd></div><div><dt>アクセスコントロール</dt><dd>アクセス制御。誰が、どのリソースに、どの操作を行えるかを制御すること。DynamoDB では、項目や属性の単位でも制御できる</dd></div><div><dt>アクセストークン</dt><dd>Cognito ユーザープールが発行する JWT の 1 つ。スコープなどを含み、API へのアクセスの認可に使う</dd></div></dl><dl class="gl"><div><dt>アクセス許可の境界</dt><dd>Permissions Boundary。アイデンティティベースのポリシーが IAM ユーザーやロールに付与できる、アクセス許可の上限を設定する機能</dd></div><div><dt>インスタンス</dt><dd>AWS で起動する仮想サーバーの 1 台。EC2 インスタンスのほか、RDS の DB インスタンス、SageMaker AI の ML インスタンスなどがある</dd></div><div><dt>インスタンスプロファイル</dt><dd>IAM ロールを EC2 インスタンスに関連付けるための IAM のリソース。インスタンス上のアプリケーションがロールの権限を使える</dd></div><div><dt>インストーラー</dt><dd>ソフトウェアをコンピューターにインストールするためのプログラムやファイル</dd></div></dl></div>
     <div class="explain"><b>解説</b>本文の下線の言葉の意味を、まとめて引けるようにした一覧です。印刷や PDF ではツールチップが出ないので、ここで確かめます。</div>
     <aside class="notes">本文の下線の言葉の意味を、まとめて引けるようにした一覧です。印刷や PDF ではツールチップが出ないので、ここで確かめます。</aside>
@@ -1573,7 +1573,7 @@ body.export .dpanel,body.export .detail{display:none}
 
   <!-- 88 -->
   <section class="slide" data-slug="89" data-section="用語集" data-part="まとめ">
-    <h2 style="font-size:56px">用語集（12/15）：<span class="accent">トラブルシューティ…〜ブロックパブリック…</span></h2>
+    <h2>用語集（12/15）：<span class="accent">トラブルシューティ…〜ブロックパブリック…</span></h2>
     <div class="glcols"><dl class="gl"><div><dt>トラブルシューティング</dt><dd>問題の原因を特定し、解決すること</dd></div><div><dt>トークン</dt><dd>認証や認可の結果を表す文字列。Cognito は、ID トークン・アクセストークンを JWT の形式で発行する</dd></div><div><dt>バケット</dt><dd>Amazon S3 で、オブジェクトを保存するコンテナ。リージョンを指定して作成する</dd></div><div><dt>パブリック</dt><dd>インターネットからアクセスできること。パブリックサブネットは、インターネットゲートウェイへの直接のルートを持つ</dd></div><div><dt>パラメータ</dt><dd>API のリクエストやジョブの実行時に、動作を指定するために渡す値</dd></div></dl><dl class="gl"><div><dt>パーティション</dt><dd>DynamoDB で、テーブルの項目を分散して保存するストレージの単位。パーティションキーのハッシュ値で保存先が決まる</dd></div><div><dt>パーティションキー</dt><dd>DynamoDB のプライマリキーの属性。値のハッシュで、項目を保存するパーティションが決まる</dd></div><div><dt>フェデレーション</dt><dd>ID フェデレーション。外部の ID プロバイダーで認証したユーザーに、一時的な認証情報で AWS へのアクセスを許可する仕組み</dd></div><div><dt>ブラウザ</dt><dd>ウェブページを表示するソフトウェア（Google Chrome など）</dd></div><div><dt>ブロックパブリックアクセス</dt><dd>S3 のバケットとオブジェクトへのパブリックアクセスを、ACL やバケットポリシーの設定にかかわらず拒否する設定</dd></div></dl></div>
     <div class="explain"><b>解説</b>本文の下線の言葉の意味を、まとめて引けるようにした一覧です。印刷や PDF ではツールチップが出ないので、ここで確かめます。</div>
     <aside class="notes">本文の下線の言葉の意味を、まとめて引けるようにした一覧です。印刷や PDF ではツールチップが出ないので、ここで確かめます。</aside>
@@ -1642,10 +1642,10 @@ body.export .dpanel,body.export .detail{display:none}
     <h2>この資料の根拠は、<span class="accent">試験ガイドと公式ドキュメント</span></h2>
     <ul class="srclist"><li><b>試験ガイド DVA-C03（タスク 2.1）</b><a href="https://docs.aws.amazon.com/aws-certification/latest/developer-associate-03/developer-associate-03-domain2.html">docs.aws.amazon.com/aws-certification/latest/developer-associate-03/developer-associate-03-domain2.html</a></li><li><b>Amazon Cognito とは</b><a href="https://docs.aws.amazon.com/cognito/latest/developerguide/what-is-amazon-cognito.html">docs.aws.amazon.com/cognito/latest/developerguide/what-is-amazon-cognito.html</a></li><li><b>Cognito の ID プールの IAM ロール</b><a href="https://docs.aws.amazon.com/cognito/latest/developerguide/iam-roles.html">docs.aws.amazon.com/cognito/latest/developerguide/iam-roles.html</a></li><li><b>API Gateway の Cognito オーソライザー</b><a href="https://docs.aws.amazon.com/apigateway/latest/developerguide/apigateway-integrate-with-cognito.html">docs.aws.amazon.com/apigateway/latest/developerguide/apigateway-integrate-with-cognito.html</a></li><li><b>IAM の OIDC フェデレーション</b><a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_providers_oidc.html">docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_providers_oidc.html</a></li></ul>
     <p class="caption">2026-12-07 時点で確認。料金・上限・提供状況は変わるので、受験前に最新を見る</p>
-    <div class="explain"><b>解説</b>各スライドの事実は、ここに挙げた試験ガイドと AWS の公式ドキュメントで確認しています。</div>
-    <aside class="notes">各スライドの事実は、ここに挙げた試験ガイドと AWS の公式ドキュメントで確認しています。</aside>
-      <span class="tip more" tabindex="0" data-tip="解説：各スライドの事実は、ここに挙げた試験ガイドと AWS の公式ドキュメントで確認しています。">詳しく</span>
-  <div class="detail" hidden><h4>このページの使い方</h4><ul><li>各スライドの事実は、ここに挙げた試験ガイドと AWS の公式ドキュメントで確認しています。</li></ul></div><!--/detail-->
+    <div class="explain"><b>解説</b>各スライドの事実は、ここに挙げた試験ガイドと AWS の公式ドキュメントに基づきます。</div>
+    <aside class="notes">各スライドの事実は、ここに挙げた試験ガイドと AWS の公式ドキュメントに基づきます。</aside>
+      <span class="tip more" tabindex="0" data-tip="解説：各スライドの事実は、ここに挙げた試験ガイドと AWS の公式ドキュメントに基づきます。">詳しく</span>
+  <div class="detail" hidden><h4>このページの使い方</h4><ul><li>各スライドの事実は、ここに挙げた試験ガイドと AWS の公式ドキュメントに基づきます。</li></ul></div><!--/detail-->
 </section>
 
   <!-- 94 -->
@@ -1653,10 +1653,10 @@ body.export .dpanel,body.export .detail{display:none}
     <h2>この資料の根拠は、<span class="accent">試験ガイドと公式ドキュメント</span></h2>
     <ul class="srclist"><li><b>一時的な認証情報のリクエスト</b><a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_temp_request.html">docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_temp_request.html</a></li><li><b>DynamoDB のきめ細かなアクセスコントロール</b><a href="https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/specifying-conditions.html">docs.aws.amazon.com/amazondynamodb/latest/developerguide/specifying-conditions.html</a></li><li><b>IAM の条件キー（MFA）</b><a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_condition-keys.html">docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_condition-keys.html</a></li><li><b>AWS CLI と IAM Identity Center</b><a href="https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-sso.html">docs.aws.amazon.com/cli/latest/userguide/cli-configure-sso.html</a></li><li><b>SDK の認証情報プロバイダー</b><a href="https://docs.aws.amazon.com/sdkref/latest/guide/standardized-credentials.html">docs.aws.amazon.com/sdkref/latest/guide/standardized-credentials.html</a></li></ul>
     <p class="caption">2026-12-07 時点で確認。料金・上限・提供状況は変わるので、受験前に最新を見る</p>
-    <div class="explain"><b>解説</b>各スライドの事実は、ここに挙げた試験ガイドと AWS の公式ドキュメントで確認しています。</div>
-    <aside class="notes">各スライドの事実は、ここに挙げた試験ガイドと AWS の公式ドキュメントで確認しています。</aside>
-      <span class="tip more" tabindex="0" data-tip="解説：各スライドの事実は、ここに挙げた試験ガイドと AWS の公式ドキュメントで確認しています。">詳しく</span>
-  <div class="detail" hidden><h4>このページの使い方</h4><ul><li>各スライドの事実は、ここに挙げた試験ガイドと AWS の公式ドキュメントで確認しています。</li></ul></div><!--/detail-->
+    <div class="explain"><b>解説</b>各スライドの事実は、ここに挙げた試験ガイドと AWS の公式ドキュメントに基づきます。</div>
+    <aside class="notes">各スライドの事実は、ここに挙げた試験ガイドと AWS の公式ドキュメントに基づきます。</aside>
+      <span class="tip more" tabindex="0" data-tip="解説：各スライドの事実は、ここに挙げた試験ガイドと AWS の公式ドキュメントに基づきます。">詳しく</span>
+  <div class="detail" hidden><h4>このページの使い方</h4><ul><li>各スライドの事実は、ここに挙げた試験ガイドと AWS の公式ドキュメントに基づきます。</li></ul></div><!--/detail-->
 </section>
 
   <!-- 95 -->
@@ -1664,10 +1664,10 @@ body.export .dpanel,body.export .detail{display:none}
     <h2>この資料の根拠は、<span class="accent">試験ガイドと公式ドキュメント</span></h2>
     <ul class="srclist"><li><b>S3 の署名付き URL</b><a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/using-presigned-url.html">docs.aws.amazon.com/AmazonS3/latest/userguide/using-presigned-url.html</a></li><li><b>CloudFront の署名付き URL と署名付きクッキーの選択</b><a href="https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-choosing-signed-urls-cookies.html">docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/private-content-choosing-signed-urls-cookies.html</a></li><li><b>CloudFront のプライベートコンテンツ</b><a href="https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/PrivateContent.html">docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/PrivateContent.html</a></li><li><b>AWS API リクエストの署名（SigV4）</b><a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_sigv.html">docs.aws.amazon.com/IAM/latest/UserGuide/reference_sigv.html</a></li><li><b>署名の要素</b><a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_sigv-signing-elements.html">docs.aws.amazon.com/IAM/latest/UserGuide/reference_sigv-signing-elements.html</a></li><li><b>一時的な認証情報の使用</b><a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_temp_use-resources.html">docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_temp_use-resources.html</a></li></ul>
     <p class="caption">2026-12-07 時点で確認。料金・上限・提供状況は変わるので、受験前に最新を見る</p>
-    <div class="explain"><b>解説</b>各スライドの事実は、ここに挙げた試験ガイドと AWS の公式ドキュメントで確認しています。</div>
-    <aside class="notes">各スライドの事実は、ここに挙げた試験ガイドと AWS の公式ドキュメントで確認しています。</aside>
-      <span class="tip more" tabindex="0" data-tip="解説：各スライドの事実は、ここに挙げた試験ガイドと AWS の公式ドキュメントで確認しています。">詳しく</span>
-  <div class="detail" hidden><h4>このページの使い方</h4><ul><li>各スライドの事実は、ここに挙げた試験ガイドと AWS の公式ドキュメントで確認しています。</li></ul></div><!--/detail-->
+    <div class="explain"><b>解説</b>各スライドの事実は、ここに挙げた試験ガイドと AWS の公式ドキュメントに基づきます。</div>
+    <aside class="notes">各スライドの事実は、ここに挙げた試験ガイドと AWS の公式ドキュメントに基づきます。</aside>
+      <span class="tip more" tabindex="0" data-tip="解説：各スライドの事実は、ここに挙げた試験ガイドと AWS の公式ドキュメントに基づきます。">詳しく</span>
+  <div class="detail" hidden><h4>このページの使い方</h4><ul><li>各スライドの事実は、ここに挙げた試験ガイドと AWS の公式ドキュメントに基づきます。</li></ul></div><!--/detail-->
 </section>
 
   <!-- 96 -->
@@ -1675,10 +1675,10 @@ body.export .dpanel,body.export .detail{display:none}
     <h2>この資料の根拠は、<span class="accent">試験ガイドと公式ドキュメント</span></h2>
     <ul class="srclist"><li><b>ポリシーの評価論理</b><a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html">docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html</a></li><li><b>Lambda のリソースベースのポリシー</b><a href="https://docs.aws.amazon.com/lambda/latest/dg/access-control-resource-based.html">docs.aws.amazon.com/lambda/latest/dg/access-control-resource-based.html</a></li><li><b>iam:PassRole</b><a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_passrole.html">docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_passrole.html</a></li><li><b>IAM ロールの使用</b><a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use.html">docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use.html</a></li><li><b>IAM と AWS STS のクォータ</b><a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_iam-quotas.html">docs.aws.amazon.com/IAM/latest/UserGuide/reference_iam-quotas.html</a></li></ul>
     <p class="caption">2026-12-07 時点で確認。料金・上限・提供状況は変わるので、受験前に最新を見る</p>
-    <div class="explain"><b>解説</b>各スライドの事実は、ここに挙げた試験ガイドと AWS の公式ドキュメントで確認しています。</div>
-    <aside class="notes">各スライドの事実は、ここに挙げた試験ガイドと AWS の公式ドキュメントで確認しています。</aside>
-      <span class="tip more" tabindex="0" data-tip="解説：各スライドの事実は、ここに挙げた試験ガイドと AWS の公式ドキュメントで確認しています。">詳しく</span>
-  <div class="detail" hidden><h4>このページの使い方</h4><ul><li>各スライドの事実は、ここに挙げた試験ガイドと AWS の公式ドキュメントで確認しています。</li></ul></div><!--/detail-->
+    <div class="explain"><b>解説</b>各スライドの事実は、ここに挙げた試験ガイドと AWS の公式ドキュメントに基づきます。</div>
+    <aside class="notes">各スライドの事実は、ここに挙げた試験ガイドと AWS の公式ドキュメントに基づきます。</aside>
+      <span class="tip more" tabindex="0" data-tip="解説：各スライドの事実は、ここに挙げた試験ガイドと AWS の公式ドキュメントに基づきます。">詳しく</span>
+  <div class="detail" hidden><h4>このページの使い方</h4><ul><li>各スライドの事実は、ここに挙げた試験ガイドと AWS の公式ドキュメントに基づきます。</li></ul></div><!--/detail-->
 </section>
 
   <!-- 97 -->

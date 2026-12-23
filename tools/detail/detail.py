@@ -80,11 +80,14 @@ def page(i, a, b, d, by, data, sec_cases):
         if k == '比較':
             ss = [s for s in ss if not re.match(r'左がよくある間違い|左：|左は、?よくある間違い', s)]
             cut = next((j for j, s in enumerate(ss) if '正しい設計は' in s or s.startswith('そこで')), len(ss))
-            return [(S, ss[:cut]), (M, ss[cut:]), (D, x.get('d', [])), (E, ([c['key']] if c['key'] else []) + x.get('e', []))]
+            up = [re.sub(r'^そこで、', '', z) if j == 0 else z for j, z in enumerate(ss[cut:])]
+            return [(S, ss[:cut]), (M, up), (D, x.get('d', [])), (E, ([c['key']] if c['key'] else []) + x.get('e', []))]
         if k == '図':
             ss = [s for s in ss if s not in c['_story']]; seen = re.sub(r'\s', '', text(re.sub(r'<div class="tip.*', '', b, flags=re.S)))
             if first and x.get('m'): ss = [s for s in ss if re.sub(r'\s', '', s) not in seen]      # 図の横の手順と同じ文は、くり返さない
         if k == '図': return [(M, ss + (x.get('m', []) if first else [])), (W, x.get('w', []) if first else [])]
+        same = [ii for ii, kk, _ in c['pages'] if kk == k]                                                # 同じケースにコードや表が 2 枚以上あるとき、補足は 1 枚目だけに書く
+        if k in ('コード', '表') and same[:1] != [i] and same and ss: return [(M, ss), (E, x.get('e', []))]
         if k == 'コード': return [(M, ss + x.get('c', [])), (W, x.get('cw', []) or ([] if any(kk == '図' for _, kk, _ in c['pages']) else x.get('w', [])))]
         return [(M, ss), (D, x.get('t', [])), (E, [] if x.get('t') else x.get('e', []))]
     if 'layout-section' in cls:

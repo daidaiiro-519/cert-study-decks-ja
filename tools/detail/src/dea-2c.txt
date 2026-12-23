@@ -11,7 +11,7 @@ g 5 Glue Data Catalog を中心にしたデータカタログ
 | t=users:店長 | . | m=smcatalog:業務部門の検索#10{+テーブル名だけで検索→ビジネス用語で検索} | . | h=ec2:Hive メタストア | .
 | [cloud] * [region] * [vpc] d [vpc] l h
 | p>s ファイル; s>w; w>c; c>a,e; u>a SQL; k>s both; k>c 登録; n>d; w>n; a>l; l>h; m>c dash; t>m 検索
-@ 77 2.2 のまとめ図：**10 の間違いを直した構成**
+@ 77 2.2 のまとめ図：**10 個の間違いを直した構成**
 g 77 =5
 @ 11 1 つのテーブル定義を、**Athena・Redshift・EMR が参照**する
 @ 12 Athena で作成したテーブルを、**Redshift の外部スキーマで参照**する

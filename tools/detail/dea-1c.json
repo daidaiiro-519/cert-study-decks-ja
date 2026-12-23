@@ -251,7 +251,7 @@
    "IAM Identity Center の信頼された ID の伝播を使うと、BI ツールの利用者ごとに、Lake Formation の権限を適用できます。"
   ],
   "ほかの選択肢との違い": [
-   "Amazon Quick は、データを SPICE に取り込んで表示を速くできます。取り込んだデータは、更新するまで変わりません。"
+   "AWS Quick は、データを SPICE に取り込んで表示を速くできます。取り込んだデータは、更新するまで変わりません。"
   ],
   "試験での問われ方": [
    "「レポートのデータが古い」「手作業のエクスポートをなくす」→ BI ツールから Athena に直接接続"
@@ -565,10 +565,10 @@
    "認証には、IAM の認証情報のほかに、SAML の IdP や IAM Identity Center の信頼された ID の伝播を使えます。"
   ],
   "d": [
-   "Amazon Quick は、ドライバーなしで Athena に接続できます。Redshift にも、専用の JDBC・ODBC ドライバーがあります。"
+   "AWS Quick は、ドライバーなしで Athena に接続できます。Redshift にも、専用の JDBC・ODBC ドライバーがあります。"
   ],
   "e": [
-   "「SQL クライアントや Java のアプリケーションから Athena に接続」→ JDBC ドライバー ／ 「AWS のサービスで可視化」→ Amazon Quick"
+   "「SQL クライアントや Java のアプリケーションから Athena に接続」→ JDBC ドライバー ／ 「AWS のサービスで可視化」→ AWS Quick"
   ],
   "w": [
    "利用者には、Athena、Glue Data Catalog、売上データの S3、クエリの結果の S3 の 4 つの権限が必要です。"

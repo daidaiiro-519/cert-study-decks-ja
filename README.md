@@ -92,7 +92,7 @@ AWS 認定資格の試験対策として作った、1ファイルで開ける HT
 | [decks/dea/dea-1c.html](decks/dea/dea-1c.html) | 分野1 その3・データの変換 前半（物語つき網羅版） |
 | [decks/dea/dea-1d.html](decks/dea/dea-1d.html) | 分野1 その4・データの変換 後半（物語つき網羅版） |
 | [decks/dea/dea-1e.html](decks/dea/dea-1e.html) | 分野1 その5・パイプラインのオーケストレーション（物語つき網羅版） |
-| [decks/dea/dea-1f.html](decks/dea/dea-1f.html) | 分野1 その6・プログラミングの考え方（物語つき網羅版） |
+| [decks/dea/dea-1f.html](decks/dea/dea-1f.html) | 分野1 その6・プログラミングの概念（物語つき網羅版） |
 | [decks/dea/dea-1g.html](decks/dea/dea-1g.html) | 分野1 その7・CI/CD・分散処理・データ構造（物語つき網羅版） |
 | [decks/dea/dea-2a.html](decks/dea/dea-2a.html) | 分野2 その1・データストアの選び方（物語つき網羅版） |
 | [decks/dea/dea-2b.html](decks/dea/dea-2b.html) | 分野2 その2・移さずに読む・ロック・表の形式・ベクトルの索引（物語つき網羅版） |

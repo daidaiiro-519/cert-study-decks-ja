@@ -1284,7 +1284,7 @@ ProvisionedConcurrency	SageMaker AI のサーバーレス推論で、あらか�
 ProvisionedThroughput	DynamoDB のプロビジョンドモードで、テーブルの読み取りと書き込みのキャパシティユニットを指定する設定
 ProvisionedThroughputExceeded	ProvisionedThroughputExceededException の一部。DynamoDB や Kinesis で、スループットの上限を超えたときの例外
 ProvisionedThroughputExceededException	Kinesis Data Streams や DynamoDB で、リクエストがスループットの上限を超えたときに返される例外
-ProxyAPI	Athena の JDBC ドライバーの MetadataRetrievalMethod の値の 1 つ。連携クエリや外部の Hive メタストアを使うときに指定する
+ProxyAPI	Athena の JDBC ドライバーの MetadataRetrievalMethod の値の 1 つ。フェデレーテッドクエリや外部の Hive メタストアを使うときに指定する
 PuTTY	Windows で広く使われる、オープンソースの SSH クライアント
 Pull	Glue Studio の Pull from repository の一部。Git リポジトリの最新のコミットから、ジョブの定義とスクリプトを取り込む操作
 Push	Glue Studio の Push to repository の一部。ジョブの定義とスクリプトを、Git リポジトリに新しいコミットとして送信する操作
@@ -2348,7 +2348,7 @@ vCPU	Virtual CPU（仮想 CPU）。インスタンス・コンテナ・関数な
 サブスクライブ@dva-2c	AWS Marketplace で、製品の利用条件に同意し、使用を開始すること。サードパーティーのモデルの利用に必要
 サブスクリプション	Amazon SNS で、トピックとメッセージの配信先（SQS キュー・Lambda 関数・メールなど）を関連付ける登録
 サブスクリプション@dea-3d	CloudWatch Logs のサブスクリプション。ログイベントをリアルタイムに Data Firehose・Lambda・Kinesis などへ送る設定
-サブスクリプション@dea-4a,dea-4e	Amazon SageMaker Catalog で、プロジェクトがデータアセットの利用を申請し、承認を受けてアクセスできるようにすること
+サブスクリプション@dea-2c,dea-4a,dea-4e	Amazon SageMaker Catalog で、プロジェクトがデータアセットの利用を申請し、承認を受けてアクセスできるようにすること
 サブスクリプション@dva-2c	AWS Marketplace の製品を利用するための契約。サードパーティーのモデルの利用に必要
 サブスクリプション@dva-3b	SNS では、トピックとメッセージの配信先を関連付ける登録。Amazon Q Developer では、有料プランの利用契約
 サブスクリプション@soa-2b	Amazon RDS のイベント通知のサブスクリプション。フェイルオーバーなどのイベントを SNS トピックに送る設定
@@ -2478,7 +2478,7 @@ vCPU	Virtual CPU（仮想 CPU）。インスタンス・コンテナ・関数な
 ステップスケーリング・スケジュール・予測@clf-4a	予測は、過去のデータから将来の値を推定すること。AWS Budgets や Cost Explorer は、将来のコストと使用量を予測する
 ステミング	自然言語処理の前処理の 1 つ。単語の語尾を除き、語幹にそろえる（例：fillets → fillet）
 ステージ	API Gateway で、デプロイした API のスナップショットを参照する名前（prod・dev など）。設定やログはステージごとに管理する
-ステージ@clf-3c,dea-1g,dva-3c,mla-3c	AWS CodePipeline で、ソース・ビルド・テスト・デプロイなどのアクションをまとめた、パイプラインの段階
+ステージ@clf-3c,dva-3c,mla-3c	AWS CodePipeline で、ソース・ビルド・テスト・デプロイなどのアクションをまとめた、パイプラインの段階
 ステージ@dea-1d,dea-3d	Apache Spark のジョブを、シャッフルを境に分けた処理の段階。API Gateway では、デプロイした API を参照する名前
 ステージング	本番環境と同じ構成にし、リリースの前に動作を検証する環境
 ステージ変数	API Gateway で、ステージごとに定義する名前と値の組。統合先の Lambda エイリアスや URL の切り替えなどに使う
@@ -3779,7 +3779,7 @@ vCPU	Virtual CPU（仮想 CPU）。インスタンス・コンテナ・関数な
 送信先@mla-4b,mla-4c	トレース・メトリクス・スキャンの結果などの出力を送る宛先。CloudWatch や X-Ray など
 透明性	責任ある AI の要素の 1 つ。AI システムの目的・仕組み・制限などの情報を、利用者が把握できること
 透過性	分散コンピューティングで、複数のコンピューターの構成を意識せず、1 つのシステムとして利用できる性質
-連携クエリ	フェデレーテッドクエリ。S3 以外の DB などにあるデータを、複製せずに Athena や Redshift から SQL で直接読み取る機能
+フェデレーテッドクエリ	S3 以外の DB などにあるデータを、複製せずに Athena や Redshift から SQL で直接読み取る機能。日本語の文書では「横串検索」とも表記する
 遅延バインド	Redshift の遅延バインドビュー。作成時に基のテーブルに結び付けず、クエリの実行時に参照先を確認する
 遅延読み込み	キャッシュミスのときだけデータベースから読み取り、結果をキャッシュに書き込むキャッシュ戦略（Lazy loading）
 遅延読み込み・書き込みスルー	キャッシュ戦略。遅延読み込みはキャッシュミスのとき、書き込みスルーは DB への書き込みのたびに、キャッシュを更新する
@@ -3834,3 +3834,4 @@ Config@dva-4c	botocore の Config クラス。Boto3 のクライアントの、�
 アクセス許可セット	IAM Identity Center で、ユーザーやグループに割り当てる権限のテンプレート。割り当てたアカウントに、対応する IAM ロールが作られる
 ルール@soa-4a,soa-4b	AWS Config では、リソースの設定が準拠しているかを評価する条件。EventBridge では、一致したイベントをターゲットに送信する設定
 ルール@soa-5a,soa-5c	AWS WAF・Network Firewall・セキュリティグループ・ネットワーク ACL で、トラフィックを許可・拒否・カウントする条件
+ステージ@dea-1g	AWS CodePipeline では、アクションをまとめたパイプラインの段階。Apache Spark では、ジョブをシャッフルを境に分けた処理の段階

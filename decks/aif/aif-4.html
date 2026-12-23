@@ -474,17 +474,16 @@ body.export .toc,body.export .tocbtn{display:none}
 .slide.episode.big:has(> ol.numlist.side) .ep{padding-right:458px;align-items:stretch}
 .slide.episode.big:has(> ol.numlist.side) .ep > svg{width:1206px;height:749px}
 .slide.episode.big > ol.numlist.side{position:absolute;right:128px;top:262px;width:430px;margin:0;grid-template-columns:1fr;gap:12px}
+.story{display:flex;align-items:center;gap:22px;background:#FFFFFF;border:2px solid #E3DFD6;border-radius:18px;padding:4px 18px;margin:-22px 0 -18px}
+.story .st-when{flex:none;font-size:25px;font-weight:700;color:#FFFFFF;background:var(--accent);border-radius:12px;padding:6px 16px}
+.story .st-ev{flex:1;font-size:25px;line-height:1.3;color:#1F2328}
+.story .st-no{flex:none;font-size:24px;font-weight:700;color:#57606A;white-space:nowrap}
 
 .slide.episode.cmpnew .ep{display:flex;flex-direction:column;gap:22px;flex:1 1 0;min-height:0}
 .slide.episode.cmpnew .ep svg.cmp2{flex:0 0 auto;width:1664px;height:474px}
 .slide.episode.cmpnew .eptext{grid-template-columns:1fr 1fr;gap:24px}
 .slide.episode.cmpnew .eptext p{font-size:27px;line-height:1.45;padding:16px 26px}
 .slide.episode.cmpnew .eptext b{font-size:24px}
-
-.story{display:flex;align-items:center;gap:22px;background:#FFFFFF;border:2px solid #E3DFD6;border-radius:18px;padding:4px 18px;margin:-22px 0 -18px}
-.story .st-when{flex:none;font-size:25px;font-weight:700;color:#FFFFFF;background:var(--accent);border-radius:12px;padding:6px 16px}
-.story .st-ev{flex:1;font-size:25px;line-height:1.3;color:#1F2328}
-.story .st-no{flex:none;font-size:24px;font-weight:700;color:#57606A;white-space:nowrap}
 /*hover*/
 svg .svc,svg .pt[data-c]{cursor:help;outline:none}svg .svc .nm{text-decoration:underline dotted;text-decoration-color:rgba(35,47,62,.5);text-decoration-thickness:2px;text-underline-offset:4px}svg .svc:hover .nm,svg .svc:focus-visible .nm{text-decoration-color:var(--accent);text-decoration-style:solid}
 svg .casenum{cursor:pointer;outline:none;text-decoration:none!important}svg .casenum:hover,svg .casenum:focus-visible{filter:brightness(1.2) drop-shadow(0 0 3px rgba(0,0,0,.45))}
@@ -497,7 +496,7 @@ ol.numlist::before{grid-column:1/-1;font-size:19px;line-height:1.35;font-weight:
 ol.numlist li{margin:0;padding:0;font-size:20px;line-height:1.25;color:inherit}ol.numlist li::before{content:none!important}
 ol.numlist a{display:flex;gap:10px;align-items:flex-start;color:var(--text)!important;text-decoration:none!important;border:0;border-radius:6px}ol.numlist a:hover,ol.numlist a.on{background:color-mix(in srgb,var(--accent) 14%,transparent)}
 ol.numlist b{flex:none;min-width:80px;padding:0 8px;box-sizing:border-box;height:25px;border-radius:12.5px;background:var(--accent);color:#fff;font-size:16px;line-height:25px;text-align:center;white-space:nowrap}ol.numlist.now b{background:#B42318}
-.ep.withnum ol.numlist{flex:none;width:424px;margin:0;grid-template-columns:minmax(0,1fr);gap:9px}.ep.withnum ol.numlist.many{gap:4px}.ep.withnum ol.numlist.many li{font-size:18px;line-height:1.2}.ep.withnum ol.numlist.many b{min-width:32px;padding:0 6px;height:23px;line-height:23px;font-size:15.5px}
+.ep.withnum ol.numlist{flex:none;width:424px;margin:0;grid-template-columns:minmax(0,1fr);gap:9px}.ep.withnum ol.numlist.many{gap:4px}.ep.withnum ol.numlist.many li{font-size:18px;line-height:1.2}.ep.withnum ol.numlist.many b{min-width:32px;padding:0 6px;height:23px;line-height:23px;font-size:15.5px}.ep.withnum ol.numlist.many.word b{min-width:72px;font-size:15px}
 .plan{display:grid;grid-template-columns:1fr 1fr;gap:26px;flex:1 1 0;align-content:stretch;max-width:1664px;margin-top:8px}.plan.n3,.plan.n5{grid-template-columns:repeat(3,1fr)}
 .plan>div{background:var(--surface);border:1px solid var(--line);border-top:8px solid var(--accent);border-radius:16px;padding:24px 28px}
 .plan h3{font-size:30px;line-height:1.35;margin:0 0 16px;color:var(--text)}.plan ol.numlist{display:flex;flex-direction:column;gap:12px;margin:0}.plan ol.numlist::before{content:none!important}.plan ol.numlist li{font-size:24px;line-height:1.3}
@@ -548,7 +547,6 @@ body{--nb:clamp(24px,calc(54px * var(--scale,1)),48px)}
 .toc .tocall{display:block;padding:14px 18px;border-top:1px solid #EEF0F2;background:#F6F8FA;color:var(--accent);font-weight:700;text-align:center}
 @media(min-width:900px){.toc{width:560px;max-height:min(80vh,820px)}}
 pre,code,.codebox pre *{font-variant-ligatures:none}
-
 /* 詳しく：どのスライドでも、画面の右下、「目次・検索」のすぐ左 */
 .has-more .slide > .tip.more{display:none}
 .nav .morebtn{display:inline-flex;align-items:center;white-space:nowrap;border-radius:999px;width:auto;padding:0 calc(var(--nb) * .42);font-size:clamp(11px,calc(var(--nb) * .36),15px);font-weight:700;gap:.45em;background:var(--accent);color:#fff;border-color:#fff;box-shadow:0 0 0 1px #fff,0 2px 8px rgba(0,0,0,.22)}

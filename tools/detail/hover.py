@@ -120,10 +120,11 @@ def legend(a, cases, task):
     li = ''; long = lambda x: sum(1 if ord(c) > 0x2E7F else .58 for c in x); ts = [cases[(k.rpartition('-')[0] or task, int(k.rpartition('-')[2]))][2 if now else 1] for k in ks]
     high = lambda fs, lh, gap, lab: 34 + sum(-(-long(t) * fs * 1.05 // (414 - lab)) * lh + gap for t in ts); many = len(ks) > 12 or high(20, 25, 9, 96 if '-' in ks[0] else 84) > 745
     if many and high(18, 21.6, 4, 96 if '-' in ks[0] else 36) > 745: return a       # 一覧が図より高くなるときは置かない（番号の札に、題の説明が付いている）
+    word = not many or '-' in ks[0] or high(18, 21.6, 4, 82) <= 745                 # 図の札と同じ「ケース7」と書く。高さが足りないときだけ、番号だけにする
     for k in ks:
-        t, _, n = k.rpartition('-'); c = cases[(t or task, int(n))]; lab = '%sケース%s' % (t + ' ' if t else '', n) if not many or t else n
+        t, _, n = k.rpartition('-'); c = cases[(t or task, int(n))]; lab = '%sケース%s' % (t + ' ' if t else '', n) if word else n
         li += '<li><a href="#c%s" data-c="%s"><b>%s</b><span>%s</span></a></li>' % (c[0].replace('.', '-'), k, lab, E(c[2 if now else 1]))
-    a = re.sub(r'\s*<p class="caption">(?:赤い枠は|色の枠は|試験ガイドの).*?</p>', '', a, flags=re.S); cl = 'numlist %s%s' % ('now' if now else 'goal', ' many' if many else ''); rows = -(-len(ks) // 3)
+    a = re.sub(r'\s*<p class="caption">(?:赤い枠は|色の枠は|試験ガイドの).*?</p>', '', a, flags=re.S); cl = 'numlist %s%s' % ('now' if now else 'goal', ' many' + ' word' * word if many else ''); rows = -(-len(ks) // 3)
     if w == 1240 or min(752, 1206 * h / w) >= min(700 - 46 * rows, 1664 * h / w):   # 図が大きく見えるほうに置く（右か、下）
         if '<div class="ep' not in a: a = re.sub(BIG, lambda m: '<div class="ep">%s</div>' % m[0], a, count=1, flags=re.S)
         return re.sub(r'<div class="ep(?: withnum)?">(<svg.*?</svg>)\s*</div>', lambda m: '<div class="ep withnum">%s<ol class="%s">%s</ol></div>' % (m[1], cl, li), a, count=1, flags=re.S)
