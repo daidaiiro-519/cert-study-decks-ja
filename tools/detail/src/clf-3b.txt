@@ -21,13 +21,6 @@
 @ 45 3.5 の**問題文のキーワードと正解の対応**
 @ 46 3.5 のまとめ図：**7 つの間違いを直した構成**
 @ 47 3.5 のまとめ：**よくある間違いと正しい設計**
-n 3 みなと商店のいまの構成：ネットワークとストレージの 14 の問題
-| u=users:お客様 | r=r53:#3.5-4{+IP アドレスで案内→ドメイン名で案内} | i=inspector:#3.5-3{+手作業の台帳→継続的にスキャン} | f=efs:商品説明の共有#3.6-5{+各 EC2 にコピー→EFS で共有} | c=s3:注文の記録#3.6-2,3.6-3{手作業で移行→自動でクラス移行} | .
-| . | g=igw:VPC の出入口 | l=alb:公開する窓口 | s-=ec2:ショップ#3.5-2,3.6-1{SG がすべて許可→} & S+=ec2:ショップ#3.5-2,3.6-1{→SG・ACL で制御} | p=endpoint:#3.5-7{+NAT 経由で接続→ゲートウェイ型} | .
-| h=sgw:Storage Gateway／本社のファイル#3.6-6{+ディスクを追加→S3 に保存} | . | n=nat:外向きの接続 | d-=rds:注文の DB#3.5-1{公開サブネット→} & D+=rds:注文の DB#3.5-1{→非公開に配置} | . | b=backup:バックアップ#3.6-7{+手順がばらばら→一元管理}
-| o=onprem:在庫システム | v=vpn:#3.5-5{+暗号化なし→VPN か DX} | t=tgw:#3.5-6{+VPC ごとに VPN→ハブで集約} | k=ec2:在庫管理の DB | e=ebs:DB のデータ#3.6-4{+停止で消える→EBS に保存} | .
-| [dc 本社] o h [cloud] r g l s S p c n d D b v t k e f i [vpc ショップの VPC] g l s S p n d D [public] l n s d [private] S D [vpc 在庫の VPC] k
-| u>r; u>g; g>l; l>s; l>S; s>d; S>D; s>p; S>p; p>c; s>n; S>n; n>g; f>s; f>S; i>s dash; i>S dash; o>v; v>t; t>k; t>d; t>D; k>e; h>c; b>e dash; b>d dash; b>D dash
 g 5 VPC の通信の制御と、本社・S3 との接続
 | u=users:お客様 | r=r53:ドメイン名の解決#4{IP アドレスで案内→ドメイン名で案内} | . | . | . | .
 | . | g=igw:VPC の出入口 | l=alb:公開する窓口 | s=ec2:ショップ#2{すべて許可→SG・ACL で制御} | d=rds:注文の DB#1{パブリック→非公開に配置} | .
@@ -310,6 +303,7 @@ g 91 ネットワークとストレージの 14 の問題を直した構成
 | u=users:お客様 | . | . | b=alb:リクエストの分散 | e=ec2:ショップ#3.5-2{すべての通信を許可→必要な通信だけ許可} | d=rds:ショップの DB#3.5-1{パブリックサブネット→プライベートサブネット}
 | [dc 本社] g a [cloud] s i n c x t r p k v f b e d [region] s i n c t p k v f b e d [vpc VPC] p k v f b e d [public] b [private プライベート] k v f e d
 | g>s; s>i; a>x; x>t; t>k; k>v; n>k dash; c>v dash; u>r dash; u>b HTTPS; b>e; e>d; e>f; e>p; p>s
+n 3 =91 みなと商店のいまの構成：ネットワークとストレージの 14 の問題
 # 3.6-1 S3 に商品の写真を保存する
 ! 写真を EBS ボリュームに保存する
 b 写真が増えるたびに、EBS ボリュームの拡張が必要になる

@@ -1,10 +1,3 @@
-n 3 みなと商店のいまの構成：19 の問題
-| u=users:顧客 | w=waf:Web 攻撃の遮断#2.4-1{+EC2 の中で防御→WAF と Shield で遮断} | a=alb:ショップの受付#2.2-3{HTTP・暗号化なし→TLS と KMS で暗号化} | e=ec2:ショップ#2.1-2{OS が半年未更新→OS のパッチを適用} | d=rds:注文の DB#2.1-3{EC2 で DB を運用→DB の更新は AWS} | .
-| b=kc:公式の手順#2.4-4{個人の古い記事→公式の情報源} | f=fwm:WAF のルールの管理#2.4-2{+アカウントごとに手動→全アカウントに適用} | x=secrets:DB のパスワード#2.3-3{+コードに直接記述→自動ローテーション} | g=guardduty:GuardDuty・Inspector／脅威と脆弱性の検出#2.2-5{+月 1 回の手動の確認→自動で検出} | c=cloudtrail:CloudTrail・Config／操作と設定の記録#2.2-4{+操作の記録なし→操作と設定を記録} | .
-| k=users:情報システム部#2.1-1{AWS 任せで未設定→自社の責任範囲を管理} | r=iam:ルートユーザー／アカウントの所有者#2.3-1{全員が日常に使用→MFA で保護} | t=trustedadvisor:設定の不備の確認#2.4-5{+未確認→不備を検出} | z=marketplace:セキュリティ製品#2.4-3{+機能を一から開発→製品を購入} | j=artifact:AWS の監査レポート#2.2-1{+見学を依頼→すぐに入手} | y=users:取引先
-| p=users:社員#2.1-4{研修なし→セキュリティの研修} | i=idc:社員のサインイン#2.3-4{+アカウントごとの ID→ID を一元管理} | m=iam:IAM グループ／業務ごとの権限#2.3-2{全員が管理者→最小権限} | v=tag:Services in Scope／対象サービスの一覧#2.2-2{+対象か未確認→対象サービスを確認} | o=role:分析の会社の権限#2.3-5{+アクセスキーを渡す→一時的な認証情報} | q=users:分析の会社
-| [cloud] * v -b [region] w a e d f g x c
-| u>w>a>e>d; f>w dash; g>e dash; e>x; c>g dash; d>c dash; k>b; k>r; k>t; k>z; k>j; k>v; j>y; p>i>m; q>o
 g 5 責任共有モデルでの、AWS とみなと商店の責任範囲
 | k=users:情報システム部#2.1-1{AWS 任せで未設定→自社の責任範囲を管理} | s=s3:商品データ | l=lambda:画像の縮小 | d=rds:注文の DB#2.1-3{+EC2 で DB を運用→OS と DB の更新は AWS}
 | o=users:運用担当 | p=ssm:パッチの適用 | e=ec2:在庫のシステム#2.1-2{OS が半年未更新→ゲスト OS を毎月更新} | .
@@ -391,6 +384,7 @@ g 128 分野 2 の完成図：IAM・WAF・CloudTrail などで 19 の問題を�
 | r=user:ルートユーザー#2.3-1{全員で共有→MFA で保護} | t=trustedadvisor:設定のチェック#2.4-5{+チェックなし→不備を検出} | m=marketplace:セキュリティ製品#2.4-3{+自社で開発→製品を購入} | v=tag:対象サービスとリージョン#2.2-2{確認しない→要件を確認} | b=s3:売上のバケット | n=repost:AWS re:Post／ナレッジセンター#2.4-4{+個人の古い記事→公式の情報源}
 | [cloud] w e d k f h p a i g l o t m v b
 | c>w; w>e; e>d; k>d dash; f>w dash; e>h dash; p>d dash; a>y; s>i; i>g; g>l dash; z>o; o>b; t>r dash; g>m; v>b dash; n>b dash
+n 3 =128 みなと商店のいまの構成：19 の問題
 @ 129 分野 2 のまとめ：**4 つのタスクの要点**
 h 62 この章で学ぶこと：ルートユーザーは MFA で保護し、専用の作業だけに使います。社員は、IAM Identity Center で会社の ID を使ってサインインします。
 h 62 この章で学ぶこと：権限は IAM のポリシーで最小にし、DB のパスワードは Secrets Manager で管理します。
