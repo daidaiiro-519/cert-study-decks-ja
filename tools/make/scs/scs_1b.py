@@ -26,7 +26,7 @@ D.case(1, '', wrong='全ログを CloudWatch Logs に送る', right='ログの�
    'a>c:1 c>w v>s:2 s>q t>l:3 l>x:4', '通知用は CloudWatch Logs に送る｜エラーや認証の失敗は、アラームとライブテールを使える CloudWatch Logs に送信します。','量の多いログは S3 に出力する｜通信のログは、保存の料金が低い S3 に直接出力します。','共有するログは OCSF に変換する｜複数の製品で使うログは、Security Lake で OCSF にそろえます。','目的に合う保存先から読む｜担当者と監視センターは、それぞれの目的に合う保存先のログを読み取ります。'),
  table=t('ログの種類と、出力できる場所', 'ログ｜出力できる場所', '''CloudTrail の証跡｜S3・CloudWatch Logs
 VPC フローログ｜CloudWatch Logs・S3・Firehose
-Route 53 Resolver クエリログ｜CloudWatch Logs・S3・Firehose
+Route 53 VPC Resolver クエリログ｜CloudWatch Logs・S3・Firehose
 ELB のアクセスログ｜S3（標準の出力先）
 AWS WAF のログ｜CloudWatch Logs・S3・Firehose''', 1, '要件は「誰が、何分以内に、どの方法で調べるか」「何年残すか」の順に読みます。数分以内の通知なら CloudWatch Logs、数年の保存と、まれな検索なら S3 と Athena が候補です。'),
  quiz=[q('みなと商店は、VPC フローログを 7 年間保存し、監査のときだけ SQL で検索したいと考えています。最も費用を抑えられる構成はどれですか。','フローログを S3 に出力し、ライフサイクルで低い料金のストレージクラスに移行して、Athena で検索する','S3 への直接の出力は保存の料金が低く、検索した分だけ Athena の料金がかかります','CloudWatch Logs に出力し、保持期間を 7 年にする｜検索しない期間も、取り込みと保存の料金が S3 より高くなります','OpenSearch Service のドメインに 7 年分を保存する｜検索を使わない間も、ドメインのインスタンスの料金がかかり続けます','EC2 に保存し、毎日スナップショットを作成する｜収集と保存のしくみを自分で保守する必要があり、SQL での検索もできません'),
@@ -393,17 +393,17 @@ D.case(16, '', wrong='VPC ごとにフローログを集める', right='Transit 
    'v>t:1 w>t t>s:2 t>l:3 l>a:4', '通信が Transit Gateway に集まる｜VPC と店舗の間の通信は、すべて Transit Gateway を通ります。','ルートテーブルで転送する｜ルートテーブルに従って、店舗の VPN に転送します。','フローログに記録する｜所有者のアカウントで作成したフローログが、送信元と宛先のアタッチメントを残します。','パケットの破棄の理由を見る｜ルートがない、ブラックホールなど、破棄の理由ごとのパケット数を確認します。'),
  table=t('通信の場所に合うログを選ぶ', '調べたい通信｜使うログ', '''ENI・サブネット・VPC の通信｜VPC フローログ
 VPC 間・店舗との通信｜Transit Gateway フローログ
-名前解決の問い合わせ｜Route 53 Resolver クエリログ
+名前解決の問い合わせ｜Route 53 VPC Resolver クエリログ
 Web のリクエストとブロック｜AWS WAF のログ・ALB のアクセスログ
 ファイアウォールの判定｜Network Firewall のログ''', 1, 'Transit Gateway フローログを作成できるのは、Transit Gateway の所有者だけです。共有を受けたアカウントでは作成できません。出力先は CloudWatch Logs、S3、Firehose から選びます。'),
- quiz=[q('みなと商店は、14 個の VPC と店舗の間の通信について、ルートがないために失われたパケットを 1 か所で確認したいと考えています。どのログを有効にすべきですか。','Transit Gateway フローログ','アタッチメントの間の通信と、ルートがないなどの理由で失われたパケット数を記録します','各 VPC のフローログ｜14 個の記録を照合する必要があり、Transit Gateway で失われた理由は分かりません','Route 53 Resolver クエリログ｜名前解決の問い合わせの記録で、転送の失敗は含みません','ALB のアクセスログ｜ロードバランサーが受けたリクエストの記録で、店舗との通信の経路は分かりません'),
+ quiz=[q('みなと商店は、14 個の VPC と店舗の間の通信について、ルートがないために失われたパケットを 1 か所で確認したいと考えています。どのログを有効にすべきですか。','Transit Gateway フローログ','アタッチメントの間の通信と、ルートがないなどの理由で失われたパケット数を記録します','各 VPC のフローログ｜14 個の記録を照合する必要があり、Transit Gateway で失われた理由は分かりません','Route 53 VPC Resolver クエリログ｜名前解決の問い合わせの記録で、転送の失敗は含みません','ALB のアクセスログ｜ロードバランサーが受けたリクエストの記録で、店舗との通信の経路は分かりません'),
   q('みなと商店の開発アカウントは、ネットワーク用アカウントから Transit Gateway の共有を受けています。開発アカウントで Transit Gateway フローログを作成できません。理由はどれですか。','フローログを作成できるのは、Transit Gateway を所有するアカウントだけのため','共有を受けたアカウントは接続できますが、フローログの作成は所有者が行います','VPC フローログを先に無効にする必要があるため｜2 つのログは独立していて、同時に使えます','S3 への出力に対応していないため｜S3 は対応している出力先の 1 つです','Transit Gateway が 1 つのリージョンにしかないため｜リージョンの数は、作成できるアカウントの条件とは関係ありません')])
 
 D.case(17, '', wrong='DNS の通信を記録しない', right='Resolver のクエリログを記録する',
  when='マルウェアの疑い・外部の連絡',
  need='どのサーバーが、どのドメインを問い合わせたかを記録したい',
  prob='DNS の問い合わせはフローログに残らず、データの持ち出しに気付けない',
- key='「VPC の中からの DNS の問い合わせ・DNS トンネリング」→ Route 53 Resolver クエリログ',
+ key='「VPC の中からの DNS の問い合わせ・DNS トンネリング」→ Route 53 VPC Resolver クエリログ',
  story='通信の記録はそろいました。しかし、マルウェアは会員のデータを細かく分け、DNS の問い合わせに入れて外に送っていました。フローログには Amazon の DNS サーバーへの問い合わせが残りません。',
  L=f('e ec2 侵害された EC2|DNS で送信 0,0!; r r53 Resolver|そのまま解決 1,0; x internet 攻撃者のドメイン|データを受信 2,0!; l cloudwatch フローログ|記録なし 1,1!', 'e>r! r>x! r>l!'),
  R=f('e ec2 侵害された EC2|問い合わせ 0,0; r r53 Resolver|DNS Firewall 1,0; x internet 攻撃者のドメイン|届かない 2,0; l s3 クエリログ|送信元つき 1,1', 'e>r r>x=拒否! r>l'),
@@ -414,7 +414,7 @@ D.case(17, '', wrong='DNS の通信を記録しない', right='Resolver のク�
 出力先｜CloudWatch Logs・S3・Firehose｜CloudWatch Logs
 設定する単位｜VPC に関連付ける｜パブリックホストゾーン
 記録されないもの｜キャッシュで応答したもの｜リゾルバーがキャッシュしたもの''', 0, 'GuardDuty は、クエリログを設定しなくても DNS によるデータの持ち出しを検出します。クエリログは、検出の後に「どのドメインを、いつ、何回」と調べるための証拠になります。'),
- quiz=[q('みなと商店は、VPC の中の EC2 が問い合わせたドメイン名を、送信元のインスタンスとともに記録したいと考えています。どのログを使用すべきですか。','Route 53 Resolver クエリログ','VPC の中からの問い合わせの名前、応答、送信元のインスタンス ID を記録します','VPC フローログ｜Amazon の DNS サーバーへの通信は記録されず、ドメイン名も含まれません','Route 53 のパブリックホストゾーンのクエリログ｜自社の公開ドメインへの問い合わせが対象で、EC2 が問い合わせた外部のドメインは記録しません','CloudTrail の管理イベント｜API の呼び出しの記録で、DNS の問い合わせは含みません'),
+ quiz=[q('みなと商店は、VPC の中の EC2 が問い合わせたドメイン名を、送信元のインスタンスとともに記録したいと考えています。どのログを使用すべきですか。','Route 53 VPC Resolver クエリログ','VPC の中からの問い合わせの名前、応答、送信元のインスタンス ID を記録します','VPC フローログ｜Amazon の DNS サーバーへの通信は記録されず、ドメイン名も含まれません','Route 53 のパブリックホストゾーンのクエリログ｜自社の公開ドメインへの問い合わせが対象で、EC2 が問い合わせた外部のドメインは記録しません','CloudTrail の管理イベント｜API の呼び出しの記録で、DNS の問い合わせは含みません'),
   q('みなと商店のクエリログを調べると、1 台の EC2 が 1 時間に 9,000 回、「a8f3k2….example-bad.com」のような長いサブドメインを問い合わせていました。最も疑われることはどれですか。','DNS を使ったデータの持ち出し（DNS トンネリング）','データを細かく分けてサブドメインの名前に入れ、攻撃者のドメインの DNS サーバーに送信する攻撃の特徴です','DDoS 攻撃を受けている｜受信の通信が大量に増える攻撃で、内側からの問い合わせの増加とは特徴が違います','ACM の証明書の自動更新｜検証用の決まった名前を使うため、大量の不規則な名前の問い合わせにはなりません','Route 53 のヘルスチェックの動作｜ヘルスチェッカーは外部から接続するもので、EC2 から長いサブドメインを問い合わせません')])
 
 G_ = 'https://docs.aws.amazon.com/'
@@ -439,16 +439,16 @@ D.src = [('SCS-C03 試験ガイド', GUIDE)] + [(a, G_ + b) for a, b in [
  ('Amazon Managed Grafana','grafana/latest/userguide/what-is-Amazon-Managed-Service-Grafana.html'),
  ('VPC フローログ','vpc/latest/userguide/flow-logs.html'),
  ('Transit Gateway フローログ','vpc/latest/tgw/tgw-flow-logs.html'),
- ('Route 53 Resolver クエリログ','Route53/latest/DeveloperGuide/resolver-query-logs.html'),
+ ('Route 53 VPC Resolver クエリログ','Route53/latest/DeveloperGuide/resolver-query-logs.html'),
 ]]
 D.checked = '2026-12-22'
 D.h1 = ('必要なログを一元保管し、', 'Athena で分析する')
-D.lead = 'CloudTrail・CloudWatch Logs・Security Lake・Athena・OpenSearch Service・VPC フローログ・Route 53 Resolver'
+D.lead = 'CloudTrail・CloudWatch Logs・Security Lake・Athena・OpenSearch Service・VPC フローログ・Route 53 VPC Resolver'
 D.zones = [('ログを出すもの', 0, 0, 1, 2), ('集めて保護', 2, 0, 3, 2), ('分析', 4, 0, 5, 2)]
 D.arch = [
  A('ec','ec2','EC2 120 台',0,0,[6],'終了でログが消失','エージェントで送信'), A('cw','cloudwatch','CloudWatch Logs',1,0,[1,2],'全ログを無期限に保存','用途と期間で分ける'),
  A('ap','ecs','自社アプリ',0,1,[12],'ログ項目が不統一','保存前に変換'), A('ct','cloudtrail','CloudTrail',1,1,[3,4],'アカウントごとに作成','組織の証跡で記録'),
- A('vp','vpcsvc','VPC・店舗',0,2,[15,16],'本当の送信元が不明','フローログで特定'), A('rs','r53','Route 53 Resolver',1,2,[17],'クエリ未記録','クエリを記録'),
+ A('vp','vpcsvc','VPC・店舗',0,2,[15,16],'本当の送信元が不明','フローログで特定'), A('rs','r53','Route 53 VPC Resolver',1,2,[17],'クエリ未記録','クエリを記録'),
  A('mo','cloudwatch','モニタリングアカウント',2,0,[5],'20 個の画面を確認','横断で検索'), A('in','cloudwatch','Logs Insights',3,0,[9],'ログを目で読む','クエリで集計'),
  A('ar','s3','ログアーカイブ',2,1,[7],'管理者が削除できる','Object Lock で保護'), A('at','athena','Athena',3,1,[10],'毎回 12 TB を読む','1 日分だけ読む'),
  A('sl','s3','Security Lake',2,2,[8],'アクセスキー共有','範囲を決めて共有'), A('os','opensearch','OpenSearch',3,2,[13],'ログを別々に検索','相関ルールで関連付け'),
@@ -462,7 +462,7 @@ D.goal_title = 'ログを一元的に収集・保護し、調査に使えるよ�
 D.goal_note = 'タスク1.2の完成図です。左の EC2、アプリケーション、ネットワークから必要なログだけを記録し、中央のログアーカイブと Security Lake に、変更できない形で保存します。直近のログは Logs Insights、長期のログは Athena、攻撃の関連付けは OpenSearch で調べます。番号は、この章のケースの番号です。'
 D.end_note = 'タスク1.2では、調べ方と保存の期間からログの保存先を決め、組織の証跡、データイベント、CloudWatch エージェントで必要な記録をそろえました。ログは Object Lock で保護し、Security Lake のサブスクライバーで社外と共有しました。分析では Logs Insights、Athena、OpenSearch、Managed Grafana を使い分け、ネットワークの調査のために VPC、Transit Gateway、Resolver のログを記録しました。'
 D.svcs = [('cloudtrail','AWS CloudTrail','API の呼び出しを、組織の全アカウントで記録する'),('cloudwatch','Amazon CloudWatch Logs','ログを保存し、検索・通知・転送に使う'),('s3','Amazon S3','ログを長期に、変更できない形で保存する'),('s3','Amazon Security Lake','ログを OCSF にそろえ、社内外の利用者に共有する'),('athena','Amazon Athena','S3 のログを SQL で検索する'),('opensearch','Amazon OpenSearch Service','ログを全文検索し、ルールで検出して関連付ける'),
- ('cloudwatch','Amazon Managed Grafana','複数のデータソースを 1 つの画面に表示する'),('firehose','Amazon Data Firehose','ログを変換しながら、S3 や社外のツールに配信する'),('lambda','AWS Lambda','ログの項目名の変換やマスクを行う'),('vpcsvc','VPC フローログ','ENI を通る通信の送信元・宛先・結果を記録する'),('tgw','AWS Transit Gateway','VPC と店舗の間の通信を中継し、記録する'),('r53','Route 53 Resolver','VPC の中からの DNS の問い合わせに答え、記録する')]
+ ('cloudwatch','Amazon Managed Grafana','複数のデータソースを 1 つの画面に表示する'),('firehose','Amazon Data Firehose','ログを変換しながら、S3 や社外のツールに配信する'),('lambda','AWS Lambda','ログの項目名の変換やマスクを行う'),('vpcsvc','VPC フローログ','ENI を通る通信の送信元・宛先・結果を記録する'),('tgw','AWS Transit Gateway','VPC と店舗の間の通信を中継し、記録する'),('r53','Route 53 VPC Resolver','VPC の中からの DNS の問い合わせに答え、記録する')]
 D.closing = [('API・OS・通信のログを記録する','組織の証跡・CloudWatch エージェント・VPC フローログ'),('ログを保護して共有する','S3 Object Lock・Security Lake'),('ログを検索して分析する','Logs Insights・Athena・OpenSearch Service')]
 D.next = 'タスク 1.3 監視・ログ・アラートのトラブルシューティング'
 D.terms = {'アーカイブ': '検出結果を、確認済みとして通常の一覧から外して保存すること', 'モニタリングアカウント': 'CloudWatch のクロスアカウントオブザーバビリティで、ほかのアカウントのログとメトリクスをまとめて見るためのアカウント'}

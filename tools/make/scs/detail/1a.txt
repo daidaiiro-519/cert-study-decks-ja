@@ -14,15 +14,15 @@ TT 検出したい内容で、GuardDuty・Macie・Inspector を選ぶ
 問2|覚 監視の設計は、守る対象、脅威、検出方法、通知先の順に決めます。
 @2 GuardDuty を有効にし、VPC フローログを作らずに脅威を検出する
 L cloud@0,0-3,1; acct 本番アカウント@0,0-3,1; vpc@0,0-0,0 | v ec2 Amazon EC2/通信を発生 0,0; f flowlogs VPC フローログ/先に作成 1,0!; c cwlogs CloudWatch Logs/取り込み費用 2,0!; g guardduty GuardDuty/まだ無効 3,0! | v>f f>c c>g!
-R cloud@0,0-3,1; acct 本番アカウント@0,0-3,1; vpc@0,0-0,0 | v ec2 Amazon EC2/通信を発生 0,0; g guardduty GuardDuty/有効にするだけ 3,0; r resolver Route 53 Resolver/DNS のクエリ 1,1; t cloudtrail CloudTrail/管理イベント 2,1 | v>g=通信の記録 r>g t>g
+R cloud@0,0-3,1; acct 本番アカウント@0,0-3,1; vpc@0,0-0,0 | v ec2 Amazon EC2/通信を発生 0,0; g guardduty GuardDuty/有効にするだけ 3,0; r resolver Route 53 VPC Resolver/DNS のクエリ 1,1; t cloudtrail CloudTrail/管理イベント 2,1 | v>g=通信の記録 r>g t>g
 MT GuardDuty は、CloudTrail・VPC・DNS のログを直接取得して分析する
-M cloud@0,0-4,2; acct 本番アカウント@0,0-4,2; region 東京リージョン@0,0-4,2 | ct cloudtrail CloudTrail/管理イベント 0,0; v flowlogs VPC フローログ/通信の記録 0,1; r resolver Route 53 Resolver/DNS クエリログ 0,2; g guardduty GuardDuty/脅威を分析 2,1; e eventbridge EventBridge/通知のルール 4,0; h securityhub Security Hub CSPM/検出結果を集約 4,2 | ct>g:1 v>g:2 r>g:3 g>e:4 g>h
+M cloud@0,0-4,2; acct 本番アカウント@0,0-4,2; region 東京リージョン@0,0-4,2 | ct cloudtrail CloudTrail/管理イベント 0,0; v flowlogs VPC フローログ/通信の記録 0,1; r resolver Route 53 VPC Resolver/DNS クエリログ 0,2; g guardduty GuardDuty/脅威を分析 2,1; e eventbridge EventBridge/通知のルール 4,0; h securityhub Security Hub CSPM/検出結果を集約 4,2 | ct>g:1 v>g:2 r>g:3 g>e:4 g>h
 比|仕 GuardDuty は、有効にすると過去のデータではなく、有効にした時点からのデータを分析します。早く有効にするほど検出できる期間が増えます。|違 VPC フローログや Route 53 のクエリログを自分で作る作業は、GuardDuty の前提条件ではありません。|試 「最も少ない運用の手間で脅威を検出」→ エージェントもログの設定も不要な GuardDuty を選びます。|注 GuardDuty は検出だけを行います。通信の遮断や EC2 の隔離は、EventBridge などと組み合わせて作ります。
 図|仕 新しい検出結果は、ほぼリアルタイムで EventBridge に送信されます。同じ検出結果の再発は、既定で 6 時間ごとにまとめて送信されます。|違 S3 のデータイベントや EKS の監査ログは、基礎データソースに含まれず、保護プランを有効にすると分析の対象になります。|試 「CloudTrail の証跡がないと GuardDuty は動かないか」→ 証跡がなくても動きます。
 TT VPC フローログを自分で作る目的は、検出でなく調査
 表|仕 GuardDuty の検出結果は 90 日間保存されます。それより長く残すときは、S3 にエクスポートします。|違 フローログには許可と拒否の両方の通信が残るため、ネットワークの設定の調査にも使えます。GuardDuty の代わりにはなりません。|試 「DNS を使う検出だけが出ない」→ 独自の DNS サーバーや外部の DNS を使っていないかを確認します。
 問1|覚 GuardDuty は「有効にするだけ」です。ログの出力を前提にした選択肢は誤答です。
-問2|覚 GuardDuty が見える DNS は、VPC の Route 53 Resolver（.2 のアドレス）を通るクエリだけです。
+問2|覚 GuardDuty が見える DNS は、VPC の Route 53 VPC Resolver（.2 のアドレス）を通るクエリだけです。
 @3 Macie の機密データ自動検出で、調べるバケットを絞る
 L cloud@0,0-1,1; acct 本番アカウント@0,0-1,1 | b s3 Amazon S3/バケット 80 個 0,0; m macie Macie/毎週の全件ジョブ 1,0!; u users 担当者/結果が間に合わない 2,0! | b>m=300_万件! m>u!
 R cloud@0,0-1,1; acct 本番アカウント@0,0-1,1 | b s3 Amazon S3/バケット 80 個 0,0; m macie Macie/機密データ自動検出 1,0; j macie Macie/高いバケットのジョブ 1,1; u users 担当者/スコア順に確認 2,0 | b>m=抽出 m>u m>j=範囲
@@ -74,10 +74,10 @@ TT 欠落データの扱いは、メトリクスが常に届くかどうかで�
 問1|覚 「起動しなかったこと」はエラーを出しません。欠落を超過として扱います。
 問2|覚 データがないことが正常なメトリクスは、notBreaching です。
 @7 委任管理者で、全アカウントの GuardDuty を自動で有効にする
-L cloud@0,0-3,1; org@0,0-3,1; acct 管理@0,0-0,0; acct 本番@1,0-1,0; acct 分析@2,0-2,0; acct 開発 3 つ@3,0-3,0 | u users 各担当者/手動で有効化 0,1; o orgs Organizations/設定なし 0,0; a guardduty GuardDuty/有効 1,0; b guardduty GuardDuty/有効 2,0; c guardduty GuardDuty/有効化の漏れ 3,0! | u>o u>a u>b u>c!
-R cloud@0,0-3,1; org@0,0-3,1; acct 管理@0,0-0,0; acct セキュリティ用@1,0-1,0; acct 既存@2,0-2,0; acct 新規@3,0-3,0 | u users セキュリティ担当/1 か所で管理 1,1; o orgs Organizations/委任する 0,0; a guardduty GuardDuty/委任管理者 1,0; b guardduty GuardDuty/自動で有効 2,0; c guardduty GuardDuty/自動で有効 3,0 | o>a a>b a>c u>a
+L cloud@0,0-3,0; org@0,0-3,0; acct 管理@0,0-0,0; acct 本番@1,0-1,0; acct 分析@2,0-2,0; acct 開発 3 つ@3,0-3,0 | u users 各担当者/手動で有効化 0,1; o orgs Organizations/設定なし 0,0; a guardduty GuardDuty/有効 1,0; b guardduty GuardDuty/有効 2,0; c guardduty GuardDuty/有効化の漏れ 3,0! | u>o u>a u>b u>c!
+R cloud@0,0-3,0; org@0,0-3,0; acct 管理@0,0-0,0; acct セキュリティ用@1,0-1,0; acct 既存@2,0-2,0; acct 新規@3,0-3,0 | u users セキュリティ担当/1 か所で管理 1,1; o orgs Organizations/委任する 0,0; a guardduty GuardDuty/委任管理者 1,0; b guardduty GuardDuty/自動で有効 2,0; c guardduty GuardDuty/自動で有効 3,0 | o>a a>b a>c u>a
 MT 委任管理者は、組織の全アカウントで GuardDuty を自動で有効にする
-M cloud@0,0-3,2; org@0,0-3,2; acct 管理アカウント@0,0-0,0; acct セキュリティ用アカウント@1,0-1,2; acct 本番@3,0-3,0; acct 開発@3,1-3,1; acct 新規@3,2-3,2 | o orgs Organizations/委任を設定 0,0; d guardduty GuardDuty/委任管理者 1,1; p guardduty GuardDuty/メンバー 3,0; q guardduty GuardDuty/メンバー 3,1; n guardduty GuardDuty/参加と同時に有効 3,2; u users セキュリティ担当/検出結果を確認 0,2 | o>d:1=委任 d>p:2=自動有効化 d>q d>n:3 d>u:4
+M cloud@1,0-4,2; org@1,0-4,2; acct 管理アカウント@1,0-1,0; acct セキュリティ用@2,0-2,2; acct 本番@4,0-4,0; acct 開発@4,1-4,1; acct 新規@4,2-4,2 | o orgs Organizations/委任を設定 1,0; d guardduty GuardDuty/委任管理者 2,1; p guardduty GuardDuty/メンバー 4,0; q guardduty GuardDuty/メンバー 4,1; n guardduty GuardDuty/参加と同時に有効 4,2; u users セキュリティ担当/検出結果を確認 0,1 | o>d:1=委任 d>p:2=自動有効化 d>q d>n:3 d>u:4
 比|仕 委任管理者は、保護プラン（S3、EKS、マルウェアなど）の自動有効化も、組織全体でまとめて設定できます。|違 招待でメンバーを追加する方法は、組織に入っていないアカウント向けです。新しいアカウントは自動で増えません。|試 「新しいアカウントも自動で」→ Organizations との統合と自動有効化が含まれる選択肢を選びます。|注 委任管理者はリージョンごとの設定です。使っていないリージョンでも有効にすると、不正な EC2 の起動を検出できます。
 図|仕 メンバーアカウントは、委任管理者が有効にした GuardDuty を、自分で停止できません。|違 管理アカウントで直接運用すると、担当者が管理アカウントに入る必要があります。委任すると、管理アカウントへのアクセスを減らせます。|試 Security Hub CSPM、Macie、Inspector、Detective も同じ委任管理者の考え方です。1 つのセキュリティ用アカウントにそろえます。
 TT GuardDuty の自動有効化は、既存も含む ALL か新規だけの NEW を選ぶ
@@ -200,7 +200,7 @@ TT 検出結果の更新は自動化ルール、外部の処理は EventBridge
 問2|覚 カスタムアクションの detail-type は「Security Hub Findings - Custom Action」です。
 @17 State Manager で、全 EC2 の CloudWatch エージェントを維持する
 L cloud@1,0-2,1; vpc@1,0-1,1; asg EC2 Auto Scaling@1,0-1,1 | u users 運用担当/手動でインストール 0,0; a ec2 Amazon EC2/102 台は監視あり 1,0; b ec2 Amazon EC2/増えた 18 台 1,1!; c cloudwatch CloudWatch/18 台のデータなし 2,0! | u>a a>c b>c!
-R cloud@1,0-2,1; vpc@1,0-1,1; asg EC2 Auto Scaling@1,0-1,1 | u users 運用担当/準拠の結果を確認 0,0; a ec2 Amazon EC2/既存の 102 台 1,0; b ec2 Amazon EC2/増えた 18 台 1,1; c cloudwatch CloudWatch/全台のデータ 2,0; s ssmstate State Manager/タグに適用 0,1 | u>s s>a s>b a>c b>c
+R cloud@1,0-3,1; vpc@2,0-2,1; asg Auto Scaling@2,0-2,1 | u users 運用担当/準拠の結果を確認 0,0; a ec2 Amazon EC2/既存の 102 台 2,0; b ec2 Amazon EC2/増えた 18 台 2,1; c cloudwatch CloudWatch/全台のデータ 3,0; s ssmstate State Manager/タグに適用 1,0 | u>s s>a s>b a>c b>c
 MT State Manager の関連付けで、エージェントを EC2 に定期的に導入する
 M cloud@1,0-4,2; vpc@3,0-3,2; asg EC2 Auto Scaling@3,0-3,2 | u users 運用担当/非準拠を確認 0,2; s ssmstate State Manager/1 日ごとの関連付け 1,0; p ssmcompliance コンプライアンス/準拠・非準拠 1,2; e ec2 Amazon EC2/既存のサーバー 3,0; n ec2 Amazon EC2/増えたサーバー 3,2; c cloudwatch CloudWatch/メトリクスとログ 4,0 | s>e:1=適用 s>n:2=適用 e>c:3 n>c s>p:4 p>u
 比|仕 対象の EC2 には、SSM エージェントと、Systems Manager を使う権限（AmazonSSMManagedInstanceCore を含むロール）が必要です。|違 ユーザーデータは最初の起動のときだけ動きます。後から削除された状態は元に戻しません。|試 「状態を維持する」「外れたら元に戻す」→ State Manager です。「1 回だけ実行」は Run Command です。|注 サーバーが対象に出ないときは、マネージドノードとして登録されているかを最初に確認します。

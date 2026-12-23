@@ -6,6 +6,7 @@ import html, os, re, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 import arch
 from scs_icons import FRAME, find
+arch.WID.update({'M': 100, 'W': 100, '%': 100})                             # 字幅の表に無い字（無いと狭く見積もり、「AWS WAF」などの赤い枠が文字に触れる）
 def fix(t): return re.sub(r'(EC2|S3|53)/(?=\d)', r'\1 / ', t)                 # 数字どうしの / も、名前と役目の区切りとして読ませる
 def parts(t): return arch.awsfig(fix(t))[1]
 def wide(m): return f'<rect x="{float(m[1]) - 6:.1f}" y="{m[2]}" width="{float(m[3]) + (24 if "height=\"27.0\"" in m[4] else 12):.1f}"{m[4]}'

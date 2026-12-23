@@ -147,7 +147,7 @@ TT マルチリージョンキーは、クライアント側で暗号化した�
 問1|覚 レプリカキーがあれば、別のリージョンの KMS を呼び出さずに復号できます。
 問2|覚 レプリカキーのキーポリシーは、プライマリキーとは別に設定します。
 @12 キーポリシーとグラントの条件で、KMS キーの使用を限定する
-L cloud@1,0-1,0 | a account 分析アカウント/キーを使える 0,0; k kms AWS KMS/Principal が「*」 1,0!; x account ほかの会社/キーを使える 2,0! | a>k x>k!
+L cloud@0,0-2,0 | a account 分析アカウント/キーを使える 0,0; k kms AWS KMS/Principal が「*」 1,0!; x account ほかの会社/キーを使える 2,0! | a>k x>k!
 R acct 分析アカウント@0,0-0,1; acct みなと商店のアカウント@1,0-2,1 | a role 分析のロール/このロールだけ許可 0,0; k kms AWS KMS/許可する操作を限定 1,0; e ebs Amazon EBS/グラントで使用 0,1; l cloudtrail AWS CloudTrail/キーの使用を記録 2,0 | a>k k>e k>l
 MT KMS キーの使用を、キーポリシー・IAM・グラントで許可する
 M acct みなと商店のアカウント@0,0-0,2; acct 分析アカウント@2,0-4,2 | p kms キーポリシー/分析のロールを許可 0,0; i iam IAM ポリシー/キーの ARN を許可 2,0; g permissions グラント/AWS のサービスに許可 4,0; e ec2 Amazon EC2 と EBS/使う間だけ許可 4,2; c cloudtrail AWS CloudTrail/暗号化コンテキストを記録 0,2 | p>i:1 i>g:2 g>e:3 e>c:4

@@ -4,6 +4,7 @@ a.casenum・.numlist a・a.cref  ケースの番号。選ぶと、そのケー�
 [data-n]  流れの図とコードの番号。どれかにマウスを置くと、同じ番号だけが目立つ
 [data-c]  全体の図の札、番号、右の一覧。どれかにマウスを置くと、同じケースの札と一覧の行が目立つ"""
 CSS = '''/*scs-fig*/
+.slide svg text{letter-spacing:.01em}
 svg tspan.tip{text-decoration:underline dotted;text-decoration-color:var(--accent);text-decoration-thickness:2.5px;text-underline-offset:5px;cursor:help}svg .svc{cursor:help;outline:none}svg .svc .nm{text-decoration:underline dotted;text-decoration-color:rgba(35,47,62,.55);text-decoration-thickness:2px;text-underline-offset:4px}svg .svc:hover .nm,svg .svc:focus-visible .nm{text-decoration-color:var(--accent);text-decoration-style:solid}svg .casenum{cursor:pointer;outline:none;text-decoration:none!important}svg .casenum:hover,svg .casenum:focus-visible{filter:brightness(1.25) drop-shadow(0 0 3px rgba(0,0,0,.45))}
 .svpop{max-width:460px}.svpop .svrole{display:block;margin:8px 0 0;padding:6px 10px;border-left:4px solid var(--accent);background:#F3F7F4}.svpop .svrole.now{border-color:#B42318;background:#FDF3F1}.svpop .svrole b{display:inline;font-size:inherit;margin:0}
 a.cref{display:inline-block;padding:3px 14px;border:0!important;border-radius:999px;background:var(--accent);color:#fff!important;font-size:22px;line-height:1.35;font-weight:700;text-decoration:none!important;white-space:nowrap;vertical-align:.08em}a.cref:hover{filter:brightness(1.25)}

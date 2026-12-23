@@ -1,6 +1,6 @@
 # SCS-C03 5.2 見直しの原稿：図（AWS 公式の書き方）と「詳しく」
 @図
-G cloud@1,0-5,2 | ci codepipeline CodePipeline/Lambda のデプロイ 4,2; ap lambda AWS Lambda/お客様のアンケート 4,1; hr s3 Amazon S3/給与データ 4,0; rs s3 Amazon S3/応募者の履歴書 5,1; pa hsm AWS CloudHSM/カード決済の暗号キー 3,0; ld s3 Amazon S3/取引の記録 3,1; gl glaciervault S3 Glacier のボールト/古い契約書 1,0; pt onprem 取引先/在庫ファイル 0,2; ph s3 Amazon S3/写真と在庫 1,2; db rds Amazon RDS と Amazon EBS/DB とディスク 2,0; fs onprem 本店/ファイルサーバー 0,1; fx efs Amazon EFS と Amazon FSx/共有ファイル 1,1; bk backup AWS Backup/バックアップの保存先 2,1; sn snapshot Amazon EBS スナップショット/倉庫のサーバー 2,2 | ci>ap ap>hr ap>rs pa>ld fs>gl pt>ph db>bk fs>fx fx>bk sn>bk
+G cloud@1,0-5,2 | ci codepipeline CodePipeline/Lambda のデプロイ 4,2; ap lambda AWS Lambda/お客様のアンケート 4,1; hr s3 Amazon S3/給与データ 4,0; rs s3 Amazon S3/応募者の履歴書 5,1; pa hsm AWS CloudHSM/カード決済の暗号キー 3,0; pe ec2 Amazon EC2/カード決済のアプリ 3,1; ld s3 Amazon S3/取引の記録 3,2; gl glaciervault S3 Glacier のボールト/古い契約書 1,0; pt onprem 取引先/在庫ファイル 0,2; ph s3 Amazon S3/写真と在庫 1,2; db rds Amazon RDS と Amazon EBS/DB とディスク 2,0; fs onprem 本店/ファイルサーバー 0,1; fx efs Amazon EFS と Amazon FSx/共有ファイル 1,1; bk backup AWS Backup/バックアップの保存先 2,1; sn snapshot Amazon EBS スナップショット/倉庫のサーバー 2,2 | ci>ap ap>hr ap>rs pe>pa pe>ld fs>gl pt>ph db>bk fs>fx fx>bk sn>bk
 @1 SSE-KMS とキーポリシーで、給与データを読める人を限定する
 L cloud@1,0-1,0 | u users 運用担当/S3 の権限あり 0,0; s s3 Amazon S3/SSE-S3 1,0!; x doc 給与データ/11 人が読める 2,0! | u>s! s>x!
 R cloud@1,0-2,1 | u users 運用担当/キーの権限なし 0,0; s s3 Amazon S3/SSE-KMS 1,0; k kms AWS KMS/人事だけが使うキー 2,0; c cloudtrail AWS CloudTrail/復号の履歴を記録 2,1 | u>s s>k k>c
@@ -66,7 +66,7 @@ TT S3 Object Lock のモードは、保護を解除できる人の有無で選�
 L cloud@1,0-2,0 | a users 管理者/ポリシーを変更 0,0; p permissions ボールトアクセスポリシー/いつでも変更できる 1,0!; g glaciervault ボールト/契約書を削除できる 2,0! | a>p! p>g!
 R cloud@1,0-2,0 | a users 管理者/ポリシーを変更できない 0,0; p vaultlock ボールトロックポリシー/確定済み 1,0; g glaciervault ボールト/1 年間は削除できない 2,0 | a>p p>g
 MT ボールトロックを開始し、24 時間以内に検証してから確定する
-M cloud@0,0-4,2 | w permissions ロックポリシー/365 日間は削除を拒否 0,0; i vaultlock ボールトロックポリシー/InitiateVaultLock で開始 2,0; t users 担当者/24 時間以内に検証 4,0; c vaultlock ボールトロックポリシー/CompleteVaultLock で確定 4,2; r glaciervault ボールト/ポリシーは変更できない 2,2; n users 管理者/ポリシーの変更は拒否 0,2 | w>i:1 i>t:2 t>c:3 c>r:4 n>r!
+M cloud@1,0-4,2 | w permissions ロックポリシー/365 日間は削除を拒否 1,0; i vaultlock ボールトロックポリシー/InitiateVaultLock で開始 3,0; t users 担当者/24 時間以内に検証 5,0; c vaultlock ボールトロックポリシー/CompleteVaultLock で確定 4,2; r glaciervault ボールト/ポリシーは変更できない 2,2; n users 管理者/ポリシーの変更は拒否 0,2 | w>i:1 i>t:2 t>c:3 c>r:4 n>r!
 比|仕 ボールトロックは、S3 Glacier のボールトのポリシーを、変更できないように固定する機能です。確定した後は、誰もポリシーを変更できません。|違 ボールトアクセスポリシーは、いつでも変更できます。ボールトには両方のポリシーを設定でき、アクセスの許可は両方で評価されます。|試 「コンプライアンスのため、ボールトのポリシーを固定」→ ボールトロックです。
 図|仕 開始してから 24 時間以内なら、AbortVaultLock で中止できます。24 時間を過ぎると、ロック ID の期限が切れます。|違 S3 Object Lock には、開始と確定の 2 段階の手順がありません。保持期間を設定した時点から、保護が始まります。|試 「確定する前に、ポリシーの間違いに気付いた」→ ロックを中止し、正しいポリシーで開始し直します。
 CT glacier:ArchiveAgeInDays で、保管から 365 日未満の削除を拒否する
@@ -182,7 +182,7 @@ S TLS で暗号化して AWS に転送する｜VPC エンドポイントを使�
 S アクセス許可も含めて EFS に保存する｜ファイルの所有者やアクセス許可の情報も、一緒にコピーします。
 S データを検証し、差分の転送を続ける｜移行元と移行先のデータを比べて検証し、切り替えの日まで、変更されたファイルだけを転送します。
 比|仕 DataSync は、データを暗号化して転送し、チェックサムで検証します。並列で転送するため、ネットワークの帯域幅を有効に使えます。|違 rsync などを使う自作のスクリプトでは、検証、再試行、記録の処理を自社で作る必要があります。|試 「オンプレミスの NFS・SMB から移行し、整合性も検証」→ DataSync です。
-図|仕 エージェントは、本店の仮想マシンとして動かします。AWS のストレージサービスの間で転送する場合は、多くの場合、エージェントは不要です。|違 Snowball Edge は、専用の装置にデータを保存して運ぶサービスです。新しいお客様には提供されておらず、2026 年 12 月 31 日にサポートも終了します。ネットワークの帯域幅が足りない場合は、記憶装置を持ち込んで転送する施設の AWS Data Transfer Terminal（東京にもあります）か、AWS パートナーのサービスを使います。|試 「業務時間だけ、帯域幅の使用を制限」→ DataSync のタスクの帯域幅の制限です。
+図|仕 エージェントは、本店の仮想マシンとして動かします。AWS のストレージサービスの間で転送する場合は、多くの場合、エージェントは不要です。|違 Snowball Edge は、専用の装置にデータを保存して運ぶサービスです。新規のお客様には提供されておらず、2026 年 12 月 31 日にサポートも終了します。ネットワークの帯域幅が足りない場合は、記憶装置を持ち込んで転送する施設の AWS Data Transfer Terminal（東京にもあります）か、AWS パートナーのサービスを使います。|試 「業務時間だけ、帯域幅の使用を制限」→ DataSync のタスクの帯域幅の制限です。
 TT データの種類と転送の頻度で、移行・転送のサービスを選ぶ
 表|違 DataSync は、データの移行と定期的な転送に使います。Storage Gateway は、本店から AWS のストレージを使い続ける場合に使います。|試 「取引先が SFTP で送信」→ AWS Transfer Family です。「データベースの変更を継続的に移行」→ AWS DMS です。|注 DataSync の IAM ロールには、移行先のバケットやファイルシステムへのアクセスだけを許可します。
 問1|覚 暗号化、整合性の検証、差分の転送、アクセス許可の維持の、すべてに対応するのは DataSync です。

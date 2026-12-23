@@ -13,7 +13,7 @@ TT AMI には共通の設定だけを入れ、シークレットは入れない
 問1|覚 AMI の作成、テスト、複数アカウントへの配布まで自動化するのは、EC2 Image Builder です。
 問2|覚 シークレットは AMI に入れず、起動後に IAM ロールの権限で取得します。|注 AMI の登録を解除しても、スナップショットは既定では残ります。登録の解除と同時に削除します。
 @2 許可された AMI と宣言型ポリシーで、起動できる AMI を限定する
-L cloud@1,0-1,0; acct 検証アカウント@1,0-1,0 | u users 開発担当/名前で検索 0,0; e ec2 Amazon EC2/不審なプログラム 1,0!; p ami パブリック AMI/出所が不明 2,0! | u>e p>e!
+L cloud@1,0-2,0; acct 検証アカウント@1,0-1,0 | u users 開発担当/名前で検索 0,0; e ec2 Amazon EC2/不審なプログラム 1,0!; p ami パブリック AMI/出所が不明 2,0! | u>e p>e!
 R cloud@1,0-2,1; acct 検証アカウント@1,0-2,1 | u users 開発担当/一覧から選択 0,0; a ami 許可された AMI/提供元を限定 1,0; e ec2 Amazon EC2/強化した AMI 2,0; c config AWS Config/違反を検出 2,1 | u>a a>e c>e
 MT 許可された AMI を監査モードで試してから、組織に強制する
 M cloud@0,0-4,2; org@0,0-4,2; acct 管理アカウント@0,0-1,2; acct 各アカウント@3,0-4,2 | c orgs AWS Organizations/提供元と名前を決定 0,0; o permissions 宣言型ポリシー/設定を固定 0,2; m config AWS Config/違反した EC2 を検出 3,0; f ec2 Amazon EC2/強化した AMI に交換 4,2; r ami 許可された AMI/監査モードで判定 1,0; x ami パブリック AMI/起動できない 3,2 | c>r:1 r>m:2 m>f:3 f>x o>x:4

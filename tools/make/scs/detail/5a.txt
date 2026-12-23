@@ -80,7 +80,7 @@ TT VPC 間の接続方法を、公開する範囲・方向・IP の重複で選�
 問1|覚 IP アドレスの範囲が重複する VPC 間では、VPC ピアリングも、Transit Gateway での直接のルーティングも使えません。
 問2|覚 pendingAcceptance は、サービスを提供する側の承認を待っている状態です。
 @7 VPC エンドポイントで、インターネットを経由せずに S3 に接続する
-L cloud@0,0-1,0; vpc@0,0-1,0; priv@0,0-0,0; pub@1,0-1,0 | e ec2 Amazon EC2/注文のサーバー 0,0; n nat NAT ゲートウェイ/すべての宛先に接続 1,0!; x s3 攻撃者の S3/データを送信できる 2,0! | e>n! n>x!
+L cloud@0,0-2,0; vpc@0,0-1,0; priv@0,0-0,0; pub@1,0-1,0 | e ec2 Amazon EC2/注文のサーバー 0,0; n nat NAT ゲートウェイ/すべての宛先に接続 1,0!; x s3 攻撃者の S3/データを送信できる 2,0! | e>n! n>x!
 R cloud@0,0-2,1; vpc@0,0-1,1 | e ec2 Amazon EC2/NAT を使わない 0,0; v vpce ゲートウェイ型/自社の組織だけを許可 1,0; s s3 Amazon S3/自社のバケット 2,0; i vpce インターフェイス型/プライベートに接続 1,1; k secrets Secrets Manager/シークレットを取得 2,1 | e>v e>i v>s i>k
 MT S3 はゲートウェイエンドポイント、他の多くはインターフェイス型で接続する
 M cloud@0,0-4,2; vpc@0,0-2,2 | a ec2 Amazon EC2/同じ URL で接続 0,1; g vpce ゲートウェイ型/ルートを追加して接続 2,0; i vpce インターフェイス型/サブネットに ENI を作成 2,2; p permissions エンドポイントポリシー/利用者とバケットを制限 3,0; d hostedzone プライベート DNS/VPC 内の IP に名前解決 4,2; b s3 Amazon S3/接続元の VPC を制限 4,1 | a>g:1 a>i:2 g>p:3 i>d:4 p>b

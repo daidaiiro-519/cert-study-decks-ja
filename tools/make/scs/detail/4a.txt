@@ -38,7 +38,7 @@ TT MFA の種類は、フィッシング耐性があるかで選ぶ
 問2|覚 長期のアクセスキーを使うリクエストには、aws:MultiFactorAuthPresent の条件キーがありません。
 @4 ルートアクセスの一元管理で、メンバーのルート認証情報を削除する
 L cloud@1,0-2,0; org@1,0-2,0 | f doc 共有の表/7 人が閲覧 0,0!; r iam ルートユーザー/20 個の長期の認証情報 1,0!; a account 20 アカウント/すべての権限 2,0! | f>r! r>a!
-R cloud@0,0-2,1; org@0,0-2,1 | m users セキュリティ担当/委任管理者 0,0; s sts AssumeRoot/指定した作業だけ 1,0; a account 19 アカウント/ルートの認証情報なし 2,0; c cloudtrail CloudTrail/ルートの操作を記録 1,1; e ebrule EventBridge/ルートの使用を通知 2,1 | m>s s>a s>c c>e
+R cloud@1,0-2,1; org@1,0-2,1 | m users セキュリティ担当/委任管理者 0,0; s sts AssumeRoot/指定した作業だけ 1,0; a account 19 アカウント/ルートの認証情報なし 2,0; c cloudtrail CloudTrail/ルートの操作を記録 1,1; e ebrule EventBridge/ルートの使用を通知 2,1 | m>s s>a s>c c>e
 MT ルートの認証情報を削除し、必要なときだけ AssumeRoot を使う
 M cloud@0,0-4,2; org@0,0-4,2; acct 管理アカウント@0,0-0,2; acct メンバーアカウント@4,0-4,2 | o orgs AWS Organizations/信頼されたアクセス 0,0; d account 委任管理者/ルートの管理を委任 2,0; x iam ルートユーザー/認証情報を削除 4,0; t sts AssumeRoot/15 分のセッション 4,2; j s3 Amazon S3/バケットポリシーを修復 2,2; c cloudtrail CloudTrail/ルートの操作を記録 1,2; w ebrule EventBridge/ルートの使用を通知 0,2 | o>d:1 d>x:2 x>t:3 t>j:4 j>c c>w
 比|仕 ルートユーザーは、そのアカウントのすべての操作ができます。メンバーアカウントでは、ルートの認証情報をなくすのが最も安全です。|違 管理アカウントのルートの認証情報は、一元管理による削除の対象になりません。フィッシング耐性のある MFA で保護します。|試 「多数のメンバーのルートのパスワードと MFA の管理をやめる」→ ルートアクセスの一元管理です。
@@ -131,7 +131,7 @@ TT ユーザープールは認証、ID プールは AWS 認証情報の発行に
 L cloud@2,0-2,0 | u users 社員 14 人/サインインできない 0,0; h users 担当者/パスワードの再設定だけ 1,0; i idc IAM Identity Center/9 人は失敗のまま 2,0! | u>h h>i!
 R cloud@0,0-2,1 | i idc IAM Identity Center/サインイン 0,0; c cloudtrail CloudTrail/サインインイベントを記録 1,0; q athena Athena/AuthWorkflowID で検索 2,0; e eventbridge EventBridge/失敗の急増を通知 1,1 | i>c c>q c>e
 MT サインインイベントを、認証の要求・結果・完了・操作の順に調べる
-M cloud@0,0-4,2 | c idc CredentialChallenge/要求された認証の種類 0,0; v idc CredentialVerification/認証の成功か失敗 2,0; a idc UserAuthentication/サインイン完了 4,0; f idc Federate/アカウントへのアクセス 4,2; r cloudtrail CloudTrail/アカウントの操作を記録 2,2; w athena AuthWorkflowID/同じ値のイベントを検索 0,2 | c>v:1 v>a:2 a>f:3 f>r:4 w>c
+M cloud@0,0-4,2 | c idc CredentialChallenge/要求された認証の種類 0,0; v idc CredentialVerification/認証の成功か失敗 2,0; a idc UserAuthentication/サインイン完了 4,0; f idc Federate/ポータルからのアクセス 4,2; r cloudtrail CloudTrail/アカウントの操作を記録 2,2; w athena AuthWorkflowID/同じ値のイベントを検索 0,2 | c>v:1 v>a:2 a>f:3 f>r:4 w>c
 比|仕 失敗の原因は、パスワード、MFA、割り当て、権限のどこかにあります。記録を見ると、最初に失敗した段階が分かります。|違 パスワードの再設定で直るのは、パスワードの間違いだけです。MFA や割り当ての問題は残ります。|試 「誰のサインインが、どの段階で失敗したか」→ CloudTrail です。
 図|仕 サインインのイベントの additionalEventData に、認証の種類と AuthWorkflowID が入ります。|違 外部の IdP を使う場合、パスワードと MFA の失敗は、IdP のログに記録されます。CloudTrail に記録されるのは、結果だけです。|試 「CredentialType が EXTERNAL_IDP」→ 失敗の詳しい理由は、社内の IdP のログで調べます。
 CT CredentialType と検証の結果から、失敗した認証の種類を特定する
@@ -166,7 +166,7 @@ TT アクセス許可セットの問題の症状ごとに、対応を選ぶ
 L cloud@1,0-2,0; vpc@1,0-1,0 | o onprem 本店の AD/社員 45 人 0,0; m managedad AWS Managed Microsoft AD/一方向の信頼 1,0!; i idc IAM Identity Center/利用者が見つからない 2,0! | o>m! m>i!
 R cloud@1,0-2,1; vpc@1,0-1,1 | o onprem 本店の AD/社員 45 人 0,0; m managedad AWS Managed Microsoft AD/双方向の信頼 1,0; i idc IAM Identity Center/同期とサインイン 2,0; w ec2 Amazon EC2/ドメインに参加 1,1 | o>m m>i m>w
 MT 本店の AD との接続を、ポート・DNS・信頼関係・権限の順に確認する
-M cloud@2,0-5,2; vpc@2,0-4,2 | o onprem 本店の AD/社員の ID を管理 0,1; v vpn Site-to-Site VPN/本店との接続 1,1; p sg セキュリティグループ/53・88・389・445 2,1; d resolver Route 53 Resolver/条件付き転送 4,0; t managedad AWS Managed Microsoft AD/双方向の信頼 4,1; s user サービスアカウント/読み取りの権限 4,2; g idc IAM Identity Center/グループを同期 5,1 | o>v v>p:1 p>t:3 d>t:2 s>t:4 t>g
+M cloud@2,0-5,2; vpc@2,0-4,2 | o onprem 本店の AD/社員の ID を管理 0,1; v vpn Site-to-Site VPN/本店との接続 1,1; p sg セキュリティグループ/53・88・389・445 2,1; d resolver Route 53 VPC Resolver/条件付き転送 4,0; t managedad AWS Managed Microsoft AD/双方向の信頼 4,1; s user サービスアカウント/読み取りの権限 4,2; g idc IAM Identity Center/グループを同期 5,1 | o>v v>p:1 p>t:3 d>t:2 s>t:4 t>g
 S VPN とポートの通信を確認する｜AD は、DNS、Kerberos、LDAP などの複数のポートを使います。
 S DNS の名前解決を確認する｜本店と AWS の DNS で、互いのドメイン名を解決できるようにします。
 S 信頼関係の向きを確認する｜Identity Center では、双方向の信頼関係が必要です。

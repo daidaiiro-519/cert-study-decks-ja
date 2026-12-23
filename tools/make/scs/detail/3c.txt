@@ -44,7 +44,7 @@ TT 通信を制御するサービスを、IP・ドメイン・リクエストの
 L cloud@0,0-3,1; az AZ-a@0,0-1,1; az AZ-c@2,0-3,1 | a ec2 Amazon EC2/リクエストを送信 0,0; f nfw Network Firewall/行きだけを検査 1,0; b ec2 Amazon EC2/応答を返す 3,0; g nfw Network Firewall/戻りだけを検査 2,1! | a>f f>b b>g! g>a!
 R cloud@0,0-2,1; vpc 検査用 VPC@1,1-1,1 | a ec2 Amazon EC2/AZ-a 0,0; t tgw Transit Gateway/アプライアンスモード 1,0; f nfw Network Firewall/行きと戻りを検査 1,1; b ec2 Amazon EC2/AZ-c 2,0 | a>t t>f b>t
 MT 外向きの HTTPS を、TLS インスペクションで復号して検査する
-M cloud@0,0-4,2; vpc アプリの VPC@0,0-0,0; vpc 検査用 VPC@2,0-4,2 | c ec2 Amazon EC2/CA を信頼する 0,0; f nfw Network Firewall/対象の通信を復号 2,0; r nfw ステートフルルール/内容を検査 4,0; e nfw Network Firewall/再び暗号化 4,2; a acm AWS Certificate Manager/CA の証明書 0,2; n nat NAT ゲートウェイ/検査した通信 2,2; s internet 外部のサイト/宛先 1,2 | c>f:1 a>f:2 f>r:3 r>e e>n:4 n>s
+M cloud@1,0-4,2; vpc アプリの VPC@1,0-1,0; vpc 検査用 VPC@2,0-4,2 | c ec2 Amazon EC2/CA を信頼する 1,0; f nfw Network Firewall/対象の通信を復号 2,0; r nfw ステートフルルール/内容を検査 4,0; e nfw Network Firewall/再び暗号化 4,2; a acm AWS Certificate Manager/CA の証明書 1,1; n nat NAT ゲートウェイ/検査した通信 2,2; s internet 外部のサイト/宛先 0,2 | c>f:1 a>f:2 f>r:3 r>e e>n:4 n>s
 比|仕 アプライアンスモードは、1 つの接続の間、行きと戻りを同じ AZ のアタッチメントに送ります。|違 既定では、Transit Gateway は送信元の AZ を優先します。AZ をまたぐ通信では、行きと戻りが別の AZ のファイアウォールを通ります。|試 「同じ AZ は成功、AZ をまたぐと失敗」→ アプライアンスモードを有効にします。|注 有効にするのは、検査用 VPC のアタッチメントです。アプリの VPC ではありません。
 図|仕 TLS インスペクションでは、Network Firewall が、クライアントと宛先のそれぞれと TLS で接続します。クライアントには、自社の CA が発行した証明書を提示します。|違 SNI による制限では、通信を復号しません。通信の内容まで検査するときに、TLS インスペクションを使います。|試 「暗号化された通信の内容を検査」→ TLS インスペクションです。|注 証明書のピン留めを使うアプリは、復号すると接続できなくなります。検査の対象から除外します。
 CT Suricata のルールは、アクション・通信の条件・オプションの順に書く
@@ -54,7 +54,7 @@ TT Network Firewall の導入後に通信が切れる原因を、症状から見
 問1|覚 AZ をまたぐ通信だけが失敗するときは、非対称ルーティングを疑います。
 問2|覚 TLS インスペクションを使うときは、CA の証明書をクライアントに配布します。
 @5 Site-to-Site VPN を、2 本のトンネルと BGP で冗長化する
-L cloud@2,0-3,0 | o onprem 倉庫/古い暗号方式 0,0; t vpn トンネル 1/AWS の保守で停止 1,0!; g tgw Transit Gateway/在庫の VPC に接続 2,0!; u users 倉庫の担当/通信が 40 分停止 3,0! | o>t t>g! g>u!
+L cloud@2,0-2,0 | o onprem 倉庫/古い暗号方式 0,0; t vpn トンネル 1/AWS の保守で停止 1,0!; g tgw Transit Gateway/在庫の VPC に接続 2,0!; u users 倉庫の担当/通信が 40 分停止 3,0! | o>t t>g! g>u!
 R cloud@2,0-2,1 | o onprem 倉庫/IKEv2・AES-256 0,0; t vpn トンネル 1/BGP 1,0; v vpn トンネル 2/別の AZ 1,1; g tgw Transit Gateway/自動で切り替え 2,0 | o>t o>v t>g v>g
 MT Site-to-Site VPN で、認証・暗号・BGP・監視を設定する
 M cloud@3,0-5,2 | c cgw カスタマーゲートウェイ/倉庫の機器 0,1; t vpn トンネル 1/IKEv2 1,0; u vpn トンネル 2/IKEv2 1,2; g tgw Transit Gateway/BGP で経路を交換 3,1; k secrets Secrets Manager/事前共有キー 5,0; p pca AWS Private CA/証明書の認証 5,1; w cwalarm CloudWatch/TunnelState を監視 5,2 | c>t:2 c>u t>g:3 u>g k>g:1 p>g g>w:4
@@ -103,9 +103,9 @@ TT 社内への接続方法を、接続先（アプリ・ネットワーク・EC
 問2|覚 ポリシーで存在しない項目を参照すると、評価がエラーになり、リクエストは拒否されます。
 @9 S3 に、専用線とインターフェイスエンドポイントで接続する
 L cloud@2,0-2,0 | o server 本店のサーバー/パブリック IP に解決 0,0; i internet インターネット/専用線を通らない 1,0!; s s3 Amazon S3/接続元を制限しない 2,0! | o>i! i>s!
-R cloud@1,0-3,0; vpc@1,0-2,0 | o server 本店のサーバー/専用線で接続 0,0; r resolver Route 53 Resolver/プライベート IP に解決 1,0; e vpce VPC エンドポイント/インターフェイス型 2,0; s s3 Amazon S3/エンドポイントだけ許可 3,0 | o>r r>e e>s
+R cloud@1,0-3,0; vpc@1,0-2,0 | o server 本店のサーバー/専用線で接続 0,0; r resolver Route 53 VPC Resolver/プライベート IP に解決 1,0; e vpce VPC エンドポイント/インターフェイス型 2,0; s s3 Amazon S3/エンドポイントだけ許可 3,0 | o>r r>e e>s
 MT DNS の転送と VPC エンドポイントで、本店から S3 に接続する
-M cloud@2,0-5,2; vpc@2,0-3,2 | o server 本店の DNS/条件付き転送 0,0; w server 本店のサーバー/売上を保存 0,2; d dx Direct Connect/専用線 1,2; r resolver Route 53 Resolver/インバウンドエンドポイント 2,0; e vpce VPC エンドポイント/プライベート IP 3,2; g sg セキュリティグループ/本店の 443 番だけ 3,0; s s3 Amazon S3/売上のファイル 5,2; b permissions バケットポリシー/aws:SourceVpce 5,0 | o>r:1 r>e:2 w>d d>e g>e:3 e>s b>s:4
+M cloud@2,0-5,2; vpc@2,0-3,2 | o server 本店の DNS/条件付き転送 0,0; w server 本店のサーバー/売上を保存 0,2; d dx Direct Connect/専用線 1,2; r resolver Route 53 VPC Resolver/インバウンドエンドポイント 2,0; e vpce VPC エンドポイント/プライベート IP 3,2; g sg セキュリティグループ/本店の 443 番だけ 3,0; s s3 Amazon S3/売上のファイル 5,2; b permissions バケットポリシー/aws:SourceVpce 5,0 | o>r:1 r>e:2 w>d d>e g>e:3 e>s b>s:4
 比|仕 インターフェイスエンドポイントは、VPC の中に ENI を作成します。専用線や VPN で接続したオンプレミスからも、そのプライベート IP に接続できます。|違 ゲートウェイエンドポイントは、VPC の中からだけ使えます。オンプレミスからは使えません。|試 「オンプレミスから」「プライベートに S3」→ インターフェイスエンドポイントです。
 図|仕 S3 の名前がプライベート IP に解決されないと、通信はインターネットに向かいます。DNS の設定が最も重要です。|違 Resolver のインバウンドエンドポイントは本店から VPC へ、アウトバウンドエンドポイントは VPC から本店への問い合わせに使います。|試 「本店から AWS のプライベートホストゾーンを解決」→ インバウンドエンドポイントです。
 CT aws:SourceVpce で、指定したエンドポイント以外からの接続を拒否する

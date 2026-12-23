@@ -231,7 +231,7 @@ D.case(9, '', wrong='インターネット経由で S3 を使う', right='イン
  L=f('o onprem 本店のサーバー|公開の IP で解決 0,0; i internet インターネット|専用線を使わない 1,0!; s s3 S3|どこからでも届く 2,0!', 'o>i! i>s!'),
  R=f('o onprem 本店のサーバー|専用線 0,0; e endpoint エンドポイント|プライベート IP 1,0; s s3 S3|経路を限定 2,0; r r53 Resolver|名前を解決 0,1; p iam ポリシー|組織だけ 1,1', 'o>e e>s o>r p>e'),
  mech=m('オンプレミスから S3 に閉域で接続する構成', 'o onprem 本店の DNS|条件付き転送 0,0; r r53 Resolver|受信エンドポイント 2,0; e endpoint VPC エンドポイント|プライベート IP 4,0; g sg SG|本店の範囲 4,2; b iam バケットポリシー|aws:SourceVpce 2,2; s s3 S3|売上のファイル 0,2',
-   'o>r:1 r>e:2 e>g:3 g>b b>s:4', 'DNS の問い合わせを Resolver に転送｜本店の DNS サーバーから、Route 53 Resolver のインバウンドエンドポイントに問い合わせを転送します。','S3 の DNS 名をプライベート IP に解決｜Resolver が VPC エンドポイントのプライベート IP を返すため、通信は専用線を通ります。','SG で本店からの 443 番を許可する｜VPC エンドポイントの SG で、本店の IP の範囲からの 443 番を許可します。','バケットポリシーで接続元を限定する｜指定した VPC エンドポイントを通るリクエストだけを許可します。'),
+   'o>r:1 r>e:2 e>g:3 g>b b>s:4', 'DNS の問い合わせを Resolver に転送｜本店の DNS サーバーから、Route 53 VPC Resolver のインバウンドエンドポイントに問い合わせを転送します。','S3 の DNS 名をプライベート IP に解決｜Resolver が VPC エンドポイントのプライベート IP を返すため、通信は専用線を通ります。','SG で本店からの 443 番を許可する｜VPC エンドポイントの SG で、本店の IP の範囲からの 443 番を許可します。','バケットポリシーで接続元を限定する｜指定した VPC エンドポイントを通るリクエストだけを許可します。'),
  code=code('S3','エンドポイント以外を拒否する','売上のバケットへのリクエストのうち、指定した VPC エンドポイントを通らないものを拒否するバケットポリシー','json','''
 {
   "Sid": "OnlyFromOurEndpoint",
@@ -401,7 +401,7 @@ D.goal_title = 'VPC を分離し、必要な通信だけを許可して検査す
 D.goal_note = 'タスク3.3の完成図です。倉庫とは 2 本の VPN のトンネルで、本店とは MACsec で暗号化した専用線で接続します。在宅の社員は、Verified Access で、必要なアプリだけに接続します。VPC の間の通信は、Transit Gateway のルートテーブルで分離し、Network Firewall で検査します。データベースのサブネットには、インターネットへの経路がありません。不要な経路と公開ポートは、Network Access Analyzer と Inspector で継続的に検出します。'
 D.end_note = 'タスク3.3では、ネットワークセキュリティコントロールの設計とトラブルシューティングを学びました。SG では送信元に SG を指定し、NACL では一時ポートへの応答も許可します。外向きの通信は Network Firewall で宛先のドメインを制限し、行きと戻りを同じ AZ のファイアウォールに通します。拠点との通信を暗号化する方法は、VPN、MACsec、TLS から要件で選びます。在宅の社員は、Verified Access で ID と端末を確認します。ネットワークは、サブネットとルートテーブルで分離し、VPC ブロックパブリックアクセスで誤った公開を防ぎます。不要な経路は、Network Access Analyzer と Inspector で継続的に検出します。これで分野3は終わりです。'
 D.svcs = [('sg','セキュリティグループ','送信元を指定し、必要な通信だけを許可する'),('nacl','ネットワーク ACL','サブネットの単位で、特定の IP を拒否する'),('nfw','AWS Network Firewall','通信を、ドメイン名と内容で検査する'),('tgw','AWS Transit Gateway','VPC と拠点を接続し、ルートテーブルで分離する'),('vpn','AWS Site-to-Site VPN','拠点と AWS を、IPsec で暗号化して接続する'),('dx','AWS Direct Connect','拠点と AWS を専用線で接続し、MACsec で暗号化する'),
- ('iam','AWS Verified Access','アプリごとに、社員の ID と端末を確認する'),('endpoint','VPC エンドポイント','AWS のサービスに、プライベートに接続する'),('r53','Route 53 Resolver','拠点との名前解決と、DNS クエリの検査を行う'),('vpcsvc','Network Access Analyzer','意図しない通信経路を、設定から検出する'),('inspector','Amazon Inspector','外部から到達できるポートを継続的に検出する'),('fwm','AWS Firewall Manager','組織の SG を監査し、違反を修復する')]
+ ('iam','AWS Verified Access','アプリごとに、社員の ID と端末を確認する'),('endpoint','VPC エンドポイント','AWS のサービスに、プライベートに接続する'),('r53','Route 53 VPC Resolver','拠点との名前解決と、DNS クエリの検査を行う'),('vpcsvc','Network Access Analyzer','意図しない通信経路を、設定から検出する'),('inspector','Amazon Inspector','外部から到達できるポートを継続的に検出する'),('fwm','AWS Firewall Manager','組織の SG を監査し、違反を修復する')]
 D.closing = [('通信の送信元と宛先を制限する','SG・NACL・Network Firewall'),('拠点・別のクラウド・社員を安全に接続する','Site-to-Site VPN・MACsec・Verified Access'),('VPC を分離し、不要な経路を検出する','ルートテーブル・VPC BPA・Network Access Analyzer')]
 D.next = 'タスク 4.1 認証の戦略'
 D.terms = {'関連付け': '2 つのリソースを結び付ける設定。Transit Gateway では、アタッチメントが使うルートテーブルを決める'}

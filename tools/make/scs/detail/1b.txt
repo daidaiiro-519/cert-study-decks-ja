@@ -1,6 +1,6 @@
 # SCS-C03 1.2 見直しの原稿：図（AWS 公式の書き方）と「詳しく」
 @図
-G cloud@0,0-5,2; region 東京リージョン@0,0-5,2; vpc 通販サイトの VPC@0,0-0,1 | ec ec2 Amazon EC2/アプリのサーバー 0,1; ap ecs Amazon ECS/自社アプリ 0,0; ct cloudtrail CloudTrail/API の記録 0,2; cw cwlogs CloudWatch Logs/ログの保存 1,0; vp tgw Transit Gateway/VPC と店舗の通信 1,1; ar s3 Amazon S3/ログアーカイブ 1,2; mo cwoam CloudWatch/モニタリングアカウント 2,0; rs resolver Route 53 Resolver/DNS の応答 3,2; at athena Athena/S3 のログの検索 2,2; in cwlogs Logs Insights/対話的な検索 3,0; sl securitylake Security Lake/OCSF のログ 4,2; hb securityhub Security Hub CSPM/検出結果の集計 4,0; gr grafana Managed Grafana/ダッシュボード 3,1; os opensearch OpenSearch Service/脅威の検出 4,1; xs onprem 監視センター/社外で 24 時間監視 6,2; us users セキュリティ担当/検出結果に対応 6,1 | ec>cw ap>cw cw>mo mo>in in>gr gr>us ct>ar ar>at vp>ar rs>sl sl>os sl>xs os>us hb>us
+G cloud@0,0-5,2; region 東京リージョン@0,0-5,2; vpc 通販サイトの VPC@0,0-0,1 | ec ec2 Amazon EC2/アプリのサーバー 0,1; ap ecs Amazon ECS/自社アプリ 0,0; ct cloudtrail CloudTrail/API の記録 0,2; cw cwlogs CloudWatch Logs/ログの保存 1,0; vp tgw Transit Gateway/VPC と店舗の通信 1,1; ar s3 Amazon S3/ログアーカイブ 1,2; mo cwoam CloudWatch/モニタリングアカウント 2,0; rs resolver Route 53 VPC Resolver/DNS の応答 3,2; at athena Athena/S3 のログの検索 2,2; in cwlogs Logs Insights/対話的な検索 3,0; sl securitylake Security Lake/OCSF のログ 4,2; hb securityhub Security Hub CSPM/検出結果の集計 4,0; gr grafana Managed Grafana/ダッシュボード 3,1; os opensearch OpenSearch Service/脅威の検出 4,1; xs onprem 監視センター/社外で 24 時間監視 6,2; us users セキュリティ担当/検出結果に対応 6,1 | ec>cw ap>cw cw>mo mo>in in>gr gr>us ct>ar ar>at vp>ar rs>sl sl>os sl>xs os>us hb>us
 @1 CloudWatch Logs と S3 を、ログの用途で使い分ける
 L cloud@0,0-1,1; acct 本番アカウント@0,0-1,1 | a ec2 Amazon EC2/エラーログ 0,0; b flowlogs VPC フローログ/量の多い通信ログ 0,1; c cwlogs CloudWatch Logs/6 TB を取り込み 1,0!; u users 運用担当/1 % だけ検索 2,0 | a>c b>c! c>u
 R cloud@0,0-1,1; acct 本番アカウント@0,0-1,1 | a ec2 Amazon EC2/エラーログ 0,0; b flowlogs VPC フローログ/量の多い通信ログ 0,1; c cwlogs CloudWatch Logs/すぐに検索・通知 1,0; s s3 Amazon S3/長期の保存 1,1; u users 運用担当/数分で対応 2,0; t users 監査担当/Athena で検索 2,1 | a>c b>s c>u s>t
@@ -158,7 +158,7 @@ TT 継続して検出するなら OpenSearch、必要なときの検索は Athen
 問2|覚 サインインできても検出器を作れないときは、OpenSearch の中のロールの割り当てを確認します。
 @14 Managed Grafana で、3 つのデータソースを 1 画面で見る
 L cloud@1,0-3,0 | u users 夜勤の担当者/コンソールの広い権限 0,0!; c cloudwatch CloudWatch/画面 1 1,0; o opensearch OpenSearch/画面 2 2,0; a athena Athena/画面 3 3,0 | u>c! u>o! u>a!
-R cloud@1,0-2,1 | u users 夜勤の担当者/閲覧だけ 0,0; i idc IAM Identity Center/社員の ID 0,1; g grafana Managed Grafana/1 つの画面 1,0; c cloudwatch CloudWatch/メトリクス 2,0; o opensearch OpenSearch/検出結果 2,1 | u>g i>g g>c g>o
+R cloud@1,0-2,1 | u users 夜勤の担当者/閲覧だけ 0,0; i idc IAM Identity Center/社員の ID 1,1; g grafana Managed Grafana/1 つの画面 1,0; c cloudwatch CloudWatch/メトリクス 2,0; o opensearch OpenSearch/検出結果 2,1 | u>g i>g g>c g>o
 MT Managed Grafana は SSO で認証し、IAM ロールでデータソースを読む
 M cloud@1,0-4,2 | u users 夜勤の担当者/Viewer 0,1; i idc IAM Identity Center/サインイン 1,0; g grafana Managed Grafana/ワークスペース 2,1; r role IAM ロール/読み取りの権限 2,2; c cloudwatch CloudWatch/メトリクスとログ 4,0; o opensearch OpenSearch Service/検出結果 4,1; a athena Athena/S3 のログ 4,2 | u>g:1 i>g:2=認証 r>g g>c:3 g>o:4 g>a
 S ワークスペースの URL を開く｜担当者は、AWS コンソールを使わずにワークスペースの URL を開きます。
@@ -196,12 +196,12 @@ TT 調べたい通信の種類で、使うログを選ぶ
 問1|覚 「ルートがないために失われた」は、Transit Gateway フローログの項目です。
 問2|覚 共有されたリソースの設定は、所有者のアカウントで行います。
 @17 Resolver クエリログで、DNS によるデータの持ち出しを調べる
-L cloud@0,0-1,1; vpc@0,0-0,1 | e ec2 Amazon EC2/DNS でデータを送信 0,0!; r resolver Route 53 Resolver/そのまま解決 1,0; l flowlogs VPC フローログ/記録なし 1,1!; x internet 攻撃者のドメイン/データを受信 2,0! | e>r! r>x! e>l!
+L cloud@0,0-1,1; vpc@0,0-0,1 | e ec2 Amazon EC2/DNS でデータを送信 0,0!; r resolver Route 53 VPC Resolver/そのまま解決 1,0; l flowlogs VPC フローログ/記録なし 1,1!; x internet 攻撃者のドメイン/データを受信 2,0! | e>r! r>x! e>l!
 R cloud@0,0-1,1; vpc@0,0-0,1 | e ec2 Amazon EC2/問い合わせ 0,0; r dnsfw DNS Firewall/ブロック 1,0; l dnslog クエリログ/送信元つきで記録 1,1; x internet 攻撃者のドメイン/届かない 2,0 | e>r r>x! r>l
 MT DNS Firewall でブロックし、クエリログで送信元を特定する
-M cloud@0,0-3,2; region 東京リージョン@0,0-3,2; vpc@0,0-0,2 | e ec2 Amazon EC2/10.0.1.25 0,0; r resolver Route 53 Resolver/VPC の DNS 2,0; f dnsfw DNS Firewall/ルールグループ 3,0; l dnslog クエリログ/名前と送信元 2,2; x internet 攻撃者のドメイン/問い合わせは届かない 4,0; u users 担当者/EC2 を特定 4,2 | e>r:1 r>f:2 f>x! r>l:3 l>u:4
+M cloud@0,0-3,2; region 東京リージョン@0,0-3,2; vpc@0,0-0,2 | e ec2 Amazon EC2/10.0.1.25 0,0; r resolver Route 53 VPC Resolver/VPC の DNS 2,0; f dnsfw DNS Firewall/ルールグループ 3,0; l dnslog クエリログ/名前と送信元 2,2; x internet 攻撃者のドメイン/問い合わせは届かない 4,0; u users 担当者/EC2 を特定 4,2 | e>r:1 r>f:2 f>x! r>l:3 l>u:4
 比|仕 DNS トンネリングは、盗んだデータをサブドメインの文字に入れて問い合わせ、外部に送る方法です。|違 VPC フローログは、Amazon の DNS サーバーへの通信を記録しません。DNS の調査には使えません。|試 「VPC の中からの問い合わせを記録」→ Resolver のクエリログです。|注 クエリログは記録するだけです。止めるには DNS Firewall を使います。
-図|仕 クエリログの設定は、AWS RAM でほかのアカウントに共有できます。各アカウントの VPC に関連付けます。|違 DNS Firewall は問い合わせた名前で判定します。IP アドレスを直接指定した通信は止められません。|試 「セキュリティグループで DNS を止められない」→ Resolver への通信は、セキュリティグループで制御できません。
+図|仕 クエリログの設定は、AWS RAM でほかのアカウントに共有できます。各アカウントの VPC に関連付けます。|違 DNS Firewall は問い合わせた名前で判定します。IP アドレスを直接指定した通信は止められません。|試 「セキュリティグループで DNS を止められない」→ Resolver への通信は、セキュリティグループで制御できません。|注 試験ガイドの「Route 53 Resolver」は、2025 年 11 月に「Route 53 VPC Resolver」に名前が変わりました。
 TT Resolver クエリログとパブリック DNS クエリログは、記録する対象が違う
 表|違 どちらも「クエリログ」と呼ばれます。VPC の中からか、社外からかで選びます。|試 「自社のドメインへの問い合わせの傾向」→ パブリックホストゾーンのクエリログです。|注 キャッシュで応答した問い合わせは記録されません。件数は、実際より少なく見えます。
 問1|覚 「VPC の中から」「送信元のインスタンス ID」がそろえば、Resolver のクエリログです。

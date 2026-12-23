@@ -131,7 +131,7 @@ L cloud@1,0-2,0; org@1,0-2,0 | u users 運用担当/AccessDenied 0,0; r role IAM
 R cloud@1,0-2,0; org@1,0-2,0 | u users 運用担当/エラーを確認 0,0; m cloudtrail CloudTrail/SCP の明示的な拒否 1,0; s orgs SCP/例外が必要か検討 2,0 | u>m m>s
 MT AccessDenied の原因を、明示的な拒否からアクセス許可の境界まで順に探す
 M cloud@0,0-4,2 | d permissions 明示的な拒否/1 つでもあれば拒否 0,0; r orgs RCP と SCP/組織の権限の上限 2,0; b s3 リソースベース/リソース側の許可 4,0; i role アイデンティティベース/ロール側の許可 4,2; p permissions アクセス許可の境界/ロールの権限の上限 2,2; s sts セッションポリシー/セッションの上限 0,2 | d>r:1 r>b:2 b>i:3 i>p:4 p>s
-比|仕 明示的な拒否は、ポリシーに Deny がある状態です。暗黙的な拒否は、必要な許可がない状態です。|違 明示的な拒否は Deny の記述を修正し、暗黙的な拒否は足りない許可を追加します。|試 「explicit deny」→ Deny があるポリシーを探します。「no … allows」→ 許可が足りないポリシーを探します。
+比|仕 明示的な拒否は、ポリシーに Deny がある状態です。暗黙的な拒否は、必要な許可がない状態です。|違 明示的な拒否は Deny のステートメントを修正し、暗黙的な拒否は足りない許可を追加します。|試 「explicit deny」→ Deny があるポリシーを探します。「no … allows」→ 許可が足りないポリシーを探します。
 図|仕 この図は、原因を探すときの順番です。どこか 1 つで拒否されると、操作は許可されません。|違 SCP はロールやユーザーの権限を、RCP はリソースへのアクセスを制限します。どちらも、管理アカウントには適用されません。|試 「管理者のロールでも操作できない」→ SCP か、リソースベースのポリシーの明示的な拒否です。
 CT エラーの「no … allows」から、許可が足りないポリシーを特定する
 コ|仕 エラーメッセージには、「誰が、どの操作を、どのリソースに行い、なぜ拒否されたか」が、この順に書かれています。|試 「because no permissions boundary allows」→ ロールのポリシーではなく、アクセス許可の境界を修正します。|注 別のアカウントのリソースでは、詳しい理由が表示されないことがあります。
@@ -141,11 +141,11 @@ TT AccessDenied のエラーメッセージごとに、修正するポリシー�
 問2|覚 エンドポイントポリシーに許可を追加するときは、必要なバケットだけに限定します。
 @11 IAM Policy Simulator で、操作を実行せずに許可と拒否を確認する
 L cloud@1,0-2,0 | u users 担当者/本番で削除を実行 0,0; d permissions DeleteTable/許可が残っていた 1,0!; x dynamodb DynamoDB/本番のテーブルを削除 2,0! | u>d! d>x!
-R cloud@1,0-2,0 | u users 担当者/操作を指定 0,0; s iam IAM Policy Simulator/実行せずに評価 1,0; r permissions 結果/原因の記述も表示 2,0 | u>s s>r
+R cloud@1,0-2,0 | u users 担当者/操作を指定 0,0; s iam IAM Policy Simulator/実行せずに評価 1,0; r permissions 結果/原因のステートメントも表示 2,0 | u>s s>r
 MT ロール・操作・条件の値を入力し、許可か拒否かをシミュレートする
 M cloud@0,0-4,2 | p role IAM ロール/調べるロール 0,0; a dynamodb DeleteTable/操作とテーブルの ARN 2,0; c permissions 条件の値/IP・MFA・タグ 4,0; s iam IAM Policy Simulator/実行せずに評価 4,2; r permissions 結果/許可か拒否 2,2; v account テスト環境/実際の動作を確認 0,2 | p>a:1 a>c:2 c>s:3 s>r:4 r>v
 比|仕 Policy Simulator は、実際の AWS サービスにリクエストを送りません。本番のリソースには影響がありません。|違 EC2 の --dry-run は、実際の API で、権限の有無だけを確認するオプションです。対応する操作は限られます。|試 「まだロールに付けていないポリシーの影響を確認する」→ Policy Simulator です。
-図|仕 条件キーの値は自動では入りません。aws:SourceIp などの値を入力しないと、本番と違う結果になります。|違 CloudTrail で分かるのは実行した後の結果、Policy Simulator で分かるのは実行する前の評価の結果です。|試 「どの記述が原因で拒否されたか」→ Policy Simulator の結果に、一致した記述が表示されます。
+図|仕 条件キーの値は自動では入りません。aws:SourceIp などの値を入力しないと、本番と違う結果になります。|違 CloudTrail で分かるのは実行した後の結果、Policy Simulator で分かるのは実行する前の評価の結果です。|試 「どのステートメントが原因で拒否されたか」→ Policy Simulator の結果に、一致したステートメントが表示されます。
 CT simulate-principal-policy で、テーブルの削除の許可を確認する
 コ|仕 --context-entries で条件キーの値を、--resource-arns で対象のリソースを指定できます。|試 「API や CLI で、許可か拒否かを確認」→ SimulatePrincipalPolicy です。ロールに付ける前のポリシーなら、SimulateCustomPolicy です。
 TT Policy Simulator は、RCP と VPC エンドポイントポリシーを評価しない
@@ -160,7 +160,7 @@ M cloud@1,0-5,2 | g code Git リポジトリ/プルリクエスト 0,1; b codebu
 比|仕 カスタムポリシーチェックは、自動推論を使い、ポリシーが許可するアクセスを数学的に調べます。|違 人のレビューは変更の理由の判断に、自動のチェックは見落としの防止に向いています。両方を使います。|試 「許可が増える変更を、デプロイの前に自動で見つける」→ CheckNoNewAccess です。
 図|仕 CloudFormation のテンプレートなら、IAM Policy Validator for AWS CloudFormation で、テンプレートの中のポリシーをまとめて調べられます。|違 外部アクセスの検出は、デプロイした後のリソースを調べます。カスタムポリシーチェックは、デプロイの前に使えます。|試 「重要な操作を許可するポリシーのデプロイを止める」→ CheckAccessNotGranted です。
 CT check-no-new-access で、現在と変更後のポリシーを比較する
-コ|仕 結果は PASS か FAIL です。FAIL の場合は、許可が増えた原因の記述も示されます。|試 「ロールの信頼ポリシーを比べる」→ --policy-type を RESOURCE_POLICY にします。
+コ|仕 結果は PASS か FAIL です。FAIL の場合は、許可が増えた原因のステートメントも示されます。|試 「ロールの信頼ポリシーを比べる」→ --policy-type を RESOURCE_POLICY にします。
 TT ポリシーを検査する API とツールを、見つけたい問題ごとに選ぶ
 表|違 ValidatePolicy は、追加料金なしで使えます。カスタムポリシーチェックは、呼び出しの数に応じて料金がかかります。|試 「バケットポリシーが公開を許可しないことを、適用の前に確認する」→ CheckNoPublicAccess です。|注 チェックが失敗しても、すぐには却下せず、必要な許可かを担当者が判断します。
 問1|覚 現在のポリシーより許可が増えるかは、CheckNoNewAccess で調べます。

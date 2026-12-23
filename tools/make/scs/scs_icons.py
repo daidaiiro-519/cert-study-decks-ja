@@ -52,9 +52,9 @@ ssmrun|Systems Manager Run Command|多数のサーバーで、コマンドをま
 ssmsession|Systems Manager Session Manager|インバウンドのポートを開けずにサーバーに接続し、操作の記録も残せる機能|~/systems-manager/latest/userguide/session-manager.html
 ssmstate|Systems Manager State Manager|サーバーを、決めた設定の状態に保つ機能|~/systems-manager/latest/userguide/systems-manager-state.html
 # ---- ネットワーク
-resolver|Amazon Route 53 Resolver|VPC の名前解決を行い、オンプレミスの DNS とも連携できる機能|~/Route53/latest/DeveloperGuide/resolver.html
+resolver|Amazon Route 53 VPC Resolver|VPC の名前解決を行い、オンプレミスの DNS とも連携できる機能（旧 Route 53 Resolver）|~/Route53/latest/DeveloperGuide/resolver.html
 dnsfw|Route 53 Resolver DNS Firewall|VPC からの DNS の問い合わせを、ドメイン名のリストで許可・ブロックする機能|~/Route53/latest/DeveloperGuide/resolver-dns-firewall.html
-dnslog|Route 53 Resolver クエリログ|VPC からの DNS の問い合わせを記録する機能|~/Route53/latest/DeveloperGuide/resolver-query-logs.html
+dnslog|Route 53 VPC Resolver クエリログ|VPC からの DNS の問い合わせを記録する機能|~/Route53/latest/DeveloperGuide/resolver-query-logs.html
 hostedzone|Route 53 ホストゾーン|ドメインの DNS レコードを管理する単位。プライベートホストゾーンは、指定した VPC の中だけで使える|~/Route53/latest/DeveloperGuide/hosted-zones-working-with.html
 routing|ルートテーブル|通信の宛先ごとに、次の送り先を決める VPC の設定|~/vpc/latest/userguide/VPC_Route_Tables.html
 eni|Elastic Network Interface（ENI）|VPC の中の仮想のネットワークカード。IP アドレスとセキュリティグループを設定する|~/AWSEC2/latest/UserGuide/using-eni.html
@@ -490,7 +490,7 @@ TLS|TLS（Transport Layer Security）|途中の回線や機器に関係なく、
 端末管理サービス|端末管理（MDM）などの外部のサービス|CrowdStrike や Jamf など、AWS の外で、端末のセキュリティの状態を管理するサービス|~/verified-access/latest/ug/trust-providers.html
 端末の信頼プロバイダー|Verified Access のデバイスベースの信頼プロバイダー|端末管理サービスが持つ端末のセキュリティの情報を、Verified Access のポリシーの判定に使う設定|~/verified-access/latest/ug/trust-providers.html
 Cedar ポリシー|Verified Access のアクセスポリシー|利用者の ID と端末の情報の条件を Cedar で書き、リクエストごとに許可か拒否かを決めるポリシー|aws.amazon.com/jp/verified-access/
-本店の DNS|社内の DNS サーバー|AWS の名前の問い合わせを、Route 53 Resolver のインバウンドエンドポイントに転送するサーバー|~/Route53/latest/DeveloperGuide/resolver.html
+本店の DNS|社内の DNS サーバー|AWS の名前の問い合わせを、Route 53 VPC Resolver のインバウンドエンドポイントに転送するサーバー|~/Route53/latest/DeveloperGuide/resolver.html
 ルートテーブルと SG|ルートテーブルとセキュリティグループ|通信の送り先と、許可する通信を決め、組み合わせによって届く経路が決まる VPC の設定|~/vpc/latest/userguide/VPC_Route_Tables.html
 ルートと SG|ルートテーブルとセキュリティグループ|通信の送り先と、許可する通信を決め、組み合わせによって届く経路が決まる VPC の設定|~/vpc/latest/userguide/VPC_Route_Tables.html
 アクセス許可セット|アクセス許可セット|IAM Identity Center で、アカウントに割り当てる権限を定義した設定|~/singlesignon/latest/userguide/permissionsetsconcept.html

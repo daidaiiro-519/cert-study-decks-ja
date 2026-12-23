@@ -153,7 +153,7 @@ TT EventBridge の通知の失敗を、一致・呼び出し・受信の順に�
 L cloud@0,0-1,0 | m cwmetrics CloudWatch/グループ別の値 0,0; a cwalarm CloudWatch/終了した EC2 の ID 1,0!; u users 担当者/しきい値を下げる 2,0! | m>a! u>a!
 R cloud@0,0-2,0 | m cwmetrics CloudWatch/グループ別の値 0,0; a cwalarm CloudWatch/同じディメンション 1,0; s sns Amazon SNS/通知 2,0; u users 担当者/受信を確認 3,0 | m>a=一致 a>s s>u
 MT アラームの名前空間・ディメンション・期間を、メトリクスと照合する
-M cloud@0,0-4,2; region 東京リージョン@0,0-4,2 | f cwlogs CloudWatch Logs/メトリクスフィルター 0,0; n cwmetrics CloudWatch/名前空間と名前 2,0; d - ディメンション/組み合わせも同じ 4,0; p - 期間と統計/60 秒・合計 4,2; a cwalarm CloudWatch/アラーム 2,2; u users 担当者/SetAlarmState で試す 0,2 | f>n:1 n>d:2 d>p:3 p>a u>a:4
+M cloud@1,0-4,2; region 東京リージョン@1,0-4,2 | f cwlogs CloudWatch Logs/メトリクスフィルター 1,0; n cwmetrics CloudWatch/名前空間と名前 3,0; d - ディメンション/組み合わせも同じ 4,0; p - 期間と統計/60 秒・合計 4,2; a cwalarm CloudWatch/アラーム 3,2; u users 担当者/SetAlarmState で試す 0,2 | f>n:1 n>d:2 d>p:3 p>a u>a:4
 比|仕 INSUFFICIENT_DATA は、評価するデータが足りない状態です。しきい値の問題ではありません。|違 Auto Scaling の EC2 は入れ替わります。InstanceId ではなく、AutoScalingGroupName で監視します。|試 「作成してから一度も OK にも ALARM にもならない」→ 名前空間とディメンションを確認します。
 図|仕 SetAlarmState の変更は一時的で、次の評価で元の状態に戻ります。通知の経路を試す用途に使います。|違 メトリクスフィルターの既定値を 0 にすると、一致するログがないときも 0 が送信され、状態が OK になります。|試 「本番の障害を起こさずに通知を試す」→ SetAlarmState です。
 TT アラームの状態の変わり方から、直す設定を見つける

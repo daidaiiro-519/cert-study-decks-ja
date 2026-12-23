@@ -48,7 +48,7 @@ D.case(2, 'GuardDuty は独立した経路で分析する', wrong='脅威の検�
  R=F([N('ct','cloudtrail','管理イベント','',0,0), N('dns','r53','DNS のクエリ','',0,1), N('vpc','vpcsvc','VPC の通信','',1,1), N('gd','guardduty','GuardDuty','有効にするだけ',2,0)],
      [E('ct','gd'), E('dns','gd'), E('vpc','gd')], []),
  mech=M('GuardDuty が分析する基礎データソース',
-   [N('ct','cloudtrail','CloudTrail','管理イベント',0,0), N('v','vpcsvc','VPC','フローログ',0,1), N('r','r53','Route 53 Resolver','DNS クエリログ',0,2), N('g','guardduty','GuardDuty','基本の 3 つを分析',2,1), N('e','eventbridge','EventBridge','通知へ',4,0), N('h','securityhub','Security Hub CSPM','集約へ',4,2)],
+   [N('ct','cloudtrail','CloudTrail','管理イベント',0,0), N('v','vpcsvc','VPC','フローログ',0,1), N('r','r53','Route 53 VPC Resolver','DNS クエリログ',0,2), N('g','guardduty','GuardDuty','基本の 3 つを分析',2,1), N('e','eventbridge','EventBridge','通知へ',4,0), N('h','securityhub','Security Hub CSPM','集約へ',4,2)],
    [E('ct','g',1), E('v','g',2), E('r','g',3), E('g','e',4), E('g','h')],
    [('CloudTrail の管理イベントを受け取る','証跡の設定に関係なく、GuardDuty が CloudTrail から直接受け取ります。'),('VPC フローログを受け取る','フローログを作成しなくても、GuardDuty が独立した経路で分析します。'),('DNS のクエリログを受け取る','AWS の DNS リゾルバーを使うインスタンスのクエリだけを分析できます。'),('検出結果を EventBridge に送る','検出結果は EventBridge と Security Hub CSPM に送信され、通知や集約に使います。')]),
  table=T('自分でログを作るのは、調査のため',('項目','仕様'),[('GuardDuty の基本のデータソース','CloudTrail 管理イベント・VPC フローログ・DNS クエリログ'),('自分で作る必要','検出のためには不要'),('自分でログを残す目的','後からの調査・監査・独自の分析'),('独自の DNS サーバーを使う','DNS のクエリを GuardDuty は分析できない'),('S3・EKS・Lambda などの保護','保護プランを追加で有効にする')],3,

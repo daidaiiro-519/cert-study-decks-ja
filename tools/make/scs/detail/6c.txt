@@ -17,8 +17,8 @@ TT Config の評価結果が出ないときは、記録・リージョン・対�
 問1|覚 違反の早期の検出と、設定の履歴の確認の両方ができるのは、Config です。
 問2|覚 Config は、アカウントとリージョンの組み合わせごとに有効にします。
 @2 Config の自動修復で、SSH を全 IP に許可した SG ルールを削除する
-L cloud@0,0-2,0 | c config AWS Config/違反 212 件を検出 0,0; u users 担当者/1 件ずつ手動で修正 1,0!; s sg セキュリティグループ/修正まで平均 4 日 2,0! | c>u u>s!
-R cloud@0,0-2,1 | c config AWS Config/違反を検出 0,0; a ssmautomation SSM Automation/ランブックを実行 1,0; s sg セキュリティグループ/数分でルールを削除 2,0; u users 担当者/判断が必要な違反だけ 1,1 | c>a a>s a>u
+L cloud@0,0-2,0 | c config AWS Config/違反 212 件を検出 0,0; u users 担当者/1 件ずつ手動で修正 1,1!; s sg セキュリティグループ/修正まで平均 4 日 2,0! | c>u u>s!
+R cloud@0,0-2,0 | c config AWS Config/違反を検出 0,0; a ssmautomation SSM Automation/ランブックを実行 1,0; s sg セキュリティグループ/数分でルールを削除 2,0; u users 担当者/判断が必要な違反だけ 1,1 | c>a a>s a>u
 MT Config は、違反したリソースの ID をランブックに渡し、修復後に再評価する
 M cloud@0,0-4,2 | c config AWS Config/非準拠を検出 0,0; d ssmdoc ランブック/AWS が用意した手順 2,0; r role 修復用のロール/必要な操作だけを許可 4,0; f sg セキュリティグループ/SSH のルールを削除 4,2; e config 再評価/準拠を確認 2,2; n sns Amazon SNS/修復の結果を通知 0,2 | c>d:1 d>r:2 r>f:3 f>e:4 e>n
 比|仕 修復アクションは、Config ルールに Systems Manager Automation のランブックを設定する機能です。違反したリソースの ID が、ランブックに渡されます。|違 Config ルールは違反を検出するだけです。修復は、Systems Manager Automation が実行します。|試 「コードを書かずに自動で修復」→ 修復アクションと、AWS が用意したランブックです。
@@ -67,8 +67,8 @@ TT すぐに通知する違反と、まとめて報告する違反を先に決�
 問1|覚 ルールの名前と NON_COMPLIANT の 2 つを、イベントパターンの条件にします。
 問2|覚 暗号化した SNS トピックでは、キーポリシーで events.amazonaws.com にキーの使用を許可します。
 @6 Security Hub CSPM の自動化ルールで、例外の検出結果を抑制する
-L cloud@0,0-0,0 | s securityhub Security Hub CSPM/毎週同じ 40 件 0,0; u users 担当者/手動で抑制 1,0!; r securityhub 対応が必要な違反/40 件に埋もれる 2,0! | s>u u>r!
-R cloud@0,0-2,1 | s securityhub Security Hub CSPM/基準で評価 0,0; a securityhub 自動化ルール/例外の検出結果を抑制 1,0; l eventbridge Amazon EventBridge/対応が必要な違反だけ 2,0; u users 担当者/通知を受けて対応 2,1 | s>a a>l l>u
+L cloud@1,0-2,0 | u users 担当者/毎週、手動で抑制 0,0!; s securityhub Security Hub CSPM/毎週同じ 40 件 1,0; r securityhub 対応が必要な違反/40 件に埋もれる 2,0! | u>s! s>r!
+R cloud@0,0-2,0 | s securityhub Security Hub CSPM/基準で評価 0,0; a securityhub 自動化ルール/例外の検出結果を抑制 1,0; l eventbridge Amazon EventBridge/対応が必要な違反だけ 2,0; u users 担当者/通知を受けて対応 2,1 | s>a a>l l>u
 MT 自動化ルールで検出結果を更新し、EventBridge から修復を実行する
 M cloud@0,0-4,2 | c config AWS Config/リソースを評価 0,0; h securityhub Security Hub CSPM/基準ごとの検出結果 2,0; a securityhub 自動化ルール/重大度と状態を変更 4,0; e eventbridge Amazon EventBridge/条件に合う結果を選択 4,2; r ssmautomation SSM Automation/ランブックで修復 2,2 | c>h:1 h>a:2 a>e:3 e>r:4
 比|仕 自動化ルールは、条件に一致する検出結果の重大度、ワークフローの状態、メモを自動で変更します。|違 コントロールを無効にすると、そのコントロールの検出結果はすべて作成されなくなります。自動化ルールは、条件に一致する検出結果だけを変更します。|試 「特定のアカウントの検出結果だけを抑制」→ 自動化ルールです。
@@ -83,7 +83,7 @@ TT Security Hub CSPM の検出結果への対応に使う機能を、目的で�
 L cloud@1,0-1,0 | u users 8 人の担当者/3 週間の作業 0,0!; p doc スクリーンショット/1,400 枚 1,0!; a users 監査人/撮影日を確認できない 2,0! | u>p! p>a!
 R cloud@0,0-1,1 | s config Config と CloudTrail/設定と操作の記録 0,0; m auditmanager Audit Manager/証拠を項目ごとに整理 1,0; a users 監査人/評価レポートを確認 2,0; h doc 手動の証拠/担当者が文書を追加 1,1 | s>m m>a h>m
 MT Audit Manager のフレームワークで評価を作成し、証拠を収集する
-M cloud@0,0-4,2 | f auditmanager フレームワーク/PCI DSS など 0,0; a auditmanager 評価/対象のアカウントを指定 2,0; e auditmanager 証拠の収集/4 種類の証拠 4,0; r users 項目の担当者/証拠を確認 4,2; p doc 評価レポート/Amazon S3 に保存 2,2; d users 監査人/評価レポートを確認 0,2 | f>a:1 a>e:2 e>r:3 r>p:4 p>d
+M cloud@1,0-4,2 | f auditmanager フレームワーク/PCI DSS など 1,0; a auditmanager 評価/対象のアカウントを指定 2,0; e auditmanager 証拠の収集/4 種類の証拠 4,0; r users 項目の担当者/証拠を確認 5,2; p doc 評価レポート/Amazon S3 に保存 2,2; d users 監査人/評価レポートを確認 0,2 | f>a:1 a>e:2 e>r:3 r>p:4 p>d
 比|仕 Audit Manager は、監査の基準の項目（コントロール）ごとに、AWS の記録を証拠として収集します。|違 Security Hub CSPM は現在の設定のセキュリティスコアを、Audit Manager は監査の対象期間を通した証拠を示します。|試 「監査の証拠を自動で収集」→ Audit Manager です。|注 新しいアカウントでは設定できません。
 図|仕 評価レポートには、改ざんされていないことを確認するための、チェックサムのファイルが付きます。|違 Artifact は AWS の監査のレポートを提供し、Audit Manager は自社の証拠を収集します。|試 「項目の確認を、ほかの担当者に依頼」→ 委任の機能です。
 TT Audit Manager には、自動で収集する証拠と、手動で追加する証拠がある
@@ -91,10 +91,10 @@ TT Audit Manager には、自動で収集する証拠と、手動で追加する
 問1|覚 AWS が用意したフレームワークから評価を作成すると、証拠が項目ごとに収集されます。
 問2|覚 証拠を収集することと、準拠していると判断することは別です。
 @8 Audit Manager の代わりに、Config と CloudTrail で証拠を集める
-L cloud@1,0-2,0 | k account かもめ食品/新しいアカウント 0,0; m auditmanager Audit Manager/設定できない 1,0!; e s3 Amazon S3/証拠が 2 か月分ない 2,0! | k>m! m>e!
+L cloud@0,0-2,0 | k account かもめ食品/新しいアカウント 0,0; m auditmanager Audit Manager/設定できない 1,0!; e s3 Amazon S3/証拠が 2 か月分ない 2,0! | k>m! m>e!
 R cloud@0,0-2,1 | k account かもめ食品/組織の OU に追加 0,0; c config コンフォーマンスパック/PCI DSS の設定を評価 1,0; e s3 Amazon S3/証拠を毎日保存 2,0; s securityhub Security Hub CSPM/スコアと検出結果 1,1 | k>c c>e c>s
 MT 設定・検出結果・操作の 3 種類の証拠を、Object Lock で保護する
-M cloud@0,0-4,2 | c config コンフォーマンスパック/設定を評価 0,0; s securityhub Security Hub CSPM/基準ごとの検出結果 2,0; t cloudtrail AWS CloudTrail/API の操作を記録 4,0; b objectlock Amazon S3/Object Lock で保護 4,2; q athena Amazon Athena/日付と項目で検索 2,2; m users 担当者/項目と証拠の対応表 0,2 | c>s:1 s>t:2 t>b:3 b>q:4 m>q
+M cloud@1,0-4,2 | c config コンフォーマンスパック/設定を評価 1,0; s securityhub Security Hub CSPM/基準ごとの検出結果 2,0; t cloudtrail AWS CloudTrail/API の操作を記録 4,0; b objectlock Amazon S3/Object Lock で保護 4,2; q athena Amazon Athena/日付と項目で検索 2,2; m users 担当者/項目と証拠の対応表 0,2 | c>s:1 s>t:2 t>b:3 b>q:4 m>q
 比|仕 コンフォーマンスパックは、基準に合わせた Config ルールをまとめたものです。結果は、ルールごと、リソースごとに確認できます。|違 Audit Manager は、証拠の収集と、項目への割り当てを自動で行います。この構成では、項目と証拠の対応表を自社で作成します。|試 「Audit Manager を使えないアカウントで継続的に評価」→ Config と Security Hub CSPM です。
 図|仕 Security Hub CSPM では、90 日間更新のない検出結果が削除されます。アーカイブ済みの検出結果は、30 日間更新がないと削除されます。長く保管するには、EventBridge のルールを使って S3 にエクスポートします。|違 Config は設定、Security Hub CSPM は基準への準拠、CloudTrail は操作の証拠になります。1 つだけでは足りません。|試 「保管の期間中に削除できないように証拠を保護」→ S3 Object Lock のコンプライアンスモードです。
 TT Audit Manager の役割は、Config・Security Hub CSPM などで分担する
@@ -137,7 +137,7 @@ TT 監査人に設定だけを見せるときは、SecurityAudit ポリシーを
 L cloud@0,0-1,0 | c config AWS Config/違反は 0 件 0,0; s ec2 予約システム/公開の直前 1,0; h users 侵害されたときの連絡先/決まっていない 2,0! | c>s s>h!
 R cloud@0,0-2,1 | w wat Well-Architected Tool/6 つの柱で質問 0,0; r doc リスクの一覧/リスクの高い順に改善 1,0; s ec2 予約システム/改善してから公開 2,0; c config AWS Config/設定の評価も継続 2,1 | w>r r>s c>s
 MT Well-Architected Tool で質問に回答し、リスクの改善を記録する
-M cloud@0,0-4,2 | d wat ワークロード/対象のシステムを登録 0,0; q users 関係者/質問に回答 2,0; r doc リスクの一覧/高リスクと中リスク 4,0; p doc 改善計画/担当者と期限 4,2; m wat マイルストーン/現在の状態を保存 2,2; n wat 次のレビュー/以前の状態と比較 0,2 | d>q:1 q>r:2 r>p:3 p>m:4 m>n
+M cloud@0,0-4,2 | d wat ワークロード/対象のシステムを登録 0,0; q wat レビューの質問/関係者が回答 2,0; r doc リスクの一覧/高リスクと中リスク 4,0; p doc 改善計画/担当者と期限 4,2; m wat マイルストーン/現在の状態を保存 2,2; n wat 次のレビュー/以前の状態と比較 0,2 | d>q:1 q>r:2 r>p:3 p>m:4 m>n
 比|仕 Well-Architected Tool では、6 つの柱の質問に回答すると、リスクと改善方法が示されます。|違 Config はリソースの設定を自動で評価し、Well-Architected Tool は担当者の回答をもとに、設計と運用を評価します。|試 「ベストプラクティスと比べて設計をレビュー」→ Well-Architected Tool です。
 図|仕 マイルストーンは、その時点の回答とリスクの記録です。改善の前後を比較できます。|違 Trusted Advisor は、コスト、性能、サービスの上限、セキュリティを自動でチェックしますが、設計の質問への回答はできません。|試 「改善の進み具合を示す」→ マイルストーンの比較です。
 TT Well-Architected のセキュリティの柱では、7 つの分野を評価する
@@ -156,10 +156,10 @@ TT Well-Architected Tool の機能を、レビューの目的に合わせて選�
 問1|覚 自社独自の質問を組織のすべてのチームで使うには、カスタムレンズを共有します。
 問2|覚 共通の基盤についての回答は、レビューテンプレートに 1 回だけ入力します。
 @13 Config の違反に優先順位を付け、例外は期限付きで管理する
-L cloud@1,0-1,0 | g users 担当者/違反 0 件が目標 0,0; r config Config ルール/9 個を無効化 1,0!; k config 直っていない違反/検出されない 2,0! | g>r! r>k!
-R cloud@0,0-2,1 | k securityhub Security Hub CSPM/重大度の順に対応 0,0; f ssmautomation SSM Automation/期限までに修復 1,0; a users 監査人/例外の理由を確認 2,0; e doc 例外の記録/期限と代わりの対策 1,1 | k>f f>a k>e
+L cloud@1,0-2,0 | g users 担当者/違反 0 件が目標 0,0; r config Config ルール/9 個を無効化 1,0!; k config 直っていない違反/検出されない 2,0! | g>r! r>k!
+R cloud@0,0-1,1 | k securityhub Security Hub CSPM/重大度の順に対応 0,0; f ssmautomation SSM Automation/期限までに修復 1,0; a users 監査人/例外の理由を確認 2,1; e doc 例外の記録/期限と代わりの対策 1,1 | k>f k>e a>e
 MT 違反のリスクを判断し、修復するか、期限付きの例外として記録する
-M cloud@0,0-4,2 | d securityhub Security Hub CSPM/違反と脅威を検出 0,0; j users リスクの判断/影響と起こりやすさ 2,0; f ssmautomation SSM Automation/自動か計画で修復 4,0; x doc 例外の記録/責任者と期限 4,2; e s3 Amazon S3/判断の理由と証拠 2,2; r users 定期的な見直し/毎月と変更時 0,2 | d>j:1 j>f:2 f>x:3 x>e:4 e>r
+M | d securityhub Security Hub CSPM/違反と脅威を検出 0,0; j users リスクの判断/影響と起こりやすさ 2,0; f ssmautomation SSM Automation/自動か計画で修復 4,0; x doc 例外の記録/責任者と期限 4,2; e s3 Amazon S3/判断の理由と証拠 2,2; r users 定期的な見直し/毎月と変更時 0,2 | d>j:1 j>f:2 f>x:3 x>e:4 e>r
 S 違反のリスクで優先順位を決める｜影響の大きさと、起こりやすさをもとに、対応の順番を決めます。
 S 直せる違反を期限までに修復する｜自動修復や計画した変更で、期限までに準拠の状態に戻します。
 S 直せない違反を例外として承認する｜代わりの対策（代替コントロール）、責任者、期限を決めて承認します。

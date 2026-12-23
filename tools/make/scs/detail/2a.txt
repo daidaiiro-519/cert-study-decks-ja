@@ -1,6 +1,6 @@
 # SCS-C03 2.1 見直しの原稿：図（AWS 公式の書き方）と「詳しく」
 @図
-G cloud@0,0-4,2; region 東京リージョン@1,0-4,2; vpc 注文の VPC@1,1-1,1 | cf cloudfront CloudFront/通販サイトを配信 0,0; rg arc ARC/リージョンの切り替え 0,1; fi fis AWS FIS/障害の実験 0,2; ec ec2 Amazon EC2/注文のシステム 1,1; gd securityhub Security Hub CSPM/検出結果の集約 2,1; rh resiliencehub Resilience Hub/復旧の目標 1,2; eb eventbridge EventBridge/検出結果で起動 3,1; au ssmautomation SSM Automation/自動修復 3,2; sf sfn Step Functions/承認と隔離 3,0; oc ssmops OpsCenter/対応の管理 4,1; fo snapshot EBS スナップショット/証拠の収集 2,0; fa ec2 Amazon EC2/分析の環境 1,0; pb smnotebook ノートブック/調査の手順 4,0; us users 対応チーム/調査と判断 5,1; sp securityir Security Incident Response/専門家の支援 4,2 | cf>rg rg>ec ec>gd fi>ec rh>ec gd>eb eb>au eb>sf sf>fo fo>fa eb>oc oc>us pb>us us>sp
+G cloud@0,0-4,2; region 東京リージョン@1,0-4,2; vpc 注文の VPC@1,1-1,1 | cf cloudfront CloudFront/通販サイトを配信 0,0; rg arc ARC/リージョンの切り替え 0,1; fi fis AWS FIS/障害の実験 0,2; ec ec2 Amazon EC2/注文のシステム 1,1; gd securityhub Security Hub CSPM/検出結果の集約 2,1; rh resiliencehub Resilience Hub/復旧の目標 1,2; eb eventbridge EventBridge/検出結果で起動 3,1; au ssmautomation SSM Automation/自動修復 2,2; sf sfn Step Functions/承認と隔離 3,0; oc ssmops OpsCenter/対応の管理 4,1; fo snapshot EBS スナップショット/証拠の収集 2,0; fa ec2 Amazon EC2/分析の環境 1,0; pb smnotebook ノートブック/調査の手順 4,0; us users 対応チーム/調査と判断 5,1; sp securityir Security Incident Response/専門家の支援 4,2 | cf>rg rg>ec ec>gd fi>ec rh>ec gd>eb eb>au eb>sf sf>fo fo>fa eb>oc oc>us pb>us us>sp
 @1 SSM ランブックで、インシデント対応の手順を統一する
 L cloud@0,0-1,0 | g guardduty GuardDuty/検出結果 0,0; s sns Amazon SNS/夜 11 時の通知 1,0; u users 当番の担当者/調べ方が不明 2,0! | g>s s>u!
 R cloud@0,0-2,1 | g guardduty GuardDuty/検出結果 0,0; s sns Amazon SNS/夜 11 時の通知 1,0; n smnotebook ノートブック/調査の手順 2,0; r ssmdoc ランブック/対応の作業 2,1; u users 当番の担当者/手順どおりに対応 3,0 | g>s s>n n>u r>u
@@ -14,7 +14,7 @@ TT 対応計画・プレイブック・ランブックは、対象の範囲が�
 問2|覚 最初に決めるのは、ツールではなく、役割、基準、連絡先、報告の条件です。
 @2 OpsCenter で、インシデントの対応状況を一元管理する
 L cloud@0,0-1,0 | a cwalarm CloudWatch/アラーム 3 件 0,0; m sns Amazon SNS/メールで通知 1,0; u users 担当者/対応の漏れと重複 2,0! | a>m m>u!
-R cloud@0,0-2,1 | a eventbridge EventBridge/重大な検出結果 0,0; o ssmops OpsCenter/OpsItem で管理 1,0; r ssmdoc ランブック/画面から実行 1,1; u users 担当者/状態を更新 2,0 | a>o o>u o>r
+R cloud@0,0-1,1 | a eventbridge EventBridge/重大な検出結果 0,0; o ssmops OpsCenter/OpsItem で管理 1,0; r ssmdoc ランブック/画面から実行 1,1; u users 担当者/状態を更新 2,0 | a>o o>u o>r
 MT EventBridge で OpsItem を作成し、関連するランブックを実行する
 M cloud@0,0-4,2; acct 本番アカウント@0,0-4,2 | h securityhub Security Hub CSPM/重大な検出結果 0,0; e eventbridge EventBridge/ルール 2,0; o ssmops OpsCenter/OpsItem 4,0; r ssmautomation SSM Automation/ランブックを実行 4,2; d config AWS Config/関連リソースの設定 2,2; u users 担当者/解決済みにする 5,0 | h>e:1 e>o:2 o>r:3 o>d u>o:4
 比|仕 OpsItem には、関連するリソースの ARN、重大度、状態、関連する過去の OpsItem を記録できます。|違 Security Hub CSPM は検出結果を集めて優先順位を付けます。対応の進捗を管理するのは OpsCenter です。|試 「運用の問題を 1 か所で」「ランブックを関連付ける」→ OpsCenter です。|注 すべての検出結果で OpsItem を作成すると、重大なインシデントが埋もれます。重大度の高い検出結果に絞ります。
@@ -85,7 +85,7 @@ TT Shield Advanced の機能ごとに、必要な設定とプランが違う
 問1|覚 SRT からの連絡には、ヘルスチェックの関連付けと、連絡先の登録が必要です。
 問2|覚 「担当者の操作を待たずに」は、アプリケーション層の自動緩和です。
 @8 机上訓練で、インシデント対応計画の役割と連絡を検証する
-L cloud@1,0-1,0 | u users 担当者/読んでいない 0,0!; p s3 Amazon S3/試していない計画 1,0!; i ec2 Amazon EC2/侵害への対応が遅れる 1,1! | u>p! p>i!
+L cloud@1,0-1,1 | u users 担当者/読んでいない 0,0!; p s3 Amazon S3/試していない計画 1,0!; i ec2 Amazon EC2/侵害への対応が遅れる 1,1! | u>p! p>i!
 R cloud@2,0-2,1 | u users 関係者/机上訓練で話し合う 0,0; m users 進行役/シナリオを示す 0,1; p s3 Amazon S3/対応計画を更新 2,0; r s3 Amazon S3/報告書と改善の項目 2,1 | m>u u>p=確認 u>r r>p
 MT 机上訓練は、目的・シナリオ・訓練・改善の順に繰り返す
 M cloud@2,0-3,2; acct セキュリティ用アカウント@2,0-3,2 | g users 責任者/目的と範囲を承認 0,0; s s3 Amazon S3/シナリオ 2,0; t users 関係者/役割と判断を話し合う 4,0; r s3 Amazon S3/報告書 3,2; f ssmdoc ランブック/手順を修正 2,2; n users 進行役/次の訓練を計画 0,2 | g>s:1 s>t:2 t>r:3 r>f:4 f>n
