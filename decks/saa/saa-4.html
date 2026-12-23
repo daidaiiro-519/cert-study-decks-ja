@@ -460,7 +460,7 @@ ol.numlist li{margin:0;padding:0;font-size:20px;line-height:1.25;color:inherit}o
 ol.numlist a{display:flex;gap:10px;align-items:flex-start;color:var(--text)!important;text-decoration:none!important;border:0;border-radius:6px}ol.numlist a:hover,ol.numlist a.on{background:color-mix(in srgb,var(--accent) 14%,transparent)}
 ol.numlist b{flex:none;min-width:80px;padding:0 8px;box-sizing:border-box;height:25px;border-radius:12.5px;background:var(--accent);color:#fff;font-size:16px;line-height:25px;text-align:center;white-space:nowrap}ol.numlist.now b{background:#B42318}
 .ep.withnum ol.numlist{flex:none;width:424px;margin:0;grid-template-columns:minmax(0,1fr);gap:9px}.ep.withnum ol.numlist.many{gap:4px}.ep.withnum ol.numlist.many li{font-size:18px;line-height:1.2}.ep.withnum ol.numlist.many b{min-width:32px;padding:0 6px;height:23px;line-height:23px;font-size:15.5px}
-.plan{display:grid;grid-template-columns:1fr 1fr;gap:26px;flex:1 1 0;align-content:stretch;max-width:1664px;margin-top:8px}.plan.n3{grid-template-columns:repeat(3,1fr)}
+.plan{display:grid;grid-template-columns:1fr 1fr;gap:26px;flex:1 1 0;align-content:stretch;max-width:1664px;margin-top:8px}.plan.n3,.plan.n5{grid-template-columns:repeat(3,1fr)}
 .plan>div{background:var(--surface);border:1px solid var(--line);border-top:8px solid var(--accent);border-radius:16px;padding:24px 28px}
 .plan h3{font-size:30px;line-height:1.35;margin:0 0 16px;color:var(--text)}.plan ol.numlist{display:flex;flex-direction:column;gap:12px;margin:0}.plan ol.numlist::before{content:none!important}.plan ol.numlist li{font-size:24px;line-height:1.3}
 .plan ol.numlist b{min-width:88px;height:31px;line-height:31px;font-size:18px;border-radius:15.5px}
@@ -626,11 +626,11 @@ body.export .dpanel,body.export .detail{display:none}
 </section>
 <section data-case="4.1 歩み" class="slide episode big" data-slug="ayumi4.1" data-section="みなと商店の歩み（タスク 4.1）" data-subj="1" data-part="4.1 ストレージ">
     <h2><span class="accent">みなと商店の成長</span>とケースの対応</h2>
-    <p class="growco"><b>みなと商店</b>：港町の干物と海産物を、実店舗 3 店と通販サイトで販売<span><b>店長</b>（売上と顧客の声）</span><span><b>開発担当</b>（通販サイトの機能）</span><span><b>運用担当</b>（障害の対応と監視）</span></p>
+    <p class="growco"><b>みなと商店</b>：港町の干物と海産物を、実店舗 3 店と EC サイトで販売<span><b>店長</b>（売上と顧客の声）</span><span><b>開発担当</b>（EC サイトの機能）</span><span><b>運用担当</b>（障害の対応と監視）</span></p>
     <table class="grow" style="--gf:28px;--gq:15px"><thead><tr><th>ケース</th><th>会社の状況</th><th>起きた問題</th></tr></thead><tbody><tr><th><a href="#c4-1-1">ケース1</a></th><td class="when">アクセスログ 3 年分</td><td>3 年分のアクセスログを、すべて S3 標準に保存しています</td></tr><tr><th><a href="#c4-1-2">ケース2</a></th><td class="when">Web の EC2 を新設</td><td>データの増加に備えて、1 TB の io2 ボリュームをアタッチしました</td></tr><tr><th><a href="#c4-1-3">ケース3</a></th><td class="when">取引先 5 社に画像を提供</td><td>取引先のダウンロードの転送料金を、みなと商店が支払っています</td></tr><tr><th><a href="#c4-1-4">ケース4</a></th><td class="when">倉庫のファイル 1 日 1 万個</td><td>小さいファイルを、1 個ずつ S3 にアップロードしています</td></tr><tr><th><a href="#c4-1-5">ケース5</a></th><td class="when">スナップショット 2 年分</td><td>EBS と RDS のスナップショットを、削除せずに残しています</td></tr><tr><th><a href="#c4-1-6">ケース6</a></th><td class="when">アカウント 10 個</td><td>アカウントごとに請求が分かれ、部署ごとのコストが分かりません</td></tr></tbody></table>
-    <div class="explain"><b>解説</b>タスク 4.1 の 6 のケースを、みなと商店の成長の順に並べた表です。会社の状況は物語の設定で、数字は AWS の仕様ではありません。ケースの番号を選ぶと、そのケースのページに移動します。</div>
-    <aside class="notes">タスク 4.1 の 6 のケースを、みなと商店の成長の順に並べた表です。会社の状況は物語の設定で、数字は AWS の仕様ではありません。ケースの番号を選ぶと、そのケースのページに移動します。</aside>
-      <span class="tip more" tabindex="0" data-tip="解説：タスク 4.1 の 6 のケースを、みなと商店の成長の順に並べた表です。会社の状況は物語の設定で、数字は AWS の仕様ではありません。ケースの番号を選ぶと、そのケースのページに移動します。">詳しく</span>
+    <div class="explain"><b>解説</b>タスク 4.1 の 6 つのケースを、みなと商店の成長の順に並べた表です。会社の状況は物語の設定で、数字は AWS の仕様ではありません。ケースの番号を選ぶと、そのケースのページに移動します。</div>
+    <aside class="notes">タスク 4.1 の 6 つのケースを、みなと商店の成長の順に並べた表です。会社の状況は物語の設定で、数字は AWS の仕様ではありません。ケースの番号を選ぶと、そのケースのページに移動します。</aside>
+      <span class="tip more" tabindex="0" data-tip="解説：タスク 4.1 の 6 つのケースを、みなと商店の成長の順に並べた表です。会社の状況は物語の設定で、数字は AWS の仕様ではありません。ケースの番号を選ぶと、そのケースのページに移動します。">詳しく</span>
   <div class="detail" hidden><h4>読み方</h4><ul><li>タスク 4.1 の 6 つのケースを、みなと商店の成長の順に並べた表です。</li><li>会社の状況は物語の設定で、数字は AWS の仕様ではありません。</li><li>ケースの番号を選ぶと、そのケースのページに移動します。</li></ul></div><!--/detail-->
 </section>
 
@@ -957,11 +957,11 @@ body.export .dpanel,body.export .detail{display:none}
 </section>
 <section data-case="4.2 歩み" class="slide episode big" data-slug="ayumi4.2" data-section="みなと商店の歩み（タスク 4.2）" data-subj="1" data-part="4.2 コンピューティング">
     <h2><span class="accent">みなと商店の成長</span>とケースの対応</h2>
-    <p class="growco"><b>みなと商店</b>：港町の干物と海産物を、実店舗 3 店と通販サイトで販売<span><b>店長</b>（売上と顧客の声）</span><span><b>開発担当</b>（通販サイトの機能）</span><span><b>運用担当</b>（障害の対応と監視）</span></p>
+    <p class="growco"><b>みなと商店</b>：港町の干物と海産物を、実店舗 3 店と EC サイトで販売<span><b>店長</b>（売上と顧客の声）</span><span><b>開発担当</b>（EC サイトの機能）</span><span><b>運用担当</b>（障害の対応と監視）</span></p>
     <table class="grow" style="--gf:28px;--gq:15px"><thead><tr><th>ケース</th><th>会社の状況</th><th>起きた問題</th></tr></thead><tbody><tr><th><a href="#c4-2-1">ケース1</a></th><td class="when">EC2 常時 10 台・セールで 30 台</td><td>すべての EC2 を、オンデマンドインスタンスで実行しています</td></tr><tr><th><a href="#c4-2-2">ケース2</a></th><td class="when">CPU 使用率 10%</td><td>EC2 のサイズが大きすぎて、CPU の大部分が使用されていません</td></tr><tr><th><a href="#c4-2-3">ケース3</a></th><td class="when">開発担当 3 人</td><td>開発環境も、本番環境と同じサイズで 24 時間稼働しています</td></tr><tr><th><a href="#c4-2-4">ケース4</a></th><td class="when">画像の投稿 1 日 50 件</td><td>画像の縮小と夜間の集計のために、EC2 を 24 時間稼働させています</td></tr><tr><th><a href="#c4-2-5">ケース5</a></th><td class="when">アプリ 3 つ</td><td>Web・API・画像のアプリごとに、ALB を配置しています</td></tr></tbody></table>
-    <div class="explain"><b>解説</b>タスク 4.2 の 5 のケースを、みなと商店の成長の順に並べた表です。会社の状況は物語の設定で、数字は AWS の仕様ではありません。ケースの番号を選ぶと、そのケースのページに移動します。</div>
-    <aside class="notes">タスク 4.2 の 5 のケースを、みなと商店の成長の順に並べた表です。会社の状況は物語の設定で、数字は AWS の仕様ではありません。ケースの番号を選ぶと、そのケースのページに移動します。</aside>
-      <span class="tip more" tabindex="0" data-tip="解説：タスク 4.2 の 5 のケースを、みなと商店の成長の順に並べた表です。会社の状況は物語の設定で、数字は AWS の仕様ではありません。ケースの番号を選ぶと、そのケースのページに移動します。">詳しく</span>
+    <div class="explain"><b>解説</b>タスク 4.2 の 5 つのケースを、みなと商店の成長の順に並べた表です。会社の状況は物語の設定で、数字は AWS の仕様ではありません。ケースの番号を選ぶと、そのケースのページに移動します。</div>
+    <aside class="notes">タスク 4.2 の 5 つのケースを、みなと商店の成長の順に並べた表です。会社の状況は物語の設定で、数字は AWS の仕様ではありません。ケースの番号を選ぶと、そのケースのページに移動します。</aside>
+      <span class="tip more" tabindex="0" data-tip="解説：タスク 4.2 の 5 つのケースを、みなと商店の成長の順に並べた表です。会社の状況は物語の設定で、数字は AWS の仕様ではありません。ケースの番号を選ぶと、そのケースのページに移動します。">詳しく</span>
   <div class="detail" hidden><h4>読み方</h4><ul><li>タスク 4.2 の 5 つのケースを、みなと商店の成長の順に並べた表です。</li><li>会社の状況は物語の設定で、数字は AWS の仕様ではありません。</li><li>ケースの番号を選ぶと、そのケースのページに移動します。</li></ul></div><!--/detail-->
 </section>
 
@@ -1183,11 +1183,11 @@ body.export .dpanel,body.export .detail{display:none}
 </section>
 <section data-case="4.3 歩み" class="slide episode big" data-slug="ayumi4.3" data-section="みなと商店の歩み（タスク 4.3）" data-subj="1" data-part="4.3 DB">
     <h2><span class="accent">みなと商店の成長</span>とケースの対応</h2>
-    <p class="growco"><b>みなと商店</b>：港町の干物と海産物を、実店舗 3 店と通販サイトで販売<span><b>店長</b>（売上と顧客の声）</span><span><b>開発担当</b>（通販サイトの機能）</span><span><b>運用担当</b>（障害の対応と監視）</span></p>
+    <p class="growco"><b>みなと商店</b>：港町の干物と海産物を、実店舗 3 店と EC サイトで販売<span><b>店長</b>（売上と顧客の声）</span><span><b>開発担当</b>（EC サイトの機能）</span><span><b>運用担当</b>（障害の対応と監視）</span></p>
     <table class="grow" style="--gf:28px;--gq:15px"><thead><tr><th>ケース</th><th>会社の状況</th><th>起きた問題</th></tr></thead><tbody><tr><th><a href="#c4-3-1">ケース1</a></th><td class="when">商品ページの表示が 1 日 10 万回</td><td>読み取りが増えるたびに、Aurora をスケールアップしています</td></tr><tr><th><a href="#c4-3-2">ケース2</a></th><td class="when">検証用の DB を追加</td><td>1 日に数回しか使わない DB が、本番環境と同じ大きさで 24 時間動いています</td></tr><tr><th><a href="#c4-3-3">ケース3</a></th><td class="when">手動スナップショットを毎時作成</td><td>作成したスナップショットを削除せず、保存の料金が増え続けています</td></tr></tbody></table>
-    <div class="explain"><b>解説</b>タスク 4.3 の 3 のケースを、みなと商店の成長の順に並べた表です。会社の状況は物語の設定で、数字は AWS の仕様ではありません。ケースの番号を選ぶと、そのケースのページに移動します。</div>
-    <aside class="notes">タスク 4.3 の 3 のケースを、みなと商店の成長の順に並べた表です。会社の状況は物語の設定で、数字は AWS の仕様ではありません。ケースの番号を選ぶと、そのケースのページに移動します。</aside>
-      <span class="tip more" tabindex="0" data-tip="解説：タスク 4.3 の 3 のケースを、みなと商店の成長の順に並べた表です。会社の状況は物語の設定で、数字は AWS の仕様ではありません。ケースの番号を選ぶと、そのケースのページに移動します。">詳しく</span>
+    <div class="explain"><b>解説</b>タスク 4.3 の 3 つのケースを、みなと商店の成長の順に並べた表です。会社の状況は物語の設定で、数字は AWS の仕様ではありません。ケースの番号を選ぶと、そのケースのページに移動します。</div>
+    <aside class="notes">タスク 4.3 の 3 つのケースを、みなと商店の成長の順に並べた表です。会社の状況は物語の設定で、数字は AWS の仕様ではありません。ケースの番号を選ぶと、そのケースのページに移動します。</aside>
+      <span class="tip more" tabindex="0" data-tip="解説：タスク 4.3 の 3 つのケースを、みなと商店の成長の順に並べた表です。会社の状況は物語の設定で、数字は AWS の仕様ではありません。ケースの番号を選ぶと、そのケースのページに移動します。">詳しく</span>
   <div class="detail" hidden><h4>読み方</h4><ul><li>タスク 4.3 の 3 つのケースを、みなと商店の成長の順に並べた表です。</li><li>会社の状況は物語の設定で、数字は AWS の仕様ではありません。</li><li>ケースの番号を選ぶと、そのケースのページに移動します。</li></ul></div><!--/detail-->
 </section>
 
@@ -1411,11 +1411,11 @@ body.export .dpanel,body.export .detail{display:none}
 </section>
 <section data-case="4.4 歩み" class="slide episode big" data-slug="ayumi4.4" data-section="みなと商店の歩み（タスク 4.4）" data-subj="1" data-part="4.4 ネットワーク">
     <h2><span class="accent">みなと商店の成長</span>とケースの対応</h2>
-    <p class="growco"><b>みなと商店</b>：港町の干物と海産物を、実店舗 3 店と通販サイトで販売<span><b>店長</b>（売上と顧客の声）</span><span><b>開発担当</b>（通販サイトの機能）</span><span><b>運用担当</b>（障害の対応と監視）</span></p>
+    <p class="growco"><b>みなと商店</b>：港町の干物と海産物を、実店舗 3 店と EC サイトで販売<span><b>店長</b>（売上と顧客の声）</span><span><b>開発担当</b>（EC サイトの機能）</span><span><b>運用担当</b>（障害の対応と監視）</span></p>
     <table class="grow" style="--gf:28px;--gq:15px"><thead><tr><th>ケース</th><th>会社の状況</th><th>起きた問題</th></tr></thead><tbody><tr><th><a href="#c4-4-1">ケース1</a></th><td class="when">ログが 1 日に数 TB</td><td>NAT ゲートウェイ経由で S3 に書き込み、データ処理料金が増えています</td></tr><tr><th><a href="#c4-4-2">ケース2</a></th><td class="when">開発の VPC は 2 つの AZ</td><td>開発の VPC にも、本番環境と同じ数の NAT ゲートウェイを置いています</td></tr><tr><th><a href="#c4-4-3">ケース3</a></th><td class="when">海外の顧客が 3 割</td><td>海外の顧客にも、商品画像を毎回東京から送信しています</td></tr><tr><th><a href="#c4-4-4">ケース4</a></th><td class="when">本社へ毎月 50 TB を送信</td><td>AWS から本社へのデータを、4 本の VPN でインターネット経由で送信しています</td></tr></tbody></table>
-    <div class="explain"><b>解説</b>タスク 4.4 の 4 のケースを、みなと商店の成長の順に並べた表です。会社の状況は物語の設定で、数字は AWS の仕様ではありません。ケースの番号を選ぶと、そのケースのページに移動します。</div>
-    <aside class="notes">タスク 4.4 の 4 のケースを、みなと商店の成長の順に並べた表です。会社の状況は物語の設定で、数字は AWS の仕様ではありません。ケースの番号を選ぶと、そのケースのページに移動します。</aside>
-      <span class="tip more" tabindex="0" data-tip="解説：タスク 4.4 の 4 のケースを、みなと商店の成長の順に並べた表です。会社の状況は物語の設定で、数字は AWS の仕様ではありません。ケースの番号を選ぶと、そのケースのページに移動します。">詳しく</span>
+    <div class="explain"><b>解説</b>タスク 4.4 の 4 つのケースを、みなと商店の成長の順に並べた表です。会社の状況は物語の設定で、数字は AWS の仕様ではありません。ケースの番号を選ぶと、そのケースのページに移動します。</div>
+    <aside class="notes">タスク 4.4 の 4 つのケースを、みなと商店の成長の順に並べた表です。会社の状況は物語の設定で、数字は AWS の仕様ではありません。ケースの番号を選ぶと、そのケースのページに移動します。</aside>
+      <span class="tip more" tabindex="0" data-tip="解説：タスク 4.4 の 4 つのケースを、みなと商店の成長の順に並べた表です。会社の状況は物語の設定で、数字は AWS の仕様ではありません。ケースの番号を選ぶと、そのケースのページに移動します。">詳しく</span>
   <div class="detail" hidden><h4>読み方</h4><ul><li>タスク 4.4 の 4 つのケースを、みなと商店の成長の順に並べた表です。</li><li>会社の状況は物語の設定で、数字は AWS の仕様ではありません。</li><li>ケースの番号を選ぶと、そのケースのページに移動します。</li></ul></div><!--/detail-->
 </section>
 
