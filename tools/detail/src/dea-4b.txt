@@ -50,6 +50,23 @@ g 5 IAM・Redshift・Lake Formation の認可
 | [region] a l s e c g x w m
 | u>i ; i>a 許可; a>l 権限の確認; l>s 許可範囲; b>q ; q>e ステップの権限; e>l 権限の確認; v>t ; t>c タグ一致; x>g dash ポリシー; g>c 認証情報; g>w 接続; g>m 設定値; p>w 自分の店舗の行だけ
 # 4.2-1 カスタマー管理ポリシーで S3 の権限を絞る
+! AmazonS3FullAccess をアタッチする
+| u=users:分析の担当者 | p-=iam:AmazonS3FullAccess／AWS 管理ポリシー & p2+=iam:カスタマー管理ポリシー／reports/ の読み取りだけ | s=s3:売上のバケット
+| . | . | k=s3:給与のバケット
+| [region] s k
+| - u>p; p>s bad 読み書きと削除; p>k bad 読み取れる
+| + u>p2; p2>s 許可; p2>k x 拒否
+f 11 IAM の評価では、**明示的な拒否**が許可より優先される
+| . | c=tag:カスタマー管理ポリシー／s3:GetObject を Allow | d=tag:別のポリシー／s3:* を Deny
+| u=users:分析の担当者 | i=iam:リクエストを評価 | .
+| . | s=s3:reports/ のオブジェクト | k=s3:給与のバケット
+| [region] s k
+| u>i 1 GetObject; c>i 2 dash Allow に一致; i>s 3 許可; i>k 4 x 暗黙的な拒否; d>i 5 dash 明示的な拒否
+s 適用されるポリシーを集める：IAM が、担当者に適用されるポリシーをすべて評価します。既定は拒否です。
+s Allow に一致するか調べる：Statement の Action と Resource の両方に一致すると、許可の対象になります。
+s reports/ の読み取りを許可する：Allow に一致し、Deny がないため、許可されます。
+s Allow がなければ拒否する：給与のバケットは、どのポリシーでも許可していないため、拒否されます（暗黙的な拒否）。
+s Deny があれば拒否する：Allow があっても、Deny に一致すると拒否されます（明示的な拒否）。
 m IAM は、適用されるポリシーをすべて評価します。明示的な Deny があれば拒否し、Deny がなく Allow があれば許可し、どちらもなければ暗黙的に拒否します。
 m 1 つのロールにアタッチできる管理ポリシーは、既定で 20 個までです。引き上げを申請すると、25 個まで増やせます。
 d AmazonS3ReadOnlyAccess：書き込みと削除はできませんが、すべてのバケットを読み取れます。

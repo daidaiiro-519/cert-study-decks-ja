@@ -367,7 +367,7 @@ w 仮説は、正しいとは限りません。人がメトリクスとログで
 t 以前の名称は、Amazon Q Developer の運用調査（operational investigations）です。古い資料では、この名前で出ます。
 h 68 しくみと設定：CloudWatch investigations は CloudWatch の機能で、AWS のテレメトリと変更の記録を分析します。
 h 68 しくみと設定：AWS Ops Agent は、AWS の外の監視ツールやコードリポジトリの情報も関連付けます。
-h 68 しくみと設定：AWS Ops Agent は、AWS DevOps Agent（2026 年 3 月に一般提供）の後継のサービスです。
+h 68 しくみと設定：AWS Ops Agent は、AWS DevOps Agent（2026 年 3 月に一般提供）から 2026 年 12 月 2 日に改名したサービスです。
 h 68 ほかの選択肢との違い：CloudFormation の［根本原因を検出］は、AI の機能ではありません。失敗したイベントにラベルを付けます。
 h 68 試験での問われ方：起点が CloudWatch のアラームなら investigations、スタックの失敗なら［根本原因を検出］です。
 h 68 注意：AI が示した原因と緩和策は、ログとメトリクスで確認し、人が承認してから実行します。

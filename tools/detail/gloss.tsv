@@ -388,7 +388,7 @@ CreateCustomModelDeployment	Amazon Bedrock の API。カスタムモデルを、
 CreateDataCatalog	Amazon Athena の API。Lambda・Hive・Glue などのデータカタログを、データソースとして登録する
 CreateEndpoint	SageMaker AI の API。エンドポイントの設定をもとに、モデルをデプロイするエンドポイントを作成する
 CreateEndpointConfig	SageMaker AI の API。エンドポイントの設定（モデル、インスタンスの種類と数、バリアント）を作成する
-CreateEvent	AgentCore Memory の API。会話の発言などのイベントを、短期記憶として保存する
+CreateEvent	AgentCore Memory の API。会話の発言などのイベントを、短期メモリとして保存する
 CreateHyperParameterTuningJob	SageMaker AI の API。ハイパーパラメータのチューニングジョブを作成し、開始する
 CreateModel	SageMaker AI の API。推論に使うコンテナイメージと、モデルアーティファクトの場所を指定して、モデルを作成する
 CreateNetworkInterface	IAM のアクション ec2:CreateNetworkInterface。Elastic Network Interface（ENI）を作成する権限
@@ -562,7 +562,7 @@ ENABLED@dva-2c	Bedrock Agents のアクショングループの requireConfirmat
 ENABLED@mla-1b	Glue DataBrew の TOKENIZATION ステップの expandContractions の値。don't のような短縮形を do not に展開する
 ENCODE	Amazon Redshift のテーブル定義の句。列の圧縮エンコーディング（AZ64・ZSTD・LZO など）を指定する
 ENI	Elastic Network Interface。VPC でインスタンスなどにアタッチし、IP アドレスやセキュリティグループを持つ仮想ネットワークインターフェイス
-EPISODIC	AgentCore Memory の長期記憶の戦略の 1 つ。一連のやり取りの過程と結果を、エピソードとして構造化して保存する
+EPISODIC	AgentCore Memory の長期メモリの戦略の 1 つ。一連のやり取りの過程と結果を、エピソードとして構造化して保存する
 ESG	Environment・Social・Governance。環境・社会・ガバナンスの観点で、企業の取り組みを評価する考え方
 ESM	イベントソースマッピング（Event Source Mapping）。Lambda がキューやストリームをポーリングし、レコードのバッチで関数を呼び出す仕組み
 ETL	Extract, Transform, Load。データをソースから抽出し、分析に適した形に変換し、データウェアハウスなどに書き込む処理
@@ -1210,7 +1210,7 @@ PR	プルリクエスト（Pull Request）。ブランチの変更のレビュ�
 PR@mla-1c	PR 曲線。分類のしきい値を変えたときの、適合率（Precision）と再現率（Recall）の関係を表す曲線
 PRE	CONTINUED_PRE_TRAINING の一部。Bedrock のモデルのカスタマイズで、ラベルなしのデータを使う継続的な事前学習
 PRECEDING	SQL のウィンドウ関数のフレームの指定で、現在の行より前にある行を表すキーワード
-PREFERENCE	USER_PREFERENCE の一部。AgentCore Memory の長期記憶の戦略で、会話からユーザーの好みを抽出して保存する
+PREFERENCE	USER_PREFERENCE の一部。AgentCore Memory の長期メモリの戦略で、会話からユーザーの好みを抽出して保存する
 PREPARE	Athena で、パラメータを後から指定できるプリペアドステートメントを作成する SQL の文
 PROFILE	DataBrew のプロジェクトのビューの 1 つ。プロファイルジョブで作成した、データの統計と品質の情報を表示する
 PROGRAM	SAGEMAKER_PROGRAM の一部。コンテナの環境変数で、実行するスクリプトのファイル名を指定する
@@ -1402,7 +1402,7 @@ ResultPath	Step Functions のステートのフィールド。ステートの結
 ResultWriter	Step Functions の分散モードの Map ステートのフィールド。子ワークフローの実行結果を、S3 に書き出す設定
 Retrieve	Bedrock のナレッジベースの API。クエリに関連するチャンクを検索して返し、回答の生成は行わない
 RetrieveAndGenerate	Bedrock のナレッジベースの API。クエリに関連する情報を検索し、その結果を基に FM で回答を生成する
-RetrieveMemoryRecords	AgentCore Memory の API。長期記憶のレコードを、名前空間と検索クエリを指定してセマンティック検索する
+RetrieveMemoryRecords	AgentCore Memory の API。長期メモリのレコードを、名前空間と検索クエリを指定してセマンティック検索する
 Retry	Step Functions のステートのフィールド。指定したエラーが発生したときの、再試行の間隔・回数・待機時間の倍率を定義する
 Robust	Robust Scaler の一部。中央値と四分位範囲など、外れ値の影響を受けにくい統計量でスケーリングする方法
 Robustness	頑健性。Bedrock のモデル評価で、入力の表記を少し変えたときに、出力がどれだけ変わりにくいかを測るメトリクス
@@ -3511,7 +3511,7 @@ vCPU	Virtual CPU（仮想 CPU）。インスタンス・コンテナ・関数な
 名前空間	CloudWatch で、メトリクスを分類して分離する単位。AWS のサービスでは AWS/EC2 や AWS/Lambda のような名前を使う
 名前空間@dea-1c	Kubernetes で、1 つのクラスターの中のリソースを論理的に分割する単位
 名前空間@dea-3c	Redshift Serverless で、データベースオブジェクトとユーザーをまとめる単位。計算の設定はワークグループが持つ
-名前空間@mla-3b	AgentCore Memory で、長期記憶のレコードを整理して保存する、/ で区切った階層のパス
+名前空間@mla-3b	AgentCore Memory で、長期メモリのレコードを整理して保存する、/ で区切った階層のパス
 回帰	売上や需要など、連続する数値を予測する機械学習の課題
 回復力	障害や負荷の急増が起きても回復し、必要な機能を継続して提供する能力（レジリエンス）
 固定	値や設定が変わらないこと

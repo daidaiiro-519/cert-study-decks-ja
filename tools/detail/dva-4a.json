@@ -374,7 +374,7 @@
   "しくみと設定": [
    "CloudWatch investigations は CloudWatch の機能で、AWS のテレメトリと変更の記録を分析します。",
    "AWS Ops Agent は、AWS の外の監視ツールやコードリポジトリの情報も関連付けます。",
-   "AWS Ops Agent は、AWS DevOps Agent（2026 年 3 月に一般提供）の後継のサービスです。"
+   "AWS Ops Agent は、AWS DevOps Agent（2026 年 3 月に一般提供）から 2026 年 12 月 2 日に改名したサービスです。"
   ],
   "ほかの選択肢との違い": [
    "CloudFormation の［根本原因を検出］は、AI の機能ではありません。失敗したイベントにラベルを付けます。"

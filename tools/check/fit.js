@@ -20,11 +20,12 @@ const { chromium } = require('playwright'), fs = require('fs');
           while ((R(c).bottom - top) / k > 1006 && z > 20) { z -= 1; c.style.fontSize = z + 'px'; c.style.lineHeight = '1.45'; }
           if (z !== z0) out.push({ i, t: 'p', n, z });
         });
-        [...s.querySelectorAll('pre')].forEach((c, n) => {      // コードの行の右端の番号が、枠に触れないようにする
-          const over = () => [...c.querySelectorAll('.tag')].some(e => R(e).right > R(c).right - 14 * R(c).width / c.offsetWidth); let z = parseFloat(getComputedStyle(c).fontSize); const z0 = z;
-          while (over() && z > 19) { z -= .5; c.style.setProperty('font-size', z + 'px', 'important'); }
+        const pre = [...s.querySelectorAll('pre')];
+        for (let n = 0; n < pre.length; n++) { const c = pre[n];      // コードの行の右端の番号が、枠に触れないようにする。字を小さくするたびに、余白を埋める拡大もやり直す
+          const over = () => [...c.querySelectorAll('.tag')].some(e => R(e).right > R(c).right - 16 * R(c).width / c.offsetWidth); let z = parseFloat(getComputedStyle(c).fontSize); const z0 = z;
+          while (over() && z > 19) { z -= .5; c.style.setProperty('font-size', z + 'px', 'important'); dispatchEvent(new Event('resize')); await new Promise(r => setTimeout(r, 40)); }
           if (z !== z0) out.push({ i, t: 'pre', n, z });
-        });
+        }
         const T = [...s.querySelectorAll('svg[aria-label] text')];
         T.forEach((t, n) => {
           const v = R(t.ownerSVGElement), r = R(t); if (!t.textContent.trim() || r.right <= v.right + 1 && r.left >= v.left - 1) return;
