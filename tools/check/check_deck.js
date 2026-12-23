@@ -5,9 +5,9 @@ const { chromium } = require('playwright'), path = require('path');
 const JS = async () => {
   const out = [], slides = [...document.querySelectorAll('.slide')], n = slides.length, say = (i, k, t) => out.push(`${i + 1} 枚目 ${k}：${t}`);
   const R = e => e.getBoundingClientRect(), vis = e => !e.closest('.notes,.explain,.tip.more,.chrome-label,.parts,.bg,defs,symbol,marker');
-  const cut = e => { const w = document.createTreeWalker(e, 4), g = document.createRange(), B = R(e); let x = 0, t; while (t = w.nextNode()) if (t.textContent.trim()) { g.selectNodeContents(t); x = Math.max(x, R(g).right); } return x > B.right - 2; };
+  const cut = (e, m = 2) => { const w = document.createTreeWalker(e, 4), g = document.createRange(), B = R(e); let x = 0, t; while (t = w.nextNode()) if (t.textContent.trim()) { g.selectNodeContents(t); x = Math.max(x, R(g).right); } return x > B.right - m; };
   for (let i = 0; i < n; i++) { const s = slides[i];
-    window.__go(i); await new Promise(r => setTimeout(r, 20)); // 余白を埋める拡大が済んだ、実際の見え方で測る
+    window.__go(i); for (let q = 0; q < 6; q++) await null; // 余白を埋める拡大が済んだ、実際の見え方で測る
     s.querySelectorAll('.step').forEach(e => e.classList.add('is-shown'));
     const S = R(s), k = S.height / 1080, bottom = S.top + 1010 * k;
     for (const e of s.querySelectorAll('p,li,td,th,pre,.opt,dl,svg[aria-label],ul,table')) if (vis(e)) {
@@ -16,6 +16,9 @@ const JS = async () => {
       if (b.right > S.right - 40 * k + 1) say(i, '横にはみ出し', e.textContent.trim().slice(0, 24));
       if (e.tagName === 'PRE' && cut(e)) say(i, 'コードが横に切れる', '');
     }
+    for (const e of s.querySelectorAll('pre .tag')) if (R(e).right > R(e.closest('pre')).right - 12 * k) say(i, 'コードの印が枠の端に触れる', e.parentNode.textContent.trim().slice(0, 30));
+    for (const e of s.querySelectorAll('.notes-list.sx')) if (cut(e, 12 * k)) say(i, 'コードの説明が枠からはみ出す', e.textContent.trim().slice(0, 30));
+    const la = s.querySelector('.chrome-label'), pa = s.querySelector('.parts'); if (la && pa) { const x = R(la.lastElementChild || la), y = [...pa.querySelectorAll('span')].map(R).filter(z => z.width); if (y.some(z => x.right > z.left + 2 && x.left < z.right && x.bottom > z.top && x.top < z.bottom)) say(i, '左上の小見出しが、右上の章の名前と重なる', la.textContent); }
     const h = s.querySelector('h2'); if (h && !s.matches('.layout-section,.with-map') && R(h).height > 105 * k) say(i, '見出しが 2 行', h.textContent);
     for (const u of s.querySelectorAll('use')) if (!document.querySelector(u.getAttribute('href'))) say(i, 'アイコンが無い', u.getAttribute('href'));
     for (const v of s.querySelectorAll('svg[aria-label]')) {
@@ -46,7 +49,7 @@ const JS = async () => {
   const b = await chromium.launch(); let bad = 0;
   for (const f of process.argv.slice(2)) {
     const p = await b.newPage({ viewport: { width: 1920, height: 1080 } }); p.on('pageerror', e => { bad++; console.log('✕ スクリプトの誤り', e.message); });
-    await p.goto('file://' + path.resolve(f)); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(900);
+    await p.goto('file://' + path.resolve(f)); await p.addStyleTag({content:'*,*::before,*::after{transition:none!important;animation:none!important}html{visibility:hidden!important}'}); await p.evaluate(async () => { const S = document.querySelectorAll('.slide'); for (let i = 0; i < S.length; i++) { window.__go(i); S[i].getBoundingClientRect(); } await document.fonts.ready; await new Promise(r => setTimeout(r, 60)); await document.fonts.ready; dispatchEvent(new Event('resize')); }); await p.waitForTimeout(250); // 使う字のフォントを先に読み込み、余白を埋める拡大をやり直させる
     const r = await p.evaluate(JS); bad += r.out.length;
     console.log(path.basename(f), `${r.n} 枚 ケース ${r.cases} 問 ${r.quiz} 正解の位置 ${r.pos} 指摘 ${r.out.length}`); [...new Set(r.out)].forEach(x => console.log('  ✕ ' + x)); await p.close();
   }

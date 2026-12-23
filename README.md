@@ -10,7 +10,7 @@ AWS 認定資格の試験対策として作った、1ファイルで開ける HT
 
 ## まとめてダウンロード
 
-すべてのデッキを1つにまとめた zip があります：[dist/cert-study-decks-ja.zip](dist/cert-study-decks-ja.zip)（92本）。開いたページの「Download raw file」（↓のボタン）で保存し、展開して `index.html` を開いてください。
+すべてのデッキを1つにまとめた zip があります：[dist/cert-study-decks-ja.zip](dist/cert-study-decks-ja.zip)（153本）。開いたページの「Download raw file」（↓のボタン）で保存し、展開して `index.html` を開いてください。
 
 ## デッキの一覧
 
@@ -127,6 +127,103 @@ AWS 認定資格の試験対策として作った、1ファイルで開ける HT
 | [decks/mla/mla-4b.html](decks/mla/mla-4b.html) | 分野4 その2・コストとパフォーマンス（物語つき網羅版） |
 | [decks/mla/mla-4c.html](decks/mla/mla-4c.html) | 分野4 その3・セキュリティ（物語つき網羅版） |
 
+### AWS Certified Solutions Architect – Professional（SAP-C03）（22本）
+
+| ファイル | 内容 |
+|---|---|
+| [decks/sap/sap-1a.html](decks/sap/sap-1a.html) | 分野1 その1・イベント駆動とステート管理の設計（物語つき網羅版） |
+| [decks/sap/sap-1b.html](decks/sap/sap-1b.html) | 分野1 その2・コンテナ・スケーリング・エッジの設計（物語つき網羅版） |
+| [decks/sap/sap-1c.html](decks/sap/sap-1c.html) | 分野1 その3・AI・ML サービスの統合（物語つき網羅版） |
+| [decks/sap/sap-1d.html](decks/sap/sap-1d.html) | 分野1 その4・ハイブリッドクラウドの統合（物語つき網羅版） |
+| [decks/sap/sap-1e.html](decks/sap/sap-1e.html) | 分野1 その5・ネットワークアーキテクチャの設計（物語つき網羅版） |
+| [decks/sap/sap-1f.html](decks/sap/sap-1f.html) | 分野1 その6・データ・ストレージ・データベースの設計（物語つき網羅版） |
+| [decks/sap/sap-2a.html](decks/sap/sap-2a.html) | 分野2 その1・アイデンティティセキュリティの設計（物語つき網羅版） |
+| [decks/sap/sap-2b.html](decks/sap/sap-2b.html) | 分野2 その2・暗号化とキー管理の設計（物語つき網羅版） |
+| [decks/sap/sap-2c.html](decks/sap/sap-2c.html) | 分野2 その3・マルチアカウントのガバナンス（物語つき網羅版） |
+| [decks/sap/sap-2d.html](decks/sap/sap-2d.html) | 分野2 その4・コンプライアンス要件を満たす設計（物語つき網羅版） |
+| [decks/sap/sap-2e.html](decks/sap/sap-2e.html) | 分野2 その5・セキュリティと責任ある AI の設計（物語つき網羅版） |
+| [decks/sap/sap-3a.html](decks/sap/sap-3a.html) | 分野3 その1・AWS の料金モデルに基づく設計（物語つき網羅版） |
+| [decks/sap/sap-3b.html](decks/sap/sap-3b.html) | 分野3 その2・データ転送とネットワークコストの最適化（物語つき網羅版） |
+| [decks/sap/sap-3c.html](decks/sap/sap-3c.html) | 分野3 その3・コスト配分と可視化（物語つき網羅版） |
+| [decks/sap/sap-3d.html](decks/sap/sap-3d.html) | 分野3 その4・ストレージとデータベースのコスト最適化（物語つき網羅版） |
+| [decks/sap/sap-4a.html](decks/sap/sap-4a.html) | 分野4 その1・移行とモダナイゼーションの戦略（物語つき網羅版） |
+| [decks/sap/sap-4b.html](decks/sap/sap-4b.html) | 分野4 その2・ディザスタリカバリの設計（物語つき網羅版） |
+| [decks/sap/sap-4c.html](decks/sap/sap-4c.html) | 分野4 その3・事業の継続性と回復力の設計（物語つき網羅版） |
+| [decks/sap/sap-5a.html](decks/sap/sap-5a.html) | 分野5 その1・Infrastructure as Code の設計（物語つき網羅版） |
+| [decks/sap/sap-5b.html](decks/sap/sap-5b.html) | 分野5 その2・CI/CD と DevSecOps のパイプライン（物語つき網羅版） |
+| [decks/sap/sap-5c.html](decks/sap/sap-5c.html) | 分野5 その3・オブザーバビリティとモニタリング（物語つき網羅版） |
+| [decks/sap/sap-5d.html](decks/sap/sap-5d.html) | 分野5 その4・運用のオートメーションとレジリエンス（物語つき網羅版） |
+
+### AWS Certified DevOps Engineer – Professional（DOP-C02）（19本）
+
+| ファイル | 内容 |
+|---|---|
+| [decks/dop/dop-1a.html](decks/dop/dop-1a.html) | 分野1 その1・CI/CD パイプラインの実装（物語つき網羅版） |
+| [decks/dop/dop-1b.html](decks/dop/dop-1b.html) | 分野1 その2・CI/CD への自動テストの統合（物語つき網羅版） |
+| [decks/dop/dop-1c.html](decks/dop/dop-1c.html) | 分野1 その3・アーティファクトの構築と管理（物語つき網羅版） |
+| [decks/dop/dop-1d.html](decks/dop/dop-1d.html) | 分野1 その4・EC2・コンテナ・サーバーレスのデプロイ戦略（物語つき網羅版） |
+| [decks/dop/dop-2a.html](decks/dop/dop-2a.html) | 分野2 その1・IaC によるインフラの構築と管理（物語つき網羅版） |
+| [decks/dop/dop-2b.html](decks/dop/dop-2b.html) | 分野2 その2・マルチアカウント環境の自動化（物語つき網羅版） |
+| [decks/dop/dop-2c.html](decks/dop/dop-2c.html) | 分野2 その3・大規模環境の運用の自動化（物語つき網羅版） |
+| [decks/dop/dop-3a.html](decks/dop/dop-3a.html) | 分野3 その1・高可用性ソリューションの実装（物語つき網羅版） |
+| [decks/dop/dop-3b.html](decks/dop/dop-3b.html) | 分野3 その2・スケーラブルなソリューションの実装（物語つき網羅版） |
+| [decks/dop/dop-3c.html](decks/dop/dop-3c.html) | 分野3 その3・RTO と RPO を満たす自動復旧（物語つき網羅版） |
+| [decks/dop/dop-4a.html](decks/dop/dop-4a.html) | 分野4 その1・ログとメトリクスの収集・集計・保存（物語つき網羅版） |
+| [decks/dop/dop-4b.html](decks/dop/dop-4b.html) | 分野4 その2・ログとメトリクスの監視と分析（物語つき網羅版） |
+| [decks/dop/dop-4c.html](decks/dop/dop-4c.html) | 分野4 その3・モニタリングとイベント管理の自動化（物語つき網羅版） |
+| [decks/dop/dop-5a.html](decks/dop/dop-5a.html) | 分野5 その1・イベントの処理・通知・対応（物語つき網羅版） |
+| [decks/dop/dop-5b.html](decks/dop/dop-5b.html) | 分野5 その2・イベントに応じた設定の変更（物語つき網羅版） |
+| [decks/dop/dop-5c.html](decks/dop/dop-5c.html) | 分野5 その3・障害のトラブルシューティング（物語つき網羅版） |
+| [decks/dop/dop-6a.html](decks/dop/dop-6a.html) | 分野6 その1・大規模環境の ID とアクセス管理（物語つき網羅版） |
+| [decks/dop/dop-6b.html](decks/dop/dop-6b.html) | 分野6 その2・セキュリティコントロールの自動化（物語つき網羅版） |
+| [decks/dop/dop-6c.html](decks/dop/dop-6c.html) | 分野6 その3・セキュリティの監視と監査（物語つき網羅版） |
+
+### AWS Certified Generative AI Developer – Professional（AIP-C01）（20本）
+
+| ファイル | 内容 |
+|---|---|
+| [decks/aip/aip-1a.html](decks/aip/aip-1a.html) | 分野1 その1・要件の分析と生成 AI ソリューションの設計（物語つき網羅版） |
+| [decks/aip/aip-1b.html](decks/aip/aip-1b.html) | 分野1 その2・基盤モデルの選択と設定（物語つき網羅版） |
+| [decks/aip/aip-1c.html](decks/aip/aip-1c.html) | 分野1 その3・データの検証と前処理（物語つき網羅版） |
+| [decks/aip/aip-1d.html](decks/aip/aip-1d.html) | 分野1 その4・ベクトルストアの設計と実装（物語つき網羅版） |
+| [decks/aip/aip-1e.html](decks/aip/aip-1e.html) | 分野1 その5・RAG の検索の設計（物語つき網羅版） |
+| [decks/aip/aip-1f.html](decks/aip/aip-1f.html) | 分野1 その6・プロンプトの設計と管理（物語つき網羅版） |
+| [decks/aip/aip-2a.html](decks/aip/aip-2a.html) | 分野2 その1・AI エージェントとツールの統合（物語つき網羅版） |
+| [decks/aip/aip-2b.html](decks/aip/aip-2b.html) | 分野2 その2・基盤モデルのデプロイ戦略（物語つき網羅版） |
+| [decks/aip/aip-2c.html](decks/aip/aip-2c.html) | 分野2 その3・エンタープライズ統合アーキテクチャ（物語つき網羅版） |
+| [decks/aip/aip-2d.html](decks/aip/aip-2d.html) | 分野2 その4・基盤モデルの API の統合（物語つき網羅版） |
+| [decks/aip/aip-2e.html](decks/aip/aip-2e.html) | 分野2 その5・アプリケーションの統合と開発ツール（物語つき網羅版） |
+| [decks/aip/aip-3a.html](decks/aip/aip-3a.html) | 分野3 その1・入力と出力の安全コントロール（物語つき網羅版） |
+| [decks/aip/aip-3b.html](decks/aip/aip-3b.html) | 分野3 その2・データセキュリティとプライバシー（物語つき網羅版） |
+| [decks/aip/aip-3c.html](decks/aip/aip-3c.html) | 分野3 その3・AI ガバナンスとコンプライアンス（物語つき網羅版） |
+| [decks/aip/aip-3d.html](decks/aip/aip-3d.html) | 分野3 その4・責任ある AI の原則の実装（物語つき網羅版） |
+| [decks/aip/aip-4a.html](decks/aip/aip-4a.html) | 分野4 その1・コストの最適化とリソースの効率化（物語つき網羅版） |
+| [decks/aip/aip-4b.html](decks/aip/aip-4b.html) | 分野4 その2・パフォーマンスの最適化（物語つき網羅版） |
+| [decks/aip/aip-4c.html](decks/aip/aip-4c.html) | 分野4 その3・生成 AI アプリのモニタリング（物語つき網羅版） |
+| [decks/aip/aip-5a.html](decks/aip/aip-5a.html) | 分野5 その1・生成 AI の評価システム（物語つき網羅版） |
+| [decks/aip/aip-5b.html](decks/aip/aip-5b.html) | 分野5 その2・生成 AI アプリのトラブルシューティング（物語つき網羅版） |
+
+### AWS Certified Security – Specialty（SCS-C03）（16本）
+
+| ファイル | 内容 |
+|---|---|
+| [decks/scs/scs-1a.html](decks/scs/scs-1a.html) | 分野1 その1・モニタリングとアラート（物語つき網羅版） |
+| [decks/scs/scs-1b.html](decks/scs/scs-1b.html) | 分野1 その2・ロギング（物語つき網羅版） |
+| [decks/scs/scs-1c.html](decks/scs/scs-1c.html) | 分野1 その3・監視とログのトラブルシューティング（物語つき網羅版） |
+| [decks/scs/scs-2a.html](decks/scs/scs-2a.html) | 分野2 その1・インシデント対応計画の策定とテスト（物語つき網羅版） |
+| [decks/scs/scs-2b.html](decks/scs/scs-2b.html) | 分野2 その2・セキュリティイベントへの対応（物語つき網羅版） |
+| [decks/scs/scs-3a.html](decks/scs/scs-3a.html) | 分野3 その1・ネットワークエッジの保護（物語つき網羅版） |
+| [decks/scs/scs-3b.html](decks/scs/scs-3b.html) | 分野3 その2・コンピューティングワークロードの保護（物語つき網羅版） |
+| [decks/scs/scs-3c.html](decks/scs/scs-3c.html) | 分野3 その3・ネットワークセキュリティコントロール（物語つき網羅版） |
+| [decks/scs/scs-4a.html](decks/scs/scs-4a.html) | 分野4 その1・認証の戦略（物語つき網羅版） |
+| [decks/scs/scs-4b.html](decks/scs/scs-4b.html) | 分野4 その2・認可の戦略（物語つき網羅版） |
+| [decks/scs/scs-5a.html](decks/scs/scs-5a.html) | 分野5 その1・転送中のデータの保護（物語つき網羅版） |
+| [decks/scs/scs-5b.html](decks/scs/scs-5b.html) | 分野5 その2・保管中のデータの保護（物語つき網羅版） |
+| [decks/scs/scs-5c.html](decks/scs/scs-5c.html) | 分野5 その3・機密データ・認証情報・キーの保護（物語つき網羅版） |
+| [decks/scs/scs-6a.html](decks/scs/scs-6a.html) | 分野6 その1・AWS アカウントの一元的なデプロイと管理（物語つき網羅版） |
+| [decks/scs/scs-6b.html](decks/scs/scs-6b.html) | 分野6 その2・クラウドリソースの安全で一貫したデプロイ（物語つき網羅版） |
+| [decks/scs/scs-6c.html](decks/scs/scs-6c.html) | 分野6 その3・AWS リソースのコンプライアンスの評価（物語つき網羅版） |
+
 公式の試験ガイド：
 [CLF-C02](https://docs.aws.amazon.com/pdfs/aws-certification/latest/cloud-practitioner-02/cloud-practitioner-02.pdf)・
 [AIF-C01](https://docs.aws.amazon.com/aws-certification/latest/ai-practitioner-01/ai-practitioner-01.html)・
@@ -135,6 +232,11 @@ AWS 認定資格の試験対策として作った、1ファイルで開ける HT
 [SOA-C03](https://docs.aws.amazon.com/pdfs/aws-certification/latest/sysops-administrator-associate-03/sysops-administrator-associate-03.pdf)・
 [DEA-C01](https://docs.aws.amazon.com/pdfs/aws-certification/latest/data-engineer-associate-01/data-engineer-associate-01.pdf)・
 [MLA-C02](https://docs.aws.amazon.com/pdfs/aws-certification/latest/machine-learning-engineer-associate-02/machine-learning-engineer-associate-02.pdf)
+[MLA-C02](https://docs.aws.amazon.com/pdfs/aws-certification/latest/machine-learning-engineer-associate-02/machine-learning-engineer-associate-02.pdf)・
+[SAP-C03](https://docs.aws.amazon.com/pdfs/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03.pdf)・
+[DOP-C02](https://docs.aws.amazon.com/pdfs/aws-certification/latest/devops-engineer-professional-02/devops-engineer-professional-02.pdf)・
+[AIP-C01](https://docs.aws.amazon.com/pdfs/aws-certification/latest/ai-professional-01/ai-professional-01.pdf)
+[SCS-C03](https://docs.aws.amazon.com/pdfs/aws-certification/latest/security-specialty-03/security-specialty-03.pdf)
 
 ## フォルダの構成
 
