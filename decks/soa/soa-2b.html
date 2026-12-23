@@ -883,7 +883,7 @@ body.export .dpanel,body.export .detail{display:none}
 <section data-case="2.2 ケース4" class="slide" data-slug="31" data-section="ケース4 の続き ・ 登録解除の遅延の設定" data-subj="1" data-part="2.2 高可用性と回復力">
     <h2 style="font-size:50px">登録解除の遅延は、<span class="accent">modify-target-group-attributes</span> で設定する</h2>
     <div class="codewrap">
-      <div class="codebox"><p class="codecap"><b>これは</b>AWS CLI で、minato-web-tg の登録解除の遅延を 120 秒にするコマンド</p><pre style="font-size:22px"><span class="line">aws elbv2 \</span><span class="line">  modify-target-group-attributes \</span><span class="line">  --target-group-arn $TG_ARN \</span><span class="line">  --attributes \</span><span class="line hl">  Key=deregistration_delay.timeout_seconds,\<span class="tag">1</span></span><span class="line hl">Value=120<span class="tag">2</span></span></pre></div>
+      <div class="codebox"><p class="codecap"><b>これは</b>AWS CLI で、minato-web-tg の登録解除の遅延を 120 秒にするコマンド</p><pre style="font-size:25.5px !important"><span class="line">aws elbv2 \</span><span class="line">  modify-target-group-attributes \</span><span class="line">  --target-group-arn $TG_ARN \</span><span class="line">  --attributes \</span><span class="line hl">  Key=deregistration_delay.timeout_seconds,\<span class="tag">1</span></span><span class="line hl">Value=120<span class="tag">2</span></span></pre></div>
       <ol class="notes-list"><li><span class="badge">1</span><div><b>登録解除の遅延</b><span class="muted">属性のキー</span></div></li><li><span class="badge">2</span><div><b>120</b><span class="muted">待つ秒数</span></div></li></ol>
     </div>
     <div class="explain"><b>解説</b>登録解除の遅延の間、ELB は登録解除するターゲットに新しいリクエストを送らず、処理中のリクエストが完了するのを待ちます。既定では 300 秒です。最も長いリクエストの処理時間より長い値にすると、スケールインやインスタンスの置き換えで処理中のリクエストがエラーになりません。</div>
