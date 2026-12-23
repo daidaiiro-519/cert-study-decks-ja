@@ -638,7 +638,7 @@ h 83 しくみと設定：EC2 に SSM Agent をインストールし、AWS 管�
 h 83 しくみと設定：プライベートサブネットの EC2 は、NAT ゲートウェイか、Systems Manager のインターフェイスエンドポイントを経由して接続します。
 h 83 ほかの選択肢との違い：EC2 Instance Connect Endpoint でも、踏み台サーバーなしで SSH 接続できます。ただし、EC2 では 22 番のインバウンドの許可が必要です。
 h 83 試験での問われ方：「22 番ポートを開けずに接続」「踏み台サーバーの廃止」→ Session Manager ／ 「パッチの一括適用」→ Patch Manager
-h 83 注意：セッションのログは、既定では保存されません。Session Manager の設定で、CloudWatch Logs か S3 を指定します。
+h 83 注意：セッションのログを残すには、Session Manager の設定で、CloudWatch Logs か S3 への保存を有効にします。
 # 1.3-1 KMS で暗号化し、キーポリシーで利用者を制限する
 ! 既定の SSE-S3 のまま、キーの利用者を制限しない
 b SSE-S3 のキーにはキーポリシーを設定できず、S3 の読み取り権限を持つ社員全員が内容を読める

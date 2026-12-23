@@ -20,13 +20,13 @@ AWS 認定資格の試験対策として作った、1ファイルで開ける HT
 
 | ファイル | 内容 |
 |---|---|
-| [decks/clf/clf-1.html](decks/clf/clf-1.html) | 分野1：クラウドのコンセプト |
-| [decks/clf/clf-2.html](decks/clf/clf-2.html) | 分野2：セキュリティとコンプライアンス（物語つき網羅版） |
-| [decks/clf/clf-3a.html](decks/clf/clf-3a.html) | 分野3 前編：クラウドテクノロジーとサービス（物語つき網羅版） |
-| [decks/clf/clf-3b.html](decks/clf/clf-3b.html) | 分野3 中編：ネットワークとストレージ（物語つき網羅版） |
-| [decks/clf/clf-3c.html](decks/clf/clf-3c.html) | 分野 3 後編：AI/ML と分析、その他のサービス |
-| [decks/clf/clf-4a.html](decks/clf/clf-4a.html) | 分野4 前編：料金モデルとコストの管理（物語つき網羅版） |
-| [decks/clf/clf-4b.html](decks/clf/clf-4b.html) | 分野4 後編：技術リソースと AWS サポート |
+| [decks/clf/clf-1.html](decks/clf/clf-1.html) | 分野1・クラウドのコンセプト（物語つき網羅版） |
+| [decks/clf/clf-2.html](decks/clf/clf-2.html) | 分野2・セキュリティとコンプライアンス（物語つき網羅版） |
+| [decks/clf/clf-3a.html](decks/clf/clf-3a.html) | 分野3 その1・デプロイとリージョン、EC2 とデータベース（物語つき網羅版） |
+| [decks/clf/clf-3b.html](decks/clf/clf-3b.html) | 分野3 その2・ネットワークとストレージ（物語つき網羅版） |
+| [decks/clf/clf-3c.html](decks/clf/clf-3c.html) | 分野3 その3・AI/ML・分析と、その他のサービス（物語つき網羅版） |
+| [decks/clf/clf-4a.html](decks/clf/clf-4a.html) | 分野4 その1・料金モデルと請求・コスト管理（物語つき網羅版） |
+| [decks/clf/clf-4b.html](decks/clf/clf-4b.html) | 分野4 その2・AWS の技術リソースとサポートオプション（物語つき網羅版） |
 
 ### AWS Certified AI Practitioner（AIF-C01）（6本）
 
@@ -34,8 +34,8 @@ AWS 認定資格の試験対策として作った、1ファイルで開ける HT
 |---|---|
 | [decks/aif/aif-1.html](decks/aif/aif-1.html) | 分野1・AI と ML の基礎（物語つき網羅版） |
 | [decks/aif/aif-2.html](decks/aif/aif-2.html) | 分野2・生成 AI の基礎（物語つき網羅版） |
-| [decks/aif/aif-3a.html](decks/aif/aif-3a.html) | 分野3 前半・基盤モデルの応用：設計とプロンプト（物語つき網羅版） |
-| [decks/aif/aif-3b.html](decks/aif/aif-3b.html) | 分野3 後半・基盤モデルの応用：学習と評価（物語つき網羅版） |
+| [decks/aif/aif-3a.html](decks/aif/aif-3a.html) | 分野3 前半・基盤モデルの応用：RAG とプロンプトエンジニアリング（物語つき網羅版） |
+| [decks/aif/aif-3b.html](decks/aif/aif-3b.html) | 分野3 後半・基盤モデルのファインチューニングと評価（物語つき網羅版） |
 | [decks/aif/aif-4.html](decks/aif/aif-4.html) | 分野4・責任ある AI（物語つき網羅版） |
 | [decks/aif/aif-5.html](decks/aif/aif-5.html) | 分野5・セキュリティ・コンプライアンス・ガバナンス（物語つき網羅版） |
 
@@ -43,89 +43,89 @@ AWS 認定資格の試験対策として作った、1ファイルで開ける HT
 
 | ファイル | 内容 |
 |---|---|
-| [decks/saa/saa-1.html](decks/saa/saa-1.html) | ドメイン1：セキュアなアーキテクチャの設計（物語つき網羅版） |
-| [decks/saa/saa-2.html](decks/saa/saa-2.html) | ドメイン2：弾力性に優れたアーキテクチャの設計（物語つき網羅版） |
-| [decks/saa/saa-3.html](decks/saa/saa-3.html) | ドメイン3：高パフォーマンスなアーキテクチャの設計（物語つき網羅版） |
-| [decks/saa/saa-4.html](decks/saa/saa-4.html) | ドメイン4：コスト最適化アーキテクチャの設計（物語つき網羅版） |
+| [decks/saa/saa-1.html](decks/saa/saa-1.html) | ドメイン1・セキュアなアーキテクチャの設計（物語つき網羅版） |
+| [decks/saa/saa-2.html](decks/saa/saa-2.html) | ドメイン2・弾力性のある設計：疎結合と高可用性（物語つき網羅版） |
+| [decks/saa/saa-3.html](decks/saa/saa-3.html) | ドメイン3・高パフォーマンスなアーキテクチャの設計（物語つき網羅版） |
+| [decks/saa/saa-4.html](decks/saa/saa-4.html) | ドメイン4・コストを最適化したアーキテクチャの設計（物語つき網羅版） |
 
 ### AWS Certified Developer – Associate（DVA-C03）（12本）
 
 | ファイル | 内容 |
 |---|---|
-| [decks/dva/dva-1a.html](decks/dva/dva-1a.html) | 分野1 前編：AWS で動くアプリのコード（物語つき網羅版） |
-| [decks/dva/dva-1b.html](decks/dva/dva-1b.html) | 分野1 後編・Lambda：Lambda のコード（物語つき網羅版） |
-| [decks/dva/dva-1c.html](decks/dva/dva-1c.html) | 分野1 後編・データストア：開発で使うデータストア（物語つき網羅版） |
-| [decks/dva/dva-2a.html](decks/dva/dva-2a.html) | 分野2 前編・認証と認可：アプリケーションと AWS のサービスの認証と認可（物語つき網羅版） |
-| [decks/dva/dva-2b.html](decks/dva/dva-2b.html) | 分野2 中編・暗号化と機密データ：AWS のサービスによる暗号化と機密データの管理（物語つき網羅版） |
-| [decks/dva/dva-2c.html](decks/dva/dva-2c.html) | 分野2 後編・AI サービスのセキュリティ：AI サービスの使用と統合のセキュリティのリスクの特定と軽減（物語つき網羅版） |
-| [decks/dva/dva-3a.html](decks/dva/dva-3a.html) | 分野3 前編・デプロイの準備：アプリケーションの成果物の準備（物語つき網羅版） |
-| [decks/dva/dva-3b.html](decks/dva/dva-3b.html) | 分野3 中編・テスト：AWS の環境でのアプリケーションのテストの実装と自動化（物語つき網羅版） |
-| [decks/dva/dva-3c.html](decks/dva/dva-3c.html) | 分野3 後編・CI/CD：AWS の CI/CD のサービスによるコードのデプロイ（物語つき網羅版） |
-| [decks/dva/dva-4a.html](decks/dva/dva-4a.html) | 分野4 前編・根本原因の分析 |
-| [decks/dva/dva-4b.html](decks/dva/dva-4b.html) | 分野4 中編・ログ記録とモニタリング |
-| [decks/dva/dva-4c.html](decks/dva/dva-4c.html) | 分野4 後編・アプリケーションの最適化 |
+| [decks/dva/dva-1a.html](decks/dva/dva-1a.html) | 分野1 その1・AWS で動くアプリのコードの開発（物語つき網羅版） |
+| [decks/dva/dva-1b.html](decks/dva/dva-1b.html) | 分野1 その2・Lambda 関数の設定とエラー処理（物語つき網羅版） |
+| [decks/dva/dva-1c.html](decks/dva/dva-1c.html) | 分野1 その3・開発で使うデータストア（物語つき網羅版） |
+| [decks/dva/dva-2a.html](decks/dva/dva-2a.html) | 分野2 その1・アプリと AWS の認証と認可（物語つき網羅版） |
+| [decks/dva/dva-2b.html](decks/dva/dva-2b.html) | 分野2 その2・暗号化と機密データの管理（物語つき網羅版） |
+| [decks/dva/dva-2c.html](decks/dva/dva-2c.html) | 分野2 その3・AI サービスのセキュリティ（物語つき網羅版） |
+| [decks/dva/dva-3a.html](decks/dva/dva-3a.html) | 分野3 その1・デプロイする成果物の準備（物語つき網羅版） |
+| [decks/dva/dva-3b.html](decks/dva/dva-3b.html) | 分野3 その2・アプリケーションのテストの自動化（物語つき網羅版） |
+| [decks/dva/dva-3c.html](decks/dva/dva-3c.html) | 分野3 その3・CI/CD によるコードのデプロイ（物語つき網羅版） |
+| [decks/dva/dva-4a.html](decks/dva/dva-4a.html) | 分野4 その1・ログとトレースによる根本原因の分析（物語つき網羅版） |
+| [decks/dva/dva-4b.html](decks/dva/dva-4b.html) | 分野4 その2・ログ記録とモニタリング（物語つき網羅版） |
+| [decks/dva/dva-4c.html](decks/dva/dva-4c.html) | 分野4 その3・アプリケーションの最適化：同時実行・メモリ・キャッシュ（物語つき網羅版） |
 
 ### AWS Certified CloudOps Engineer – Associate（SOA-C03）（13本）
 
 | ファイル | 内容 |
 |---|---|
-| [decks/soa/soa-1a.html](decks/soa/soa-1a.html) | 分野1 その1・メトリクスとアラーム（物語つき網羅版） |
-| [decks/soa/soa-1b.html](decks/soa/soa-1b.html) | 分野1 その2・見つけて直す（物語つき網羅版） |
-| [decks/soa/soa-1c.html](decks/soa/soa-1c.html) | 分野1 その3・性能の最適化（物語つき網羅版） |
-| [decks/soa/soa-2a.html](decks/soa/soa-2a.html) | 分野2 その1・スケーリングと伸縮性（物語つき網羅版） |
-| [decks/soa/soa-2b.html](decks/soa/soa-2b.html) | 分野2 その2・高可用性と回復力（物語つき網羅版） |
-| [decks/soa/soa-2c.html](decks/soa/soa-2c.html) | 分野2 その3・バックアップと復元（物語つき網羅版） |
-| [decks/soa/soa-3a.html](decks/soa/soa-3a.html) | 分野3 その1・リソースの構築と管理（物語つき網羅版） |
-| [decks/soa/soa-3b.html](decks/soa/soa-3b.html) | 分野3 その2・既存リソースの自動化（物語つき網羅版） |
-| [decks/soa/soa-4a.html](decks/soa/soa-4a.html) | 分野4 その1・セキュリティのツールとポリシー（物語つき網羅版） |
-| [decks/soa/soa-4b.html](decks/soa/soa-4b.html) | 分野4 その2・データとインフラの保護（物語つき網羅版） |
-| [decks/soa/soa-5a.html](decks/soa/soa-5a.html) | 分野5 その1・ネットワークの機能と接続（物語つき網羅版） |
-| [decks/soa/soa-5b.html](decks/soa/soa-5b.html) | 分野5 その2・DNS とコンテンツの配信（物語つき網羅版） |
+| [decks/soa/soa-1a.html](decks/soa/soa-1a.html) | 分野1 その1・メトリクスとアラームの実装（物語つき網羅版） |
+| [decks/soa/soa-1b.html](decks/soa/soa-1b.html) | 分野1 その2・問題の特定と修復の自動化（物語つき網羅版） |
+| [decks/soa/soa-1c.html](decks/soa/soa-1c.html) | 分野1 その3・パフォーマンスの最適化（物語つき網羅版） |
+| [decks/soa/soa-2a.html](decks/soa/soa-2a.html) | 分野2 その1・スケーラビリティと伸縮性の実装（物語つき網羅版） |
+| [decks/soa/soa-2b.html](decks/soa/soa-2b.html) | 分野2 その2・高可用性と回復力：ヘルスチェックと Multi-AZ（物語つき網羅版） |
+| [decks/soa/soa-2c.html](decks/soa/soa-2c.html) | 分野2 その3・バックアップと復元の戦略（物語つき網羅版） |
+| [decks/soa/soa-3a.html](decks/soa/soa-3a.html) | 分野3 その1・リソースのプロビジョニングと維持（物語つき網羅版） |
+| [decks/soa/soa-3b.html](decks/soa/soa-3b.html) | 分野3 その2・既存リソースの管理の自動化（物語つき網羅版） |
+| [decks/soa/soa-4a.html](decks/soa/soa-4a.html) | 分野4 その1・セキュリティとポリシー：IAM・SCP・AWS Config（物語つき網羅版） |
+| [decks/soa/soa-4b.html](decks/soa/soa-4b.html) | 分野4 その2・データとインフラの保護：暗号化と検出結果の修復（物語つき網羅版） |
+| [decks/soa/soa-5a.html](decks/soa/soa-5a.html) | 分野5 その1・ネットワークの機能と接続：VPC・PrivateLink・WAF（物語つき網羅版） |
+| [decks/soa/soa-5b.html](decks/soa/soa-5b.html) | 分野5 その2・DNS とコンテンツ配信：Route 53・CloudFront（物語つき網羅版） |
 | [decks/soa/soa-5c.html](decks/soa/soa-5c.html) | 分野5 その3・ネットワークのトラブルシューティング（物語つき網羅版） |
 
 ### AWS Certified Data Engineer – Associate（DEA-C01）（22本）
 
 | ファイル | 内容 |
 |---|---|
-| [decks/dea/dea-1a.html](decks/dea/dea-1a.html) | 分野1 その1・データの取り込み 前半（物語つき網羅版） |
-| [decks/dea/dea-1b.html](decks/dea/dea-1b.html) | 分野1 その2・データの取り込み 後半（物語つき網羅版） |
-| [decks/dea/dea-1c.html](decks/dea/dea-1c.html) | 分野1 その3・データの変換 前半（物語つき網羅版） |
-| [decks/dea/dea-1d.html](decks/dea/dea-1d.html) | 分野1 その4・データの変換 後半（物語つき網羅版） |
-| [decks/dea/dea-1e.html](decks/dea/dea-1e.html) | 分野1 その5・パイプラインのオーケストレーション（物語つき網羅版） |
-| [decks/dea/dea-1f.html](decks/dea/dea-1f.html) | 分野1 その6・プログラミングの概念（物語つき網羅版） |
-| [decks/dea/dea-1g.html](decks/dea/dea-1g.html) | 分野1 その7・CI/CD・分散処理・データ構造（物語つき網羅版） |
-| [decks/dea/dea-2a.html](decks/dea/dea-2a.html) | 分野2 その1・データストアの選び方（物語つき網羅版） |
-| [decks/dea/dea-2b.html](decks/dea/dea-2b.html) | 分野2 その2・移さずに読む・ロック・表の形式・ベクトルの索引（物語つき網羅版） |
-| [decks/dea/dea-2c.html](decks/dea/dea-2c.html) | 分野2 その3・データカタログ（物語つき網羅版） |
-| [decks/dea/dea-2d.html](decks/dea/dea-2d.html) | 分野2 その4・データのライフサイクル（物語つき網羅版） |
-| [decks/dea/dea-2e.html](decks/dea/dea-2e.html) | 分野2 その5・データモデルとスキーマの変化（物語つき網羅版） |
-| [decks/dea/dea-3a.html](decks/dea/dea-3a.html) | 分野3 その1・処理の自動化（物語つき網羅版） |
-| [decks/dea/dea-3b.html](decks/dea/dea-3b.html) | 分野3 その2・処理の自動化（後半）（物語つき網羅版） |
-| [decks/dea/dea-3c.html](decks/dea/dea-3c.html) | 分野3 その3・データの分析（物語つき網羅版） |
-| [decks/dea/dea-3d.html](decks/dea/dea-3d.html) | 分野3 その4・パイプラインの保守と監視（物語つき網羅版） |
-| [decks/dea/dea-3e.html](decks/dea/dea-3e.html) | 分野3 その5・データの品質（物語つき網羅版） |
-| [decks/dea/dea-4a.html](decks/dea/dea-4a.html) | 分野4 その1・認証のしくみ（物語つき網羅版） |
-| [decks/dea/dea-4b.html](decks/dea/dea-4b.html) | 分野4 その2・認可のしくみ（物語つき網羅版） |
+| [decks/dea/dea-1a.html](decks/dea/dea-1a.html) | 分野1 その1・データの取り込み：ストリームとバッチ（物語つき網羅版） |
+| [decks/dea/dea-1b.html](decks/dea/dea-1b.html) | 分野1 その2・データの取り込み：スロットリングと再処理（物語つき網羅版） |
+| [decks/dea/dea-1c.html](decks/dea/dea-1c.html) | 分野1 その3・データの変換：実行環境と接続（物語つき網羅版） |
+| [decks/dea/dea-1d.html](decks/dea/dea-1d.html) | 分野1 その4・データの変換：形式の変換と提供（物語つき網羅版） |
+| [decks/dea/dea-1e.html](decks/dea/dea-1e.html) | 分野1 その5・データパイプラインのオーケストレーション（物語つき網羅版） |
+| [decks/dea/dea-1f.html](decks/dea/dea-1f.html) | 分野1 その6・データ処理の最適化と IaC でのデプロイ（物語つき網羅版） |
+| [decks/dea/dea-1g.html](decks/dea/dea-1g.html) | 分野1 その7・CI/CD と分散処理・データ構造（物語つき網羅版） |
+| [decks/dea/dea-2a.html](decks/dea/dea-2a.html) | 分野2 その1・データストアの選択：費用・性能・用途（物語つき網羅版） |
+| [decks/dea/dea-2b.html](decks/dea/dea-2b.html) | 分野2 その2・データストアの選択：外部データと Iceberg（物語つき網羅版） |
+| [decks/dea/dea-2c.html](decks/dea/dea-2c.html) | 分野2 その3・データカタログ：Glue Data Catalog（物語つき網羅版） |
+| [decks/dea/dea-2d.html](decks/dea/dea-2d.html) | 分野2 その4・データのライフサイクル管理（物語つき網羅版） |
+| [decks/dea/dea-2e.html](decks/dea/dea-2e.html) | 分野2 その5・データモデルとスキーマの設計（物語つき網羅版） |
+| [decks/dea/dea-3a.html](decks/dea/dea-3a.html) | 分野3 その1・データ処理の自動化：オーケストレーション（物語つき網羅版） |
+| [decks/dea/dea-3b.html](decks/dea/dea-3b.html) | 分野3 その2・データ処理の自動化：API・データ準備・イベント（物語つき網羅版） |
+| [decks/dea/dea-3c.html](decks/dea/dea-3c.html) | 分野3 その3・データの分析：可視化と SQL（物語つき網羅版） |
+| [decks/dea/dea-3d.html](decks/dea/dea-3d.html) | 分野3 その4・データパイプラインの監視とログ（物語つき網羅版） |
+| [decks/dea/dea-3e.html](decks/dea/dea-3e.html) | 分野3 その5・データ品質の確保：品質ルールと偏りの対策（物語つき網羅版） |
+| [decks/dea/dea-4a.html](decks/dea/dea-4a.html) | 分野4 その1・認証とアクセス制御：IAM・VPC・シークレット（物語つき網羅版） |
+| [decks/dea/dea-4b.html](decks/dea/dea-4b.html) | 分野4 その2・認可のメカニズム（物語つき網羅版） |
 | [decks/dea/dea-4c.html](decks/dea/dea-4c.html) | 分野4 その3・暗号化とマスキング（物語つき網羅版） |
-| [decks/dea/dea-4d.html](decks/dea/dea-4d.html) | 分野4 その4・監査のためのログ（物語つき網羅版） |
+| [decks/dea/dea-4d.html](decks/dea/dea-4d.html) | 分野4 その4・監査のためのログの準備（物語つき網羅版） |
 | [decks/dea/dea-4e.html](decks/dea/dea-4e.html) | 分野4 その5・プライバシーとガバナンス（物語つき網羅版） |
 
 ### AWS Certified Machine Learning Engineer – Associate（MLA-C02）（12本）
 
 | ファイル | 内容 |
 |---|---|
-| [decks/mla/mla-1a.html](decks/mla/mla-1a.html) | 分野1 その1・データの収集と保存（物語つき網羅版） |
-| [decks/mla/mla-1b.html](decks/mla/mla-1b.html) | 分野1 その2・データ変換と特徴量エンジニアリング（物語つき網羅版） |
-| [decks/mla/mla-1c.html](decks/mla/mla-1c.html) | 分野1 その3・データ品質とバイアス（物語つき網羅版） |
-| [decks/mla/mla-2a.html](decks/mla/mla-2a.html) | 分野2 その1・モデリングアプローチの選択（物語つき網羅版） |
-| [decks/mla/mla-2b.html](decks/mla/mla-2b.html) | 分野2 その2・トレーニングと改良（物語つき網羅版） |
-| [decks/mla/mla-2c.html](decks/mla/mla-2c.html) | 分野2 その3・パフォーマンスの分析（物語つき網羅版） |
-| [decks/mla/mla-3a.html](decks/mla/mla-3a.html) | 分野3 その1・デプロイのインフラストラクチャ（物語つき網羅版） |
-| [decks/mla/mla-3b.html](decks/mla/mla-3b.html) | 分野3 その2・リソースのプロビジョニング（物語つき網羅版） |
-| [decks/mla/mla-3c.html](decks/mla/mla-3c.html) | 分野3 その3・CI/CD パイプライン（物語つき網羅版） |
-| [decks/mla/mla-4a.html](decks/mla/mla-4a.html) | 分野4 その1・モデルの監視（物語つき網羅版） |
-| [decks/mla/mla-4b.html](decks/mla/mla-4b.html) | 分野4 その2・コストとパフォーマンス（物語つき網羅版） |
-| [decks/mla/mla-4c.html](decks/mla/mla-4c.html) | 分野4 その3・セキュリティ（物語つき網羅版） |
+| [decks/mla/mla-1a.html](decks/mla/mla-1a.html) | 分野1 その1・学習データの収集と保存先の選択（物語つき網羅版） |
+| [decks/mla/mla-1b.html](decks/mla/mla-1b.html) | 分野1 その2・学習データの変換と特徴量エンジニアリング（物語つき網羅版） |
+| [decks/mla/mla-1c.html](decks/mla/mla-1c.html) | 分野1 その3・学習データの品質とバイアスの検証（物語つき網羅版） |
+| [decks/mla/mla-2a.html](decks/mla/mla-2a.html) | 分野2 その1・モデリングアプローチの選択：FM と AI サービス（物語つき網羅版） |
+| [decks/mla/mla-2b.html](decks/mla/mla-2b.html) | 分野2 その2・モデルのトレーニングとチューニング（物語つき網羅版） |
+| [decks/mla/mla-2c.html](decks/mla/mla-2c.html) | 分野2 その3・モデルの性能の評価と分析（物語つき網羅版） |
+| [decks/mla/mla-3a.html](decks/mla/mla-3a.html) | 分野3 その1・ML モデルと FM のデプロイ方式の選択（物語つき網羅版） |
+| [decks/mla/mla-3b.html](decks/mla/mla-3b.html) | 分野3 その2・ML・AI リソースのプロビジョニング（物語つき網羅版） |
+| [decks/mla/mla-3c.html](decks/mla/mla-3c.html) | 分野3 その3・MLOps と AI の CI/CD パイプライン（物語つき網羅版） |
+| [decks/mla/mla-4a.html](decks/mla/mla-4a.html) | 分野4 その1・モデルの推論と性能のモニタリング（物語つき網羅版） |
+| [decks/mla/mla-4b.html](decks/mla/mla-4b.html) | 分野4 その2・ML と AI のコストとパフォーマンスの最適化（物語つき網羅版） |
+| [decks/mla/mla-4c.html](decks/mla/mla-4c.html) | 分野4 その3・ML と AI のセキュリティの確保（物語つき網羅版） |
 
 ### AWS Certified Solutions Architect – Professional（SAP-C03）（22本）
 

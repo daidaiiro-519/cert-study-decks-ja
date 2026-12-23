@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DEA-C01 対策 分野2 その1・データストアの選び方（物語つき網羅版）</title>
+<title>DEA-C01 対策 分野2 その1・データストアの選択：費用・性能・用途（物語つき網羅版）</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Zen+Kaku+Gothic+New:wght@700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -1037,7 +1037,7 @@ body.export .dpanel,body.export .detail{display:none}
 <section data-case="2.1 ケース7" class="slide" data-slug="50" data-section="ケース7 の続き ・ Amazon Aurora ・ pgvector の HNSW の索引" data-subj="1" data-part="2.1 データストアの選び方">
     <h2 style="font-size:58px">Aurora PostgreSQL に <span class="accent">HNSW の索引を作成</span>する SQL の例</h2>
     <div class="codewrap sx">
-      <div class="codebox"><p class="codecap"><b>これは</b><span class="tip" tabindex="0" data-tip="Aurora：Amazon Aurora。MySQL・PostgreSQL と互換性のある、フルマネージドのリレーショナルデータベースサービス">Aurora</span> <span class="tip" tabindex="0" data-tip="PostgreSQL：高機能なオープンソースのリレーショナルデータベースエンジン。Amazon RDS と Aurora で使える">PostgreSQL</span> で、HNSW の索引を作成し、近いベクトルを検索する SQL</p><pre style="font-size:24px !important"><span class="line">CREATE EXTENSION IF NOT EXISTS vector;</span><span class="line">CREATE INDEX ON items</span><span class="line hl">USING hnsw (embedding vector_cosine_ops)<span class="tag">1</span></span><span class="line">WITH (ef_construction = 256);</span><span class="line"><span class="c">-- コサイン距離の近い順に、似た商品を 5 件検索する</span></span><span class="line"><span class="k">SELECT</span> item_id <span class="k">FROM</span> items</span><span class="line hl"><span class="k">ORDER BY</span> embedding &lt;=&gt; $1<span class="tag">2</span></span><span class="line"><span class="k">LIMIT</span> 5;</span></pre></div>
+      <div class="codebox"><p class="codecap"><b>これは</b><span class="tip" tabindex="0" data-tip="Aurora：Amazon Aurora。MySQL・PostgreSQL と互換性のある、フルマネージドのリレーショナルデータベースサービス">Aurora</span> <span class="tip" tabindex="0" data-tip="PostgreSQL：高機能なオープンソースのリレーショナルデータベースエンジン。Amazon RDS と Aurora で使える">PostgreSQL</span> で、HNSW の索引を作成し、近いベクトルを検索する SQL</p><pre style="font-size:24px !important"><span class="line">CREATE EXTENSION IF NOT EXISTS vector;</span><span class="line">CREATE INDEX ON items</span><span class="line hl">USING hnsw<span class="tag">1</span></span><span class="line">  (embedding vector_cosine_ops)</span><span class="line">WITH (ef_construction = 256);</span><span class="line"><span class="c">-- コサイン距離の近い順に、似た商品を 5 件検索する</span></span><span class="line"><span class="k">SELECT</span> item_id <span class="k">FROM</span> items</span><span class="line hl"><span class="k">ORDER BY</span> embedding &lt;=&gt; $1<span class="tag">2</span></span><span class="line"><span class="k">LIMIT</span> 5;</span></pre></div>
       <ol class="notes-list sx"><li><span class="badge">1</span><div><b>hnsw</b><span class="muted">索引の種類です。pgvector 0.5.0 以降で使えます。</span></div></li><li><span class="badge">2</span><div><b><=></b><span class="muted">&lt;=&gt; はコサイン距離の演算子です。索引の演算子クラスに合わせます。</span></div></li></ol>
     </div>
     <div class="explain"><b>解説</b>商品のベクトルに HNSW の索引を作成し、似た商品を 5 件検索する SQL です。索引の演算子クラスと、SQL の距離の演算子を合わせます（どちらもコサイン距離）。</div>

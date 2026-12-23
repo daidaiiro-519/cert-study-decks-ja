@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SOA-C03 対策 分野2 その2・高可用性と回復力（物語つき網羅版）</title>
+<title>SOA-C03 対策 分野2 その2・高可用性と回復力：ヘルスチェックと Multi-AZ（物語つき網羅版）</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Zen+Kaku+Gothic+New:wght@700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -1471,7 +1471,7 @@ body.export .dpanel,body.export .detail{display:none}
   <div class="detail" hidden><h4>このページの使い方</h4><ul><li>本文で点線の下線を付けた用語の一覧です。</li><li>印刷や PDF ではツールチップが表示されないため、ここで確認してください。</li></ul></div><!--/detail-->
 </section>
 <section class="slide" data-slug="91" data-section="用語集" data-part="まとめ">
-    <h2>用語集（3/5）：<span class="accent">スロースタートモード〜フェイルオーバール…</span></h2>
+    <h2 style="font-size:56px">用語集（3/5）：<span class="accent">スロースタートモード〜フェイルオーバール…</span></h2>
     <div class="glcols"><dl class="gl"><div><dt>スロースタートモード</dt><dd>ELB のターゲットグループの設定。新しく登録したターゲットへ送るリクエストの割合を、指定した時間をかけて増やす</dd></div><div><dt>セキュリティグループ</dt><dd>EC2 インスタンスなどの ENI に関連付け、許可ルールでインバウンドとアウトバウンドの通信を制御する仮想ファイアウォール</dd></div><div><dt>ゾーン NAT ゲートウェイ</dt><dd>1 つのアベイラビリティーゾーンの中で動作する NAT ゲートウェイ。高可用性のためには、AZ ごとに作成する</dd></div><div><dt>ターゲット</dt><dd>Elastic Load Balancing で、リクエストの転送先になる EC2 インスタンス・IP アドレス・Lambda 関数など</dd></div><div><dt>ターゲットのヘルスを評価</dt><dd>Route 53 のエイリアスレコードの設定。参照先の AWS リソースの正常性を、レコードのヘルスの判定に使う</dd></div></dl><dl class="gl"><div><dt>ターゲットグループ</dt><dd>Elastic Load Balancing で、リクエストの転送先（EC2 インスタンスや ECS タスクなど）をまとめ、ヘルスチェックを設定する単位</dd></div><div><dt>ネットワーク ACL</dt><dd>サブネット単位でインバウンドとアウトバウンドのトラフィックを許可・拒否する、ステートレスなファイアウォール</dd></div><div><dt>フェイルオーバー</dt><dd>障害が発生したときに、処理をスタンバイやレプリカなどの別のリソースに自動で切り替えること</dd></div><div><dt>フェイルオーバールーティング</dt><dd>Route 53 で、プライマリが正常な間はプライマリを、異常になるとセカンダリを回答するルーティングポリシー</dd></div><div><dt>フェイルオーバールーティングポリシー</dt><dd>Route 53 のルーティングポリシーの 1 つ。ヘルスチェックに失敗したプライマリの代わりに、セカンダリのレコードを返す</dd></div></dl></div>
     <div class="explain"><b>解説</b>本文で点線の下線を付けた用語の一覧です。印刷や PDF ではツールチップが表示されないため、ここで確認してください。</div>
     <aside class="notes">本文で点線の下線を付けた用語の一覧です。印刷や PDF ではツールチップが表示されないため、ここで確認してください。</aside>

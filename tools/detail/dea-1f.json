@@ -430,7 +430,7 @@
  "1.4-8": {
   "m": [
    "イメージのタグは、本番のジョブの Glue のバージョンに合わせます。Glue 5.0 のイメージは `aws-glue-libs:5` です。",
-   "コンテナでは、`spark-submit`、`pyspark` のシェル、`pytest`、JupyterLab、VS Code を使えます。"
+   "コンテナでは、`spark-submit`、`pyspark` のシェル、`pytest`、VS Code を使えます。Glue 5.0 のイメージに JupyterLab は含まれません。"
   ],
   "d": [
    "Glue のインタラクティブセッションは、AWS の Spark でコードを対話的に実行します。使った DPU の時間だけ料金がかかります。",

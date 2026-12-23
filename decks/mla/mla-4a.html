@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MLA-C02 対策 分野4 その1・モデルの監視（物語つき網羅版）</title><meta name="claude:search" content="AWS Certified Machine Learning Engineer - Associate（MLA-C02）のタスク 4.1「ML と AI のモデルの推論とパフォーマンスをモニタリングする」を網羅する日本語の学習用スライドデッキです。架空の会社の構成図で、よくある間違いと正しい設計を比べ、確認問題で理解を確かめます。矢印キーで送り、O で一覧、T で目次を開けます。">
+<title>MLA-C02 対策 分野4 その1・モデルの推論と性能のモニタリング（物語つき網羅版）</title><meta name="claude:search" content="AWS Certified Machine Learning Engineer - Associate（MLA-C02）のタスク 4.1「ML と AI のモデルの推論とパフォーマンスをモニタリングする」を網羅する日本語の学習用スライドデッキです。架空の会社の構成図で、よくある間違いと正しい設計を比べ、確認問題で理解を確かめます。矢印キーで送り、O で一覧、T で目次を開けます。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Zen+Kaku+Gothic+New:wght@700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -788,7 +788,7 @@ body.export .dpanel,body.export .detail{display:none}
 
   <!-- 20 -->
   <section data-case="4.1 ケース2" class="slide" data-slug="21" data-section="ケース2 の続き ・ CloudWatch ・ 異常検出のアラーム" data-subj="1" data-part="4.1 モデルの監視">
-    <h2 style="font-size:49px">異常検出のアラームは、ANOMALY_DETECTION_BAND をしきい値にする</h2>
+    <h2 style="font-size:47px">異常検出のアラームは、ANOMALY_DETECTION_BAND をしきい値にする</h2>
     <div class="codewrap">
       <div class="codebox"><p class="codecap"><b>これは</b><span class="tip" tabindex="0" data-tip="異常検出：CloudWatch の機能。過去のメトリクスから機械学習で想定される値の範囲を計算し、外れた値を検出する">異常検出</span>のアラーム（<span class="tip" tabindex="0" data-tip="Bash：Linux などで広く使われるシェル。コマンドの対話的な実行と、シェルスクリプトの記述に使う">Bash</span>）</p><pre style="font-size:24px"><span class="line">aws cloudwatch put-metric-alarm \</span><span class="line">  --alarm-name churn-calls-anomaly \</span><span class="line">  --comparison-operator \</span><span class="line hl">  LessThanLowerOrGreaterThanUpperThreshold \<span class="tag" style="margin-left:4px">1</span></span><span class="line">  --evaluation-periods <span class="n">3</span> \</span><span class="line hl">  --threshold-metric-id ad1 \<span class="tag">2</span></span><span class="line">  --metrics file://metrics.json</span><span class="line"><span class="c"># metrics.json の ad1 の式</span></span><span class="line hl"><span class="c">#   ANOMALY_DETECTION_BAND(m1, 2)</span><span class="tag">3</span></span></pre></div>
       <ol class="notes-list"><li><span class="badge">1</span><div><b>比較の方法</b><span class="muted">想定値の範囲の上と下のどちらに外れても<span class="tip" tabindex="0" data-tip="アラーム：CloudWatch アラーム。メトリクスをしきい値と比較して状態（OK・ALARM・INSUFFICIENT_DATA）を変え、通知などのアクションを実行する">アラーム</span>状態になります。</span></div></li><li><span class="badge">2</span><div><b><span class="tip" tabindex="0" data-tip="しきい値：判定の基準にする境目の値。CloudWatch アラームでは、メトリクスとこの値を比較して ALARM 状態かどうかを決める">しきい値</span></b><span class="muted"><span class="tip" tabindex="0" data-tip="ID：Identifier（識別子）。ユーザー、リソース、データなどを一意に識別するための文字列や番号">ID</span> が ad1 の式（想定値の範囲）をしきい値にします。</span></div></li><li><span class="badge">3</span><div><b>想定値の範囲</b><span class="muted">呼び出しの数 m1 の、標準偏差 2 つ分の範囲です。</span></div></li></ol>

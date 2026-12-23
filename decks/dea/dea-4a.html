@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DEA-C01 対策 分野4 その1・認証のしくみ（物語つき網羅版）</title>
+<title>DEA-C01 対策 分野4 その1・認証とアクセス制御：IAM・VPC・シークレット（物語つき網羅版）</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Zen+Kaku+Gothic+New:wght@700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -791,11 +791,11 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>グループへの追加と削除だけで、担当者の権限を変更する流れです。</div>
     <aside class="notes">グループへの追加と削除だけで、担当者の権限を変更する流れです。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：グループへの追加と削除だけで、担当者の権限を変更する流れです。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>1 人の IAM ユーザーは、最大 10 個のグループに所属できます。権限は、所属するすべてのグループと、ユーザー自身のポリシーの合計です。</li><li>Athena で SQL を実行するには、Athena のほかに、Glue Data Catalog と、データと結果を保存する S3 の許可も必要です。</li></ul><h4>注意</h4><ul><li>IAM グループは、リソースベースのポリシーの <code>Principal</code> に指定できません（ケース4）。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>1 人の IAM ユーザーは、複数のグループに所属できます。権限は、所属するすべてのグループと、ユーザー自身のポリシーの合計です。</li><li>Athena で SQL を実行するには、Athena のほかに、Glue Data Catalog と、データと結果を保存する S3 の許可も必要です。</li></ul><h4>注意</h4><ul><li>IAM グループは、リソースベースのポリシーの <code>Principal</code> に指定できません（ケース4）。</li></ul></div><!--/detail-->
 </section>
 <section data-case="4.1 ケース3" class="slide" data-slug="25" data-section="ケース3 の続き ・ AWS IAM ・ グループのルール" data-subj="1" data-part="4.1 認証のしくみ">
     <h2 style="font-size:55px">IAM グループは入れ子にできず、Principal にも指定できない</h2>
-    <table class="vs big"><thead><tr><th>項目</th><th>内容</th></tr></thead><tbody><tr><th>所属</th><td>1 つのグループに複数の<span class="tip" tabindex="0" data-tip="ユーザー：アプリケーションやサービスを利用する人。IAM では、長期的な認証情報を持つ IAM ユーザーを指す">ユーザー</span>が所属できる</td></tr><tr><th>複数のグループ</th><td>1 人のユーザーは、最大 10 個のグループに所属できる</td></tr><tr><th>グループの<span class="tip" tabindex="0" data-tip="入れ子：データや構造の中に、さらに別のデータや構造が含まれている形。ネスト">入れ子</span></th><td>できない。所属できるのは IAM ユーザーだけ</td></tr><tr><th>既定のグループ</th><td>ない。全員用のグループも、自分で作成する</td></tr><tr class="hi"><th><span class="tip" tabindex="0" data-tip="Principal：ポリシーの要素。リソースへのアクセスを許可・拒否する対象（アカウント・ユーザー・ロール・サービスなど）を指定する">Principal</span> での指定</th><td>リソースベースの<span class="tip" tabindex="0" data-tip="ポリシー：許可や設定のルールを定義したもの。IAM ポリシーは、許可または拒否する操作・リソース・条件を JSON で記述する">ポリシー</span>の Principal には指定できない</td></tr></tbody></table>
+    <table class="vs big"><thead><tr><th>項目</th><th>内容</th></tr></thead><tbody><tr><th>所属</th><td>1 つのグループに複数の<span class="tip" tabindex="0" data-tip="ユーザー：アプリケーションやサービスを利用する人。IAM では、長期的な認証情報を持つ IAM ユーザーを指す">ユーザー</span>が所属できる</td></tr><tr><th>複数のグループ</th><td>1 人のユーザーは、複数のグループに所属できる</td></tr><tr><th>グループの<span class="tip" tabindex="0" data-tip="入れ子：データや構造の中に、さらに別のデータや構造が含まれている形。ネスト">入れ子</span></th><td>できない。所属できるのは IAM ユーザーだけ</td></tr><tr><th>既定のグループ</th><td>ない。全員用のグループも、自分で作成する</td></tr><tr class="hi"><th><span class="tip" tabindex="0" data-tip="Principal：ポリシーの要素。リソースへのアクセスを許可・拒否する対象（アカウント・ユーザー・ロール・サービスなど）を指定する">Principal</span> での指定</th><td>リソースベースの<span class="tip" tabindex="0" data-tip="ポリシー：許可や設定のルールを定義したもの。IAM ポリシーは、許可または拒否する操作・リソース・条件を JSON で記述する">ポリシー</span>の Principal には指定できない</td></tr></tbody></table>
     <div class="explain"><b>解説</b>グループは、ユーザーに権限を付与するための単位で、認証されるプリンシパルではありません。</div>
     <aside class="notes">グループは、ユーザーに権限を付与するための単位で、認証されるプリンシパルではありません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：グループは、ユーザーに権限を付与するための単位で、認証されるプリンシパルではありません。">詳しく</span>

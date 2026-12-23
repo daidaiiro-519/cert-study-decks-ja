@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DEA-C01 対策 分野3 その3・データの分析（物語つき網羅版）</title>
+<title>DEA-C01 対策 分野3 その3・データの分析：可視化と SQL（物語つき網羅版）</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Zen+Kaku+Gothic+New:wght@700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -1504,7 +1504,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>左がよくある間違い（月ごとの売上を表計算で並べ替える）、右が正しい設計（Redshift の PIVOT）です。店舗ごとの月の売上は、店舗と月が縦に並んだ表で出力されます。担当者は毎月、表計算で月を横に並べ替え、月が増えるたびに表を作り直していました。</div>
     <aside class="notes">左がよくある間違い（月ごとの売上を表計算で並べ替える）、右が正しい設計（Redshift の PIVOT）です。店舗ごとの月の売上は、店舗と月が縦に並んだ表で出力されます。担当者は毎月、表計算で月を横に並べ替え、月が増えるたびに表を作り直していました。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：左がよくある間違い（月ごとの売上を表計算で並べ替える）、右が正しい設計（Redshift の PIVOT）です。店舗ごとの月の売上は、店舗と月が縦に並んだ表で出力されます。担当者は毎月、表計算で月を横に並べ替え、月が増えるたびに表を作り直していました。">詳しく</span>
-  <div class="detail" hidden><h4>場面</h4><ul><li>店舗ごとの月の売上は、店舗と月が縦に並んだ表で出力されます。</li><li>担当者は毎月、表計算で月を横に並べ替え、月が増えるたびに表を作り直していました。</li></ul><h4>ほかの選択肢との違い</h4><ul><li>UNPIVOT は、列を行に変換します。NULL の値は、既定では結果に含まれません。</li><li>Athena の SQL には PIVOT 句がありません。<code>SUM(CASE WHEN sales_month = '2026-10' THEN sales END)</code> のように、月ごとの列を記述します。</li></ul><h4>試験での問われ方</h4><ul><li>「月の値を列に変換した集計表を、SQL で作成」→ Redshift の PIVOT</li><li>「月ごとの列を、月の値を持つ行に変換」→ UNPIVOT</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>場面</h4><ul><li>店舗ごとの月の売上は、店舗と月が縦に並んだ表で出力されます。</li><li>担当者は毎月、表計算で月を横に並べ替え、月が増えるたびに表を作り直していました。</li></ul><h4>ほかの選択肢との違い</h4><ul><li>UNPIVOT は、列を行に変換します。NULL の値は、既定では結果に含まれません。</li><li>Athena では、<code>SUM(CASE WHEN sales_month = '2026-10' THEN sales END)</code> のように、CASE 式で月ごとの列を記述できます。</li><li>2026-12 にプレビューで提供を開始した、DuckDB をエンジンに使う Athena は、PIVOT 句にも対応しています。</li></ul><h4>試験での問われ方</h4><ul><li>「月の値を列に変換した集計表を、SQL で作成」→ Redshift の PIVOT</li><li>「月ごとの列を、月の値を持つ行に変換」→ UNPIVOT</li></ul></div><!--/detail-->
 </section>
 <section data-case="3.2 ケース15" class="slide figfill mech" data-slug="99" data-section="ケース15 の続き ・ 構成と流れ" data-subj="1" data-part="3.2 データの分析">
     <h2>Redshift の PIVOT は、<span class="accent">行の値を列に変換</span>する</h2>
@@ -1531,7 +1531,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>IN に指定する値のデータ型は、FOR の列のデータ型に合わせます。NULL の値も行に変換する場合は、UNPIVOT INCLUDE NULLS を指定します。</div>
     <aside class="notes">IN に指定する値のデータ型は、FOR の列のデータ型に合わせます。NULL の値も行に変換する場合は、UNPIVOT INCLUDE NULLS を指定します。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：IN に指定する値のデータ型は、FOR の列のデータ型に合わせます。NULL の値も行に変換する場合は、UNPIVOT INCLUDE NULLS を指定します。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>IN に指定する値のデータ型は、FOR の列のデータ型に合わせます。</li><li>NULL の値も行に変換する場合は、UNPIVOT INCLUDE NULLS を指定します。</li></ul><h4>ほかの選択肢との違い</h4><ul><li>Athena の SQL には PIVOT 句がないため、CASE 式と集計関数を使います。</li></ul><h4>試験での問われ方</h4><ul><li>「月の値を列に変換」→ PIVOT ／ 「月ごとの列を行に変換」→ UNPIVOT</li></ul><h4>注意</h4><ul><li>月が増えても、列は自動では増えません。IN に値を追加します。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>IN に指定する値のデータ型は、FOR の列のデータ型に合わせます。</li><li>NULL の値も行に変換する場合は、UNPIVOT INCLUDE NULLS を指定します。</li></ul><h4>ほかの選択肢との違い</h4><ul><li>Athena では、CASE 式と集計関数で、行の値を列に変換できます。DuckDB をエンジンに使う Athena（プレビュー）は、PIVOT 句にも対応しています。</li></ul><h4>試験での問われ方</h4><ul><li>「月の値を列に変換」→ PIVOT ／ 「月ごとの列を行に変換」→ UNPIVOT</li></ul><h4>注意</h4><ul><li>月が増えても、列は自動では増えません。IN に値を追加します。</li></ul></div><!--/detail-->
 </section>
 <section data-anchor="q30" data-case="3.2 ケース15" class="slide" data-slug="102" data-section="確認問題 30" data-part="3.2 データの分析">
     <h2>確認問題 30</h2>

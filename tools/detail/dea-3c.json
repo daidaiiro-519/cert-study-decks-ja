@@ -231,7 +231,8 @@
   ],
   "d": [
    "UNPIVOT は、列を行に変換します。NULL の値は、既定では結果に含まれません。",
-   "Athena の SQL には PIVOT 句がありません。`SUM(CASE WHEN sales_month = '2026-10' THEN sales END)` のように、月ごとの列を記述します。"
+   "Athena では、`SUM(CASE WHEN sales_month = '2026-10' THEN sales END)` のように、CASE 式で月ごとの列を記述できます。",
+   "2026-12 にプレビューで提供を開始した、DuckDB をエンジンに使う Athena は、PIVOT 句にも対応しています。"
   ],
   "e": [
    "「月ごとの列を、月の値を持つ行に変換」→ UNPIVOT"
@@ -774,7 +775,7 @@
    "NULL の値も行に変換する場合は、UNPIVOT INCLUDE NULLS を指定します。"
   ],
   "ほかの選択肢との違い": [
-   "Athena の SQL には PIVOT 句がないため、CASE 式と集計関数を使います。"
+   "Athena では、CASE 式と集計関数で、行の値を列に変換できます。DuckDB をエンジンに使う Athena（プレビュー）は、PIVOT 句にも対応しています。"
   ],
   "試験での問われ方": [
    "「月の値を列に変換」→ PIVOT ／ 「月ごとの列を行に変換」→ UNPIVOT"

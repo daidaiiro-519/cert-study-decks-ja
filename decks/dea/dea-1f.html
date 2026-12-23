@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DEA-C01 対策 分野1 その6・プログラミングの考え方（物語つき網羅版）</title>
+<title>DEA-C01 対策 分野1 その6・データ処理の最適化と IaC でのデプロイ（物語つき網羅版）</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Zen+Kaku+Gothic+New:wght@700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -1110,7 +1110,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>開発者は、変更したスクリプトを、テストせずに本番のジョブに反映していました。誤りは夜間のジョブの失敗で見つかり、修正のたびに本番で実行する料金もかかっていました。 テストでは、2 行の小さなデータを作り、数量がマイナスの行を消す関数 drop_bad_rows に渡します。 assert で、1 行だけ残ることを確かめます。 Glue 5.0 の Docker のイメージ aws-glue-libs:5 で、tests のテストを pytest で動かします。 本番と同じ Glue のライブラリで変換を確かめてから、ジョブを更新します。 変換をスクリプトから関数に分けると、テストしやすくなります。ローカルではブックマークなどは使えません。</div>
     <aside class="notes">開発者は、変更したスクリプトを、テストせずに本番のジョブに反映していました。誤りは夜間のジョブの失敗で見つかり、修正のたびに本番で実行する料金もかかっていました。 テストでは、2 行の小さなデータを作り、数量がマイナスの行を消す関数 drop_bad_rows に渡します。 assert で、1 行だけ残ることを確かめます。 Glue 5.0 の Docker のイメージ aws-glue-libs:5 で、tests のテストを pytest で動かします。 本番と同じ Glue のライブラリで変換を確かめてから、ジョブを更新します。 変換をスクリプトから関数に分けると、テストしやすくなります。ローカルではブックマークなどは使えません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：開発者は、変更したスクリプトを、テストせずに本番のジョブに反映していました。誤りは夜間のジョブの失敗で見つかり、修正のたびに本番で実行する料金もかかっていました。 テストでは、2 行の小さなデータを作り、数量がマイナスの行を消す関数 drop_bad_rows に渡します。 assert で、1 行だけ残ることを確かめます。 Glue 5.0 の Docker のイメージ aws-glue-libs:5 で、tests のテストを pytest で動かします。 本番と同じ Glue のライブラリで変換を確かめてから、ジョブを更新します。 変換をスクリプトから関数に分けると、テストしやすくなります。ローカルではブックマークなどは使えません。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>イメージのタグは、本番のジョブの Glue のバージョンに合わせます。Glue 5.0 のイメージは <code>aws-glue-libs:5</code> です。</li><li>コンテナでは、<code>spark-submit</code>、<code>pyspark</code> のシェル、<code>pytest</code>、JupyterLab、VS Code を使えます。</li></ul><h4>注意</h4><ul><li>コンテナでは、ジョブのブックマークや Glue Data Quality などの機能を使えません。</li><li>本番の個人情報を、開発者の PC に保存しません。テスト用の小さなデータを作成します。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>イメージのタグは、本番のジョブの Glue のバージョンに合わせます。Glue 5.0 のイメージは <code>aws-glue-libs:5</code> です。</li><li>コンテナでは、<code>spark-submit</code>、<code>pyspark</code> のシェル、<code>pytest</code>、VS Code を使えます。Glue 5.0 のイメージに JupyterLab は含まれません。</li></ul><h4>注意</h4><ul><li>コンテナでは、ジョブのブックマークや Glue Data Quality などの機能を使えません。</li><li>本番の個人情報を、開発者の PC に保存しません。テスト用の小さなデータを作成します。</li></ul></div><!--/detail-->
 </section>
 <section data-case="1.4 ケース8" class="slide" data-slug="57" data-section="ケース8 の続き ・ AWS Glue ・ ローカルでのテスト" data-subj="1" data-part="1.4 プログラミングの概念">
     <h2 style="font-size:52px">docker run で、<span class="accent">Glue のコンテナイメージの pytest</span> を実行する</h2>

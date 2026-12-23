@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DVA-C03 対策 分野4 後編・アプリケーションの最適化</title>
+<title>DVA-C03 対策 分野4 その3・アプリケーションの最適化：同時実行・メモリ・キャッシュ（物語つき網羅版）</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Zen+Kaku+Gothic+New:wght@700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -1719,7 +1719,7 @@ body.export .dpanel,body.export .detail{display:none}
 
   <!-- 100 -->
   <section class="slide" data-slug="101" data-section="用語集" data-part="まとめ">
-    <h2>用語集（11/22）：<span class="accent">エッジロケーション〜キャッシュヒット率</span></h2>
+    <h2 style="font-size:60px">用語集（11/22）：<span class="accent">エッジロケーション〜キャッシュヒット率</span></h2>
     <div class="glcols" style="--gk:0.92"><dl class="gl"><div><dt>エッジロケーション</dt><dd>CloudFront などが、利用者に近い場所でコンテンツをキャッシュし、低レイテンシーで応答する AWS の拠点</dd></div><div><dt>エンドポイント</dt><dd>リクエストや接続を受け付ける URL やアドレス。API・データベース・AWS のサービスなどが提供する</dd></div><div><dt>エージェント</dt><dd>AI エージェント。基盤モデルが目標に向けて手順を計画し、ツールを呼び出しながらタスクを実行するプログラム</dd></div><div><dt>オブザーバビリティ</dt><dd>可観測性。メトリクス・ログ・トレースなどの出力から、システムの内部の状態を把握できる性質</dd></div><div><dt>オブジェクト</dt><dd>プログラムで、データと処理をまとめた単位（Boto3 のクライアントなど）。S3 では、バケットに保存するデータの単位</dd></div><div><dt>オプトイン</dt><dd>既定では無効のサービスや機能の利用を、利用者が明示的に有効にすること</dd></div></dl><dl class="gl"><div><dt>オリジン</dt><dd>CloudFront がコンテンツを取得する元のサーバー。S3 バケットや Application Load Balancer などを指定する</dd></div><div><dt>オンデマンド</dt><dd>Lambda で、呼び出しを受けてから必要に応じて実行環境を作成する、標準の実行方式</dd></div><div><dt>キャッシュ</dt><dd>頻繁に使うデータを高速な場所に一時的に保存し、次のリクエストに再利用して応答を速くする仕組み</dd></div><div><dt>キャッシュキー</dt><dd>キャッシュ内のオブジェクトを識別する値の組。CloudFront では、URL のパス・クエリ文字列・ヘッダーなどから構成する</dd></div><div><dt>キャッシュヒット</dt><dd>要求されたデータがキャッシュに存在し、元のデータベースやオリジンにアクセスせずに応答できること</dd></div><div><dt>キャッシュヒット率</dt><dd>リクエスト全体のうち、キャッシュから応答できた割合。高いほどオリジンやデータベースの負荷が下がる</dd></div></dl></div>
     <div class="explain"><b>解説</b>本文の下線の言葉の意味を、まとめて引けるようにした一覧です。印刷や PDF ではツールチップが出ないので、ここで確かめます。</div>
     <aside class="notes">本文の下線の言葉の意味を、まとめて引けるようにした一覧です。印刷や PDF ではツールチップが出ないので、ここで確かめます。</aside>
@@ -1729,7 +1729,7 @@ body.export .dpanel,body.export .detail{display:none}
 
   <!-- 101 -->
   <section class="slide" data-slug="102" data-section="用語集" data-part="まとめ">
-    <h2>用語集（12/22）：<span class="accent">キャッシュポリシー〜グローバルテーブル</span></h2>
+    <h2 style="font-size:60px">用語集（12/22）：<span class="accent">キャッシュポリシー〜グローバルテーブル</span></h2>
     <div class="glcols" style="--gk:0.92"><dl class="gl"><div><dt>キャッシュポリシー</dt><dd>CloudFront で、キャッシュキーに含める値・TTL・圧縮形式の扱いを指定するポリシー</dd></div><div><dt>キャッシュミス</dt><dd>要求されたデータがキャッシュに存在せず、元のデータベースやオリジンから取得する必要があること</dd></div><div><dt>キャッシュ戦略</dt><dd>データをキャッシュに書き込むタイミングと更新の方法。遅延読み込みや書き込みスルーなどがある</dd></div><div><dt>キャパシティ</dt><dd>DynamoDB のテーブルが処理できる読み込みと書き込みの量。オンデマンドかプロビジョンドのモードを選ぶ</dd></div><div><dt>キュー</dt><dd>メッセージを一時的に保存し、コンシューマーが非同期に取得して処理できるようにするリソース。AWS では Amazon SQS など</dd></div><div><dt>ギフト</dt><dd>贈答用の注文。ギフト包装を指定した注文のメッセージを、専用のキューで処理する</dd></div></dl><dl class="gl"><div><dt>クエリ</dt><dd>データベースやデータレイクに対して、データの検索・集計・更新などを要求する命令。SQL などで記述する</dd></div><div><dt>クエリ文字列</dt><dd>URL の「?」の後ろに付ける、名前と値の組（例：?category=fish&amp;page=2）</dd></div><div><dt>クライアント</dt><dd>サーバーやサービスにリクエストを送る側のソフトウェアや機器。SDK では、サービスの API を呼び出すためのオブジェクト</dd></div><div><dt>クラスター</dt><dd>Amazon ECS で、タスクとサービスをまとめる論理的なグループ</dd></div><div><dt>グローバル</dt><dd>特定のリージョンに限定されず、全世界を対象とすること。IAM・CloudFront・Route 53 はグローバルサービス</dd></div><div><dt>グローバルテーブル</dt><dd>DynamoDB のテーブルを複数のリージョンにレプリケートし、どのリージョンでも読み書きできるようにする機能</dd></div></dl></div>
     <div class="explain"><b>解説</b>本文の下線の言葉の意味を、まとめて引けるようにした一覧です。印刷や PDF ではツールチップが出ないので、ここで確かめます。</div>
     <aside class="notes">本文の下線の言葉の意味を、まとめて引けるようにした一覧です。印刷や PDF ではツールチップが出ないので、ここで確かめます。</aside>
@@ -1779,7 +1779,7 @@ body.export .dpanel,body.export .detail{display:none}
 
   <!-- 106 -->
   <section class="slide" data-slug="107" data-section="用語集" data-part="まとめ">
-    <h2>用語集（17/22）：<span class="accent">パイプ〜プロビジョニングされた同時実行</span></h2>
+    <h2 style="font-size:60px">用語集（17/22）：<span class="accent">パイプ〜プロビジョニングされた同時実行</span></h2>
     <div class="glcols" style="--gk:0.92"><dl class="gl"><div><dt>パイプ</dt><dd>CloudWatch Logs Insights で、コマンドの結果を次のコマンドに渡す記号（|）</dd></div><div><dt>パイプライン</dt><dd>データの変換や、ソースの取得・ビルド・テスト・デプロイなどの処理を、決まった順に自動で実行する一連の流れ</dd></div><div><dt>パラメータ</dt><dd>API のリクエストやジョブの実行時に、動作を指定するために渡す値</dd></div><div><dt>ヒット率</dt><dd>キャッシュヒット率。全リクエストのうち、キャッシュから応答した割合</dd></div><div><dt>ピン留め</dt><dd>RDS Proxy で、データベース接続が 1 つのクライアント接続に固定され、ほかの接続で再利用できなくなること</dd></div><div><dt>ファンアウト</dt><dd>1 つのメッセージやレコードを、複数の受信者に並列に配信すること。SNS と複数の SQS キューの組み合わせが代表的</dd></div></dl><dl class="gl"><div><dt>フィルターポリシー</dt><dd>SNS のサブスクリプションに設定し、メッセージの属性や本文の条件に一致したものだけを配信させる JSON のポリシー</dd></div><div><dt>フェイルオーバー</dt><dd>障害が発生したときに、処理をスタンバイやレプリカなどの別のリソースに自動で切り替えること</dd></div><div><dt>プロキシ</dt><dd>クライアントとサーバーの間で、通信や接続を中継するサーバー</dd></div><div><dt>プロキシ・プール</dt><dd>プロキシは、通信や接続を中継するサーバー。コネクションプールは、確立済みの接続を保持し、再利用する仕組み</dd></div><div><dt>プロビジョニング</dt><dd>サーバーやストレージなどのリソースを、必要な容量と設定で用意し、使用できる状態にすること</dd></div><div><dt>プロビジョニングされた同時実行</dt><dd>Lambda で、指定した数の実行環境を事前に初期化しておく設定。コールドスタートを避けられるが、追加料金がかかる</dd></div></dl></div>
     <div class="explain"><b>解説</b>本文の下線の言葉の意味を、まとめて引けるようにした一覧です。印刷や PDF ではツールチップが出ないので、ここで確かめます。</div>
     <aside class="notes">本文の下線の言葉の意味を、まとめて引けるようにした一覧です。印刷や PDF ではツールチップが出ないので、ここで確かめます。</aside>

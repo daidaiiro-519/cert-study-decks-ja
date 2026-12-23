@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DEA-C01 対策 分野3 その2・処理の自動化（後半）（物語つき網羅版）</title>
+<title>DEA-C01 対策 分野3 その2・データ処理の自動化：API・データ準備・イベント（物語つき網羅版）</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Zen+Kaku+Gothic+New:wght@700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -1112,11 +1112,11 @@ body.export .dpanel,body.export .detail{display:none}
 </section>
 <section data-case="3.1 ケース8" class="slide" data-slug="58" data-section="ケース8 の続き ・ Amazon Athena ・ 再利用の対象外" data-subj="1" data-part="3.1 処理の自動化">
     <h2 style="font-size:61px">Athena のクエリ結果を再利用できないテーブルとクエリ</h2>
-    <table class="vs big"><thead><tr><th>種類</th><th>再利用できない対象</th></tr></thead><tbody><tr class="hi"><th><span class="tip" tabindex="0" data-tip="Lake Formation：AWS Lake Formation。データレイクを構築し、テーブル・列・行の単位のアクセス許可を一元管理するサービス">Lake Formation</span></th><td>行や列の単位のアクセス許可を設定したテーブル</td></tr><tr><th><span class="tip" tabindex="0" data-tip="カタログ：データカタログ。データの場所・スキーマ・パーティションなどのメタデータを一元管理するリポジトリ">カタログ</span></th><td>外部の <span class="tip" tabindex="0" data-tip="Hive メタストア：Apache Hive でテーブルのスキーマや保存場所などのメタデータを管理するリポジトリ。AWS Glue Data Catalog は互換性がある">Hive メタストア</span>、フェデレーテッドクエリ</td></tr><tr><th>クエリの構成</th><td>20 を超えるテーブルや、複数のカタログを参照するクエリ</td></tr><tr><th>関数</th><td>rand() など、実行のたびに結果が変わる非決定的関数</td></tr><tr><th><span class="tip" tabindex="0" data-tip="LIMIT：SQL で、クエリが返す行数の上限を指定する句">LIMIT</span></th><td>ORDER BY のない LIMIT</td></tr></tbody></table>
+    <table class="vs big"><thead><tr><th>種類</th><th>再利用できない対象</th></tr></thead><tbody><tr class="hi"><th><span class="tip" tabindex="0" data-tip="Lake Formation：AWS Lake Formation。データレイクを構築し、テーブル・列・行の単位のアクセス許可を一元管理するサービス">Lake Formation</span></th><td>行や列の単位のアクセス許可を設定したテーブル、S3 の場所を登録したテーブル</td></tr><tr><th><span class="tip" tabindex="0" data-tip="カタログ：データカタログ。データの場所・スキーマ・パーティションなどのメタデータを一元管理するリポジトリ">カタログ</span></th><td>外部の <span class="tip" tabindex="0" data-tip="Hive メタストア：Apache Hive でテーブルのスキーマや保存場所などのメタデータを管理するリポジトリ。AWS Glue Data Catalog は互換性がある">Hive メタストア</span>、フェデレーテッドクエリ</td></tr><tr><th>クエリの構成</th><td>20 を超えるテーブルや、複数のカタログを参照するクエリ</td></tr><tr><th>関数</th><td>rand() など、実行のたびに結果が変わる非決定的関数</td></tr><tr><th><span class="tip" tabindex="0" data-tip="LIMIT：SQL で、クエリが返す行数の上限を指定する句">LIMIT</span></th><td>ORDER BY のない LIMIT</td></tr></tbody></table>
     <div class="explain"><b>解説</b>前の結果のファイルを消したり動かしたりすると、再利用されません。結果の保存先の設定を上書きしたクエリも、再利用されません。</div>
     <aside class="notes">前の結果のファイルを消したり動かしたりすると、再利用されません。結果の保存先の設定を上書きしたクエリも、再利用されません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：前の結果のファイルを消したり動かしたりすると、再利用されません。結果の保存先の設定を上書きしたクエリも、再利用されません。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>条件に合わないクエリも、エラーにはなりません。通常どおりデータをスキャンして、結果を返します。</li><li>クエリの実行時に、結果の保存先などのワークグループの設定を上書きすると、再利用は無効になります。</li></ul><h4>ほかの選択肢との違い</h4><ul><li>行や列の単位のアクセス許可は、利用者によって結果が変わります。ほかの利用者の結果を返さないように、再利用の対象から外れます。</li></ul><h4>試験での問われ方</h4><ul><li>「再利用を有効にしたのに、スキャン量が減らない」→ 非決定的関数や、ORDER BY のない LIMIT を確認する</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>条件に合わないクエリも、エラーにはなりません。通常どおりデータをスキャンして、結果を返します。</li><li>クエリの実行時に、結果の保存先などのワークグループの設定を上書きすると、再利用は無効になります。</li></ul><h4>ほかの選択肢との違い</h4><ul><li>行や列の単位のアクセス許可は、利用者によって結果が変わります。ほかの利用者の結果を返さないように、再利用の対象から外れます。</li></ul><h4>試験での問われ方</h4><ul><li>「再利用を有効にしたのに、スキャン量が減らない」→ 非決定的関数、ORDER BY のない LIMIT、Lake Formation への S3 の場所の登録を確認する</li></ul></div><!--/detail-->
 </section>
 <section data-anchor="q16" data-case="3.1 ケース8" class="slide" data-slug="59" data-section="確認問題 16" data-part="3.1 処理の自動化">
     <h2>確認問題 16</h2>

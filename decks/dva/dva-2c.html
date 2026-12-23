@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DVA-C03 対策 分野2 後編・AI サービスのセキュリティ：AI サービスの使用と統合のセキュリティのリスクの特定と軽減（物語つき網羅版）</title>
+<title>DVA-C03 対策 分野2 その3・AI サービスのセキュリティ（物語つき網羅版）</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Zen+Kaku+Gothic+New:wght@700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -904,7 +904,7 @@ body.export .dpanel,body.export .detail{display:none}
 
   <!-- 30 -->
   <section data-case="2.3 ケース4" class="slide" data-slug="31" data-section="ケース4 の続き ・ ガードレール ・ 機密情報フィルター" data-subj="1" data-part="2.3 AI サービスのセキュリティ">
-    <h2 style="font-size:54px">機密情報フィルターのアクションは、BLOCK・ANONYMIZE・NONE</h2>
+    <h2 style="font-size:52px">機密情報フィルターのアクションは、BLOCK・ANONYMIZE・NONE</h2>
     <table class="vs big"><thead><tr><th><span class="tip" tabindex="0" data-tip="アクション：ポリシーでは、許可または拒否する API の操作。ガードレールでは、機密情報を検出したときの動作（BLOCK・ANONYMIZE・NONE）">アクション</span></th><th>動作</th></tr></thead><tbody><tr><th><span class="tip" tabindex="0" data-tip="BLOCK：Bedrock Guardrails の機密情報フィルターのアクション。検出した場合に、入力または応答の全体をブロックする">BLOCK</span></th><td>ブロック時の<span class="tip" tabindex="0" data-tip="メッセージ：Converse API で送受信する会話の単位。ガードレールが介入したときに返すブロックメッセージも指す">メッセージ</span>を返す</td></tr><tr class="hi"><th><span class="tip" tabindex="0" data-tip="ANONYMIZE：Bedrock Guardrails の機密情報フィルターのアクション。検出した内容を {PHONE} などの識別子に置き換えてマスクする">ANONYMIZE</span></th><td>{<span class="tip" tabindex="0" data-tip="PHONE：Bedrock のガードレールの機密情報フィルターで検出する PII のタイプの 1 つ。電話番号を表す">PHONE</span>}・{<span class="tip" tabindex="0" data-tip="EMAIL：Amazon Bedrock ガードレールの機密情報フィルターで指定する PII のタイプ。メールアドレスを表す">EMAIL</span>} などの識別子に置き換える</td></tr><tr><th><span class="tip" tabindex="0" data-tip="NONE：Bedrock のガードレールの機密情報フィルターのアクション。何もせず、検出結果だけをトレースで返す">NONE</span></th><td>何もせず、検出結果を<span class="tip" tabindex="0" data-tip="トレース：ガードレールのトレース。どのポリシーが入力や出力の何を検出したかを、応答に含めて返す情報">トレース</span>で返す</td></tr><tr><th>入力と応答</th><td>別々のアクションを設定できる</td></tr></tbody></table>
     <div class="explain"><b>解説</b>アクションは、PII のタイプごと、正規表現ごとに設定します。電話番号は ANONYMIZE、クレジットカード番号は BLOCK のように分けられます。</div>
     <aside class="notes">アクションは、PII のタイプごと、正規表現ごとに設定します。電話番号は ANONYMIZE、クレジットカード番号は BLOCK のように分けられます。</aside>
@@ -1543,7 +1543,7 @@ body.export .dpanel,body.export .detail{display:none}
 
   <!-- 85 -->
   <section class="slide" data-slug="86" data-section="用語集" data-part="まとめ">
-    <h2>用語集（10/16）：<span class="accent">カスタマーマネージドキー〜サードパーティ</span></h2>
+    <h2 style="font-size:56px">用語集（10/16）：<span class="accent">カスタマーマネージドキー〜サードパーティ</span></h2>
     <div class="glcols" style="--gk:0.92"><dl class="gl"><div><dt>カスタマーマネージドキー</dt><dd>AWS KMS で、利用者が自分のアカウントに作成し、キーポリシー・ローテーション・削除を管理する KMS キー</dd></div><div><dt>ガードレール</dt><dd>Amazon Bedrock Guardrails。入力と出力を、設定したポリシーで評価し、ブロックやマスクを行う機能</dd></div><div><dt>ゲートウェイ</dt><dd>異なるネットワークの間で通信を中継するコンポーネント。VPC ではインターネットゲートウェイや NAT ゲートウェイなど</dd></div><div><dt>コマンド</dt><dd>CLI やシェルに入力して、コンピューターに処理を実行させる命令</dd></div><div><dt>コンテキストグラウンディング</dt><dd>Amazon Bedrock Guardrails のチェック。応答が参照元の情報に基づいているか、質問に関連しているかを評価する</dd></div><div><dt>コンテンツ</dt><dd>画像・動画・テキスト・Web ページなど、利用者に提供する情報やデータ</dd></div></dl><dl class="gl"><div><dt>コンテンツフィルター</dt><dd>Amazon Bedrock Guardrails のポリシー。ヘイト・侮辱・性的・暴力・不正行為・プロンプト攻撃を検出し、ブロックする</dd></div><div><dt>サフィックス</dt><dd>Amazon Bedrock Guardrails の入力タグの名前の末尾に付ける文字列（tagSuffix）。リクエストごとにランダムな値にする</dd></div><div><dt>サブスクライブ</dt><dd>AWS Marketplace で、製品の利用条件に同意し、使用を開始すること。サードパーティーのモデルの利用に必要</dd></div><div><dt>サブスクリプション</dt><dd>AWS Marketplace の製品を利用するための契約。サードパーティーのモデルの利用に必要</dd></div><div><dt>サブネット</dt><dd>VPC の IP アドレスの範囲を分割した単位。1 つのアベイラビリティーゾーンの中に作成し、リソースを配置する</dd></div><div><dt>サードパーティ</dt><dd>AWS と利用者以外の企業や、その企業が提供する製品・サービス</dd></div></dl></div>
     <div class="explain"><b>解説</b>本文の下線の言葉の意味を、まとめて引けるようにした一覧です。印刷や PDF ではツールチップが出ないので、ここで確かめます。</div>
     <aside class="notes">本文の下線の言葉の意味を、まとめて引けるようにした一覧です。印刷や PDF ではツールチップが出ないので、ここで確かめます。</aside>

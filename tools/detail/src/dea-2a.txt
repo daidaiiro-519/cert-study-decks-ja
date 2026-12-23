@@ -49,6 +49,7 @@ p 用途で選び、移行ツールを組み込む:7-9
 ~ <td>S3 を読むサービス</td> => <td>S3 の API を使うもの全般</td>
 ~ <td>パスごとに追加</td> => <td>パスごとに許可を追加</td>
 ~ <th>段階的な移行</th><td>—</td> => <th>段階的な移行</th><td>今の許可を継続</td>
+~ <span class="line hl">USING hnsw (embedding vector_cosine_ops)<span class="tag">1</span></span> => <span class="line hl">USING hnsw<span class="tag">1</span></span><span class="line">  (embedding vector_cosine_ops)</span>
 g 5 用途に合うデータストアの構成
 | u=mobile:会員アプリ | a=aurora:注文と商品の DB#7{索引なしで全件比較→HNSW の索引} | r=redshift:売上の DWH#1,2,4{注文の DB で集計→列指向で集計} | q=quick:売上のレポート | . | v=users:分析の担当者
 | . | m=memorydb:カートの DB#8{キャッシュと二重管理→1 つに統合} | l=lakeformation:列と行の許可#6{パスだけで許可→電話番号を除外} | t=athena:会員データの検索 | . | .

@@ -606,7 +606,7 @@
  },
  "1.2-9": {
   "m": [
-   "Aurora MySQL では拡張 binlog、Aurora PostgreSQL では論理レプリケーションを、DB クラスターのパラメータグループで有効にします。",
+   "Aurora MySQL では拡張 binlog、Aurora PostgreSQL では拡張論理レプリケーションを、DB クラスターのパラメータグループで有効にします。",
    "Redshift では、統合元の Aurora と統合の作成者を、リソースポリシーで許可します。"
   ],
   "d": [

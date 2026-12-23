@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>DEA-C01 対策 分野2 その2・移さずに読む・ロック・表の形式・ベクトルの索引（物語つき網羅版）</title>
+<title>DEA-C01 対策 分野2 その2・データストアの選択：外部データと Iceberg（物語つき網羅版）</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Zen+Kaku+Gothic+New:wght@700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -834,7 +834,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>左がよくある間違い（逆の順序でロック）、右が正しい設計（LOCK の順序をそろえる）です。売上のジョブは注文→在庫の順に、在庫のジョブは在庫→注文の順に、Redshift のテーブルを同じ時間帯に更新していました。夜間に、互いのロックの解放を待つデッドロックになり、片方のジョブがエラーで失敗しました。</div>
     <aside class="notes">左がよくある間違い（逆の順序でロック）、右が正しい設計（LOCK の順序をそろえる）です。売上のジョブは注文→在庫の順に、在庫のジョブは在庫→注文の順に、Redshift のテーブルを同じ時間帯に更新していました。夜間に、互いのロックの解放を待つデッドロックになり、片方のジョブがエラーで失敗しました。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：左がよくある間違い（逆の順序でロック）、右が正しい設計（LOCK の順序をそろえる）です。売上のジョブは注文→在庫の順に、在庫のジョブは在庫→注文の順に、Redshift のテーブルを同じ時間帯に更新していました。夜間に、互いのロックの解放を待つデッドロックになり、片方のジョブがエラーで失敗しました。">詳しく</span>
-  <div class="detail" hidden><h4>場面</h4><ul><li>売上のジョブは注文→在庫の順に、在庫のジョブは在庫→注文の順に、Redshift のテーブルを同じ時間帯に更新していました。</li><li>夜間に、互いのロックの解放を待つデッドロックになり、片方のジョブがエラーで失敗しました。</li></ul><h4>ほかの選択肢との違い</h4><ul><li>直列化可能分離の違反（エラー 1023）は、同時に実行した結果に矛盾が生じる場合のエラーです。互いに待つデッドロックとは原因が違います。</li><li>1 つのテーブルで INSERT や COPY の後に UPDATE を実行する場合は、トランザクションを分けるか、アプリケーションで再試行します。</li></ul><h4>試験での問われ方</h4><ul><li>「すべてのトランザクションで、テーブルを同じ順序でロック」→ LOCK の順序をそろえる</li><li>「deadlock detected」「2 つの ETL ジョブが同じテーブルを更新」→ 更新と LOCK の順序をそろえる</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>場面</h4><ul><li>売上のジョブは注文→在庫の順に、在庫のジョブは在庫→注文の順に、Redshift のテーブルを同じ時間帯に更新していました。</li><li>夜間に、互いのロックの解放を待つデッドロックになり、片方のジョブがエラーで失敗しました。</li></ul><h4>ほかの選択肢との違い</h4><ul><li>直列化可能分離の違反（エラー 1023）は、同時に実行した結果に矛盾が生じる場合のエラーです。互いに待つデッドロックとは原因が違います。</li><li>1 つのテーブルで INSERT や COPY の後に UPDATE を実行する場合は、トランザクションを分けるか、アプリケーションで再試行します。</li></ul><h4>試験での問われ方</h4><ul><li>「すべてのトランザクションで、テーブルを同じ順序でロック」→ LOCK の順序をそろえる</li><li>「デッドロックでジョブが失敗」「2 つの ETL ジョブが同じテーブルを更新」→ 更新と LOCK の順序をそろえる</li></ul></div><!--/detail-->
 </section>
 <section data-case="2.1 ケース4" class="slide figfill mech" data-slug="29" data-section="ケース4 の続き ・ 構成と流れ" data-subj="1" data-part="2.1 データストアの選択（後半）">
     <h2 style="font-size:52px">両方のジョブが<span class="accent">同じ順序で LOCK</span> すると、デッドロックは起きない</h2>
@@ -1148,7 +1148,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>Athena で、Iceberg のテーブルの小さなファイルを結合し、3 日より古いスナップショットと孤立ファイルを削除する SQL です。スナップショットを削除すると、その時点のタイムトラベルはできなくなります。</div>
     <aside class="notes">Athena で、Iceberg のテーブルの小さなファイルを結合し、3 日より古いスナップショットと孤立ファイルを削除する SQL です。スナップショットを削除すると、その時点のタイムトラベルはできなくなります。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：Athena で、Iceberg のテーブルの小さなファイルを結合し、3 日より古いスナップショットと孤立ファイルを削除する SQL です。スナップショットを削除すると、その時点のタイムトラベルはできなくなります。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li><code>OPTIMIZE … BIN_PACK</code> は、小さなファイルを結合し、削除ファイルもデータファイルに反映します。</li><li>WHERE で対象のパーティションを指定すると、最近書き込んだ部分だけを処理できます。</li><li><code>vacuum_max_snapshot_age_seconds</code> の 259,200 秒は 3 日です。VACUUM は、これより古いスナップショットを削除します。</li></ul><h4>ほかの選択肢との違い</h4><ul><li>Redshift の VACUUM は、削除した行の領域を回収し、行を並べ替えるコマンドです。同じ名前でも動作が違います。</li></ul><h4>注意</h4><ul><li>OPTIMIZE も、スキャンしたデータ量に応じて課金されます。すべてのパーティションを毎回処理しないようにします。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li><code>OPTIMIZE … BIN_PACK</code> は、小さなファイルを結合し、削除ファイルもデータファイルに反映します。</li><li>WHERE で対象のパーティションを指定すると、最近書き込んだ部分だけを処理できます。</li><li><code>vacuum_max_snapshot_age_seconds</code> の 259,200 秒は 3 日です。VACUUM は、これより古いスナップショットを削除します。</li></ul><h4>ほかの選択肢との違い</h4><ul><li>Redshift の VACUUM は、削除した行の領域を回収し、行を並べ替えるコマンドです。同じ名前でも動作が違います。</li></ul><h4>注意</h4><ul><li>OPTIMIZE の WHERE に指定できるのは、パーティション列だけです。ほかの列を指定すると、エラーになります。</li><li>OPTIMIZE も、スキャンしたデータ量に応じて課金されます。すべてのパーティションを毎回処理しないようにします。</li></ul></div><!--/detail-->
 </section>
 <section data-case="2.1 ケース9" class="slide" data-slug="61" data-section="ケース9 の続き ・ AWS Glue ・ テーブルの最適化" data-subj="1" data-part="2.1 データストアの選択（後半）">
     <h2 style="font-size:47px">Glue のテーブルの最適化は、<span class="accent">コンパクションなど 3 つを自動で実行</span>する</h2>

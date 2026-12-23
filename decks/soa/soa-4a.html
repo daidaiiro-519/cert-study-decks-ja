@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SOA-C03 対策 分野4 その1・セキュリティのツールとポリシー（物語つき網羅版）</title>
+<title>SOA-C03 対策 分野4 その1・セキュリティとポリシー：IAM・SCP・AWS Config（物語つき網羅版）</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&family=Zen+Kaku+Gothic+New:wght@700;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -1422,7 +1422,7 @@ body.export .dpanel,body.export .detail{display:none}
   <div class="detail" hidden><h4>このページの使い方</h4><ul><li>本文で点線の下線を付けた用語の一覧です。</li><li>印刷や PDF ではツールチップが表示されないため、ここで確認してください。</li></ul></div><!--/detail-->
 </section>
 <section class="slide" data-slug="86" data-section="用語集" data-part="まとめ">
-    <h2>用語集（5/7）：<span class="accent">グローバルサービス〜リソースベースのポリ…</span></h2>
+    <h2 style="font-size:58px">用語集（5/7）：<span class="accent">グローバルサービス〜リソースベースのポリ…</span></h2>
     <div class="glcols"><dl class="gl"><div><dt>グローバルサービス</dt><dd>リージョンを選択せずに使うサービス。IAM・CloudFront・Route 53 など、API のエンドポイントは主に us-east-1 にある</dd></div><div><dt>サービスにリンクされたロール</dt><dd>AWS のサービスに直接リンクされた IAM ロール。サービスが事前に定義し、利用者の代わりに操作を行うために使用する</dd></div><div><dt>セキュリティグループ</dt><dd>EC2 インスタンスなどの ENI に関連付け、許可ルールでインバウンドとアウトバウンドの通信を制御する仮想ファイアウォール</dd></div><div><dt>データイベント</dt><dd>CloudTrail で、S3 オブジェクトの読み書きや Lambda 関数の実行など、リソース内の操作を記録するイベント。既定では記録されない</dd></div></dl><dl class="gl"><div><dt>バケットポリシー</dt><dd>S3 バケットにアタッチするリソースベースのポリシー。だれに、どの操作を許可または拒否するかを JSON で定義する</dd></div><div><dt>パスワードポリシー</dt><dd>IAM ユーザーのパスワードの要件（長さ・文字の種類・有効期間・再利用の禁止など）を定める、アカウントの設定</dd></div><div><dt>フェデレーション</dt><dd>ID フェデレーション。外部の ID プロバイダーで認証したユーザーに、一時的な認証情報で AWS へのアクセスを許可する仕組み</dd></div><div><dt>メンバーアカウント</dt><dd>AWS Organizations の組織に属する、管理アカウント以外の AWS アカウント</dd></div><div><dt>リソースベースのポリシー</dt><dd>S3 バケットや Lambda 関数などのリソースに付けるポリシー。アクセスを許可するプリンシパルを Principal で指定する</dd></div></dl></div>
     <div class="explain"><b>解説</b>本文で点線の下線を付けた用語の一覧です。印刷や PDF ではツールチップが表示されないため、ここで確認してください。</div>
     <aside class="notes">本文で点線の下線を付けた用語の一覧です。印刷や PDF ではツールチップが表示されないため、ここで確認してください。</aside>

@@ -128,7 +128,7 @@
    "「更新の少ないディメンションテーブルを、ファクトテーブルと結合」→ DISTSTYLE ALL"
   ],
   "注意": [
-   "EXPLAIN の結果で、再分散の有無を確認できます。DS_DIST_NONE は再分散なし、DS_BCAST_INNER と DS_DIST_BOTH は再分散ありです。"
+   "EXPLAIN の結果で、再分散の有無を確認できます。DS_DIST_NONE と DS_DIST_ALL_NONE は再分散なし、DS_BCAST_INNER と DS_DIST_BOTH は再分散ありです。"
   ]
  },
  "2.4-2": {
@@ -309,7 +309,8 @@
    "analyst.json には、権限を付与するプリンシパル（IAM ロールの ARN など）を記述します。"
   ],
   "注意": [
-   "LF-Tag による SELECT を有効にするには、IAMAllowedPrincipals グループの既定の権限を取り消します。残っていると、IAM の権限だけでアクセスできます。"
+   "LF-Tag による SELECT を有効にするには、IAMAllowedPrincipals グループの既定の権限を取り消します。残っていると、IAM の権限だけでアクセスできます。",
+   "既定の権限を残したまま、選んだプリンシパルだけに Lake Formation の権限を適用するには、ハイブリッドアクセスモードを使います。"
   ]
  },
  "p40": {
