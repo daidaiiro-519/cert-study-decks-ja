@@ -190,7 +190,7 @@ f 65 ML ライフサイクルは、ビジネス目標から監視までの 6 つ
 | u>g 1 ; g>q 2 ; q>t dash 予測する値; s>w 3 ; w>t 4 特徴量; t>e 5 デプロイ; e>c 6 ; c>w dash 精度の低下
 s ビジネス目標を決める：解決する業務の課題と、成功の基準を決めます。
 s ML の問題を定義する：入力データと、予測する値を決めます。
-s データを処理する：収集、前処理、特徴量エンジニアリングを行います。S3・AWS Glue・SageMaker Data Wrangler と、可視化の Amazon Quick を使います。
+s データを処理する：収集、前処理、特徴量エンジニアリングを行います。S3・AWS Glue・SageMaker Data Wrangler と、可視化の AWS Quick を使います。
 s モデルを開発する：トレーニング、調整、評価を行います。SageMaker AI・Amazon Bedrock・Kiro（コードの作成）を使います。
 s モデルをデプロイする：本番環境で推論に使えるようにします。Pipelines で自動化できます。
 s モデルを監視する：CloudWatch で精度とデータの変化を監視し、必要なら前のフェーズに戻ります。

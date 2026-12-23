@@ -86,6 +86,7 @@ def goal(b, f, accent, i, n, used, cases):
     else: print(i, n, '全体の図：', err); return b
     if size == 'goal' and len(m) <= 16: print(i, n, '全体の図は横いっぱいで描いた（', err, '）')
     v = v.replace('<svg class="arch"', '<svg class="arch" data-view="%s"' % ('now' if now else 'goal'), 1); used.update(arch.icons_of(v))
+    b = re.sub(r'<div class="ep lfmini">.*?(?=<div class="(?:explain|notes|tip|detail))', '<div class="ep"></div>\n    ', b, count=1, flags=re.S) if 'class="ep lfmini"' in b else b   # CLF・SAA の古い一覧つきの図は、図も一覧も描き直す
     if '<div class="ep' in b: return re.sub(r'<div class="ep(?: withnum)?">.*?(</div>\s*(?:<ol class="numlist[^"]*">.*?</ol>\s*)?<div class="(?:explain|notes|tip|detail))', lambda m: '<div class="ep">' + v + m[1], b, count=1, flags=re.S)
     return re.sub(r'(</h2>).*?(\s*<div class="explain">)', lambda m: '%s\n    <div class="ep">%s</div>%s' % (m[1], v, m[2]), b, count=1, flags=re.S)
 def flow(b, f, accent, i, n, used):
@@ -189,7 +190,7 @@ def grow(s):
             co = '<p class="growco"><b>%s</b>：%s%s</p>' % (L[0], ''.join(L[1:i]), ''.join('<span><b>%s</b>（%s）</span>' % (a, z) for a, z in zip(L[i::2], L[i + 1::2])))
         n = len(v); f, q = (28, 15) if n <= 7 else (27, 11) if n <= 9 else (26, 8) if n <= 11 else (25, 7) if n <= 13 else (23, 4)
         t = '<table class="grow" style="--gf:%dpx;--gq:%dpx"><thead><tr><th>ケース</th><th>会社の状況</th><th>起きた問題</th></tr></thead><tbody>%s</tbody></table>' % (f, q, ''.join('<tr><th><a href="#c%s-%d">ケース%d</a></th><td class="when">%s</td><td>%s</td></tr>' % (k[1].replace('.', '-'), i, i, w, re.sub('。$', '', e)) for i, w, e in v))
-        x = 'タスク %s の %d のケースを、みなと商店の成長の順に並べた表です。会社の状況は物語の設定で、数字は AWS の仕様ではありません。ケースの番号を選ぶと、そのケースのページに移動します。' % (k[1], n)
+        x = 'タスク %s の %d%sのケースを、みなと商店の成長の順に並べた表です。会社の状況は物語の設定で、数字は AWS の仕様ではありません。ケースの番号を選ぶと、そのケースのページに移動します。' % (k[1], n, ' 個' if n > 9 else ' つ')
         b = re.sub(r'(</h2>).*?(\s*<div class="explain">)', lambda q: '%s\n    %s\n    %s%s' % (q[1], co, t, q[2]), b, count=1, flags=re.S)
         b = re.sub(r'(<div class="explain">(?:<b>解説</b>)?).*?(</div>)', lambda q: q[1] + x + q[2], b, count=1, flags=re.S); b = re.sub(r'(<aside class="notes">).*?(</aside>)', lambda q: q[1] + x + q[2], b, count=1, flags=re.S)
         b = re.sub(r'(<span class="tip more"[^>]*data-tip=")[^"]*', lambda q: q[1] + '解説：' + x, b, count=1); return m[1] + b + m[3]

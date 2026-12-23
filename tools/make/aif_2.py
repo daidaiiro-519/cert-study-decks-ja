@@ -15,13 +15,13 @@ D.terms({'トークン': 'モデルがテキストを処理する単位。単語
  'オーケストレーション': '複数のタスク・ツール・エージェントの、実行の順番と分担を制御すること', 'AgentCore': 'Amazon Bedrock AgentCore。AI エージェントの構築・デプロイ・運用に使うサービス群', 'Strands Agents': 'AWS が公開した、AI エージェントを開発するためのオープンソースの SDK',
  'メモリ': 'ここでは、エージェントが会話や事実を保持する機能。短期メモリと長期メモリがある', 'クラスター': 'まとめて 1 つとして扱う、サーバーの集まり', 'スーパーバイザー': 'タスクを分割して担当のエージェントに割り当て、結果を統合するエージェント', 'リージョン': 'AWS のデータセンターが集まる、東京や大阪などの地域', 'キャッシュ': '同じ処理をくり返さないように、結果を一時的に保存すること', 'ドリフト': '時間の経過でデータの傾向が変わり、モデルの予測の精度が下がっていくこと', 'パラメータ': 'ここでは、トレーニングで決まる、モデル内部の値',
  'エージェンティック AI': '目標に向けて自律的に計画を立て、ツールを使ってタスクを進める AI', 'コンテキストエンジニアリング': 'モデルに渡す情報の内容・量・順番を設計し、品質とコストを最適化すること', 'バッチ推論': '大量の入力をまとめて非同期で処理する推論。Bedrock では、オンデマンドの 50% の料金で使える', 'プロビジョンドスループット': '推論のスループットを、モデルユニット単位の固定料金で購入するオプション',
- 'コンバージョン率': '訪問者のうち、購入などの目的の行動をした人の割合', 'ARPU': 'Average Revenue Per User。ユーザーあたりの平均収益', 'CLV': 'Customer Lifetime Value（顧客生涯価値）。1 人の顧客が、取引の全期間にもたらす価値', 'Standard': 'Amazon Bedrock の既定のサービスティア。トークン数に応じた従量課金で、容量の予約は不要', 'Flex': 'Amazon Bedrock のサービスティアの 1 つ。処理時間が長くなる代わりに、Standard より低い単価で使える', 'オンデマンド': 'ここでは、Amazon Bedrock の推論の料金の方式。容量を予約せずに、使ったトークンの分だけ支払う', 'プロバイダー': 'ここでは、基盤モデルの提供元。Anthropic、Meta、Amazon など', '温度': '推論パラメータの 1 つ。低くすると、出力のばらつきが減る', 'RAG': '検索拡張生成。検索した資料をプロンプトに加え、それを根拠に回答を生成する方法'}, no=('Context', 'rate', '偏り', 'チャンキング', 'AI', 'AWS', 'Amazon', 'API', 'EC2', 'SDK', 'GPU', 'ML', 'Polly', 'InvokeModel', 'stopReason', 'Amazon Quick',
+ 'コンバージョン率': '訪問者のうち、購入などの目的の行動をした人の割合', 'ARPU': 'Average Revenue Per User。ユーザーあたりの平均収益', 'CLV': 'Customer Lifetime Value（顧客生涯価値）。1 人の顧客が、取引の全期間にもたらす価値', 'Standard': 'Amazon Bedrock の既定のサービスティア。トークン数に応じた従量課金で、容量の予約は不要', 'Flex': 'Amazon Bedrock のサービスティアの 1 つ。処理時間が長くなる代わりに、Standard より低い単価で使える', 'オンデマンド': 'ここでは、Amazon Bedrock の推論の料金の方式。容量を予約せずに、使ったトークンの分だけ支払う', 'プロバイダー': 'ここでは、基盤モデルの提供元。Anthropic、Meta、Amazon など', '温度': '推論パラメータの 1 つ。低くすると、出力のばらつきが減る', 'RAG': '検索拡張生成。検索した資料をプロンプトに加え、それを根拠に回答を生成する方法'}, no=('Context', 'rate', '偏り', 'チャンキング', 'AI', 'AWS', 'Amazon', 'API', 'EC2', 'SDK', 'GPU', 'ML', 'Polly', 'InvokeModel', 'stopReason', 'AWS Quick',
  'アシスタント', 'アルゴリズム', 'アーキテクチャ', 'インフラ', 'インフラストラクチャ', 'オプション', 'オープン', 'オープンソース', 'カテゴリ', 'ガバナンス', 'クエリ', 'サーバー', 'スコア', 'スピード', 'スペック', 'タスク', 'ダッシュボード', 'デプロイ', 'トレードオフ',
  'ピーク', 'フルマネージド', 'プロトコル', 'ラベル', 'ランタイム', 'リクエスト', 'レポート', '保持', '分類', '可用性', '回帰', '実行環境', '統合', '学習', '評価', 'メトリクス', 'リージョン', 'パターン', 'ゲートウェイ', 'ライフサイクル'))
 D.front('トークン・埋め込み・トークンベースの料金・エージェンティック AI・ハルシネーション・モデルの選択・Amazon Bedrock・AgentCore', 'タスク 2.1〜2.3 の 14 項目を 13 ケースで学ぶ',
  'AWS Certified AI Practitioner（AIF-C01）の分野2「生成 AI の基礎」の 3 つのタスクを扱います。生成 AI の用語を正確に理解し、利点とデメリットを見分け、要件に合う AWS のサービスを選べるようになります。', EXAM + 'このデッキの分野2 は、採点対象の 24% です。',
  '分野2 の 3 つのタスク：**基本概念・可能性と制限・AWS のサービス**', FG.HOW(),
- '分野2 の問題は、用語の意味、生成 AI の利点とデメリット、AWS のサービスの選択の 3 つに分かれます。文章の生成・要約・会話は生成 AI、正確な計算や集計は通常のプログラムやデータベース、と切り分けるのが出発点です。ケースの題を選ぶと、そのケースに移動します。')
+ '分野2 つの問題は、用語の意味、生成 AI の利点とデメリット、AWS のサービスの選択の 3 つに分かれます。文章の生成・要約・会話は生成 AI、正確な計算や集計は通常のプログラムやデータベース、と切り分けるのが出発点です。ケースの題を選ぶと、そのケースに移動します。')
 def task(num, short, sub, note):
     D.task(num, FG.TASK[num], sub, note); D.chap['part'] = D.sl[-1]['part'] = '%s %s' % (num, short)   # ページの上の目次に入る短い名前
 def case(k, need, problem, key, story, mech, **a):
@@ -135,7 +135,7 @@ D.items([
  ('2.2-3', 'Identify factors to consider when selecting GenAI models (for example, model types, performance requirements, capabilities, constraints, compliance, cost, latency, model complexity).', '生成 AI モデルを選択するときに考慮する要素を特定する'),
  ('2.2-4', 'Determine business value and metrics for GenAI applications (for example, cross-domain performance, ROI, efficiency, conversion rate, average revenue per user, accuracy, customer lifetime value).', '生成 AI アプリケーションのビジネス価値とメトリクスを決定する')])
 D.goal(FG.GOALS['2.2'][0], FG.GOAL('2.2'), [], '先行公開したみなとアシスタントの構成です。中央の段で、LLM の回答案をガードレールで確認し、返金の回答だけは担当者が承認します。上の段は、根拠の資料とモデルの選択です。下の段は、効果の測定です。ケースの札を選ぶと、そのケースに移動します。', back_title='4 つのケースを反映したみなとアシスタントの構成')
-D.services([('bedrock', 'Amazon Bedrock', 'LLM などの基盤モデルを API で呼び出し、問い合わせへの回答や要約を生成する'), ('bedrock', 'Amazon Bedrock ガードレール', '入力と応答を評価し、有害なコンテンツ・拒否トピック・根拠のない回答をブロックする'), ('bedrock', 'Amazon Bedrock のモデル評価', '自社のデータで複数のモデルの応答を比較し、要件に合うモデルを選ぶ'), ('cloudwatch', 'Amazon CloudWatch', 'モデルの呼び出し回数・レイテンシー・トークン数などのメトリクスを記録する'), ('quick', 'Amazon Quick', 'コンバージョン率や ROI を、ダッシュボードで可視化する')], 'Bedrock・ガードレール・モデル評価')
+D.services([('bedrock', 'Amazon Bedrock', 'LLM などの基盤モデルを API で呼び出し、問い合わせへの回答や要約を生成する'), ('bedrock', 'Amazon Bedrock ガードレール', '入力と応答を評価し、有害なコンテンツ・拒否トピック・根拠のない回答をブロックする'), ('bedrock', 'Amazon Bedrock のモデル評価', '自社のデータで複数のモデルの応答を比較し、要件に合うモデルを選ぶ'), ('cloudwatch', 'Amazon CloudWatch', 'モデルの呼び出し回数・レイテンシー・トークン数などのメトリクスを記録する'), ('quick', 'AWS Quick', 'コンバージョン率や ROI を、ダッシュボードで可視化する')], 'Bedrock・ガードレール・モデル評価')
 case(7, '想定していない言い回しの質問にも、その場で回答したい',
  '想定問答と照合する自動応答は、登録していない言い回しに回答できません。質問が増えるたびに、人が追加する必要があります',
  '「さまざまなタスクに対応」→ 適応性、「すぐに応答」→ 応答性、「自然な対話」→ 会話能力、「新しい文章や画像を作成」→ コンテンツ生成能力',
@@ -198,20 +198,20 @@ D.items([
  ('2.3-3', 'Describe the benefits of AWS infrastructure for GenAI applications (for example, security, compliance, responsibility, safety).', 'AWS インフラストラクチャの利点（セキュリティ、コンプライアンス、責任、安全性）を説明する'),
  ('2.3-4', 'Describe cost tradeoffs of AWS GenAI services (for example, responsiveness, availability, redundancy, performance, regional coverage, token-based pricing, provision throughput, custom models).', 'AWS の生成 AI サービスの、コストのトレードオフを説明する')])
 D.goal(FG.GOALS['2.3'][0], FG.GOAL('2.3'), [], 'すべてのお客様に公開した、みなとアシスタントの本番の構成です。上の段で開発者が Kiro でコードを作成し、中央の AgentCore と Bedrock でエージェントを実行します。下の段では、店長が Quick で売上を分析し、夜間はバッチ推論で口コミを集計します。ケースの札を選ぶと、そのケースに移動します。', back_title='3 つのケースを反映した本番の構成')
-D.services([('bedrock', 'Amazon Bedrock', '複数のプロバイダーの基盤モデルを、1 つの API で呼び出せるサーバーレスのサービス'), ('sagemaker', 'Amazon SageMaker AI', 'モデルの構築・トレーニング・デプロイを行う。JumpStart で、公開モデルもデプロイできる'), ('agentcore', 'Amazon Bedrock AgentCore', 'AI エージェントの実行環境・メモリ・ゲートウェイ・オブザーバビリティなどを提供する'), ('ci-agent', 'Strands Agents', 'AI エージェントを開発するための、AWS のオープンソースの SDK'), ('kiro', 'Kiro', '仕様（スペック）から設計・コード・テストを進める、AI の開発環境'), ('quick', 'Amazon Quick', '従業員が社内のデータに質問し、分析と業務の自動化を行うサービス')], 'Bedrock・SageMaker AI・AgentCore')
+D.services([('bedrock', 'Amazon Bedrock', '複数のプロバイダーの基盤モデルを、1 つの API で呼び出せるサーバーレスのサービス'), ('sagemaker', 'Amazon SageMaker AI', 'モデルの構築・トレーニング・デプロイを行う。JumpStart で、公開モデルもデプロイできる'), ('agentcore', 'Amazon Bedrock AgentCore', 'AI エージェントの実行環境・メモリ・ゲートウェイ・オブザーバビリティなどを提供する'), ('ci-agent', 'Strands Agents', 'AI エージェントを開発するための、AWS のオープンソースの SDK'), ('kiro', 'Kiro', '仕様（スペック）から設計・コード・テストを進める、AI の開発環境'), ('quick', 'AWS Quick', '従業員が社内のデータに質問し、分析と業務の自動化を行うサービス')], 'Bedrock・SageMaker AI・AgentCore')
 case(11, '店長・アプリ開発者・データサイエンティストに、それぞれ適したサービスを使ってもらいたい',
  'サービスごとに、対象の利用者と目的が違います。学習が不要な用途に SageMaker AI を選ぶと、準備に時間がかかります',
  '「API で基盤モデルを利用」→ Bedrock、「モデルを学習」→ SageMaker AI、「従業員が社内データに質問」→ Quick',
  '店長の希望は「売上のデータに、普段の言葉で質問したい」だけでした。担当者は、名前を知っていた SageMaker AI を選び、学習用のデータを集め始めます。2 週間たっても、店長は何も質問できていません。',
  dict(title='生成 AI の AWS サービスは、**利用者と目的**で選ぶ', rows=[
-   F('生成 AI の AWS サービス', Tbl(('サービス', '主な利用者', '目的'), ('①Amazon Bedrock', 'アプリ開発者', '基盤モデルを API で呼び出し、RAG やガードレールを追加する'), ('②SageMaker AI・JumpStart', 'データサイエンティスト', 'モデルを学習・調整し、エンドポイントにデプロイする'), ('③Amazon Quick', '従業員', '社内のデータに質問し、可視化と業務の自動化を行う'), ('④Kiro', 'ソフトウェア開発者', '仕様（スペック）を書き、AI と一緒にコードを作成する'), w0=[1.3, 1.1, 2.2]), color='purple'),
+   F('生成 AI の AWS サービス', Tbl(('サービス', '主な利用者', '目的'), ('①Amazon Bedrock', 'アプリ開発者', '基盤モデルを API で呼び出し、RAG やガードレールを追加する'), ('②SageMaker AI・JumpStart', 'データサイエンティスト', 'モデルを学習・調整し、エンドポイントにデプロイする'), ('③AWS Quick', '従業員', '社内のデータに質問し、可視化と業務の自動化を行う'), ('④Kiro', 'ソフトウェア開発者', '仕様（スペック）を書き、AI と一緒にコードを作成する'), w0=[1.3, 1.1, 2.2]), color='purple'),
    F('⑤エージェントの開発から本番環境での実行まで', Flow('kiro:Kiro|コードを作成 -> ci-agent:Strands Agents|エージェントの SDK -> *agentcore:AgentCore|本番環境で実行 -> bedrock:Bedrock|基盤モデルで推論'), color='green')],
   steps=['Kiro でコードを作成する：開発者のツールです。お客様向けのアプリに組み込むサービスではありません。', 'AgentCore でエージェントを実行する：Strands Agents は開発用の SDK です。LangGraph などのエージェントも、AgentCore で実行できます。', 'Bedrock の API で推論する：サーバーを管理せずに、複数のプロバイダーのモデルを同じ API で呼び出せます。', 'SageMaker AI でモデルを学習する：JumpStart で公開モデルを選び、エンドポイントにデプロイすることもできます。', 'Quick で社内のデータに質問する：従業員が API を扱わずに、画面から質問し、可視化と業務の自動化を行えます。']),
  quiz=[dict(q='Strands Agents で開発したエージェントを、本番環境で安全に実行します。実行環境・メモリ・ツールのゲートウェイ・オブザーバビリティを提供するサービスは、どれですか。', a='Amazon Bedrock AgentCore',
-   w=[('Amazon Quick', '従業員が、社内のデータに質問するためのサービスです。'), ('SageMaker JumpStart', '公開モデルを選んで、デプロイするための機能です。'), ('Kiro', '開発者が、コードを作成するためのツールです。')], why='AgentCore は、AI エージェントを構築・デプロイ・運用するためのサービス群です。'),
+   w=[('AWS Quick', '従業員が、社内のデータに質問するためのサービスです。'), ('SageMaker JumpStart', '公開モデルを選んで、デプロイするための機能です。'), ('Kiro', '開発者が、コードを作成するためのツールです。')], why='AgentCore は、AI エージェントを構築・デプロイ・運用するためのサービス群です。'),
   dict(q='複数のプロバイダーの基盤モデルを比較しながら、サーバーを管理せずに、アプリケーションに組み込みます。どのサービスを使いますか。', a='Amazon Bedrock',
-   w=[('モデルをデプロイした Amazon EC2', 'サーバーの管理が必要な方法です。'), ('Amazon Quick', '従業員が画面で使うサービスで、アプリに組み込む基盤モデルの API ではありません。'), ('Kiro', '開発者が、コードを作成するためのツールです。')], why='Bedrock は、複数のプロバイダーの基盤モデルを、1 つの API で呼び出せるサーバーレスのサービスです。')],
- skills=['1'], kw=('複数のプロバイダーの基盤モデルを、API で呼び出す', 'Amazon Bedrock', 'モデルの学習とデプロイは SageMaker AI'), src=[('生成 AI サービスの選び方', G + 'genai-guide.html'), ('AgentCore とは', U + 'bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html'), ('Amazon Quick とは', U + 'quick/latest/userguide/what-is.html')])
+   w=[('モデルをデプロイした Amazon EC2', 'サーバーの管理が必要な方法です。'), ('AWS Quick', '従業員が画面で使うサービスで、アプリに組み込む基盤モデルの API ではありません。'), ('Kiro', '開発者が、コードを作成するためのツールです。')], why='Bedrock は、複数のプロバイダーの基盤モデルを、1 つの API で呼び出せるサーバーレスのサービスです。')],
+ skills=['1'], kw=('複数のプロバイダーの基盤モデルを、API で呼び出す', 'Amazon Bedrock', 'モデルの学習とデプロイは SageMaker AI'), src=[('生成 AI サービスの選び方', G + 'genai-guide.html'), ('AgentCore とは', U + 'bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html'), ('AWS Quick とは', U + 'quick/latest/userguide/what-is.html')])
 case(12, '3 人のチームで、安全な生成 AI のアプリを来月公開したい',
  '基盤モデルを自社で運用すると、GPU の調達、専門の人材、セキュリティの設定が必要になり、公開が遅れます',
  '「ML の専門知識がなくても使える」→ 参入障壁の低さ、「早く公開できる」→ 市場投入までのスピード、「使った分だけ支払う」→ 費用対効果',

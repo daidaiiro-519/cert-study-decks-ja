@@ -283,7 +283,7 @@ dict(skill='5.3.5',
  d='''場 通知は 1 日 3 件になり、注文の停止にはすぐに気付けます。そのころ、問い合わせの AI への苦情が増えていました。
 場 配送料を改定した後、ナレッジベースの同期が失敗し、AI は古い配送料を回答していました。公開前の 300 問の評価には合格していました。
 し Bedrock は、TimeToFirstToken・InvocationLatency・InvocationThrottles などを `AWS/Bedrock` に自動で送信します。回答の正確さは含まれません。
-ほ 忠実性（Faithfulness）は、検索した文書に沿った回答かを測ります。文書が古くても高い点になるので、最新の正解との比較も必要です。
+ほ 忠実度（Faithfulness）は、検索した文書に沿った回答かを測ります。文書が古くても高い点になるので、最新の正解との比較も必要です。
 試 「入力の分布が変わった」→ データドリフト、「入力と正解の関係が変わった」→ コンセプトドリフトです。''',
  fig=dict(title='|毎晩の採点と分布の比較|で、AI の精度の低下を検出する', g='''
  . | b=bedrock:Amazon Bedrock／問い合わせの AI | j=lambda:AWS Lambda／300 問を採点 | t=eventbridge:EventBridge Scheduler／毎晩 | .

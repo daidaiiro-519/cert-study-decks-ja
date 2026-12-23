@@ -1,4 +1,4 @@
-@ 3 みなと商店のいまの構成：**検出・連携・修復の 12 の問題**
+@ 3 みなと商店のいまの構成：**検出・連携・修復の 12 個の問題**
 @ 5 1.2 の完成図：**CloudWatch・EventBridge・Systems Manager による修復の自動化**
 g 5 CloudWatch・EventBridge・Systems Manager による修復の自動化
 | . | a=devopsagent:根本原因の調査#2{+手作業で調査→原因の調査を自動化} | w=cloudwatch:注文数のアラーム#1{静的なしきい値→異常検出バンド} | o=ecs:注文サービス | r=eventbridge:注文のルール | v=server:倉庫会社の在庫 API
@@ -7,7 +7,7 @@ g 5 CloudWatch・EventBridge・Systems Manager による修復の自動化
 | l=users:店長 | c=ssm:復旧のランブック#11{+手順書だけ→承認の後に実行} | e=ec2:Web サーバー 50 台 | q=sqs:注文キュー | i=eventbridge:EventBridge Pipes／注文のパイプ#9{+関数ごとに詳細を取得→配信前に詳細を追加} | .
 | [cloud] a w o r t m x f p b n c e q i [region] a w o r t m x f p b n c e q i
 | o>w; w>a; a>s; t>s; s>k; k>f; p>f; p>m; p>b; b>e; e>p; l>c; c>e; o>r; r>v; r>x; q>i; i>n
-n 3 =5 検出・連携・修復の 12 の問題
+n 3 =5 検出・連携・修復の 12 個の問題
 g 87 =5
 @ 6 1.2 で扱う **12 のケース**（1/2）：検出・調査と EventBridge のルール
 @ 7 1.2 で扱う **12 のケース**（2/2）：EventBridge の配信と Automation
@@ -604,4 +604,4 @@ e 「一度に 10% ずつ」→ 同時実行数 ／ 「失敗したら残りに�
 w しきい値を超えても、実行中のオートメーションは完了まで動作します。エラーの数を厳密に抑えるには、同時実行数を 1 にします。
 c Targets を指定すると、対象ごとに子のオートメーションが実行されます。
 x TargetParameterName を指定しないと、対象の ID をランブックのどのパラメータに渡すか決まらず、実行できません。
-t MaxErrors の既定値は 0 です。割合で指定すると、対象の台数から許容するエラーの数を計算します。
+t 複数のアカウントやリージョンで実行するときは、TargetLocations の中でも、同時実行数とエラーのしきい値を指定できます。
