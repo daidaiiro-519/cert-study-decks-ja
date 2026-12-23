@@ -16,7 +16,7 @@ def rect(x, y, w, h, rx, fill, stroke, sw, extra=''): return f'<rect x="{x:.1f}"
 def text(x, y, s, fs, fill=INK, b=False, a='middle', extra=''): return f'<text x="{x:.1f}" y="{y:.1f}" font-size="{fs}" font-weight="{700 if b else 400}" fill="{fill}" text-anchor="{a}"{extra}>{html.escape(s)}</text>'
 def num(cx, cy, n, r=15): return rect(cx - r, cy - r, 2 * r, 2 * r, r, ACC, '#FFFFFF', 2) + text(cx, cy + 6.5, str(n), 18, '#FFFFFF', True, extra=' data-num="1"')
 def wrap(s, w, fs):
-    toks = re.findall(r"[A-Za-z0-9$@_\-./:%+'’=]+ ?|[ァ-ヶー]+|.", s); out, cur = [], ''
+    toks = re.findall(r"(?:[A-Za-z0-9$@_\-./:%+'’=]|(?<=\d),(?=\d))+ ?|[ァ-ヶー]+|.", s); out, cur = [], ''
     for t in toks:
         if tw(cur + t, fs) <= w or (t in '、。）」・ー' and cur): cur += t; continue
         if len(t) > 1 and tw(t, fs) > w:
