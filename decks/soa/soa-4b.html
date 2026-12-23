@@ -665,7 +665,7 @@ body.export .dpanel,body.export .detail{display:none}
   <div class="detail" hidden><h4>読み方</h4><ul><li>タスク 4.2 で使うサービスと機能の一覧です。</li><li>各ケースで順に扱います。</li></ul></div><!--/detail-->
 </section>
 <section data-case="4.2 地図" class="slide" data-slug="09" data-section="タスク 4.2 ・ この章で使うサービス" data-subj="1" data-part="4.2 データとインフラの保護">
-    <h2 style="font-size:44px">4.2 で使うサービス（2/4）：<span class="accent">Certificate Manager・Elastic Load Balancing など</span></h2>
+    <h2 style="font-size:58px">4.2 で使うサービス（2/4）：<span class="accent">Certificate Manager など</span></h2>
     <div class="svcmap-rows svcrows"><div class="svrow"><b><svg class="ico aws" viewBox="0 0 80 80" aria-hidden="true"><use href="#aws-acm"/></svg>AWS Certificate Manager</b><span>TLS 証明書を発行する。DNS 検証の証明書は自動で更新される</span></div><div class="svrow"><b><svg class="ico aws" viewBox="0 0 80 80" aria-hidden="true"><use href="#aws-alb"/></svg>Elastic Load Balancing</b><span>HTTPS リスナーに、証明書とセキュリティポリシーを設定する</span></div><div class="svrow"><b><svg class="ico aws" viewBox="0 0 80 80" aria-hidden="true"><use href="#aws-cloudfront"/></svg>Amazon CloudFront</b><span>HTTPS でコンテンツを配信する。証明書は us-east-1 で発行する</span></div><div class="svrow"><b><svg class="ico aws" viewBox="0 0 80 80" aria-hidden="true"><use href="#aws-secrets"/></svg>AWS Secrets Manager</b><span>データベースのパスワードなどのシークレットを保管し、自動でローテーションする</span></div><div class="svrow"><b><svg class="ico aws" viewBox="0 0 80 80" aria-hidden="true"><use href="#aws-ssm"/></svg>Parameter Store</b><span>Systems Manager の機能。設定値を保管し、SecureString で暗号化する</span></div></div>
     <div class="explain"><b>解説</b>サービスと機能の一覧の続きです。</div>
     <aside class="notes">サービスと機能の一覧の続きです。</aside>
@@ -673,7 +673,7 @@ body.export .dpanel,body.export .detail{display:none}
   <div class="detail" hidden><h4>読み方</h4><ul><li>サービスと機能の一覧の続きです。</li></ul></div><!--/detail-->
 </section>
 <section data-case="4.2 地図" class="slide" data-slug="10" data-section="タスク 4.2 ・ この章で使うサービス" data-subj="1" data-part="4.2 データとインフラの保護">
-    <h2 style="font-size:44px">4.2 で使うサービス（3/4）：<span class="accent">Lambda・GuardDuty・Inspector・Security Hub</span></h2>
+    <h2 style="font-size:49px">4.2 で使うサービス（3/4）：<span class="accent">Lambda・GuardDuty・Inspector など</span></h2>
     <div class="svcmap-rows svcrows"><div class="svrow"><b><svg class="ico aws" viewBox="0 0 80 80" aria-hidden="true"><use href="#aws-lambda"/></svg>AWS Lambda</b><span>Secrets Manager のローテーションで、パスワードを変更する関数</span></div><div class="svrow"><b><svg class="ico aws" viewBox="0 0 80 80" aria-hidden="true"><use href="#aws-guardduty"/></svg>Amazon GuardDuty</b><span>ログを分析して脅威を検出し、検出結果を EventBridge に送信する</span></div><div class="svrow"><b><svg class="ico aws" viewBox="0 0 80 80" aria-hidden="true"><use href="#aws-inspector"/></svg>Amazon Inspector</b><span>EC2・コンテナイメージ・Lambda 関数の脆弱性を継続的にスキャンする</span></div><div class="svrow"><b><svg class="ico aws" viewBox="0 0 80 80" aria-hidden="true"><use href="#aws-securityhub"/></svg>AWS Security Hub</b><span>セキュリティ標準でチェックし、GuardDuty などの検出結果を集約する</span></div></div>
     <div class="explain"><b>解説</b>サービスと機能の一覧の続きです。</div>
     <aside class="notes">サービスと機能の一覧の続きです。</aside>
@@ -681,7 +681,7 @@ body.export .dpanel,body.export .detail{display:none}
   <div class="detail" hidden><h4>読み方</h4><ul><li>サービスと機能の一覧の続きです。</li></ul></div><!--/detail-->
 </section>
 <section data-case="4.2 地図" class="slide" data-slug="11" data-section="タスク 4.2 ・ この章で使うサービス" data-subj="1" data-part="4.2 データとインフラの保護">
-    <h2 style="font-size:44px">4.2 で使うサービス（4/4）：<span class="accent">Security Agent・EventBridge・キーポリシー など</span></h2>
+    <h2 style="font-size:50px">4.2 で使うサービス（4/4）：<span class="accent">Security Agent・EventBridge など</span></h2>
     <div class="svcmap-rows svcrows"><div class="svrow"><b><svg class="ico aws" viewBox="0 0 80 80" aria-hidden="true"><use href="#aws-securityagent"/></svg>AWS Security Agent</b><span>設計・コードのレビューと侵入テストを行う（現在は AWS Continuum の一部）</span></div><div class="svrow"><b><svg class="ico aws" viewBox="0 0 80 80" aria-hidden="true"><use href="#aws-eventbridge"/></svg>Amazon EventBridge</b><span>GuardDuty や Security Hub CSPM の検出結果を受信して、通知や修復を実行する</span></div><div class="svrow"><b><svg class="ico plain" aria-hidden="true" viewBox="0 0 24 24"><use href="#ci-cube"/></svg>キーポリシー</b><span>KMS キーに必ず 1 つある、キーを使用できるプリンシパルを指定するポリシー</span></div><div class="svrow"><b><svg class="ico plain" aria-hidden="true" viewBox="0 0 24 24"><use href="#ci-cube"/></svg>aws:SecureTransport</b><span>リクエストが HTTPS で送信されたかを表す条件キー。false なら拒否する</span></div></div>
     <div class="explain"><b>解説</b>サービスと機能の一覧の続きです。</div>
     <aside class="notes">サービスと機能の一覧の続きです。</aside>

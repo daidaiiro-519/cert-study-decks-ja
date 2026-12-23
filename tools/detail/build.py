@@ -95,7 +95,7 @@ def boiler(s):
         if q and 'svrow' in b:
             r = [re.sub(r'^(?:Amazon|AWS) |（[^）]*）', '', tx(x)) for x in re.findall(r'<div class="svrow[^"]*"><b>(.*?)</b>', b, re.S)]; v = []
             for x in r:
-                if width('・'.join(v + [x])) < 27 or not v: v.append(x)
+                if width('・'.join(v + [x])) < (22 if q[3] else 25) - (2.5 if len(r) > len(v) + 1 else 0) or not v: v.append(x)
                 else: break
             if r: n = '%s で使うサービス%s：%s%s' % (q[1] or k, q[3] or '', '・'.join(v), ' など' if len(v) < len(r) else '')
         q = re.fullmatch(r'問題文の(?:言葉から、答えを当てる|キーワードと答え|キーワードと正解の対応|キーワードと正解のサービス)(（\d/\d）)?', t)
@@ -109,6 +109,8 @@ def common(s):
         if not BAR.search(m[0]): return m[0]
         h = float(re.search(r'viewBox="0 0 1664 ([\d.]+)"', m[0])[1]) - 56
         return re.sub(r'(<svg class="carded[^"]*" width="1664" height=")[\d.]+(" viewBox="0 0 1664 )[\d.]+', lambda k: '%s%g%s%g' % (k[1], h, k[2], h), BAR.sub('', m[0]), count=1)
+    s = re.sub(r'<span class="tip" tabindex="0" data-tip="(?:Amazon|AWS)：[^"]*">(Amazon|AWS)</span>(?=[  ]?(?:<span class="tip"|[A-Z]))', r'\1', s)   # サービス名の頭の Amazon・AWS に、別の説明を付けない
+    s = s.replace('このデッキで足すコンポーネント', 'このデッキで足すサービス')
     return boiler(SEC.sub(one, s))
 def build(i):
     data, titles, pages, subs, cur, figs, plan = {}, {}, {}, [], None, {}, []
