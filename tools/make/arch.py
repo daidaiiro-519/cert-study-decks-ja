@@ -317,12 +317,13 @@ def draw(size, title, frames=(), parts=None, lines=(), accent='#6D28D9', colw=No
     # ---- 描く
     uid = 'a' + format(zlib.crc32(f'{title}{W}{len(P)}{len(L)}'.encode()) & 0xFFFFFF, 'x'); o = []; hook = hook or (lambda kind, x, svg: svg); dn = lambda l: f' data-n="{l["n"]}"' if l['n'] else ''
     def chip(p, y):                                                            # 「ケース7」の札。番号ごとに選べる
-        c = BAD if p['tone'] == 'bad' else accent; x = p['x'] - p['cw'] / 2; o.append(R(x, y, p['cw'], 25, 12.5, c, c)); a = x + 8 + tw('ケース', 16); one = len(p['cs']) == 1
+        c = BAD if p['tone'] == 'bad' else accent; x = p['x'] - p['cw'] / 2; o.append('<g class="casechip">' + R(x, y, p['cw'], 25, 12.5, c, c)); a = x + 8 + tw('ケース', 16); one = len(p['cs']) == 1
         if not one: o.append(T(x + 8, y + 18, 'ケース', 16, '#FFFFFF', True, 'start'))
         for z, v in enumerate(p['cs']):
             if z: o.append(T(a + 4.5, y + 18, '・', 16, '#FFFFFF', True)); a += 9
             w = tw(v, 17) + 8; b = (x, p['cw']) if one else (a, w); g = R(b[0], y, b[1], 25, 12.5, c, c) + (T(x + 8, y + 18, 'ケース', 16, '#FFFFFF', True, 'start') if one else '') + T(a + w / 2, y + 18.5, v, 17, '#FFFFFF', True, ex=' data-num="1"')
             o.append(f'<a class="casenum" href="{href(v)}" data-c="{v}"' + (f' data-tip="{html.escape(tip(v))}"' if tip else '') + f'>{g}</a>' if href else g); a += w
+        o.append('</g>')
     mk = lambda i, c: f'<marker id="{uid}{i}" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="{5.6 if small else 6}" markerHeight="{5.6 if small else 6}" orient="auto-start-reverse"><path d="M2 1.5L10 6L2 10.5" fill="none" stroke="{c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></marker>'
     for g in sorted(G, key=lambda g: -(g['b'][2] - g['b'][0] + 1) * (g['b'][3] - g['b'][1] + 1)):
         b, f, tc, ds, ic, _ = FRAME[g['k']]; l, t, r, u = g['r']

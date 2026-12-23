@@ -1,6 +1,6 @@
 # SCS-C03 4.2 見直しの原稿：図（AWS 公式の書き方）と「詳しく」
 @図
-G cloud@1,0-5,2 | de users 開発担当/ロールの受け渡し 0,0; op users 運用担当/エラーの調査 0,1; sv onprem 本店のサーバー/AWS への接続 0,2; bo permissions アクセス許可の境界/ロールの上限 1,0; ro role IAM ロール/古いロールの整理 2,0; si accessanalyzer Policy Simulator/変更の確認 3,0; aa accessanalyzer IAM Access Analyzer/共有の確認 5,0; ab iam AWS IAM/タグによる許可 1,1; ec ec2 Amazon EC2/120 台 2,1; ap lambda 会員アプリ/アプリの中の認可 3,1; or lambda 注文 API/関数の権限 4,1; st sts AWS STS/一時的な認証情報 1,2; pa sfn AWS Step Functions/取引先への送付 2,2; s3 s3 Amazon S3/売上データ 5,2 | de>bo bo>ro si>ro op>ab ab>ec ap>or or>s3 sv>st st>pa pa>s3 aa>s3
+G cloud@1,0-5,2 | de users 開発担当/ロールの受け渡し 0,2; op users 運用担当/エラーの調査 0,0; sv onprem 本店のサーバー/AWS への接続 0,1; bo permissions アクセス許可の境界/ロールの上限 1,2; ro role IAM ロール/古いロールの整理 2,2; si accessanalyzer Policy Simulator/変更の確認 3,2; aa accessanalyzer IAM Access Analyzer/共有の確認 3,0; ab iam AWS IAM/タグによる許可 1,0; ec ec2 Amazon EC2/120 台 2,0; ap lambda 会員アプリ/アプリの中の認可 4,0; or lambda 注文 API/関数の権限 4,1; st sts AWS STS/一時的な認証情報 1,1; pa sfn AWS Step Functions/取引先への送付 2,1; s3 s3 Amazon S3/売上データ 3,1 | de>bo bo>ro si>ro op>ab ab>ec ap>or or>s3 sv>st pa>st pa>s3 aa>s3
 @1 IAM とリソースベースのポリシーで、別アカウントの S3 を読む
 L cloud@0,0-2,0; acct 分析アカウント@0,0-0,0; acct 売上アカウント@1,0-2,0 | r role 分析のロール/読み取りを許可 0,0; b s3 Amazon S3/相手の許可なし 1,0!; k kms AWS KMS/相手の許可なし 2,0! | r>b! b>k!
 R cloud@0,0-2,0; acct 分析アカウント@0,0-0,0; acct 売上アカウント@1,0-2,0 | r role 分析のロール/読み取りを許可 0,0; b s3 Amazon S3/ポリシーで許可 1,0; k kms AWS KMS/復号を許可 2,0 | r>b b>k

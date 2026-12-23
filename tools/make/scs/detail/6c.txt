@@ -1,6 +1,6 @@
 # SCS-C03 6.3 見直しの原稿：図（AWS 公式の書き方）と「詳しく」
 @図
-G acct 各アカウント@0,0-1,2; acct 監視アカウント@2,0-4,2 | rs rds Amazon RDS・SG/評価するリソース 0,1; ru config AWS Config/設定の確認 1,1; fx ssmautomation SSM Automation/違反の修正 1,0; ag config Config アグリゲータ/28 アカウントの集約 2,1; hu securityhub AWS Security Hub/基準の点数 2,0; no sns Amazon SNS/違反の通知 4,0; ex support 例外の管理/直せない違反 4,1; am auditmanager Audit Manager/監査の証拠 2,2; cp s3 Amazon S3/新しい会社の証拠 4,2; le doc カスタムレンズ/自社の質問 5,0; wa wat Well-Architected Tool/設計の見直し 6,0; ar artifact AWS Artifact/AWS の側の証拠 6,1; au role 監査用のロール/監査人の権限 6,2 | rs>ru ru>fx ru>ag ag>hu hu>no no>ex ag>am am>cp au>cp au>ar le>wa
+G acct 各アカウント@0,0-1,2; acct 監視アカウント@2,0-4,2 | rs rds Amazon RDS・SG/評価するリソース 0,1; ru config AWS Config/設定の確認 1,1; fx ssmautomation SSM Automation/違反の修正 1,0; ag config Config アグリゲータ/28 アカウントの集約 2,2; hu securityhub AWS Security Hub/基準の点数 2,1; no sns Amazon SNS/違反の通知 2,0; ex support 例外の管理/直せない違反 3,0; am auditmanager Audit Manager/監査の証拠 4,1; cp s3 Amazon S3/新しい会社の証拠 4,2; le doc カスタムレンズ/自社の質問 6,1; wa wat Well-Architected Tool/設計の見直し 6,0; ar artifact AWS Artifact/AWS の側の証拠 5,1; au role 監査用のロール/監査人の権限 5,2 | rs>ru ru>fx ru>ag ru>hu hu>no no>ex hu>am am>cp au>cp au>ar le>wa
 @1 AWS Config ルールで、公開された RDS を数分で見つける
 L cloud@1,0-1,0 | u users 年 1 回の確認/表に記入 0,0; r rds Amazon RDS/翌日に公開 1,0!; a users 監査の担当/7 か月後に発見 2,0! | u>r! r>a!
 R cloud@0,0-2,1 | c rds Amazon RDS/変更のたびに記録 0,0; r config AWS Config/公開を調べるルール 1,0; a eventbridge Amazon EventBridge/数分で通知 2,0; h s3 Amazon S3/前の設定も残る 1,1 | c>r r>a r>h

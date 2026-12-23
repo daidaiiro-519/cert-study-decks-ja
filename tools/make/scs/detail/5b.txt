@@ -1,6 +1,6 @@
 # SCS-C03 5.2 見直しの原稿：図（AWS 公式の書き方）と「詳しく」
 @図
-G cloud@1,0-6,2 | ci codepipeline AWS CodePipeline/Lambda のデプロイ 1,0; ap lambda AWS Lambda/お客様のアンケート 2,0; hr s3 Amazon S3/給与のデータ 3,0; rs s3 Amazon S3/応募者の履歴書 3,1; pa hsm AWS CloudHSM/決済のキー 4,0; ld s3 Amazon S3/取引の記録 5,0; gl glacier Amazon S3 Glacier/古い契約書 6,0; pt onprem 取引先/在庫のファイル 0,1; ph s3 Amazon S3/写真と在庫 1,1; db rds Amazon RDS・EBS/保管時の暗号化 2,1; fs onprem 本店/ファイルサーバー 0,2; fx efs Amazon EFS・FSx/ファイルの保管 1,2; bk backup AWS Backup/バックアップの保管庫 4,2; sn snapshot EBS スナップショット/倉庫のサーバー 5,2 | ci>ap ap>hr ap>rs pa>ld ld>gl pt>ph ph>db db>bk fs>fx fx>bk sn>bk
+G cloud@1,0-6,2 | ci codepipeline AWS CodePipeline/Lambda のデプロイ 5,2; ap lambda AWS Lambda/お客様のアンケート 5,1; hr s3 Amazon S3/給与のデータ 5,0; rs s3 Amazon S3/応募者の履歴書 6,1; pa hsm AWS CloudHSM/決済のキー 3,2; ld s3 Amazon S3/取引の記録 4,2; gl glacier Amazon S3 Glacier/古い契約書 4,1; pt onprem 取引先/在庫のファイル 0,2; ph s3 Amazon S3/写真と在庫 1,2; db rds Amazon RDS・EBS/保管時の暗号化 2,0; fs onprem 本店/ファイルサーバー 0,1; fx efs Amazon EFS・FSx/ファイルの保管 1,1; bk backup AWS Backup/バックアップの保管庫 2,1; sn snapshot EBS スナップショット/倉庫のサーバー 2,2 | ci>ap ap>hr ap>rs pa>ld ld>gl pt>ph db>bk fs>fx fx>bk sn>bk
 @1 SSE-KMS とキーポリシーで、給与データを読める人を限定する
 L cloud@1,0-1,0 | u users 運用担当/S3 の権限あり 0,0; s s3 Amazon S3/SSE-S3 1,0!; x users 給与の内容/誰でも読める 2,0! | u>s! s>x!
 R cloud@1,0-2,1 | u users 運用担当/キーの権限なし 0,0; s s3 Amazon S3/SSE-KMS 1,0; k kms AWS KMS/人事だけのキー 2,0; c cloudtrail AWS CloudTrail/復号の履歴 2,1 | u>s s>k k>c

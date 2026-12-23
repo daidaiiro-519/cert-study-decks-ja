@@ -1,6 +1,6 @@
 # SCS-C03 3.1 見直しの原稿：図（AWS 公式の書き方）と「詳しく」
 @図
-G cloud@2,0-5,2; vpc@4,0-5,0 | me users 会員・海外のお客様/配信の範囲 0,0; us users ブラウザ/別ドメインの読み取り 1,0; se iotsensor 温度センサー/60 台 1,1; at internet 攻撃者/脅威の整理 0,2; bo internet ボット/買い占め 1,2; cf cloudfront Amazon CloudFront/応答のヘッダー 2,0; io iotcore AWS IoT Core/機器の接続 2,1; sh shield AWS Shield/DDoS 対策 2,2; wa waf AWS WAF/攻撃の検査 3,0; ra waf AWS WAF/ログインの制限 3,2; al alb ALB/オリジンの入口 4,0; ap ec2 Amazon EC2/アプリケーション 5,0; fm fwm Firewall Manager/組織への適用 4,2; sl securitylake Security Lake/ログの集約 4,1 | me>us us>cf cf>wa wa>al al>ap se>io wa>sl at>bo bo>sh sh>ra ra>fm
+G cloud@2,0-5,2; vpc@4,0-5,0 | me users 会員・海外のお客様/配信の範囲 0,1; us users ブラウザ/別ドメインの読み取り 0,0; se iotsensor 温度センサー/60 台 1,1; at internet 攻撃者/脅威の整理 0,2; bo internet ボット/買い占め 1,2; cf cloudfront Amazon CloudFront/応答のヘッダー 2,0; io iotcore AWS IoT Core/機器の接続 2,1; sh shield AWS Shield/DDoS 対策 2,2; wa waf AWS WAF/攻撃の検査 3,0; ra waf AWS WAF/ログインの制限 3,2; al alb ALB/オリジンの入口 4,0; ap ec2 Amazon EC2/アプリケーション 5,0; fm fwm Firewall Manager/組織への適用 4,2; sl securitylake Security Lake/ログの集約 3,1 | me>us us>cf cf>wa wa>al al>ap se>io wa>sl at>bo bo>sh sh>ra fm>ra
 @1 CloudFront・Shield・WAF で、OSI の層ごとに多層防御を作る
 L cloud@1,0-2,0; vpc@2,0-2,0 | x internet 攻撃者/DDoS・不正な入力 0,0!; w waf AWS WAF/これだけに頼る 1,0!; a alb ALB/直接届く攻撃 2,0! | x>w! w>a!
 R cloud@1,0-2,1; vpc@2,0-2,0 | x internet 攻撃者/種類ごとに整理 0,0; c cloudfront CloudFront/WAF と Shield 1,0; a alb ALB/直接は届かない 2,0; r r53 Route 53/DNS を守る 1,1 | x>c c>a x>r

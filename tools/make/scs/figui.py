@@ -18,7 +18,7 @@ ol.numlist b{flex:none;min-width:78px;height:25px;border-radius:12.5px;backgroun
 .ep.withnum ol.numlist.many{gap:5px}.ep.withnum ol.numlist.many li{font-size:18.5px;line-height:1.2}.ep.withnum ol.numlist.many b{min-width:74px;height:23px;line-height:23px;font-size:15px}
 [data-n],svg .svc,.codewrap .line{transition:opacity .12s}svg.mech [data-n],.codewrap [data-n]{cursor:help;outline:none}
 .lit [data-n]:not(.on),svg.lit .svc:not(.on),svg.lit path[marker-end]:not(.on){opacity:.2}.codewrap.lit .line:not(.on){opacity:.35}svg.lit path[data-n].on{stroke-width:4.6}
-.withnum.hlc svg .svc:not(.on):not([data-svc^="f:"]),.withnum.hlc svg .casenum:not(.on),.withnum.hlc svg path[marker-end]{opacity:.22}.withnum svg .casenum{transition:opacity .12s}
+.withnum.hlc svg .svc:not(.on):not([data-svc^="f:"]),.withnum.hlc svg .casechip:not(:has(.on)),.withnum.hlc svg path[marker-end]{opacity:.22}.withnum.hlc svg .casenum:not(.on){opacity:.5}.withnum svg .casechip,.withnum svg .casenum{transition:opacity .12s}
 .notes-list.sx::before{content:"左のコードの右端にある番号の説明";font-size:21px;line-height:1.3;font-weight:700;color:var(--muted)}
 body.export .lit [data-n],body.export svg.lit .svc{opacity:1}
 /*scs-fig-end*/
