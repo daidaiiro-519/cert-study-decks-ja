@@ -27,7 +27,7 @@ TT VPC フローログを自分で作る目的は、検出でなく調査
 L cloud@0,0-1,1; acct 本番アカウント@0,0-1,1 | b s3 Amazon S3/バケット 80 個 0,0; m macie Macie/毎週の全件ジョブ 1,0!; u users 担当者/結果が間に合わない 2,0! | b>m=300_万件! m>u!
 R cloud@0,0-1,1; acct 本番アカウント@0,0-1,1 | b s3 Amazon S3/バケット 80 個 0,0; m macie Macie/機密データ自動検出 1,0; j macie Macie/高いバケットのジョブ 1,1; u users 担当者/スコア順に確認 2,0 | b>m=抽出 m>u m>j=範囲
 MT Macie の自動検出で全バケットを評価し、ジョブで一部を詳しく調べる
-M cloud@1,0-4,2; acct 本番アカウント@1,0-1,2; acct セキュリティ用アカウント@3,0-4,2 | u users 担当者/検出結果を確認 0,2; b s3 Amazon S3/バケット 80 個 1,0; e eventbridge EventBridge/検出結果を転送 1,2; m macie Macie/機密データ自動検出 3,0; s - 機密度スコア/バケットごとに更新 4,0; j macie Macie/機密データ検出ジョブ 4,2 | b>m:1=毎日抽出 m>s:2 s>j:3 j>e:4 e>u
+M cloud@1,0-4,2; acct 本番アカウント@1,0-1,2; acct セキュリティ用アカウント@3,0-4,2 | u users 担当者/検出結果を確認 0,2; b s3 Amazon S3/バケット 80 個 1,0; e eventbridge EventBridge/検出結果を転送 1,2; m macie Macie/機密データ自動検出 3,0; s - 機密スコア/バケットごとに更新 4,0; j macie Macie/機密データ検出ジョブ 4,2 | b>m:1=毎日抽出 m>s:2 s>j:3 j>e:4 e>u
 比|仕 自動検出は、組織の Macie の管理者がまとめて有効にでき、対象から外すバケットも指定できます。|違 検出ジョブは、指定したオブジェクトを 1 回または定期的に全部調べます。監査のように「全件を調べた証拠」が必要なときに使います。|試 「継続的」「費用を抑えて」は自動検出、「特定のバケットを詳しく」は検出ジョブです。|注 Macie が調べるのは S3 だけです。RDS や EBS のデータは、S3 にエクスポートしてから調べます。
 図|仕 Macie は、KMS のカスタマーマネージドキーで暗号化したオブジェクトを読むために、キーの使用の許可が必要です。|試 「Macie がオブジェクトを分析できない」→ サービスにリンクされたロールへの KMS キーポリシーの許可を確認します。|注 顧客が用意したキー（SSE-C）やクライアント側で暗号化したオブジェクトの内容は、Macie では調べられません。
 TT Macie の自動検出は全バケットの把握、検出ジョブは範囲を決めた調査
@@ -49,7 +49,7 @@ TT Route 53 のヘルスチェックは、確認したい内容で 5 種類か�
 L cloud@1,0-2,1; vpc@2,0-2,1; pub@2,0-2,1 | x internet インターネット/攻撃者も届く 0,1!; r r53 Route 53/公開のチェッカー 1,0; g ec2 Amazon EC2/在庫 API を公開 2,0! | r>g x>g!
 R cloud@0,0-2,1; vpc@1,0-2,1; priv@1,0-2,1 | r r53 Route 53/プライベートの確認 0,0; s eni ヘルスチェックソース/3 つの AZ 1,0; a ec2 Amazon EC2/在庫 API（非公開） 2,0; g sg セキュリティグループ/ソースだけを許可 2,1 | r>s s>a=443 g>a
 MT ヘルスチェックソースは、VPC の中から非公開の API に接続する
-M cloud@1,0-3,2; vpc@2,0-3,1; priv@2,0-3,1; dc 店舗@4,2-4,2 | u users 運用担当/通知を受ける 0,2; r r53 Route 53/ヘルスチェック 1,0; c cwalarm CloudWatch アラーム/状態を監視 1,2; s eni ヘルスチェックソース/3 つの AZ の ENI 2,0; a ec2 Amazon EC2/在庫 API 3,0; x dx Direct Connect/専用線 3,2; o onprem 店舗のサーバー/社内の IP 4,2 | r>s:1 s>a:2=443 s>x:3 x>o r>c c>u:4
+M cloud@1,0-3,2; vpc@2,0-3,1; priv@2,0-3,1; dc 店舗@4,2-4,2 | u users 運用担当/通知を受ける 0,2; r r53 Route 53/ヘルスチェック 1,0; c cwalarm CloudWatch アラーム/状態を監視 1,2; s eni ヘルスチェックソース/3 つの AZ の ENI 2,0; a ec2 Amazon EC2/在庫 API 3,0; x dx Direct Connect/専用線 3,2; o server 店舗のサーバー/社内の IP 4,2 | r>s:1 s>a:2=443 s>x:3 x>o r>c c>u:4
 比|仕 ヘルスチェックソースは VPC の中に ENI を作り、そこから確認の通信を送ります。API の受信の許可は、ソースのセキュリティグループだけで済みます。|違 パブリックのヘルスチェッカーは、インターネットから届くエンドポイントだけを確認できます。|試 「プライベートサブネット」「公開しない」「Route 53 で監視」→ ヘルスチェックソース、または CloudWatch アラームをもとにしたヘルスチェックです。|注 監視のために 0.0.0.0/0 を許可する選択肢は、必ず誤答です。
 図|仕 ソースから社内のサーバーに届くには、VPC と社内の間の経路（Direct Connect、VPN）と、社内のファイアウォールの許可が必要です。|違 CloudWatch Synthetics の canary も VPC の中で動かせます。画面の操作の手順まで確認したいときに使います。|試 「オンプレミスのサーバーの状態で、DNS を切り替えたい」→ プライベートの確認とフェイルオーバールーティングを組み合わせます。
 TT 非公開の API は、ヘルスチェックソースか CloudWatch アラームで監視する
@@ -102,7 +102,7 @@ TT 設定の評価は Security Hub CSPM、検出結果の関連付けは Securit
 L cloud@0,0-1,1; acct セキュリティ用アカウント@0,0-1,1 | c cloudtrail CloudTrail/JSON 形式 0,0; v flowlogs VPC フローログ/テキスト形式 0,1; l lambda AWS Lambda/変換を 5 本自作 1,0!; x onprem 監視センター/形式が不統一 2,0! | c>l v>l l>x!
 R cloud@0,0-1,1; acct セキュリティ用アカウント@0,0-1,1 | c cloudtrail CloudTrail/管理イベント 0,0; v flowlogs VPC フローログ/通信の記録 0,1; l securitylake Security Lake/OCSF に自動変換 1,0; x onprem 監視センター/同じ形式で受信 2,0 | c>l v>l l>x
 MT Security Lake は OCSF でログを保存し、サブスクライバーに提供する
-M cloud@1,0-4,2; acct ログ用アカウント@1,0-4,2 | t onprem 社外の製品/カスタムソース 0,2; x onprem 監視センター/S3 から直接読む 0,0; n cloudtrail CloudTrail/AWS のログ 1,1; s securitylake Security Lake/OCSF・Parquet 2,1; e sqs Amazon SQS/新着の通知 2,0; b s3 Amazon S3/ログの保存先 3,1; f lakeformation Lake Formation/表の権限 4,1; q athena Athena/SQL で検索 4,2 | n>s:1 t>s:2=OCSF s>b e>x:3 s>e b>f f>q:4
+M cloud@1,0-4,2; acct ログ用アカウント@1,0-4,2 | t firewall 社外の製品/カスタムソース 0,2; x onprem 監視センター/S3 から直接読む 0,0; n cloudtrail CloudTrail/AWS のログ 1,1; s securitylake Security Lake/OCSF・Parquet 2,1; e sqs Amazon SQS/新着の通知 2,0; b s3 Amazon S3/ログの保存先 3,1; f lakeformation Lake Formation/表の権限 4,1; q athena Athena/SQL で検索 4,2 | n>s:1 t>s:2=OCSF s>b e>x:3 s>e b>f f>q:4
 S AWS のログを OCSF に変換する｜CloudTrail・VPC フローログ・Route 53・WAF・Security Hub CSPM などを、OCSF に自動で変換します。
 S 社外のログを OCSF で追加する｜カスタムソースは、OCSF の形式で書き込みます。
 S データアクセスで S3 を読む｜サブスクライバーは、新しいオブジェクトの通知を受けて、S3 から直接読みます。
@@ -128,15 +128,15 @@ TT 証跡から SNS までの 5 つの設定は、1 つ欠けても通知が届�
 問2|覚 アラームが ALARM なのにメールが届かないときは、SNS のサブスクリプションの確認を先に見ます。
 @11 CloudWatch の異常検出で、時間帯で変わるメトリクスを監視する
 L cloud@1,0-2,1 | m users 会員/夕方に利用が増える 0,0; x internet 攻撃者/深夜に 800 件 0,1!; a apigw API Gateway/会員 API 1,0; c cwalarm CloudWatch アラーム/1,000 件で固定 2,0!; u users 担当者/毎日の誤報 3,0! | m>a x>a! a>c c>u!
-R cloud@1,0-2,1 | m users 会員/夕方に利用が増える 0,0; x internet 攻撃者/深夜に 800 件 0,1; a apigw API Gateway/会員 API 1,0; c cwalarm CloudWatch 異常検出/時間帯ごとの帯 2,0; u users 担当者/深夜の異常に対応 3,0 | m>a x>a a>c c>u
-MT 異常検出は、過去のメトリクスから時間帯ごとの正常の範囲を作る
-M cloud@1,0-4,2; acct 本番アカウント@1,0-4,2 | m users 会員/通販アプリを利用 0,0; u users 担当者/送信元を確認 0,2; a apigw API Gateway/会員 API の回数 1,0; l cloudwatch CloudWatch/異常検出モデル 2,0; b - 正常の範囲（帯）/時間帯で変わる 4,0; c cwalarm CloudWatch アラーム/帯より上で ALARM 4,2; n sns Amazon SNS/担当者に通知 2,2 | m>a a>l:1=回数 l>b:2=学習 b>c:3=比較 c>n:4 n>u
-比|仕 帯の幅は、標準偏差の倍数で指定します。2 が目安で、大きくするほど通知は減ります。|違 固定のしきい値は、ディスクの使用率のように「超えてはいけない値」が決まっているものに向いています。|試 「時間帯」「曜日」「季節の変動」という言葉が出たら、異常検出です。|注 攻撃の間のデータも学習されます。異常だった期間は、学習から除外する設定にします。
-図|仕 帯より下だけを ALARM にすると、注文が急に減ったこと、つまりサイトの障害も検出できます。|違 GuardDuty は誰がどの API を呼んだかまで分析します。異常検出が見るのは、数値の変化だけです。|試 「ログの中の異常なパターンを見つけたい」→ CloudWatch Logs の異常検出です。メトリクスの異常検出とは別の機能です。
+R cloud@1,0-2,1 | m users 会員/夕方に利用が増える 0,0; x internet 攻撃者/深夜に 800 件 0,1; a apigw API Gateway/会員 API 1,0; c cwalarm CloudWatch 異常検出/時間帯ごとのバンド 2,0; u users 担当者/深夜の異常に対応 3,0 | m>a x>a a>c c>u
+MT 異常検出は、過去のメトリクスから時間帯ごとの想定値の範囲を作る
+M cloud@1,0-4,2; acct 本番アカウント@1,0-4,2 | m users 会員/通販アプリを利用 0,0; u users 担当者/送信元を確認 0,2; a apigw API Gateway/会員 API の回数 1,0; l cloudwatch CloudWatch/異常検出モデル 2,0; b - 想定値のバンド/時間帯で変わる 4,0; c cwalarm CloudWatch アラーム/バンドより上で ALARM 4,2; n sns Amazon SNS/担当者に通知 2,2 | m>a a>l:1=回数 l>b:2=学習 b>c:3=比較 c>n:4 n>u
+比|仕 バンドは、異常検出が計算した想定値の範囲です。バンドの幅は、標準偏差の倍数で指定します。2 が目安で、大きくするほど通知は減ります。|違 固定のしきい値は、ディスクの使用率のように「超えてはいけない値」が決まっているものに向いています。|試 「時間帯」「曜日」「季節の変動」という言葉が出たら、異常検出です。|注 攻撃の間のデータも学習されます。異常だった期間は、学習から除外する設定にします。
+図|仕 バンドより下だけを ALARM にすると、注文が急に減ったこと、つまりサイトの障害も検出できます。|違 GuardDuty は誰がどの API を呼んだかまで分析します。異常検出が見るのは、数値の変化だけです。|試 「ログの中の異常なパターンを見つけたい」→ CloudWatch Logs の異常検出です。メトリクスの異常検出とは別の機能です。
 TT しきい値は、正常な値が時間帯で変わるかどうかで選ぶ
 表|違 メトリクス計算は「エラーの数 ÷ リクエストの数」のように、複数のメトリクスから 1 つの値を作ります。利用が増えても割合は変わりにくくなります。|試 「API の呼び出しの内容が不審」は GuardDuty、「呼び出しの数が不審」は異常検出です。
 問1|覚 周期のある値の異常は、固定のしきい値でなく異常検出で見つけます。
-問2|覚 誤報が多いときは帯を広げ、見逃しが多いときは帯を狭くします。
+問2|覚 誤報が多いときはバンドを広げ、見逃しが多いときはバンドを狭くします。
 @12 EventBridge で GuardDuty の重大度 7 以上だけを通知する
 L cloud@0,0-2,1 | g guardduty GuardDuty/1 日 200 件 0,0; e ebrule EventBridge ルール/条件なし 1,0!; s sns Amazon SNS/200 通を送信 2,0; u users 担当者/重大な 1 件を見逃す 3,0! | g>e e>s! s>u!
 R cloud@0,0-2,1 | g guardduty GuardDuty/1 日 200 件 0,0; e ebrule EventBridge ルール/severity 7 以上 1,0; s sns Amazon SNS/重大な結果だけ 2,0; u users 担当者/すぐに対応 3,0; h securityhub Security Hub CSPM/すべてを保管 1,1 | g>e e>s s>u g>h

@@ -13,7 +13,7 @@ TT AMI には共通の設定だけを入れ、シークレットは入れない
 問1|覚 AMI の作成、テスト、複数アカウントへの配布まで自動化するのは、EC2 Image Builder です。
 問2|覚 シークレットは AMI に入れず、起動後に IAM ロールの権限で取得します。|注 AMI の登録を解除しても、スナップショットは既定では残ります。登録の解除と同時に削除します。
 @2 許可された AMI と宣言型ポリシーで、起動できる AMI を限定する
-L cloud@1,0-1,0; acct 検証アカウント@1,0-1,0 | u users 開発担当/名前で検索 0,0; e ec2 Amazon EC2/不審なプログラム 1,0!; p internet パブリック AMI/出所が不明 2,0! | u>e p>e!
+L cloud@1,0-1,0; acct 検証アカウント@1,0-1,0 | u users 開発担当/名前で検索 0,0; e ec2 Amazon EC2/不審なプログラム 1,0!; p ami パブリック AMI/出所が不明 2,0! | u>e p>e!
 R cloud@1,0-2,1; acct 検証アカウント@1,0-2,1 | u users 開発担当/一覧から選択 0,0; a ami 許可された AMI/提供元を限定 1,0; e ec2 Amazon EC2/強化した AMI 2,0; c config AWS Config/違反を検出 2,1 | u>a a>e c>e
 MT 許可された AMI を監査モードで試してから、組織に強制する
 M cloud@0,0-4,2; org@0,0-4,2; acct 管理アカウント@0,0-1,2; acct 各アカウント@3,0-4,2 | c orgs AWS Organizations/提供元と名前を決定 0,0; o permissions 宣言型ポリシー/設定を固定 0,2; m config AWS Config/違反した EC2 を検出 3,0; f ec2 Amazon EC2/強化した AMI に交換 4,2; r ami 許可された AMI/監査モードで判定 1,0; x ami パブリック AMI/起動できない 3,2 | c>r:1 r>m:2 m>f:3 f>x o>x:4
@@ -42,7 +42,7 @@ TT コンテナイメージのリスクと、ビルド・デプロイ時の対�
 L cloud@1,0-2,0; vpc@1,0-1,0 | x internet 攻撃者/SSRF を実行 0,0!; e ec2 Amazon EC2/IMDSv1 を許可 1,0!; r role IAM ロール/S3 をすべて読める 2,0! | x>e! e>r!
 R cloud@1,0-2,1; vpc@1,0-1,0 | x internet 攻撃者/トークンがない 0,0; e ec2 Amazon EC2/IMDSv2 が必須 1,0; r role IAM ロール/必要なバケットだけ 2,0; p orgs AWS Organizations/宣言型ポリシーで強制 2,1 | x>e e>r p>e
 MT IMDSv2 は、PUT で取得したトークンを確認して認証情報を返す
-M cloud@1,0-4,2; vpc@1,0-2,2 | x internet 攻撃者/SSRF は GET だけ 0,2; a ec2 Amazon EC2/アプリの SDK 1,0; t - トークン/PUT で取得 2,0; m tempcred IMDSv2/トークンを確認 4,0; s sts AWS STS/一時的な認証情報 4,2; p role IAM ロール/最小の権限 2,2; w ec2 Web アプリ/トークンを送れない 1,2 | a>t:1 t>m:2 m>s:3 p>s:4 x>w!
+M cloud@1,0-4,2; vpc@1,0-2,2 | x internet 攻撃者/SSRF は GET だけ 0,2; a ec2 Amazon EC2/アプリの SDK 1,0; t - トークン/PUT で取得 2,0; m ec2 IMDSv2/トークンを確認 4,0; s sts AWS STS/一時的な認証情報 4,2; p role IAM ロール/最小の権限 2,2; w ec2 Web アプリ/トークンを送れない 1,2 | a>t:1 t>m:2 m>s:3 p>s:4 x>w!
 比|仕 SSRF は、サーバー自身に内部の URL へリクエストを送らせる攻撃です。169.254.169.254 のメタデータから、ロールの認証情報が盗まれます。|違 IMDSv1 は、GET リクエストだけで応答します。IMDSv2 では、PUT で取得したトークンをヘッダーに付ける必要があります。|試 「SSRF」「メタデータ」→ IMDSv2 の必須化です。|注 アクセスキーをファイルに置く方法は、ロールに置き換えます。
 図|仕 トークンの有効期間は、1 秒から 6 時間の間で指定します。SDK は、トークンを自動で取得して使います。|違 IMDSv2 は認証情報の盗難を防ぐ対策、最小権限は盗まれた後の被害を減らす対策です。両方が必要です。|試 「IMDSv1 を使うインスタンスを見つける」→ CloudWatch の MetadataNoToken メトリクスです。
 CT アカウントの既定値で IMDSv2 を必須にし、IMDSv1 での起動を防ぐ
@@ -65,8 +65,8 @@ TT ECS・Lambda のエラーから、権限が不足しているロールを特�
 問1|覚 タスク定義の secrets は、タスク実行ロールで取得します。
 問2|覚 iam:PassRole の Resource に「*」を使いません。
 @6 Inspector で、EC2・ECR・Lambda の脆弱性を継続的に検出する
-L cloud@2,0-2,0; vpc@2,0-2,0 | n internet 新しい脆弱性/今朝公表 0,0!; u users 担当者/1 台ずつ確認 1,0; e ec2 Amazon EC2/影響の範囲が不明 2,0! | n>u! u>e!
-R cloud@1,0-2,1 | n internet 新しい脆弱性/今朝公表 0,0; i inspector Amazon Inspector/自動で再スキャン 1,0; u securityhub Security Hub/優先順位を表示 2,0; e ec2 EC2・Lambda/ソフトウェア一覧を取得 1,1; r ecr Amazon ECR/使用中のイメージ 2,1 | n>i i>u i>e e>r
+L cloud@2,0-2,0; vpc@2,0-2,0 | n - 新しい脆弱性/今朝公表 0,0!; u users 担当者/1 台ずつ確認 1,0; e ec2 Amazon EC2/影響の範囲が不明 2,0! | n>u! u>e!
+R cloud@1,0-2,1 | n - 新しい脆弱性/今朝公表 0,0; i inspector Amazon Inspector/自動で再スキャン 1,0; u securityhub Security Hub/優先順位を表示 2,0; e ec2 EC2・Lambda/ソフトウェア一覧を取得 1,1; r ecr Amazon ECR/使用中のイメージ 2,1 | n>i i>u i>e e>r
 MT Inspector は、EC2・ECR・Lambda を対象に合わせた方法でスキャンする
 M cloud@0,0-4,2 | i inspector Amazon Inspector/組織全体で有効 0,1; a ssm SSM Agent/EC2 の情報を収集 2,0; r ecr Amazon ECR/拡張スキャン 2,1; l lambda AWS Lambda/2 種類のスキャン 2,2; b snapshot EBS スナップショット/エージェントなしの EC2 4,0; c ecs ECS・EKS/使用中のイメージ 4,1; q ebrule EventBridge/検出結果の通知 4,2 | i>a:1 a>b:2 i>r r>c:3 i>l:4 l>q
 比|仕 Inspector は、各リソースにインストールされたソフトウェアの一覧を保持します。新しい CVE が公表されると、一覧と照合し直します。|違 GuardDuty は攻撃や不審な動作、Inspector は攻撃に使われる脆弱性を検出します。|試 「継続的に」「CVE」「EC2・ECR・Lambda」→ Inspector です。|注 年 1 回の診断では、診断の後に公表された脆弱性が分かりません。
@@ -88,9 +88,9 @@ TT Inspector と GuardDuty の機能を、検出したい内容で選ぶ
 問2|覚 以前から動いているタスクは、再デプロイで入れ替えると、エージェントが追加されます。
 @8 Patch Manager で、組織の EC2 にパッチを自動で適用する
 L cloud@1,0-1,0; vpc@1,0-1,0 | u users 運用担当/夜に 1 台ずつ 0,0; e ec2 Amazon EC2/パッチが 40 日遅れ 1,0!; x internet 攻撃者/公表された脆弱性 2,0! | u>e x>e!
-R cloud@0,0-2,1 | b ssmstate パッチベースライン/承認の条件 0,1; p ssmpatch Patch Manager/パッチポリシー 0,0; e ec2 Amazon EC2/段階的に適用 1,0; r ssmcompliance コンプライアンス/組織で集計 2,0 | b>p p>e e>r
+R cloud@0,0-2,1 | b ssmpatch パッチベースライン/承認の条件 0,1; p ssmpatch Patch Manager/パッチポリシー 0,0; e ec2 Amazon EC2/段階的に適用 1,0; r ssmcompliance コンプライアンス/組織で集計 2,0 | b>p p>e e>r
 MT パッチをベースラインで承認し、スキャンの後に段階的に適用する
-M cloud@0,0-4,2; org@0,0-4,2; acct 管理アカウント@0,0-0,2; acct 各アカウント@2,0-4,2 | b ssmstate パッチベースライン/承認のルール 0,0; q ssmpatch Quick Setup/パッチポリシー 0,2; s ssmpatch Patch Manager/毎日スキャン 2,0; i ssmpatch Patch Manager/日曜 2 時に適用 4,0; c ec2 Amazon EC2/10% ずつ更新 4,2; k ssmcompliance コンプライアンス/不足を表示 2,2 | b>s:1 s>i:2 i>c:3 c>k:4 q>s
+M cloud@0,0-4,2; org@0,0-4,2; acct 管理アカウント@0,0-0,2; acct 各アカウント@2,0-4,2 | b ssmpatch パッチベースライン/承認のルール 0,0; q ssm Quick Setup/パッチポリシー 0,2; s ssmpatch Patch Manager/毎日スキャン 2,0; i ssmpatch Patch Manager/日曜 2 時に適用 4,0; c ec2 Amazon EC2/10% ずつ更新 4,2; k ssmcompliance コンプライアンス/不足を表示 2,2 | b>s:1 s>i:2 i>c:3 c>k:4 q>s
 比|仕 1 つのパッチポリシーで、複数のアカウントとリージョンの、スキャンとインストールのスケジュールを設定できます。|違 パッチグループは、タグでインスタンスを分類し、グループごとに別のベースラインを使う従来の方法です。パッチポリシーでは使いません。|試 「組織全体」「新しいアカウントにも自動」→ パッチポリシーです。
 図|仕 ベースラインでは、重要度ごとに、公開から自動承認までの日数を決めます。拒否するパッチの一覧も作れます。|違 スキャンは、不足しているパッチを調べるだけです。インストールは、パッチを適用し、必要なら再起動します。|試 「一度に停止するインスタンスを減らす」→ 同時実行の割合と、エラーのしきい値を設定します。|注 すべてのインスタンスを同時に再起動すると、サービスが止まります。
 TT Patch Manager の適用方法を、対象の範囲と適用前後の処理で選ぶ

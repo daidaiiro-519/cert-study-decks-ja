@@ -1,6 +1,6 @@
 # SCS-C03 1.2 見直しの原稿：図（AWS 公式の書き方）と「詳しく」
 @図
-G cloud@0,0-5,2; region 東京リージョン@0,0-5,2; vpc 通販サイトの VPC@0,0-0,1 | ec ec2 Amazon EC2/アプリのサーバー 0,1; ap ecs Amazon ECS/自社アプリ 0,0; ct cloudtrail CloudTrail/API の記録 0,2; cw cwlogs CloudWatch Logs/ログの保存 1,0; vp tgw Transit Gateway/VPC と店舗の通信 1,1; ar s3 Amazon S3/ログアーカイブ 1,2; mo cwoam CloudWatch/監視アカウント 2,0; rs resolver Route 53 Resolver/DNS の応答 3,2; at athena Athena/S3 のログの検索 2,2; in cwlogs Logs Insights/対話的な検索 3,0; sl securitylake Security Lake/OCSF のログ 4,2; hb securityhub Security Hub CSPM/検出結果の集計 4,0; gr grafana Managed Grafana/ダッシュボード 3,1; os opensearch OpenSearch Service/脅威の検出 4,1; xs onprem 監視センター/社外で 24 時間監視 6,2; us users セキュリティ担当/検出結果に対応 6,1 | ec>cw ap>cw cw>mo mo>in in>gr gr>us ct>ar ar>at vp>ar rs>sl sl>os sl>xs os>us hb>us
+G cloud@0,0-5,2; region 東京リージョン@0,0-5,2; vpc 通販サイトの VPC@0,0-0,1 | ec ec2 Amazon EC2/アプリのサーバー 0,1; ap ecs Amazon ECS/自社アプリ 0,0; ct cloudtrail CloudTrail/API の記録 0,2; cw cwlogs CloudWatch Logs/ログの保存 1,0; vp tgw Transit Gateway/VPC と店舗の通信 1,1; ar s3 Amazon S3/ログアーカイブ 1,2; mo cwoam CloudWatch/モニタリングアカウント 2,0; rs resolver Route 53 Resolver/DNS の応答 3,2; at athena Athena/S3 のログの検索 2,2; in cwlogs Logs Insights/対話的な検索 3,0; sl securitylake Security Lake/OCSF のログ 4,2; hb securityhub Security Hub CSPM/検出結果の集計 4,0; gr grafana Managed Grafana/ダッシュボード 3,1; os opensearch OpenSearch Service/脅威の検出 4,1; xs onprem 監視センター/社外で 24 時間監視 6,2; us users セキュリティ担当/検出結果に対応 6,1 | ec>cw ap>cw cw>mo mo>in in>gr gr>us ct>ar ar>at vp>ar rs>sl sl>os sl>xs os>us hb>us
 @1 CloudWatch Logs と S3 を、ログの用途で使い分ける
 L cloud@0,0-1,1; acct 本番アカウント@0,0-1,1 | a ec2 Amazon EC2/エラーログ 0,0; b flowlogs VPC フローログ/量の多い通信ログ 0,1; c cwlogs CloudWatch Logs/6 TB を取り込み 1,0!; u users 運用担当/1 % だけ検索 2,0 | a>c b>c! c>u
 R cloud@0,0-1,1; acct 本番アカウント@0,0-1,1 | a ec2 Amazon EC2/エラーログ 0,0; b flowlogs VPC フローログ/量の多い通信ログ 0,1; c cwlogs CloudWatch Logs/すぐに検索・通知 1,0; s s3 Amazon S3/長期の保存 1,1; u users 運用担当/数分で対応 2,0; t users 監査担当/Athena で検索 2,1 | a>c b>s c>u s>t
@@ -51,13 +51,13 @@ TT CloudTrail が既定で記録するのは、管理イベントだけ
 問2|覚 セレクターの問題は、条件を 1 つずつ操作に当てはめて、すべて満たすかを確かめます。
 @5 クロスアカウントオブザーバビリティで、ログを横断検索する
 L cloud@1,0-3,0; acct 注文@1,0-1,0; acct 在庫@2,0-2,0; acct 決済@3,0-3,0 | u users 運用担当/順にサインイン 0,0!; a cwlogs CloudWatch/注文のログ 1,0; b cwlogs CloudWatch/在庫のログ 2,0; c cwlogs CloudWatch/決済のログ 3,0 | u>a! u>b! u>c!
-R cloud@0,0-2,1; acct 注文@0,0-0,0; acct 在庫@0,1-0,1; acct 監視アカウント@2,0-2,1 | a cwlogs CloudWatch/リンク 0,0; b cwlogs CloudWatch/リンク 0,1; m cwoam CloudWatch/シンク 2,0; u users 運用担当/1 か所で検索 3,0 | a>m=共有 b>m m>u
-MT ソースアカウントのリンクを、監視アカウントのシンクにつなぐ
-M cloud@0,0-3,2; acct 注文アカウント@0,0-0,0; acct 在庫アカウント@0,1-0,1; acct 新規アカウント@0,2-0,2; acct 監視アカウント@2,0-3,2 | a cwlogs CloudWatch/リンク 0,0; b cwlogs CloudWatch/リンク 0,1; n cwlogs CloudWatch/自動でリンク 0,2; m cwoam CloudWatch/シンク 2,1; g cwlogs CloudWatch Logs/複製を保存 3,2; u users 運用担当/横断で検索 4,1 | a>m:1=共有 b>m n>m:2 m>u:3 n>g:4=集約
-比|仕 監視アカウントは、共有されたログ、メトリクス、トレースを、自分のアカウントのデータと同じ画面で検索できます。|違 サブスクリプションフィルターで転送する方法は、ログを複製するため、取り込みと保存の料金が別にかかります。|試 「複製しない」「横断で検索」→ クロスアカウントオブザーバビリティ。「別のリージョンに残す」→ 集約です。|注 リンクは同じリージョンの中だけです。リージョンごとにシンクを作ります。
+R cloud@0,0-2,1; acct 注文@0,0-0,0; acct 在庫@0,1-0,1; acct モニタリングアカウント@1,0-2,1 | a cwoam CloudWatch/リンク 0,0; b cwoam CloudWatch/リンク 0,1; m cwoam CloudWatch/シンク 2,0; u users 運用担当/1 か所で検索 3,0 | a>m=共有 b>m m>u
+MT ソースアカウントのリンクを、モニタリングアカウントのシンクにつなぐ
+M cloud@0,0-3,2; acct 注文アカウント@0,0-0,0; acct 在庫アカウント@0,1-0,1; acct 新規アカウント@0,2-0,2; acct モニタリングアカウント@2,0-3,2 | a cwoam CloudWatch/リンク 0,0; b cwoam CloudWatch/リンク 0,1; n cwoam CloudWatch/自動でリンク 0,2; m cwoam CloudWatch/シンク 2,1; g cwlogs CloudWatch Logs/複製を保存 3,2; u users 運用担当/横断で検索 4,1 | a>m:1=共有 b>m n>m:2 m>u:3 n>g:4=集約
+比|仕 モニタリングアカウントは、共有されたログ、メトリクス、トレースを、自分のアカウントのデータと同じ画面で検索できます。|違 サブスクリプションフィルターで転送する方法は、ログを複製するため、取り込みと保存の料金が別にかかります。|試 「複製しない」「横断で検索」→ クロスアカウントオブザーバビリティ。「別のリージョンに残す」→ 集約です。|注 リンクは同じリージョンの中だけです。リージョンごとにシンクを作ります。
 図|仕 シンクのポリシーに組織 ID を書くと、組織のアカウントだけがリンクを作成できます。|違 複製の線は、監視とは別の機能です。CloudWatch Logs の集約のルールで設定します。|試 「新しいアカウントも自動で共有」→ CloudFormation StackSets で、リンクを組織に配布します。
 TT 横断検索はログを複製せず、集約は別のアカウントに複製する
-表|違 S3 に集めて Athena で検索する方法は、長期の調査向きです。障害の対応中に見るログには、共有が向きます。|試 「ソース側で削除されても残す」→ 共有では残りません。集約を選びます。|注 監視アカウントの担当者には、読み取りの権限だけを付けます。
+表|違 S3 に集めて Athena で検索する方法は、長期の調査向きです。障害の対応中に見るログには、共有が向きます。|試 「ソース側で削除されても残す」→ 共有では残りません。集約を選びます。|注 モニタリングアカウントの担当者には、読み取りの権限だけを付けます。
 問1|覚 「複製せずに」が、クロスアカウントオブザーバビリティを選ぶ言葉です。
 問2|覚 「別のリージョンのアカウントに複製」が、集約を選ぶ言葉です。
 @6 CloudWatch エージェントで、EC2 の中のログを送信する

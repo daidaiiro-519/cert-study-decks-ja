@@ -1,8 +1,8 @@
 # SCS-C03 5.2 見直しの原稿：図（AWS 公式の書き方）と「詳しく」
 @図
-G cloud@1,0-6,2 | ci codepipeline AWS CodePipeline/Lambda のデプロイ 5,2; ap lambda AWS Lambda/お客様のアンケート 5,1; hr s3 Amazon S3/給与データ 5,0; rs s3 Amazon S3/応募者の履歴書 6,1; pa hsm AWS CloudHSM/決済のキー 3,2; ld s3 Amazon S3/取引の記録 4,2; gl glacier Amazon S3 Glacier/古い契約書 4,1; pt onprem 取引先/在庫ファイル 0,2; ph s3 Amazon S3/写真と在庫 1,2; db rds Amazon RDS・EBS/DB とディスク 2,0; fs onprem 本店/ファイルサーバー 0,1; fx efs Amazon EFS・FSx/共有ファイル 1,1; bk backup AWS Backup/バックアップの保存先 2,1; sn snapshot EBS スナップショット/倉庫のサーバー 2,2 | ci>ap ap>hr ap>rs pa>ld ld>gl pt>ph db>bk fs>fx fx>bk sn>bk
+G cloud@1,0-5,2 | ci codepipeline CodePipeline/Lambda のデプロイ 4,2; ap lambda AWS Lambda/お客様のアンケート 4,1; hr s3 Amazon S3/給与データ 4,0; rs s3 Amazon S3/応募者の履歴書 5,1; pa hsm AWS CloudHSM/カード決済の暗号キー 3,0; ld s3 Amazon S3/取引の記録 3,1; gl glaciervault S3 Glacier のボールト/古い契約書 1,0; pt onprem 取引先/在庫ファイル 0,2; ph s3 Amazon S3/写真と在庫 1,2; db rds Amazon RDS と Amazon EBS/DB とディスク 2,0; fs onprem 本店/ファイルサーバー 0,1; fx efs Amazon EFS と Amazon FSx/共有ファイル 1,1; bk backup AWS Backup/バックアップの保存先 2,1; sn snapshot Amazon EBS スナップショット/倉庫のサーバー 2,2 | ci>ap ap>hr ap>rs pa>ld fs>gl pt>ph db>bk fs>fx fx>bk sn>bk
 @1 SSE-KMS とキーポリシーで、給与データを読める人を限定する
-L cloud@1,0-1,0 | u users 運用担当/S3 の権限あり 0,0; s s3 Amazon S3/SSE-S3 1,0!; x users 給与データ/11 人が読める 2,0! | u>s! s>x!
+L cloud@1,0-1,0 | u users 運用担当/S3 の権限あり 0,0; s s3 Amazon S3/SSE-S3 1,0!; x doc 給与データ/11 人が読める 2,0! | u>s! s>x!
 R cloud@1,0-2,1 | u users 運用担当/キーの権限なし 0,0; s s3 Amazon S3/SSE-KMS 1,0; k kms AWS KMS/人事だけが使うキー 2,0; c cloudtrail AWS CloudTrail/復号の履歴を記録 2,1 | u>s s>k k>c
 MT S3 と KMS の両方で許可された人だけが、給与データを読める
 M cloud@1,0-4,2 | p users 人事の担当者/GetObject 0,0; s s3 Amazon S3/暗号文とデータキー 2,0; k kms AWS KMS/キーポリシーを評価 4,0; c cloudtrail AWS CloudTrail/キーの使用の履歴 4,2; b s3 S3 バケットキー/KMS へのリクエストを削減 2,2; d orgs SCP/別のキーでの保存を拒否 1,1 | p>s:1 s>k:2 k>c:3 s>b:4 d>s
@@ -18,7 +18,7 @@ TT S3 のサーバー側の暗号化は、キーの管理と使用の制御で�
 L cloud@0,0-1,0 | a lambda AWS Lambda/平文で送信 0,0; d dynamodb Amazon DynamoDB/保存時だけ暗号化 1,0; u users DB 管理者/平文で読める 2,0! | a>d d>u!
 R cloud@0,0-1,1 | a lambda AWS Lambda/属性を暗号化 0,0; d dynamodb Amazon DynamoDB/暗号文だけを保存 1,0; u users DB 管理者/復号できない 2,0; k kms AWS KMS/アプリだけが使うキー 0,1 | a>d d>u k>a
 MT アプリで属性を暗号化・署名してから、DynamoDB に保存する
-M cloud@0,0-4,2 | k kms AWS KMS/データキーを生成 0,0; a lambda AWS Lambda/属性を暗号化 2,0; s signer 署名/改ざんを検出 4,0; d dynamodb Amazon DynamoDB/暗号文と、暗号化したデータキー 4,2; r lambda 読み取るアプリ/KMS で復号 2,2; b dynamodb ビーコン/完全一致の検索用 0,2 | k>a:1 a>s:2 s>d:3 d>r:4 b>r
+M cloud@0,0-4,2 | k kms AWS KMS/データキーを生成 0,0; a lambda AWS Lambda/属性を暗号化 2,0; s sdk 署名/改ざんを検出 4,0; d dynamodb Amazon DynamoDB/暗号文と、暗号化したデータキー 4,2; r lambda 読み取るアプリ/KMS で復号 2,2; b dynamodb ビーコン/完全一致の検索用 0,2 | k>a:1 a>s:2 s>d:3 d>r:4 b>r
 比|仕 アプリの中で暗号化するため、DynamoDB には暗号文だけが保存されます。DynamoDB の権限だけでは、内容を読めません。|違 サーバー側の暗号化では、サービスがデータを保存するときに暗号化し、許可のある人には復号した平文を返します。|試 「AWS に送信する前に暗号化」→ AWS Database Encryption SDK か AWS Encryption SDK です。
 図|仕 データをデータキーで暗号化し、そのデータキーを KMS キーで暗号化する方法を、エンベロープ暗号化と呼びます。|違 AWS Database Encryption SDK は DynamoDB の項目の暗号化に、AWS Encryption SDK はファイルや文字列などの一般のデータの暗号化に使います。|試 「KMS で 4 KB より大きいデータを暗号化」→ データキーを使うエンベロープ暗号化です。
 TT 誰からデータを守るかで、暗号化する場所を選ぶ
@@ -26,10 +26,10 @@ TT 誰からデータを守るかで、暗号化する場所を選ぶ
 問1|覚 保存先のサービスの管理者でも読めないようにする要件では、クライアント側の暗号化を選びます。
 問2|覚 検索可能な暗号化では、ビーコンという短い値を使って、完全一致の検索をします。
 @3 AWS CloudHSM で、専用 HSM と PKCS #11 の要件を満たす
-L cloud@1,0-1,0 | c onprem カード会社の契約/専用の HSM が条件 0,0; k kms AWS KMS/共有の HSM 1,0!; x users 契約の審査/要件を満たさない 2,0! | c>k! k>x!
-R cloud@1,0-1,1; vpc@1,0-1,1 | c onprem カード会社の契約/専用の HSM が条件 0,0; h hsm AWS CloudHSM/自社専用の HSM 1,0; x users 契約の審査/要件を満たす 2,0; a ec2 Amazon EC2/PKCS #11 で使用 1,1 | c>h h>x a>h
+L cloud@1,0-1,0 | c doc カード会社の契約/専用の HSM が条件 0,0; k kms AWS KMS/共有の HSM 1,0!; x users 契約の審査/要件を満たさない 2,0! | c>k! k>x!
+R cloud@1,0-1,1; vpc@1,0-1,1 | c doc カード会社の契約/専用の HSM が条件 0,0; h hsm AWS CloudHSM/自社専用の HSM 1,0; x users 契約の審査/要件を満たす 2,0; a ec2 Amazon EC2/PKCS #11 で使用 1,1 | c>h h>x a>h
 MT 専用 HSM や PKCS #11 が必要なときだけ、CloudHSM を選ぶ
-M cloud@1,0-4,2 | q users キーの要件/誰が管理するか 0,1; k kms AWS KMS/ほとんどの用途 2,0; m kms インポートしたキー/自社で生成したキー 4,0; h hsm AWS CloudHSM/専用 HSM・PKCS #11 2,2; c kms カスタムキーストア/KMS と CloudHSM を併用 4,2 | q>k:1 q>h:2 k>m:3 h>c:4
+M cloud@1,0-4,2 | q doc キーの要件/誰が管理するか 0,1; k kms AWS KMS/ほとんどの用途 2,0; m kms インポートしたキー/自社で生成したキー 4,0; h hsm AWS CloudHSM/専用 HSM・PKCS #11 2,2; c kms カスタムキーストア/KMS と CloudHSM を併用 4,2 | q>k:1 q>h:2 k>m:3 h>c:4
 比|仕 CloudHSM では、自社の VPC の中に、専用の HSM クラスターを作成します。キーと HSM のユーザーは、自社だけが管理します。|違 KMS も FIPS 140-3 レベル 3 の HSM を使いますが、複数のお客様で共有する仕組みです。|試 「PKCS #11」「JCE」「シングルテナント」→ CloudHSM です。
 図|仕 キーのインポートでは、自社で生成したキーマテリアルを KMS キーに取り込みます。有効期限も設定できます。|違 外部キーストア（XKS）では、キーを AWS の外のキー管理システムに保管します。KMS は、暗号化や復号のたびに、そのシステムにリクエストします。|試 「キーを AWS の外に保管する規制」→ 外部キーストアです。インポートしたキーマテリアルは、AWS の中に保管されます。
 TT KMS と CloudHSM は、キーの保管場所と使う API で選び分ける
@@ -37,10 +37,10 @@ TT KMS と CloudHSM は、キーの保管場所と使う API で選び分ける
 問1|覚 AWS の担当者もキーを使えない専用の HSM が必要な場合は、CloudHSM を選びます。
 問2|覚 AWS のサービスの暗号化に専用の HSM が必要な場合は、KMS のカスタムキーストアを使います。
 @4 スナップショットのコピーで、既存の RDS と EBS を暗号化する
-L cloud@0,0-2,0 | r rds Amazon RDS/暗号化なし 0,0!; c config 設定の変更/後から有効にできない 1,0!; n ebs Amazon EBS/新しいボリュームも暗号化なし 2,0! | r>c! c>n!
+L cloud@0,0-2,0 | r rds Amazon RDS/暗号化なし 0,0!; c rds 設定の変更/後から有効にできない 1,0!; n ebs Amazon EBS/新しいボリュームも暗号化なし 2,0! | r>c! c>n!
 R cloud@0,0-2,1 | r rds 既存の Amazon RDS/スナップショットを作成 0,0; s snapshot 暗号化したコピー/KMS キーを指定 1,0; n rds 新しい Amazon RDS/復元して切り替え 2,0; e ebs Amazon EBS/既定で暗号化 1,1; k kms AWS KMS/自社のキー 0,1 | r>s s>n k>e
 MT スナップショットを暗号化してコピーし、新しい DB に切り替える
-M cloud@0,0-4,2 | o rds 既存の Amazon RDS/暗号化なし 0,0; s snapshot スナップショット/暗号化なし 2,0; c snapshot 暗号化したコピー/KMS キーを指定 4,0; n rds 新しい Amazon RDS/暗号化あり 4,2; w dms AWS DMS/差分を移行 2,2; d users 古い DB/切り替えの後に削除 0,2 | o>s:1 s>c:2 c>n:3 w>n:4 d>w
+M cloud@0,0-4,2 | o rds 既存の Amazon RDS/暗号化なし 0,0; s snapshot DB スナップショット/暗号化なし 2,0; c snapshot 暗号化したコピー/KMS キーを指定 4,0; n rds 新しい Amazon RDS/暗号化あり 4,2; w dms AWS DMS/差分を移行 2,2; d rds 古い DB/切り替えの後に削除 0,2 | o>s:1 s>c:2 c>n:3 w>n:4 d>w
 比|仕 保管時の暗号化は、RDS の DB インスタンスと EBS ボリュームの作成時に決まります。作成した後に、有効にすることはできません。|違 EBS には、新しいボリュームを既定で暗号化する設定があります。RDS には、この設定がありません。|試 「既存の RDS を暗号化」→ スナップショットを暗号化してコピーし、新しい DB を復元します。
 図|仕 復元した DB インスタンスは、エンドポイントが変わります。DB インスタンスの名前を変更するなどして、アプリの接続先を合わせます。|違 スナップショットだけでは、作成した後に書き込まれたデータが移行されません。その差分を AWS DMS で移行します。|試 「最小の停止時間で暗号化」→ スナップショットからの復元と、AWS DMS での差分の移行です。
 CT EBS の既定の暗号化を、リージョンごとに有効にする
@@ -53,7 +53,7 @@ TT 既存のデータを後から暗号化する方法は、サービスごと�
 L cloud@1,0-1,0 | a users 管理者/削除の権限あり 0,0; s s3 Amazon S3/取引の記録を削除できる 1,0!; x users 監査/不備を指摘 2,0! | a>s! s>x!
 R cloud@1,0-1,1 | a users 管理者/削除は拒否される 0,0; s s3 Amazon S3/バージョニング 1,0; x users 監査/指摘なし 2,0; l objectlock S3 Object Lock/コンプライアンスモードで 7 年間 1,1 | a>s s>x l>s
 MT Object Lock の保持期間とリーガルホールドを、バージョンごとに設定する
-M cloud@0,0-4,2 | b s3 Amazon S3/バージョニング 0,0; r objectlock 既定の保持/7 年間 2,0; v s3 新しいバージョン/保持期間が付く 4,0; d permissions バージョンの削除/403 で拒否 4,2; h objectlock リーガルホールド/期限なしの保護 2,2; m s3 削除マーカー/元のバージョンは残る 0,2 | b>r:1 r>v:2 v>d:3 h>d:4 b>m
+M cloud@0,0-4,2 | b s3 Amazon S3/バージョニング 0,0; r objectlock 既定の保持/7 年間 2,0; v s3 新しいバージョン/保持期間が付く 4,0; d s3 バージョンの削除/403 で拒否 4,2; h objectlock リーガルホールド/期限なしの保護 2,2; m s3 削除マーカー/元のバージョンは残る 0,2 | b>r:1 r>v:2 v>d:3 h>d:4 b>m
 比|仕 S3 Object Lock は、一度書き込んだデータの変更と削除を防ぎ、読み取りは何度でもできる WORM（Write Once Read Many）の方式で、オブジェクトをバージョンごとに保護します。|違 バージョニングだけでは、権限のある人がバージョンを指定して削除できます。MFA Delete を有効にしても、ルートユーザーなら削除できます。|試 「WORM」「SEC 17a-4」→ S3 Object Lock です。
 図|仕 リーガルホールドは、保持期間とは別の設定です。s3:PutObjectLegalHold の権限を持つ人が、設定と解除を行います。|違 保持期間は期限の日に自動で終わりますが、リーガルホールドは解除するまで続きます。|試 「裁判が終わるまで、期限を決めずに保存」→ リーガルホールドです。
 CT CloudFormation で、S3 バケットに 7 年の Object Lock を設定する
@@ -63,25 +63,25 @@ TT S3 Object Lock のモードは、保護を解除できる人の有無で選�
 問1|覚 ルートユーザーを含めて誰も削除できないようにする要件では、コンプライアンスモードを選びます。
 問2|覚 バージョンを指定しない削除では、削除マーカーが付くだけで、元のバージョンは残ります。
 @6 S3 Glacier ボールトロックで、削除を拒否するポリシーを固定する
-L cloud@1,0-2,0 | a users 管理者/ポリシーを変更 0,0; p permissions アクセスポリシー/いつでも変更できる 1,0!; g glaciervault ボールト/契約書を削除できる 2,0! | a>p! p>g!
+L cloud@1,0-2,0 | a users 管理者/ポリシーを変更 0,0; p permissions ボールトアクセスポリシー/いつでも変更できる 1,0!; g glaciervault ボールト/契約書を削除できる 2,0! | a>p! p>g!
 R cloud@1,0-2,0 | a users 管理者/ポリシーを変更できない 0,0; p vaultlock ボールトロックポリシー/確定済み 1,0; g glaciervault ボールト/1 年間は削除できない 2,0 | a>p p>g
 MT ボールトロックを開始し、24 時間以内に検証してから確定する
-M cloud@0,0-4,2 | w doc ロックポリシー/365 日間は削除を拒否 0,0; i vaultlock ボールトロックポリシー/InitiateVaultLock で開始 2,0; t users 担当者/24 時間以内に検証 4,0; c vaultlock ボールトロックポリシー/CompleteVaultLock で確定 4,2; r glaciervault ボールト/ポリシーは変更できない 2,2; n s3 Amazon S3/新しいデータの保存先 0,2 | w>i:1 i>t:2 t>c:3 c>r:4 n>r
+M cloud@0,0-4,2 | w permissions ロックポリシー/365 日間は削除を拒否 0,0; i vaultlock ボールトロックポリシー/InitiateVaultLock で開始 2,0; t users 担当者/24 時間以内に検証 4,0; c vaultlock ボールトロックポリシー/CompleteVaultLock で確定 4,2; r glaciervault ボールト/ポリシーは変更できない 2,2; n users 管理者/ポリシーの変更は拒否 0,2 | w>i:1 i>t:2 t>c:3 c>r:4 n>r!
 比|仕 ボールトロックは、S3 Glacier のボールトのポリシーを、変更できないように固定する機能です。確定した後は、誰もポリシーを変更できません。|違 ボールトアクセスポリシーは、いつでも変更できます。ボールトには両方のポリシーを設定でき、アクセスの許可は両方で評価されます。|試 「コンプライアンスのため、ボールトのポリシーを固定」→ ボールトロックです。
 図|仕 開始してから 24 時間以内なら、AbortVaultLock で中止できます。24 時間を過ぎると、ロック ID の期限が切れます。|違 S3 Object Lock には、開始と確定の 2 段階の手順がありません。保持期間を設定した時点から、保護が始まります。|試 「確定する前に、ポリシーの間違いに気付いた」→ ロックを中止し、正しいポリシーで開始し直します。
 CT glacier:ArchiveAgeInDays で、保管から 365 日未満の削除を拒否する
-コ|仕 glacier:DeleteArchive を拒否するステートメントに、NumericLessThan の条件を付けます。|試 「タグの付いたアーカイブの扱いを変える」→ glacier:ResourceTag/ の条件です。
+コ|仕 glacier:DeleteArchive を拒否するステートメントに、NumericLessThan の条件を付けます。|試 「訴訟の間は、保管した日数に関係なく削除を拒否（リーガルホールド）」→ ボールトに LegalHold タグを付け、glacier:ResourceTag/LegalHold の条件で拒否します。
 TT Glacier のボールトと S3 バケットでは、使うロックの機能が違う
 表|違 S3 の Glacier ストレージクラスに保存したデータは、S3 のオブジェクトです。ボールトを使う従来の Amazon Glacier とは、API もロックの機能も違います。|試 「S3 Glacier Deep Archive のオブジェクトを保護」→ S3 Object Lock です。|注 従来の Amazon Glacier は、新規の受付を終了しています。新しい設計では、S3 の Glacier ストレージクラスを使います。
 問1|覚 ボールトロックを開始してから 24 時間以内なら、中止してやり直せます。
 問2|覚 ストレージクラスが Glacier でも、S3 のオブジェクトは S3 Object Lock で保護します。
 @7 AWS Signer のコード署名で、CI で作成したコードだけを実行する
 L cloud@1,0-2,0 | u users 担当者/zip を直接アップロード 0,0; l lambda AWS Lambda/作成元が不明なコード 1,0!; d dynamodb Amazon DynamoDB/不正な書き込み 2,0! | u>l! l>d!
-R cloud@0,0-2,0 | c codepipeline AWS CodePipeline/テスト済みのコード 0,0; s signer AWS Signer/コードに署名 1,0; l lambda AWS Lambda/デプロイ時に署名を検証 2,0; u users 担当者の zip/署名がなく拒否 2,1 | c>s s>l u>l
+R cloud@0,0-2,0 | c codepipeline AWS CodePipeline/テスト済みのコード 0,0; s signer AWS Signer/コードに署名 1,0; l lambda AWS Lambda/デプロイ時に署名を検証 2,0; u code 担当者の zip/署名がなく拒否 2,1 | c>s s>l u>l
 MT テスト済みのコードに署名し、Lambda がデプロイ時に署名を検証する
 M cloud@0,0-4,2 | b codebuild AWS CodeBuild/ビルドとテスト 0,0; s signer AWS Signer/署名プロファイル 2,0; a s3 Amazon S3/署名付きの zip 4,0; c lambda コード署名の設定/Enforce 4,2; r lambda AWS Lambda/検証済みのコードを実行 2,2; e ecr Amazon ECR/イメージは別に署名 0,2 | b>s:1 s>a:2 a>c:3 c>r:4 e>r
 比|仕 署名プロファイルは、署名の設定をまとめた AWS Signer のリソースで、コードの発行元を表します。Lambda は、許可した署名プロファイルのバージョンだけを信頼します。|違 IAM は「誰がデプロイできるか」を制限し、コード署名は「信頼した発行元のコードか」を検証します。|試 「信頼した発行元のコードだけを実行」→ AWS Signer と Lambda のコード署名です。
-図|仕 Lambda は、署名の有無、改ざん、有効期限、失効を検証します。改ざんされたコードのデプロイは、Warn でも必ず拒否されます。|違 Warn では、警告を記録してデプロイを続けます。Enforce では、デプロイを拒否します。|試 「署名を取り消す」→ AWS Signer で、署名か署名プロファイルを失効させます。
+図|仕 Lambda は、改ざん、有効期限、発行元の一致、失効の 4 つを検証します。改ざんされたコードのデプロイは、Warn でも必ず拒否されます。|違 期限切れ、発行元の不一致、失効の場合は、Warn では警告を記録してデプロイを続け、Enforce ではデプロイを拒否します。|試 「署名を取り消す」→ AWS Signer で、署名か署名プロファイルを失効させます。
 CT Lambda のコード署名を Enforce にし、署名のないデプロイを拒否する
 コ|仕 AllowedPublishers に署名プロファイルのバージョンの ARN を指定し、CodeSigningConfigArn で関数に関連付けます。|試 「コード署名の設定を関数から外せないようにする」→ SCP で lambda:DeleteFunctionCodeSigningConfig を拒否します。
 TT コード・イメージ・ファイル・ログで、整合性の検証方法が違う
@@ -95,7 +95,7 @@ MT 送信元・S3・取り込み前の 3 か所で、チェックサムを計算
 M cloud@2,0-4,2 | a onprem 卸売会社/SHA-256 を計算 0,0; u s3 アップロード/ヘッダーに値を指定 2,0; c s3 Amazon S3/計算して比較 4,0; m s3 オブジェクトのメタデータ/チェックサムを保存 4,2; v lambda AWS Lambda/取り込み前に検証 2,2; l cloudtrail AWS CloudTrail/操作を記録 3,1 | a>u:1 u>c:2 c>m:3 m>v:4 l>c
 比|仕 送信元が付けたチェックサムと、S3 が計算した値が違うと、アップロードは失敗します。|違 TLS は、通信の途中のデータを保護します。送信前の読み取りの失敗や、途中で切れたファイルは、チェックサムで検出します。|試 「アップロードの整合性を検証」→ チェックサムを付けてアップロードします。
 図|仕 チェックサムを指定しない場合も、新しい SDK は CRC のチェックサムを自動で付けます。S3 は、その値を保存します。|違 ETag は、マルチパートアップロードや SSE-KMS では、ファイルの MD5 と一致しません。|試 「大きいファイルの全体のチェックサムを確認」→ フルオブジェクトのチェックサム（CRC64NVME など）です。
-CT AWS CLI で、SHA-256 のチェックサムを付けてアップロードする
+CT SHA-256 のチェックサムを付けて、ファイルを S3 にアップロードする
 コ|仕 SHA-256 の値は、Base64 でエンコードして指定します。16 進数のままでは、形式のエラーになります。|試 「保存済みのオブジェクトのチェックサムを取得」→ HeadObject か GetObjectAttributes です。
 TT 破損の検出・作成者の確認・改ざんの防止で、使う方法が違う
 表|違 HMAC を検証できるのは、同じキーを持つ相手だけです。デジタル署名は、パブリックキーを持つ誰でも検証できます。|試 「否認防止」→ デジタル署名です。HMAC では、同じキーを持つどちらが作成したかを証明できません。|注 チェックサムをファイルと同じ場所に保存すると、一緒に書き換えられるおそれがあります。
@@ -106,7 +106,7 @@ L cloud@1,0-2,0 | u users 担当者/手動で削除 0,0; s s3 Amazon S3/6 年前
 R cloud@1,0-2,1 | u users 担当者/タグを付ける 0,0; s s3 Amazon S3/365 日で期限切れ 1,0; v s3 以前のバージョン/30 日後に削除 2,0; g glacier S3 Glacier/取引の記録を移行 1,1 | u>s s>v s>g
 MT ライフサイクルルールで、移行・期限切れ・完全な削除を設定する
 M cloud@0,0-4,2 | t s3 Amazon S3/タグで対象を指定 0,0; m glacier S3 Glacier/90 日後に移行 2,0; e s3 期限切れ/削除マーカーを追加 4,0; n s3 以前のバージョン/30 日後に完全に削除 4,2; p s3 未完了のアップロード/7 日後に中止 2,2; l objectlock S3 Object Lock/保持期間が優先 0,2 | t>m:1 m>e:2 e>n:3 t>l l>p p>n:4
-S ルールの対象をタグなどで指定する｜プレフィックスかタグで、ルールを適用するオブジェクトを指定します。
+S ライフサイクルルールの対象を指定する｜プレフィックスかタグで、ルールを適用するオブジェクトを指定します。
 S 使わないデータを Glacier に移行する｜アクセスが少なくなったデータを、料金の低い S3 Glacier のストレージクラスに移行します。
 S 365 日で履歴書を期限切れにする｜バージョニングが有効なバケットでは、削除マーカーが付くだけで、データは残ります。
 S 以前のバージョンを完全に削除する｜以前のバージョン（非現行バージョン）と、未完了のマルチパートアップロードを削除します。
@@ -122,7 +122,7 @@ TT データの自動削除・削除の防止・料金の削減で、使う機�
 L cloud@0,0-1,0 | s sagemaker SageMaker AI/3 週間分の計算結果 0,0; x fsxl FSx for Lustre/バックアップなし 1,0!; d users 運用担当/ファイルシステムを削除 2,0! | s>x! d>x!
 R cloud@0,0-2,1 | s sagemaker SageMaker AI/計算結果を保存 0,0; x fsxl FSx for Lustre/毎日自動バックアップ 1,0; b backup AWS Backup/1 年間保持 2,0; e efs Amazon EFS/30 日後に IA へ移行 2,1 | s>x x>b e>b
 MT FSx と EFS のバックアップを、AWS Backup で長期間保持する
-M cloud@0,0-4,2 | k fsxl FSx for Lustre/永続的ファイルシステム 0,0; a snapshot 自動バックアップ/最大 90 日間保持 2,0; b backup AWS Backup/長期間保持 4,0; t eventbridge Amazon EventBridge/失敗を通知 4,2; e efs Amazon EFS/毎日バックアップ 2,1; r efs EFS のライフサイクル/30 日後に IA へ移行 2,2 | k>a:1 a>b:2 e>b:3 e>r:4 b>t
+M cloud@0,0-4,2 | k fsxl FSx for Lustre/永続的ファイルシステム 0,0; a fsxl 自動バックアップ/最大 90 日間保持 2,0; b backup AWS Backup/長期間保持 4,0; t eventbridge Amazon EventBridge/失敗を通知 4,2; e efs Amazon EFS/毎日バックアップ 2,1; r efs EFS のライフサイクル/30 日後に IA へ移行 2,2 | k>a:1 a>b:2 e>b:3 e>r:4 b>t
 S FSx で永続的ファイルシステムを選ぶ｜スクラッチファイルシステムは、バックアップに対応していません。
 S 自動バックアップの保持期間を決める｜既定値は 0 日で、自動バックアップは無効です。1〜90 日の保持期間を設定します。
 S 長期間の保持に AWS Backup を使う｜AWS Backup の復旧ポイントは、元のファイルシステムを削除しても残ります。
@@ -139,7 +139,7 @@ TT FSx と EFS は、種類と用途によってバックアップの方法が�
 L acct 本番アカウント@1,0-2,0 | u users 担当者/手動で作成 0,0; s snapshot EBS スナップショット/9 日間の作成漏れ 1,0!; a ebs Amazon EBS/アカウントの侵害で失う 2,0! | u>s! a>s!
 R acct 本番アカウント@0,0-1,1; acct 保管用アカウント@2,0-2,1 | t ec2 Amazon EC2/タグ backup=daily 0,0; d dlm Data Lifecycle Manager/毎日作成・14 個保持 1,0; a snapshot EBS スナップショット/コピーを保管 2,0; k kms AWS KMS/カスタマーマネージドキー 1,1 | t>d d>a k>d
 MT 本番アカウントの EBS スナップショットを、保管用アカウントにコピーする
-M acct 本番アカウント@0,0-2,2; acct 保管用アカウント@4,0-5,2 | g ec2 Amazon EC2/タグ backup=daily 0,0; p dlm スナップショットポリシー/毎日作成・14 個保持 2,0; s snapshot 共有スナップショット/保管用アカウントと共有 2,2; e dlm イベントベースのポリシー/共有されると実行 4,0; c snapshot コピーしたスナップショット/保管用のキーで暗号化 4,2; l objectlock スナップショットロック/削除を防止 5,1 | g>p:1 p>s:2 s>e:3 e>c:4 l>c
+M acct 本番アカウント@0,0-2,2; acct 保管用アカウント@4,0-5,2 | g ec2 Amazon EC2/タグ backup=daily 0,0; p dlm スナップショットポリシー/毎日作成・14 個保持 2,0; s snapshot 共有スナップショット/保管用アカウントと共有 2,2; e dlm イベントベースのポリシー/共有されると実行 4,0; c snapshot コピーしたスナップショット/保管用のキーで暗号化 4,2; l snapshot スナップショットロック/削除を防止 5,1 | g>p:1 p>s:2 s>e:3 e>c:4 l>c
 比|仕 Amazon Data Lifecycle Manager（DLM）は、タグの付いたボリュームやインスタンスのスナップショットを、スケジュールに従って自動で作成・削除します。|違 AWS Backup は、多くのサービスのバックアップを 1 つのバックアッププランで管理します。DLM の対象は EBS スナップショットと AMI だけで、追加の料金はかかりません。|試 「EBS だけ」「最も少ない手間」→ DLM です。
 図|仕 保管用アカウントが自分の KMS キーでコピーするため、本番アカウントが侵害されても、コピーは削除されません。|違 共有しただけのスナップショットは、所有者が削除すると使えなくなります。コピーは、元のスナップショットが削除されても残ります。|試 「アカウントの侵害に備える」→ 別のアカウントへの共有とコピーです。
 TT EBS スナップショットは、作成・削除の防止・復元で使う機能が違う
@@ -159,7 +159,7 @@ TT AWS Backup のボールトは、ロックを解除できる人と保存場所
 表|違 別のアカウントの通常のボールトにコピーする方法では、隔離した環境を自社で管理します。論理エアギャップボールトでは、AWS が隔離した環境を管理します。|試 「別のアカウントと共有して直接復元」→ 論理エアギャップボールトと AWS RAM です。|注 論理エアギャップボールトに対応しているサービスかどうかを、先に確認します。
 問1|覚 論理エアギャップボールトは、変更できないバックアップと、別のアカウントからの復元の、両方の要件を満たします。
 問2|覚 コンプライアンスモードでは、猶予期間が終わると、AWS を含めて誰もロックを解除できません。
-@13 バージョニングと Object Lock で、S3 のランサムウェアに備える
+@13 S3 バージョニングと Object Lock で、ランサムウェアに備える
 L cloud@1,0-1,0 | x users 攻撃者役/自分のキーを使用 0,0!; s s3 Amazon S3/SSE-C で写真を上書き 1,0!; d users みなと商店/写真を復号できない 2,0! | x>s! s>d!
 R acct 本番アカウント@1,0-1,1; acct 保管用アカウント@2,0-2,1 | x users 攻撃者役/SSE-C の書き込みは拒否 0,0; s s3 Amazon S3/以前のバージョンが残る 1,0; r s3 複製先の Amazon S3/Object Lock で保護 2,0; g guardduty Amazon GuardDuty/大量の操作を検出 1,1 | x>s s>r g>s
 MT SSE-C をブロックし、S3 の以前のバージョンから復元する
@@ -167,22 +167,22 @@ M acct 本番アカウント@0,0-2,2; acct 保管用アカウント@4,0-4,2 | b 
 比|仕 SSE-C では、お客様がリクエストのたびに暗号化キーを送信します。AWS はキーを保存しないため、攻撃者のキーで上書きされたデータは復号できません。|違 SSE-KMS では、自社の KMS キーを使うため、キーの使用の記録と無効化ができます。|試 「攻撃者のキーで暗号化された」→ SSE-C のブロックと、バージョニングです。
 図|仕 GuardDuty の S3 Protection は、S3 のデータイベントを分析し、普段と違う大量の操作を検出します。|違 Malware Protection for S3 は、新しいオブジェクトにマルウェアがないかをスキャンします。上書きの攻撃は、S3 Protection で検出します。|試 「大量の上書きを元に戻す」→ S3 バッチオペレーションで、以前のバージョンをコピーします。
 CT BlockedEncryptionTypes で、S3 への SSE-C の書き込みを拒否する
-コ|仕 PutBucketEncryption の設定で、既定の暗号化の方式と、ブロックする暗号化の種類を一緒に指定します。|試 「組織のすべてのバケットで SSE-C を拒否」→ s3:x-amz-server-side-encryption-customer-algorithm を条件にする RCP です。
+コ|仕 PutBucketEncryption の設定で、既定の暗号化の方式と、ブロックする暗号化の種類を一緒に指定します。|試 「組織のすべてのバケットで SSE-C を拒否」→ s3:x-amz-server-side-encryption-customer-algorithm を条件にする RCP です。|注 2026 年 4 月の変更で、SSE-C のデータがないアカウントでは、既存のバケットでも SSE-C がブロックされました。SSE-C のデータがあるアカウントの既存のバケットは、自分でブロックします。
 TT S3 レプリケーションで複製されるデータと、されないデータを区別する
 表|違 レプリケーションは、最新の変更を複製先に反映します。バックアップは、決めた時点のデータを保存します。|試 「複製にかかる時間を保証」→ S3 Replication Time Control です。|注 KMS キーで暗号化したオブジェクトの複製には、複製元のキーでの復号と、複製先のキーでの暗号化の許可が必要です。
 問1|覚 SSE-C のブロックは攻撃者のキーでの上書きを防ぎ、バージョニングは上書きされたデータの復元に使います。
 問2|覚 上書きは新しいバージョンとして複製されるため、複製先には以前のバージョンが残ります。
 @14 AWS DataSync で、本店のデータを暗号化・検証して移行する
-L ext 本店@0,0-0,0; cloud@1,0-2,0 | f onprem ファイルサーバー/60 TB のデータ 0,0; c ec2 Amazon EC2/自作のスクリプト 1,0!; e efs Amazon EFS/312 個が破損 2,0! | f>c! c>e!
-R ext 本店@0,0-0,0; cloud@1,0-2,1 | f onprem ファイルサーバー/エージェントで読み取り 0,0; d datasync AWS DataSync/暗号化して転送・検証 1,0; e efs Amazon EFS/アクセス許可も維持 2,0; p vpce VPC エンドポイント/プライベートな経路 1,1 | f>d d>e p>d
+L ext 本店@0,0-0,0; cloud@1,0-2,0 | f server ファイルサーバー/60 TB のデータ 0,0; c ec2 Amazon EC2/自作のスクリプト 1,0!; e efs Amazon EFS/312 個が破損 2,0! | f>c! c>e!
+R ext 本店@0,0-0,0; cloud@1,0-2,1 | f server ファイルサーバー/エージェントで読み取り 0,0; d datasync AWS DataSync/暗号化して転送・検証 1,0; e efs Amazon EFS/アクセス許可も維持 2,0; p vpce VPC エンドポイント/プライベートな経路 1,1 | f>d d>e p>d
 MT DataSync のエージェントで、本店のデータを EFS に転送・検証する
-M ext 本店@0,0-0,2; cloud@2,0-4,2 | f onprem ファイルサーバー/NFS か SMB 0,2; a server DataSync エージェント/本店のデータを読む 0,0; t datasync AWS DataSync/TLS で転送 2,0; s efs Amazon EFS/KMS キーで暗号化 4,0; v datasync 検証と差分の転送/毎晩実行 4,2; l cwlogs CloudWatch Logs/失敗したファイルを記録 2,2 | f>a:1 a>t:2 t>s:3 s>v:4 v>l
+M ext 本店@0,0-0,2; cloud@2,0-4,2 | f server ファイルサーバー/NFS か SMB 0,2; a datasync DataSync エージェント/本店のデータを読む 0,0; t datasync AWS DataSync/TLS で転送 2,0; s efs Amazon EFS/KMS キーで暗号化 4,0; v datasync 検証と差分の転送/毎晩実行 4,2; l cwlogs CloudWatch Logs/失敗したファイルを記録 2,2 | f>a:1 a>t:2 t>s:3 s>v:4 v>l
 S エージェントで本店のデータを読む｜本店に DataSync エージェントを設置し、ファイルサーバーに読み取り専用で接続します。
 S TLS で暗号化して AWS に転送する｜VPC エンドポイントを使うと、インターネットを経由せずに転送できます。
 S アクセス許可も含めて EFS に保存する｜ファイルの所有者やアクセス許可の情報も、一緒にコピーします。
 S データを検証し、差分の転送を続ける｜移行元と移行先のデータを比べて検証し、切り替えの日まで、変更されたファイルだけを転送します。
 比|仕 DataSync は、データを暗号化して転送し、チェックサムで検証します。並列で転送するため、ネットワークの帯域幅を有効に使えます。|違 rsync などを使う自作のスクリプトでは、検証、再試行、記録の処理を自社で作る必要があります。|試 「オンプレミスの NFS・SMB から移行し、整合性も検証」→ DataSync です。
-図|仕 エージェントは、本店の仮想マシンとして動かします。AWS のストレージサービスの間で転送する場合は、多くの場合、エージェントは不要です。|違 Snowball Edge は、ネットワークの帯域幅が足りない場合に、専用の装置にデータを保存して運ぶ方法です。|試 「業務時間だけ、帯域幅の使用を制限」→ DataSync のタスクの帯域幅の制限です。
+図|仕 エージェントは、本店の仮想マシンとして動かします。AWS のストレージサービスの間で転送する場合は、多くの場合、エージェントは不要です。|違 Snowball Edge は、専用の装置にデータを保存して運ぶサービスです。新しいお客様には提供されておらず、2026 年 12 月 31 日にサポートも終了します。ネットワークの帯域幅が足りない場合は、記憶装置を持ち込んで転送する施設の AWS Data Transfer Terminal（東京にもあります）か、AWS パートナーのサービスを使います。|試 「業務時間だけ、帯域幅の使用を制限」→ DataSync のタスクの帯域幅の制限です。
 TT データの種類と転送の頻度で、移行・転送のサービスを選ぶ
 表|違 DataSync は、データの移行と定期的な転送に使います。Storage Gateway は、本店から AWS のストレージを使い続ける場合に使います。|試 「取引先が SFTP で送信」→ AWS Transfer Family です。「データベースの変更を継続的に移行」→ AWS DMS です。|注 DataSync の IAM ロールには、移行先のバケットやファイルシステムへのアクセスだけを許可します。
 問1|覚 暗号化、整合性の検証、差分の転送、アクセス許可の維持の、すべてに対応するのは DataSync です。

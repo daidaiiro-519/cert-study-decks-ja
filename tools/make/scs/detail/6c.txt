@@ -1,11 +1,11 @@
 # SCS-C03 6.3 見直しの原稿：図（AWS 公式の書き方）と「詳しく」
 @図
-G acct 各アカウント@0,0-1,2; acct 監視アカウント@2,0-4,2 | rs rds Amazon RDS・SG/評価の対象 0,1; ru config AWS Config/設定の評価 1,1; fx ssmautomation SSM Automation/違反の修復 1,0; ag config Config アグリゲータ/28 アカウントの結果 2,2; hu securityhub Security Hub CSPM/基準での評価 2,1; no sns Amazon SNS/違反の通知 2,0; ex support 例外の記録/直せない違反 3,0; am auditmanager Audit Manager/監査の証拠 4,1; cp s3 Amazon S3/かもめ食品の証拠 4,2; le doc カスタムレンズ/自社の質問 6,1; wa wat Well-Architected Tool/設計のレビュー 6,0; ar artifact AWS Artifact/AWS 側の証拠 5,1; au role 監査用のロール/監査人の権限 5,2 | rs>ru ru>fx ru>ag ru>hu hu>no no>ex hu>am am>cp au>cp au>ar le>wa
+G cloud@0,0-5,2; acct 各アカウント@0,0-1,2; acct 監視アカウント@2,0-3,2 | rs rds Amazon RDS・SG/評価の対象 0,1; ru config AWS Config/設定の評価 1,1; fx ssmautomation SSM Automation/違反の修復 1,0; ag config Config アグリゲータ/28 アカウントの評価結果 2,2; hu securityhub Security Hub CSPM/基準での評価 2,1; no sns Amazon SNS/違反の通知 2,0; ex doc 例外の記録/直せない違反 3,0; am auditmanager AWS Audit Manager/監査の証拠 3,1; cp s3 Amazon S3/かもめ食品の証拠 3,2; le wat カスタムレンズ/レビューの質問 5,1; wa wat Well-Architected Tool/設計と運用のレビュー 5,0; ar artifact AWS Artifact/AWS 側の監査の証拠 4,1; au role 監査用のロール/監査人の権限 4,2 | rs>ru ru>fx ru>ag ru>hu hu>no no>ex hu>am am>cp au>cp au>ar le>wa
 @1 AWS Config ルールで、公開された RDS を数分で検出する
 L cloud@1,0-1,0 | u users 担当者/年 1 回だけ確認 0,0; r rds Amazon RDS/確認の翌日に公開 1,0!; a users 監査人/7 か月後に発見 2,0! | u>r! r>a!
 R cloud@0,0-2,1 | c rds Amazon RDS/変更のたびに記録 0,0; r config AWS Config/公開をルールで評価 1,0; a eventbridge Amazon EventBridge/数分で通知 2,0; h s3 Amazon S3/設定の履歴を保存 1,1 | c>r r>a r>h
 MT Config で設定を記録・評価し、変更した人を CloudTrail で調べる
-M cloud@0,0-4,2 | r rds リソースの変更/作成・変更・削除 0,0; c config 設定レコーダー/設定を記録 2,0; e config Config ルール/変更時か定期的に評価 4,0; s permissions 評価結果/準拠か非準拠 4,2; t cloudtrail AWS CloudTrail/変更した人を確認 2,2; h s3 Amazon S3/設定の履歴 2,1 | r>c:1 c>h:2 c>e:3 s>t:4 e>s
+M cloud@0,0-4,2 | r rds Amazon RDS/作成・変更・削除 0,0; c config 設定レコーダー/設定を記録 2,0; e config Config ルール/変更時か定期的に評価 4,0; s config 評価結果/準拠か非準拠 4,2; t cloudtrail AWS CloudTrail/変更した人を確認 2,2; h s3 Amazon S3/設定の履歴 2,1 | r>c:1 c>h:2 c>e:3 s>t:4 e>s
 S 設定レコーダーが設定の変更を検出する｜リソースの作成、変更、削除を、Config の設定レコーダーが検出します。
 S 変更の前後の設定を S3 に保存する｜変更の前と後の設定を、時刻の順に S3 バケットに保存します。
 S Config ルールで設定を評価する｜設定が変わったとき、または決めた間隔で、ルールに準拠しているかを評価します。
@@ -16,14 +16,14 @@ TT Config の評価結果が出ないときは、記録・リージョン・対�
 表|違 設定の記録がないと、変更時の評価は行われません。継続的な記録か日次記録かは、リソースタイプごとに選べます。|試 「Config の料金を減らす」→ 必要なリソースタイプだけを記録するか、日次記録を使います。|注 日次記録では、同じ日の途中の変更が記録されません。
 問1|覚 違反の早期の検出と、設定の履歴の確認の両方ができるのは、Config です。
 問2|覚 Config は、アカウントとリージョンの組み合わせごとに有効にします。
-@2 Config の自動修復で、SSH を全 IP に許可したルールを削除する
+@2 Config の自動修復で、SSH を全 IP に許可した SG ルールを削除する
 L cloud@0,0-2,0 | c config AWS Config/違反 212 件を検出 0,0; u users 担当者/1 件ずつ手動で修正 1,0!; s sg セキュリティグループ/修正まで平均 4 日 2,0! | c>u u>s!
 R cloud@0,0-2,1 | c config AWS Config/違反を検出 0,0; a ssmautomation SSM Automation/ランブックを実行 1,0; s sg セキュリティグループ/数分でルールを削除 2,0; u users 担当者/判断が必要な違反だけ 1,1 | c>a a>s a>u
-MT 違反したリソースの ID をランブックに渡し、修復後に再評価する
+MT Config は、違反したリソースの ID をランブックに渡し、修復後に再評価する
 M cloud@0,0-4,2 | c config AWS Config/非準拠を検出 0,0; d ssmdoc ランブック/AWS が用意した手順 2,0; r role 修復用のロール/必要な操作だけを許可 4,0; f sg セキュリティグループ/SSH のルールを削除 4,2; e config 再評価/準拠を確認 2,2; n sns Amazon SNS/修復の結果を通知 0,2 | c>d:1 d>r:2 r>f:3 f>e:4 e>n
 比|仕 修復アクションは、Config ルールに Systems Manager Automation のランブックを設定する機能です。違反したリソースの ID が、ランブックに渡されます。|違 Config ルールは違反を検出するだけです。修復は、Systems Manager Automation が実行します。|試 「コードを書かずに自動で修復」→ 修復アクションと、AWS が用意したランブックです。
 図|仕 AWS が用意したランブックは数多くあり、名前は AWS- や AWSConfigRemediation- で始まります。|違 EventBridge と Lambda でも修復できますが、関数の管理が必要です。条件が複雑な修復に使います。|試 「自動修復が AccessDenied で失敗」→ AutomationAssumeRole の信頼ポリシーと権限を確認します。
-CT TargetId にランブック、Automatic に true を指定し、自動修復する
+CT TargetId と Automatic を指定し、Config の違反を自動で修復する
 コ|仕 RESOURCE_ID を指定すると、違反したリソースの ID が入ります。MaximumAutomaticAttempts で、自動修復を試す回数を決めます。|試 「自動修復の前に影響を調べる」→ Automatic を false にして、手動で実行します。
 TT 元に戻せる修復は自動化し、影響の大きい修復は担当者が判断する
 表|違 セキュリティグループのルールの削除は、すぐに元に戻せます。RDS の暗号化は DB インスタンスの作り直しが必要なので、担当者が計画します。|試 「一部のリソースだけ修復しない」→ 修復の例外に登録します。|注 自動修復は、本番で使う前にテスト用のアカウントで試します。
@@ -33,7 +33,7 @@ TT 元に戻せる修復は自動化し、影響の大きい修復は担当者�
 L cloud@0,0-1,0 | m config マネージドルール/自社の基準は対象外 0,0; d dynamodb Amazon DynamoDB/PITR が無効 1,0!; u users 監査人/違反を先に発見 2,0! | m>d! u>d!
 R cloud@1,0-2,1 | t code Git リポジトリ/ルールをレビュー 0,0; g config カスタムポリシールール/Guard で記述 1,0; d dynamodb Amazon DynamoDB/変更時に評価 2,0; o orgs AWS Organizations/全アカウントに適用 1,1 | t>g g>d g>o
 MT Config ルールは、マネージド・Guard・Lambda の順に検討する
-M cloud@1,0-4,2 | q users 自社の基準/文章で定義 0,1; m config マネージドルール/最初に検討 2,0; g config カスタムポリシールール/Guard で記述 2,1; l lambda AWS Lambda/複雑な条件を評価 2,2; t config ルールのテスト/準拠と非準拠の例 4,1; o orgs AWS Organizations/全アカウントに配布 4,2 | q>m:1 q>g:2 q>l:3 g>t:4 t>o
+M cloud@1,0-4,2 | q doc 自社の基準/文章で定義 0,1; m config マネージドルール/最初に検討 2,0; g config カスタムポリシールール/Guard で記述 2,1; l lambda AWS Lambda/複雑な条件を評価 2,2; t config ルールのテスト/準拠と非準拠の例 4,1; o orgs AWS Organizations/全アカウントに配布 4,2 | q>m:1 q>g:2 q>l:3 g>t:4 t>o
 比|仕 カスタムポリシールールでは、Guard の構文で条件を書くだけで、記録された設定を評価できます。実行環境は AWS が管理します。|違 カスタム Lambda ルールは、ほかの API の結果も使えますが、関数とロールの管理が必要です。|試 「Lambda 関数なしで独自のルールを作成」→ カスタムポリシールールです。
 図|仕 PITR の評価には、マネージドルールの dynamodb-pitr-enabled もあります。先に、使えるマネージドルールを探します。|違 マネージドルールで変更できるのは、パラメータの値だけです。カスタムルールでは、評価の条件そのものを書けます。|試 「1 つのリソースの設定だけで判断」→ Guard。「ほかのサービスの情報も必要」→ Lambda です。
 CT Guard の when で DynamoDB を選び、PITR が ENABLED かを評価する
@@ -46,16 +46,16 @@ TT Config ルールの種類と評価のタイミングを、基準に合わせ�
 L acct 28 アカウント@1,0-1,0 | u users 担当者/毎月 5 日の作業 0,0!; a config AWS Config/有効なルールが違う 1,0!; r doc 毎月の報告書/件数を比較できない 2,0! | u>a! a>r!
 R acct 28 アカウント@0,0-0,1; acct 監視アカウント@1,0-1,1 | a config AWS Config/同じルールで評価 0,0; g config アグリゲータ/評価結果を集約 1,0; p config コンフォーマンスパック/ルールを組織に配布 1,1; u users 担当者/1 か所で確認 2,0 | a>g p>a u>g
 MT コンフォーマンスパックでルールを配布し、アグリゲータで結果を集約する
-M acct 監視アカウント@0,0-2,2; ou Workloads OU@4,0-4,2 | d orgs 委任管理者/Config を一元管理 0,0; p config コンフォーマンスパック/ルールと修復アクション 2,0; o config 各アカウントの Config/新しいアカウントも対象 4,0; a config アグリゲータ/全リージョンの評価結果 2,2; q users 高度なクエリ/SQL で検索 0,2 | d>p:1 p>o:2 o>a:3 q>a:4
+M acct 監視アカウント@0,0-2,2; ou Workloads OU@4,0-4,2 | d orgs 委任管理者/Config を一元管理 0,0; p config コンフォーマンスパック/ルールと修復アクション 2,0; o config 各アカウントの Config/新しいアカウントも対象 4,0; a config アグリゲータ/全リージョンの評価結果 2,2; q config 高度なクエリ/SQL で検索 0,2 | d>p:1 p>o:2 o>a:3 q>a:4
 比|仕 アグリゲータは、複数のアカウントとリージョンの設定と評価結果を、1 つのアカウントで確認する機能です。|違 アグリゲータは評価結果を集約し、コンフォーマンスパックはルールを配布します。両方を組み合わせて使います。|試 「複数アカウントの準拠の状況を、1 つの画面で確認」→ アグリゲータです。
 図|仕 組織のコンフォーマンスパックで配布したルールは、メンバーアカウントから変更や削除ができません。|違 Organizations と連携すると、アカウントごとの承認は不要です。連携しない場合は、各アカウントの承認が必要です。|試 「メンバーアカウントで変更できないルールを配布」→ 組織の Config ルールか、組織のコンフォーマンスパックです。
-TT 評価結果の集約・ルールの配布・設定の検索で、使う機能が違う
+TT Config の評価結果の集約・ルールの配布・設定の検索に使う機能を選ぶ
 表|違 高度なクエリで検索できるのは、現在の設定だけです。過去の設定は、S3 に保存した履歴を Athena で検索します。|試 「暗号化されていない EBS ボリュームを、全アカウントで一覧にする」→ アグリゲータに対する高度なクエリです。|注 各アカウントで Config の記録が有効でないと、データは集約されません。
 問1|覚 30 個のルールと修復アクションを、1 つのコンフォーマンスパックとして配布できます。
 問2|覚 現在の設定の一覧がすぐに必要なら、新しいルールを作らずに、高度なクエリで検索します。
 @5 EventBridge ルールで、重要な違反だけを担当者に通知する
 L cloud@0,0-1,0 | c config AWS Config/すべての変更を通知 0,0; m sns Amazon SNS/1 日 900 通のメール 1,0!; u users 担当者/公開を 6 日間見逃す 2,0! | c>m m>u!
-R cloud@0,0-1,1 | c config AWS Config/準拠の状態の変化 0,0; e eventbridge Amazon EventBridge/重要な違反を選択 1,0; u users リソースの担当者/すぐに対応 2,0; t s3 重要度の低い違反/週 1 回まとめて報告 1,1 | c>e e>u e>t
+R cloud@0,0-1,1 | c config AWS Config/準拠の状態の変化 0,0; e eventbridge Amazon EventBridge/重要な違反を選択 1,0; u users リソースの担当者/すぐに対応 2,0; t doc 重要度の低い違反/週 1 回まとめて報告 1,1 | c>e e>u e>t
 MT EventBridge で違反を選び、所有者の情報を加えて SNS で通知する
 M cloud@0,0-4,2 | c config AWS Config/非準拠に変化 0,0; e eventbridge Amazon EventBridge/重要な違反を選択 2,0; l lambda AWS Lambda/所有者と環境を追加 4,0; s sns Amazon SNS/担当者に通知 4,2; k ssmops OpsCenter/対応の期限を記録 2,2; r config AWS Config/準拠に戻る 0,2 | c>e:1 e>l:2 l>s:3 s>k:4 k>r
 比|仕 Config は、ルールの準拠の状態が変わると、EventBridge にイベントを送信します。イベントパターンで、通知するイベントだけを選びます。|違 Config の配信チャネルの SNS では、すべての変更が通知されます。条件で選ぶには、EventBridge を使います。|試 「特定のルールの違反だけを通知」→ EventBridge ルールです。
@@ -66,24 +66,24 @@ TT すぐに通知する違反と、まとめて報告する違反を先に決�
 表|違 本番のリソースの公開やログ記録の停止は、すぐに通知します。開発環境のタグの付け忘れは、週 1 回の報告で十分です。|試 「通知が失われるのを防ぐ」→ EventBridge ルールのデッドレターキューです。|注 SNS のメールは、受信者がサブスクリプションを確認するまで届きません。
 問1|覚 ルールの名前と NON_COMPLIANT の 2 つを、イベントパターンの条件にします。
 問2|覚 暗号化した SNS トピックでは、キーポリシーで events.amazonaws.com にキーの使用を許可します。
-@6 Security Hub CSPM の自動化ルールで、承認した例外を抑制する
-L cloud@0,0-0,0 | s securityhub Security Hub CSPM/毎週同じ 40 件 0,0; u users 担当者/手動で抑制 1,0!; r permissions 対応が必要な違反/40 件に埋もれる 2,0! | s>u u>r!
-R cloud@0,0-2,1 | s securityhub Security Hub CSPM/基準で評価 0,0; a permissions 自動化ルール/承認した例外を抑制 1,0; l eventbridge Amazon EventBridge/対応が必要な違反だけ 2,0; u users 担当者/通知を受けて対応 2,1 | s>a a>l l>u
+@6 Security Hub CSPM の自動化ルールで、例外の検出結果を抑制する
+L cloud@0,0-0,0 | s securityhub Security Hub CSPM/毎週同じ 40 件 0,0; u users 担当者/手動で抑制 1,0!; r securityhub 対応が必要な違反/40 件に埋もれる 2,0! | s>u u>r!
+R cloud@0,0-2,1 | s securityhub Security Hub CSPM/基準で評価 0,0; a securityhub 自動化ルール/例外の検出結果を抑制 1,0; l eventbridge Amazon EventBridge/対応が必要な違反だけ 2,0; u users 担当者/通知を受けて対応 2,1 | s>a a>l l>u
 MT 自動化ルールで検出結果を更新し、EventBridge から修復を実行する
-M cloud@0,0-4,2 | c config AWS Config/リソースを評価 0,0; h securityhub Security Hub CSPM/基準ごとの検出結果 2,0; a permissions 自動化ルール/重大度と状態を変更 4,0; e eventbridge Amazon EventBridge/条件に合う結果を選択 4,2; r ssmautomation SSM Automation/ランブックで修復 2,2 | c>h:1 h>a:2 a>e:3 e>r:4
+M cloud@0,0-4,2 | c config AWS Config/リソースを評価 0,0; h securityhub Security Hub CSPM/基準ごとの検出結果 2,0; a securityhub 自動化ルール/重大度と状態を変更 4,0; e eventbridge Amazon EventBridge/条件に合う結果を選択 4,2; r ssmautomation SSM Automation/ランブックで修復 2,2 | c>h:1 h>a:2 a>e:3 e>r:4
 比|仕 自動化ルールは、条件に一致する検出結果の重大度、ワークフローの状態、メモを自動で変更します。|違 コントロールを無効にすると、そのコントロールの検出結果はすべて作成されなくなります。自動化ルールは、条件に一致する検出結果だけを変更します。|試 「特定のアカウントの検出結果だけを抑制」→ 自動化ルールです。
 図|仕 自動化ルールは委任管理者が作成し、組織の検出結果に適用できます。RuleOrder の番号で、適用する順番を決めます。|違 自動化ルールは検出結果の内容を変更し、EventBridge は検出結果に応じて、ほかのサービスを実行します。|試 「本番の検出結果を CRITICAL に変更してから通知」→ 自動化ルールと EventBridge の組み合わせです。
 CT コントロール ID とアカウント ID の両方に一致する検出結果を抑制する
 コ|仕 Workflow の Status を SUPPRESSED にし、Note に理由と期限を書きます。|試 「対応が終わった検出結果の状態」→ RESOLVED です。承認した例外は SUPPRESSED です。
-TT 検出結果の更新・通知・コントロールの無効化で、使う機能が違う
+TT Security Hub CSPM の検出結果への対応に使う機能を、目的で選ぶ
 表|違 設定ポリシーは「どの基準を有効にするか」、自動化ルールは「作成された検出結果をどう扱うか」を決めます。|試 「使わないコントロールを、組織全体で無効にする」→ 中央設定の設定ポリシーです。|注 セキュリティスコアが 100% でも、監査に合格したことにはなりません。
 問1|覚 自動化ルールは、Lambda 関数を作らずに、条件に一致する検出結果だけを抑制できます。
 問2|覚 EventBridge に送信されるのは、自動化ルールで変更した後の検出結果です。
 @7 AWS Audit Manager で、監査の証拠を項目ごとに自動収集する
-L cloud@1,0-1,0 | u users 8 人の担当者/3 週間の作業 0,0!; p s3 スクリーンショット/1,400 枚 1,0!; a users 監査人/撮影日を確認できない 2,0! | u>p! p>a!
+L cloud@1,0-1,0 | u users 8 人の担当者/3 週間の作業 0,0!; p doc スクリーンショット/1,400 枚 1,0!; a users 監査人/撮影日を確認できない 2,0! | u>p! p>a!
 R cloud@0,0-1,1 | s config Config と CloudTrail/設定と操作の記録 0,0; m auditmanager Audit Manager/証拠を項目ごとに整理 1,0; a users 監査人/評価レポートを確認 2,0; h doc 手動の証拠/担当者が文書を追加 1,1 | s>m m>a h>m
 MT Audit Manager のフレームワークで評価を作成し、証拠を収集する
-M cloud@0,0-4,2 | f auditmanager フレームワーク/PCI DSS など 0,0; a auditmanager 評価/対象のアカウントを指定 2,0; e config 証拠の収集/4 種類の証拠 4,0; r users 項目の担当者/証拠を確認 4,2; p s3 評価レポート/Amazon S3 に保存 2,2; d users 監査人/評価レポートを確認 0,2 | f>a:1 a>e:2 e>r:3 r>p:4 p>d
+M cloud@0,0-4,2 | f auditmanager フレームワーク/PCI DSS など 0,0; a auditmanager 評価/対象のアカウントを指定 2,0; e auditmanager 証拠の収集/4 種類の証拠 4,0; r users 項目の担当者/証拠を確認 4,2; p doc 評価レポート/Amazon S3 に保存 2,2; d users 監査人/評価レポートを確認 0,2 | f>a:1 a>e:2 e>r:3 r>p:4 p>d
 比|仕 Audit Manager は、監査の基準の項目（コントロール）ごとに、AWS の記録を証拠として収集します。|違 Security Hub CSPM は現在の設定のセキュリティスコアを、Audit Manager は監査の対象期間を通した証拠を示します。|試 「監査の証拠を自動で収集」→ Audit Manager です。|注 新しいアカウントでは設定できません。
 図|仕 評価レポートには、改ざんされていないことを確認するための、チェックサムのファイルが付きます。|違 Artifact は AWS の監査のレポートを提供し、Audit Manager は自社の証拠を収集します。|試 「項目の確認を、ほかの担当者に依頼」→ 委任の機能です。
 TT Audit Manager には、自動で収集する証拠と、手動で追加する証拠がある
@@ -95,17 +95,17 @@ L cloud@1,0-2,0 | k account かもめ食品/新しいアカウント 0,0; m audi
 R cloud@0,0-2,1 | k account かもめ食品/組織の OU に追加 0,0; c config コンフォーマンスパック/PCI DSS の設定を評価 1,0; e s3 Amazon S3/証拠を毎日保存 2,0; s securityhub Security Hub CSPM/スコアと検出結果 1,1 | k>c c>e c>s
 MT 設定・検出結果・操作の 3 種類の証拠を、Object Lock で保護する
 M cloud@0,0-4,2 | c config コンフォーマンスパック/設定を評価 0,0; s securityhub Security Hub CSPM/基準ごとの検出結果 2,0; t cloudtrail AWS CloudTrail/API の操作を記録 4,0; b objectlock Amazon S3/Object Lock で保護 4,2; q athena Amazon Athena/日付と項目で検索 2,2; m users 担当者/項目と証拠の対応表 0,2 | c>s:1 s>t:2 t>b:3 b>q:4 m>q
-比|仕 コンフォーマンスパックは、基準に合わせた Config ルールをまとめたものです。結果は項目ごとに確認できます。|違 Audit Manager は、証拠の収集と、項目への割り当てを自動で行います。この構成では、項目と証拠の対応表を自社で作成します。|試 「Audit Manager を使えないアカウントで継続的に評価」→ Config と Security Hub CSPM です。
-図|仕 Security Hub CSPM の検出結果は、90 日で削除されます。長く保管するには、EventBridge から S3 に送ります。|違 Config は設定、Security Hub CSPM は基準への準拠、CloudTrail は操作の証拠になります。1 つだけでは足りません。|試 「保管の期間中に削除できないように証拠を保護」→ S3 Object Lock のコンプライアンスモードです。
+比|仕 コンフォーマンスパックは、基準に合わせた Config ルールをまとめたものです。結果は、ルールごと、リソースごとに確認できます。|違 Audit Manager は、証拠の収集と、項目への割り当てを自動で行います。この構成では、項目と証拠の対応表を自社で作成します。|試 「Audit Manager を使えないアカウントで継続的に評価」→ Config と Security Hub CSPM です。
+図|仕 Security Hub CSPM では、90 日間更新のない検出結果が削除されます。アーカイブ済みの検出結果は、30 日間更新がないと削除されます。長く保管するには、EventBridge のルールを使って S3 にエクスポートします。|違 Config は設定、Security Hub CSPM は基準への準拠、CloudTrail は操作の証拠になります。1 つだけでは足りません。|試 「保管の期間中に削除できないように証拠を保護」→ S3 Object Lock のコンプライアンスモードです。
 TT Audit Manager の役割は、Config・Security Hub CSPM などで分担する
 表|違 操作の証拠は CloudTrail の組織の証跡で記録し、アカウントの標準の環境は Control Tower で用意します。|試 「PCI DSS のスコアを継続して確認」→ Security Hub CSPM の基準です。|注 AWS が用意したコンフォーマンスパックだけでは、基準のすべての項目を満たせません。
 問1|覚 コンフォーマンスパックと Security Hub CSPM は、新しいアカウントでも使えます。
 問2|覚 ガバナンスモードは、特別な権限があれば保護を解除できるため、条件に合いません。
 @9 AWS Artifact で、AWS の SOC や PCI DSS のレポートを取得する
-L ext AWS の責任範囲@2,0-2,0 | a users 監査人/入退室の管理を質問 0,0; u users 担当者/資料を 2 週間探す 1,0!; d onprem データセンター/見学はできない 2,0! | a>u u>d!
+L ext AWS の責任範囲@2,0-2,0 | a users 監査人/入退室の管理を質問 0,0; u users 担当者/資料を 2 週間探す 1,0!; d onprem AWS のデータセンター/見学はできない 2,0! | a>u u>d!
 R cloud@2,0-2,1 | a users 監査人/入退室の管理を質問 0,0; u users 担当者/レポートをすぐに取得 1,0; r artifact AWS Artifact/SOC・PCI DSS のレポート 2,0; o config AWS Config/自社の設定の証拠 2,1 | a>u u>r u>o
 MT AWS の責任範囲は Artifact、自社の責任範囲は Config などで証明する
-M cloud@1,0-4,2 | q users 監査の項目/責任範囲を確認 0,1; a artifact AWS Artifact/AWS の監査のレポート 2,0; n sns 更新の通知/新しいレポート 4,0; c config AWS Config/自社の設定の証拠 2,2; g doc 契約/組織でまとめて承認 4,2 | q>a:1 a>n:2 q>c:3 a>g:4
+M cloud@1,0-4,2 | q doc 監査の項目/責任範囲を確認 0,1; a artifact AWS Artifact/AWS の監査のレポート 2,0; n email 更新の通知/新しいレポート 4,0; c config AWS Config/自社の設定の証拠 2,2; g doc 契約/組織でまとめて承認 4,2 | q>a:1 a>n:2 q>c:3 a>g:4
 S AWS のレポートを Artifact で取得する｜データセンターの建物や機器の管理は、AWS の監査のレポートで証明します。
 S 新しいレポートの通知を受け取る｜レポートには対象の期間があるため、新しいレポートの公開の通知を設定します。
 S 自社の設定を Config で証明する｜自社の責任範囲の設定、権限、手順は、Config などで集めた自社の証拠で証明します。
@@ -120,13 +120,13 @@ TT Artifact は AWS のレポートと契約を提供し、自社の設定は評
 L cloud@1,0-2,0 | a users 監査人/去年の監査で使用 0,0; i iam IAM ユーザー/管理者権限のまま 11 か月 1,0!; o ec2 本番の Amazon EC2/監査人も変更できる 2,0! | a>i! i>o!
 R cloud@1,0-2,1 | a users 監査人/MFA で認証 0,0; r role 監査用のロール/読み取り専用・期限付き 1,0; e s3 証拠の Amazon S3/変更と削除を防止 2,0; l cloudtrail AWS CloudTrail/監査人の操作を記録 1,1 | a>r r>e r>l
 MT CloudTrail のログを検証し、期限付きのロールで監査人に証拠を見せる
-M cloud@0,0-4,2 | e s3 証拠の Amazon S3/専用のバケット 0,0; h cloudtrail ログの検証/改ざんがないかを確認 2,0; r role 監査用のロール/読み取り専用 4,0; t permissions 日付の条件/期限後は使えない 4,2; l cloudtrail AWS CloudTrail/監査人の操作を記録 2,2 | e>h:1 h>r:2 r>t:3 t>l:4
+M cloud@0,0-4,2 | e s3 証拠の Amazon S3/専用のバケット 0,0; h cloudtrail ログの検証/改ざんがないかを確認 2,0; r role 監査用のロール/読み取り専用 4,0; t permissions 日付の条件/期限後は使えない 4,2; l cloudtrail AWS CloudTrail/データイベントも記録 2,2 | e>h:1 h>r:2 r>t:3 t>l:4
 S 証拠を専用の S3 バケットに集める｜Object Lock で保護したバケットに、監査の項目ごとに分けて保存します。
 S CloudTrail ログの整合性を検証する｜CloudTrail のログファイルの検証を使い、ログに変更や削除がないことを確認します。
 S ロールに日付の条件を設定する｜監査の期間が終わると使えなくなる条件を付け、使い終わったロールは削除します。
-S 監査人の操作を CloudTrail に記録する｜どの監査人がどの証拠を読み取ったかを、後から確認できるようにします。
+S 監査人の操作を CloudTrail に記録する｜証拠のバケットのデータイベントを有効にし、どの監査人がどの証拠を読み取ったかを記録します。
 比|仕 ロールを引き受けると、有効期限の短い認証情報が発行されます。日付の条件を付けると、監査の期間が終わった後は使えません。|違 IAM ユーザーは、削除するまで使えます。期限の条件を付けたロールなら、削除を忘れても期限の後は使えません。|試 「外部の監査人に一時的なアクセスを許可」→ 読み取り専用のロールです。
-図|仕 ログファイルの検証を有効にすると、CloudTrail が 1 時間ごとに署名付きのダイジェストファイルを作成し、ログの変更と削除を検出できます。|違 Object Lock は変更を防ぐ機能、ログファイルの検証は変更されていないことを証明する機能です。|試 「ログの整合性を証明」→ ログファイルの検証を有効にし、validate-logs で検証します。
+図|仕 ログファイルの検証を有効にすると、CloudTrail が 1 時間ごとに署名付きのダイジェストファイルを作成し、ログの変更と削除を検出できます。|違 Object Lock は変更を防ぐ機能、ログファイルの検証は変更されていないことを証明する機能です。|試 「ログの整合性を証明」→ ログファイルの検証を有効にし、validate-logs で検証します。|注 S3 のオブジェクトの読み取り（GetObject）はデータイベントで、CloudTrail の既定では記録されません。
 CT validate-logs で、証跡と期間を指定してログの整合性を検証する
 コ|仕 --trail-arn、--start-time、--end-time を指定します。ログファイルとダイジェストファイルを、S3 から読み取る権限が必要です。|試 「移動したログの検証が失敗」→ このコマンドで検証できるのは、元の場所にあるログだけです。
 TT 監査人に設定だけを見せるときは、SecurityAudit ポリシーを使う
@@ -137,7 +137,7 @@ TT 監査人に設定だけを見せるときは、SecurityAudit ポリシーを
 L cloud@0,0-1,0 | c config AWS Config/違反は 0 件 0,0; s ec2 予約システム/公開の直前 1,0; h users 侵害されたときの連絡先/決まっていない 2,0! | c>s s>h!
 R cloud@0,0-2,1 | w wat Well-Architected Tool/6 つの柱で質問 0,0; r doc リスクの一覧/リスクの高い順に改善 1,0; s ec2 予約システム/改善してから公開 2,0; c config AWS Config/設定の評価も継続 2,1 | w>r r>s c>s
 MT Well-Architected Tool で質問に回答し、リスクの改善を記録する
-M cloud@0,0-4,2 | d wat ワークロード/対象のシステムを登録 0,0; q users 関係者/質問に回答 2,0; r doc リスクの一覧/高リスクと中リスク 4,0; p code 改善計画/担当者と期限 4,2; m wat マイルストーン/現在の状態を保存 2,2; n wat 次のレビュー/以前の状態と比較 0,2 | d>q:1 q>r:2 r>p:3 p>m:4 m>n
+M cloud@0,0-4,2 | d wat ワークロード/対象のシステムを登録 0,0; q users 関係者/質問に回答 2,0; r doc リスクの一覧/高リスクと中リスク 4,0; p doc 改善計画/担当者と期限 4,2; m wat マイルストーン/現在の状態を保存 2,2; n wat 次のレビュー/以前の状態と比較 0,2 | d>q:1 q>r:2 r>p:3 p>m:4 m>n
 比|仕 Well-Architected Tool では、6 つの柱の質問に回答すると、リスクと改善方法が示されます。|違 Config はリソースの設定を自動で評価し、Well-Architected Tool は担当者の回答をもとに、設計と運用を評価します。|試 「ベストプラクティスと比べて設計をレビュー」→ Well-Architected Tool です。
 図|仕 マイルストーンは、その時点の回答とリスクの記録です。改善の前後を比較できます。|違 Trusted Advisor は、コスト、性能、サービスの上限、セキュリティを自動でチェックしますが、設計の質問への回答はできません。|試 「改善の進み具合を示す」→ マイルストーンの比較です。
 TT Well-Architected のセキュリティの柱では、7 つの分野を評価する
@@ -145,8 +145,8 @@ TT Well-Architected のセキュリティの柱では、7 つの分野を評価�
 問1|覚 リスクの一覧と、改善の前後の比較の両方ができるのは、Well-Architected Tool です。
 問2|覚 レビューは 1 回で終わりにせず、大きな変更の前にも行います。
 @12 Well-Architected のカスタムレンズを、組織で共有する
-L cloud@2,0-2,0 | t users 各チーム/質問を別々に作成 0,0; s s3 質問の表/15 種類 1,0!; r doc 全体の報告書/結果を比較できない 2,0! | t>s! s>r!
-R cloud@0,0-2,1 | l doc カスタムレンズ/自社独自の質問 0,0; w wat Well-Architected Tool/同じ質問でレビュー 1,0; r doc 全体の報告書/共通のリスクを発見 2,0; o orgs AWS Organizations/すべてのチームに共有 1,1 | l>w w>r o>w
+L cloud@2,0-2,0 | t users 各チーム/質問を別々に作成 0,0; s doc 質問の表/15 種類 1,0!; r doc 全体の報告書/結果を比較できない 2,0! | t>s! s>r!
+R cloud@0,0-2,1 | l wat カスタムレンズ/自社独自の質問 0,0; w wat Well-Architected Tool/同じ質問でレビュー 1,0; r doc 全体の報告書/共通のリスクを発見 2,0; o orgs AWS Organizations/すべてのチームに共有 1,1 | l>w w>r o>w
 MT カスタムレンズを JSON で作成し、組織に共有してレビューに使う
 M cloud@0,0-4,2 | j code レンズの JSON/柱・質問・選択肢 0,0; p wat カスタムレンズ/バージョンを公開 2,0; s orgs AWS Organizations/組織と OU に共有 4,0; w wat 各チームのレビュー/同じ質問に回答 4,2; t doc 共通のリスク/まとめて改善 2,2 | j>p:1 p>s:2 s>w:3 w>t:4
 比|仕 レンズは、特定の分野や自社の基準についての質問をまとめたものです。Well-Architected の 6 つの柱の質問に追加して使います。|違 AWS が用意したレンズは変更できません。カスタムレンズでは、自社独自の質問を JSON で定義できます。|試 「自社独自のベストプラクティスで評価」→ カスタムレンズです。
@@ -155,15 +155,15 @@ TT Well-Architected Tool の機能を、レビューの目的に合わせて選�
 表|違 カスタムレンズは質問を追加する機能、レビューテンプレートは共通の回答を先に入力する機能です。|試 「事業の目標に合う質問を優先」→ プロファイルです。|注 質問が多すぎると、レビューを続けにくくなります。自社に特有の質問だけを追加します。
 問1|覚 自社独自の質問を組織のすべてのチームで使うには、カスタムレンズを共有します。
 問2|覚 共通の基盤についての回答は、レビューテンプレートに 1 回だけ入力します。
-@13 違反をリスクで優先順位付けし、例外は期限付きで管理する
-L cloud@1,0-1,0 | g users 担当者/違反 0 件が目標 0,0; r config Config ルール/9 個を無効化 1,0!; k permissions 直っていない違反/検出されない 2,0! | g>r! r>k!
-R cloud@0,0-2,1 | k securityhub Security Hub CSPM/重大度の順に対応 0,0; f ssmautomation SSM Automation/期限までに修復 1,0; a users 監査人/例外の理由を確認 2,0; e support 例外の記録/期限と代わりの対策 1,1 | k>f f>a k>e
+@13 Config の違反に優先順位を付け、例外は期限付きで管理する
+L cloud@1,0-1,0 | g users 担当者/違反 0 件が目標 0,0; r config Config ルール/9 個を無効化 1,0!; k config 直っていない違反/検出されない 2,0! | g>r! r>k!
+R cloud@0,0-2,1 | k securityhub Security Hub CSPM/重大度の順に対応 0,0; f ssmautomation SSM Automation/期限までに修復 1,0; a users 監査人/例外の理由を確認 2,0; e doc 例外の記録/期限と代わりの対策 1,1 | k>f f>a k>e
 MT 違反のリスクを判断し、修復するか、期限付きの例外として記録する
-M cloud@0,0-4,2 | d securityhub Security Hub CSPM/違反と脅威を検出 0,0; j users リスクの判断/影響と起こりやすさ 2,0; f ssmautomation SSM Automation/自動か計画で修復 4,0; x support 例外の記録/責任者と期限 4,2; e s3 Amazon S3/判断の理由と証拠 2,2; r wat 定期的な見直し/毎月と変更時 0,2 | d>j:1 j>f:2 f>x:3 x>e:4 e>r
+M cloud@0,0-4,2 | d securityhub Security Hub CSPM/違反と脅威を検出 0,0; j users リスクの判断/影響と起こりやすさ 2,0; f ssmautomation SSM Automation/自動か計画で修復 4,0; x doc 例外の記録/責任者と期限 4,2; e s3 Amazon S3/判断の理由と証拠 2,2; r users 定期的な見直し/毎月と変更時 0,2 | d>j:1 j>f:2 f>x:3 x>e:4 e>r
 S 違反のリスクで優先順位を決める｜影響の大きさと、起こりやすさをもとに、対応の順番を決めます。
 S 直せる違反を期限までに修復する｜自動修復や計画した変更で、期限までに準拠の状態に戻します。
 S 直せない違反を例外として承認する｜代わりの対策（代替コントロール）、責任者、期限を決めて承認します。
-S 判断の理由を記録し、期限に見直す｜例外を承認した理由を記録し、期限になったら必ず見直します。
+S 例外の理由を記録し、期限に見直す｜例外を承認した理由を記録し、期限になったら必ず見直します。
 比|仕 リスクは「影響の大きさ」と「起こりやすさ」で判断します。公開されていて、機密データがあるリソースの違反を先に修復します。|違 ルールを無効にすると、新しい違反も検出できません。例外として記録すれば、ほかの違反の検出は続きます。|試 「すぐに直せない違反」→ 期限付きの例外と、代わりの対策です。
 図|仕 代わりの対策とは、同じリスクを別の方法で減らすことです。古い TLS を使うシステムなら、接続元の制限や AWS WAF を使います。|違 リスクへの対応には、軽減、回避、移転、受容の 4 つがあります。受容するときも、承認と記録が必要です。|試 「検出結果を期限付きで抑制」→ 抑制の理由と期限を記録します。
 TT コンプライアンスを評価するサービスを、評価の対象に合わせて選ぶ

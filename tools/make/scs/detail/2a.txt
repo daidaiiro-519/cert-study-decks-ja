@@ -1,6 +1,6 @@
 # SCS-C03 2.1 見直しの原稿：図（AWS 公式の書き方）と「詳しく」
 @図
-G cloud@0,0-4,2; region 東京リージョン@1,0-4,2; vpc 注文の VPC@1,1-1,1 | cf cloudfront CloudFront/通販サイトを配信 0,0; rg r53 Route 53 ARC/リージョンの切り替え 0,1; fi fis AWS FIS/障害の実験 0,2; ec ec2 Amazon EC2/注文のシステム 1,1; gd securityhub Security Hub CSPM/検出結果の集約 2,1; rh resiliencehub Resilience Hub/復旧の目標 1,2; eb eventbridge EventBridge/検出結果で起動 3,1; au ssmautomation SSM Automation/自動修復 3,2; sf sfn Step Functions/承認と隔離 3,0; oc ssmops OpsCenter/対応の管理 4,1; fo snapshot EBS スナップショット/証拠の収集 2,0; fa ec2 Amazon EC2/分析の環境 1,0; pb smnotebook ノートブック/調査の手順 4,0; us users 対応チーム/調査と判断 5,1; sp securityir Security Incident Response/専門家の支援 4,2 | cf>rg rg>ec ec>gd fi>ec rh>ec gd>eb eb>au eb>sf sf>fo fo>fa eb>oc oc>us pb>us us>sp
+G cloud@0,0-4,2; region 東京リージョン@1,0-4,2; vpc 注文の VPC@1,1-1,1 | cf cloudfront CloudFront/通販サイトを配信 0,0; rg arc ARC/リージョンの切り替え 0,1; fi fis AWS FIS/障害の実験 0,2; ec ec2 Amazon EC2/注文のシステム 1,1; gd securityhub Security Hub CSPM/検出結果の集約 2,1; rh resiliencehub Resilience Hub/復旧の目標 1,2; eb eventbridge EventBridge/検出結果で起動 3,1; au ssmautomation SSM Automation/自動修復 3,2; sf sfn Step Functions/承認と隔離 3,0; oc ssmops OpsCenter/対応の管理 4,1; fo snapshot EBS スナップショット/証拠の収集 2,0; fa ec2 Amazon EC2/分析の環境 1,0; pb smnotebook ノートブック/調査の手順 4,0; us users 対応チーム/調査と判断 5,1; sp securityir Security Incident Response/専門家の支援 4,2 | cf>rg rg>ec ec>gd fi>ec rh>ec gd>eb eb>au eb>sf sf>fo fo>fa eb>oc oc>us pb>us us>sp
 @1 SSM ランブックで、インシデント対応の手順を統一する
 L cloud@0,0-1,0 | g guardduty GuardDuty/検出結果 0,0; s sns Amazon SNS/夜 11 時の通知 1,0; u users 当番の担当者/調べ方が不明 2,0! | g>s s>u!
 R cloud@0,0-2,1 | g guardduty GuardDuty/検出結果 0,0; s sns Amazon SNS/夜 11 時の通知 1,0; n smnotebook ノートブック/調査の手順 2,0; r ssmdoc ランブック/対応の作業 2,1; u users 当番の担当者/手順どおりに対応 3,0 | g>s s>n n>u r>u
@@ -78,7 +78,7 @@ L cloud@1,0-1,0 | x internet 攻撃者/大量のリクエスト 0,0!; c cloudfro
 R cloud@1,0-2,1 | x internet 攻撃者/大量のリクエスト 0,0!; c cloudfront CloudFront/自動で緩和 1,0; h r53 Route 53/ヘルスチェック 1,1; s shieldadv Shield Advanced/保護の対象に登録 2,0; u users SRT/連絡と支援 3,0 | x>c! c>s h>s s>u
 MT Shield Advanced の保護・ヘルスチェック・連絡先・ロールを設定する
 M cloud@0,0-3,2 | c cloudfront CloudFront/保護の対象 0,0; f fwm Firewall Manager/組織に展開 0,2; p shieldadv Shield Advanced/保護を追加 1,1; h r53 Route 53/ヘルスチェック 2,0; w waf AWS WAF/L7 の自動緩和 3,2; r role IAM ロール/WAF の操作を許可 3,0; e users SRT/24 時間の支援 4,1 | c>p:1 f>p h>p:2 p>e e>r:3 r>w p>w:4
-比|仕 プロアクティブエンゲージメントでは、ヘルスチェックの異常と攻撃の検出が重なったときに、SRT から連絡が来ます。|違 Shield Standard は自動で有効ですが、SRT の支援、費用の保護、詳しいメトリクスはありません。|試 「攻撃で増えた費用のクレジット」→ Shield Advanced の費用の保護です。|注 SRT の支援を受けるには、ビジネスサポートかエンタープライズサポートのプランが必要です。ビジネスサポートは 2027 年 1 月 1 日に終了するため、新しいプランでの条件を確認します。
+比|仕 プロアクティブエンゲージメントでは、ヘルスチェックの異常と攻撃の検出が重なったときに、SRT から連絡が来ます。|違 Shield Standard は自動で有効ですが、SRT の支援、費用の保護、詳しいメトリクスはありません。|試 「攻撃で増えた費用のクレジット」→ Shield Advanced の費用の保護です。|注 SRT の支援を受けるには、ビジネスサポートかエンタープライズサポートのプランが必要です。ビジネスサポートは 2027 年 1 月 1 日に廃止されるため、その前に、今のプランの機能をすべて含むビジネスサポート+に変更します。
 図|仕 自動緩和のアクションは、最初に Count で影響を確認してから、Block に変更できます。|違 AWS WAF のレートベースのルールは、自分でしきい値を決めます。自動緩和では、Shield Advanced が攻撃の特徴からルールを作成します。|試 「組織の全アカウントに保護を展開」→ Firewall Manager の Shield Advanced のポリシーです。
 TT Shield Advanced の機能ごとに、必要な設定とプランが違う
 表|違 ネットワーク層の攻撃は自動で緩和されます。アプリケーション層の自動緩和には、WAF の Web ACL が必要です。|試 「複数のリソースをまとめて 1 つのアプリとして保護」→ 保護グループです。|注 契約期間は 1 年です。契約だけでは、保護の対象は設定されません。
@@ -148,19 +148,19 @@ L cloud@0,0-2,0 | e eventbridge EventBridge/EC2 の侵害 0,0; l lambda AWS Lamb
 R cloud@0,0-2,1 | e eventbridge EventBridge/EC2 の侵害 0,0; f sfn Step Functions/最大 1 年待てる 1,0; x sg セキュリティグループ/承認の後に隔離 2,0; s sns Amazon SNS/承認を依頼 1,1; u users 店長/承認する 3,1 | e>f f>x f>s s>u
 MT 開発の EC2 はすぐに隔離し、本番の EC2 は承認を待って隔離する
 M cloud@0,0-3,2; acct セキュリティ用アカウント@0,0-3,2 | c sfn Step Functions/本番か開発かを判断 0,1; d sg セキュリティグループ/開発は隔離 2,0; p lambda AWS Lambda/承認を依頼 2,1; w sfn タスクトークン/応答を待つ 3,1; i sg セキュリティグループ/本番も隔離 3,0; t sns Amazon SNS/次の承認者に連絡 3,2; u users 店長/承認のリンク 4,1 | c>d:1 c>p:2 p>w:3 w>u w>i=承認 w>t:4=30_分
-比|仕 waitForTaskToken を付けたタスクは、SendTaskSuccess か SendTaskFailure が届くまで待ちます。待っている間の料金はかかりません。|違 Lambda 関数の上限は 30 分です（2026 年 11 月までは 15 分）。待機のために動かし続けると、タイムアウトになり、費用もかかります。|試 「人の承認を待つ」「長い待機」「再試行」→ Step Functions の標準ワークフローです。|注 タイムアウトを設定しないと、応答がないまま待機が続きます。
+比|仕 waitForTaskToken を付けたタスクは、SendTaskSuccess か SendTaskFailure が届くまで待ちます。待っている間の料金はかかりません。|違 Lambda 関数（Event Functions）のタイムアウトの上限は、オンデマンドで 30 分です（2026 年 11 月までは 15 分）。Lambda マネージドインスタンスでは、非同期とイベントソースマッピングの呼び出しの上限が 90 分です。待機のために動かし続けると、費用もかかります。|試 「人の承認を待つ」「長い待機」「再試行」→ Step Functions の標準ワークフローです。|注 タイムアウトを設定しないと、応答がないまま待機が続きます。
 図|仕 承認のリンクは API Gateway と Lambda 関数で受け取り、トークンを付けて SendTaskSuccess を呼び出します。|違 Express ワークフローは最大 5 分で、タスクトークンでの待機は使えません。|試 「承認者が不在のとき」→ TimeoutSeconds と Catch で、次の手順に進めます。
 CT waitForTaskToken と TimeoutSeconds で、承認の待機を設定する
 コ|仕 $$.Task.Token はコンテキストオブジェクトの値です。関数に渡し、承認の応答と一緒に返します。|試 「承認の前に次に進む」→ Resource の末尾に .waitForTaskToken がありません。
 TT Lambda・Automation・Step Functions は、処理の長さと待機で選ぶ
-表|違 Automation の aws:approve は、運用の手順の途中の承認に向きます。複数のサービスをまたぐ分岐には、Step Functions を使います。|試 「数時間の待機」→ Lambda 関数だけを使う選択肢は誤りです。|注 標準ワークフローは状態遷移の回数、Express は実行の回数、時間、メモリの使用量で料金が決まります。
+表|違 Automation の aws:approve は、運用の手順の途中の承認に向きます。複数のサービスをまたぐ分岐には、Step Functions を使います。|試 「数時間の承認の待機」→ 1 つの Lambda 関数の中で待ち続ける選択肢は誤りです。|注 標準ワークフローは状態遷移の回数、Express は実行の回数、時間、メモリの使用量で料金が決まります。なお、Lambda durable functions は、処理の状態を保存し、非同期の呼び出しなら最大 1 年間実行できます。
 問1|覚 待機、再試行、分岐、履歴がそろうのは、標準ワークフローです。
 問2|覚 lambda:invoke だけでは、関数が終わった時点で次に進みます。
 @14 ARC のルーティングコントロールで、リージョンを切り替える
 L cloud@1,0-2,0; region 大阪リージョン@2,0-2,0 | u users 運用担当/障害の中で操作 0,0; r r53 Route 53/コンソールで変更 1,0!; o alb ALB/切り替わらない 2,0! | u>r! r>o!
-R cloud@1,0-2,1; region 大阪リージョン@2,0-2,1 | u users 運用担当/CLI で操作 0,0; a r53 Route 53 ARC/5 つのエンドポイント 1,0; s - 安全ルール/両方の Off を防ぐ 1,1; o alb ALB/切り替わる 2,0 | u>a s>a a>o
+R cloud@1,0-2,1; region 大阪リージョン@2,0-2,1 | u users 運用担当/CLI で操作 0,0; a arc ARC/5 つのエンドポイント 1,0; s - 安全ルール/両方の Off を防ぐ 1,1; o alb ALB/切り替わる 2,0 | u>a s>a a>o
 MT AZ の障害はゾーンシフト、リージョンの障害はルーティングコントロール
-M cloud@1,0-4,2; region 東京リージョン@3,0-4,1; region 大阪リージョン@3,2-4,2 | u users 運用担当/CLI で操作 0,1; z r53 Route 53 ARC/ゾーンシフト 1,0; c r53 Route 53 ARC/ルーティングコントロール 1,2; t alb ALB/問題の AZ を外す 3,0; h ec2 Amazon EC2/正常な AZ だけ 4,0; o alb ALB/待機のリージョン 3,2; w ec2 Amazon EC2/注文を継続 4,2 | u>z z>t:1 t>h:2=3_日まで u>c:4 c>o:3 o>w
+M cloud@1,0-4,2; region 東京リージョン@3,0-4,1; region 大阪リージョン@3,2-4,2 | u users 運用担当/CLI で操作 0,1; z arc ARC/ゾーンシフト 1,0; c arc ARC/ルーティングコントロール 1,2; t alb ALB/問題の AZ を外す 3,0; h ec2 Amazon EC2/正常な AZ だけ 4,0; o alb ALB/待機のリージョン 3,2; w ec2 Amazon EC2/注文を継続 4,2 | u>z z>t:1 t>h:2=3_日まで u>c:4 c>o:3 o>w
 比|仕 ARC（Amazon Application Recovery Controller）のルーティングコントロールは、5 つのリージョンに分散したクラスターで動きます。1 つのリージョンが止まっても操作できます。|違 Route 53 のレコードの変更はコントロールプレーンの操作です。障害のときに使えないおそれがあるため、切り替えには使いません。|試 「障害のときも確実に切り替える」→ ARC のルーティングコントロールです。|注 切り替えの前に、大阪のデータの複製の状態を確認します。
 図|仕 ゾーンシフトは、ALB、NLB、EC2 Auto Scaling、EKS で使えます。追加の料金はかかりません。|違 ゾーンオートシフトは、AWS が AZ の問題を検出したときに、その AZ から通信を自動で外します。練習実行（practice run）の設定も必要です。|試 「調査の間だけ 1 つの AZ を外す」→ 期限を付けたゾーンシフトです。
 CT update-routing-control-states で、東京を Off、大阪を On にする

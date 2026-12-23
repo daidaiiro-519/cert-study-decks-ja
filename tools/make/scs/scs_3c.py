@@ -156,7 +156,7 @@ D.case(6, '', wrong='専用線の通信を暗号化しない', right='専用線�
  L=f('o onprem 本店|暗号化なし 0,0; d dx Direct Connect|平文で流れる 1,0!; v vpcsvc 決済の VPC|監査で指摘 2,0!', 'o>d d>v!'),
  R=f('o onprem 本店|対応ルーター 0,0; d dx Direct Connect|MACsec 1,0; v vpcsvc 決済の VPC|TLS も使う 2,0; k secrets CKN・CAK|キーを交換 1,1', 'o>d d>v k>d'),
  mech=m('MACsec と IPsec が暗号化する区間', 'o onprem 本店の機器|要件を確認 0,1; m dx MACsec|隣の機器まで 2,0; p vpn VPN|端末の間の IPsec 2,1; t acm TLS|アプリの間 2,2; l dx 接続の拠点|10・100・400 G 4,0; g tgw Transit Gateway|プライベート IP 4,1; a ec2 アプリ|内容を保護 4,2',
-   'o>m:1 m>l o>p:2 p>g:3 o>t:4 t>a', 'MACsec でレイヤー 2 を暗号化する｜MACsec は、本店の機器と Direct Connect の機器の間の通信を、高速に暗号化します。','VPN でレイヤー 3 を暗号化する｜Site-to-Site VPN は、本店から Transit Gateway までの通信を、IPsec で暗号化します。','プライベート IP で VPN を接続する｜プライベート IP VPN の通信は、Direct Connect の中だけを通り、パブリック IP を使いません。','TLS でレイヤー 7 を暗号化する｜TLS は、途中の回線や機器に関係なく、アプリの間の通信を暗号化します。'),
+   'o>m:1 m>l o>p:2 p>g:3 o>t:4 t>a', 'MACsec でレイヤー 2 を暗号化する｜MACsec は、本店の機器と Direct Connect の機器の間の通信を、高速に暗号化します。','VPN でレイヤー 3 を暗号化する｜Site-to-Site VPN は、本店から Transit Gateway までの通信を、IPsec で暗号化します。','プライベート IP で VPN を接続する｜プライベート IP VPN の通信は、Direct Connect の中だけを通り、パブリック IP を使いません。','TLS でアプリ間の通信を暗号化する｜TLS は、途中の回線や機器に関係なく、端から端まで暗号化します。'),
  code=code('Direct Connect','MACsec のキーを関連付ける','専用接続に MACsec のキーの組を登録し、暗号化を必須にするモードに変更するコマンド','bash','''
 aws directconnect associate-mac-sec-key \\
   --connection-id dxcon-0a1b2c3d \\
@@ -174,7 +174,7 @@ aws directconnect update-connection \\
 ホスト接続を使っている｜VPN か TLS（MACsec は使えない）
 AWS 側のゲートウェイまで、IPsec で暗号化する｜Direct Connect 経由の Site-to-Site VPN
 パブリック IP を使わずに、IPsec で暗号化する｜プライベート IP VPN（Transit Gateway に接続）
-アプリの間の通信を、端から端まで暗号化する｜TLS''', 0, 'MACsec が暗号化するのは、隣り合う機器の間だけです。Direct Connect の拠点から AWS のリージョンまでは、AWS が物理層で暗号化します。VPC の間の暗号化の状態は、VPC 暗号化コントロールのモニタリングモードと、フローログの項目で確認できます。'),
+アプリ間の通信を、端から端まで暗号化する｜TLS''', 0, 'MACsec が暗号化するのは、隣り合う機器の間だけです。Direct Connect の拠点から AWS のリージョンまでは、AWS が物理層で暗号化します。VPC の間の暗号化の状態は、VPC 暗号化コントロールのモニタリングモードと、フローログの項目で確認できます。'),
  quiz=[q('みなと商店は、10 Gbps の Direct Connect 専用接続の通信を、速度をほとんど落とさずに暗号化したいと考えています。暗号化できないときは、通信を止める必要があります。どの方法が適切ですか。','MACsec を設定し、暗号化モードを must_encrypt にする','回線の速度に近い速さで暗号化でき、暗号化に失敗したときに平文で送信することも防げます','MACsec を設定し、暗号化モードは should_encrypt のままにする｜暗号化に失敗すると、平文で通信が続きます','1 本の標準の Site-to-Site VPN だけを使う｜標準のトンネルは 1 本で最大 1.25 Gbps で、10 Gbps には足りません','パブリック仮想インターフェイスに変更する｜接続先が変わるだけで、通信は暗号化されません'),
   q('みなと商店は、パートナーが提供する 500 Mbps の Direct Connect のホスト接続を使用しています。通信を Transit Gateway まで IPsec で暗号化し、パブリック IP アドレスは使用しない構成にする必要があります。どの方法が適切ですか。','Direct Connect を経由する、プライベート IP の Site-to-Site VPN を作成する','トランジット仮想インターフェイスを経由して、プライベート IP だけで IPsec を使えます','ホスト接続で、MACsec を有効にする｜MACsec は専用接続の機能で、ホスト接続では使えません','VPC ピアリングを、本店との間に作成する｜VPC と VPC を接続する機能で、オンプレミスとは接続できません','S3 のゲートウェイエンドポイントを作成する｜VPC から S3 への経路で、本店との通信は暗号化されません')])
 

@@ -1,8 +1,8 @@
 # SCS-C03 5.1 見直しの原稿：図（AWS 公式の書き方）と「詳しく」
 @図
-G cloud@1,0-6,2; vpc みなと商店の VPC@2,0-4,2; vpc 取引先の VPC@5,1-5,1 | cu users お客様/通販サイトを利用 0,0; pt onprem 取引先/注文の API 0,1; mt users 保守担当者/社外から接続 0,2; lb alb ALB/通販サイト 2,0; ek eks Amazon EKS/Pod 間の通信 3,0; db aurora Amazon Aurora/注文の保存先 4,0; em emr Amazon EMR/ノード間の通信 5,0; ga apigw Amazon API Gateway/取引先の認証 1,1; pl nlb NLB/決済の通信 2,1; pv vpce VPC エンドポイント/在庫の API 5,1; vc ec2 Amazon EC2/EC2 間の通信 2,2; ve vpce VPC エンドポイント/S3 への接続 4,2; s3 s3 Amazon S3/写真の保存先 6,2; sm sagemaker Amazon SageMaker AI/コンテナ間の通信 6,1 | cu>lb lb>ek ek>db pt>ga ga>pl pl>ek pv>pl mt>vc vc>ve ve>s3 em>s3 sm>s3
+G cloud@1,0-6,2; vpc みなと商店の VPC@2,0-4,2; vpc 取引先の VPC@5,1-5,1 | cu users お客様/通販サイトを利用 0,0; pt onprem 取引先/注文の API 0,1; mt users 保守担当者/社外から接続 0,2; lb alb ALB/通販サイト 2,0; ek eks Amazon EKS/Pod 間の通信 3,0; db aurora Amazon Aurora/注文の保存先 4,0; em emr Amazon EMR/ノード間の通信 5,0; ga apigw Amazon API Gateway/取引先の認証 1,1; pl nlb NLB/決済の通信 2,1; pv vpce インターフェイスエンドポイント/在庫の API 5,1; vc ec2 Amazon EC2/EC2 間の通信 2,2; ve vpce VPC エンドポイント/S3 への接続 4,2; s3 s3 Amazon S3/写真の保存先 6,1; sm sagemaker Amazon SageMaker AI/コンテナ間の通信 6,0 | cu>lb lb>ek ek>db pt>ga ga>pl pl>ek pv>pl mt>vc vc>ve ve>s3 em>s3 sm>s3
 @1 ELB のセキュリティポリシーで、TLS 1.2 以上だけを受け付ける
-L cloud@1,0-2,0; vpc@1,0-2,0 | u users 古い端末/TLS 1.0 で接続 0,0; a alb ALB/TLS 1.0 も受け付ける 1,0!; e ec2 Amazon EC2/サイトが検査に不合格 2,0! | u>a! a>e!
+L cloud@1,0-2,0; vpc@1,0-2,0 | u client 古い端末/TLS 1.0 で接続 0,0; a alb ALB/TLS 1.0 も受け付ける 1,0!; e ec2 Amazon EC2/サイトが検査に不合格 2,0! | u>a! a>e!
 R cloud@1,0-2,1; vpc@1,0-2,0 | u users お客様/TLS 1.3 か 1.2 で接続 0,0; a alb ALB/TLS 1.2 以上に限定 1,0; e ec2 Amazon EC2/サイトが検査に合格 2,0; c acm AWS Certificate Manager/証明書を自動更新 1,1 | u>a a>e c>a
 MT ALB の 80 番は HTTPS にリダイレクトし、443 番は TLS 1.2 以上に限定する
 M cloud@2,0-5,2; vpc@2,0-4,0 | h users お客様/HTTP で接続 0,0; r alb HTTP リスナー/443 番にリダイレクト 2,0; p alb HTTPS リスナー/セキュリティポリシー 4,0; c acm AWS Certificate Manager/サイトの証明書 4,2; s cloudfront HSTS/ブラウザに HTTPS を強制 2,2; o orgs SCP/古いポリシーを拒否 5,1 | h>r:1 r>p:2 c>p:3 s>r:4 o>p
@@ -15,10 +15,10 @@ TT ELB のセキュリティポリシーは、名前で TLS のバージョン�
 問1|覚 CloudFormation で SslPolicy を省略すると、ELBSecurityPolicy-2016-08 になります。
 問2|覚 組織全体に強制するには、条件キー elasticloadbalancing:SecurityPolicy を使った SCP を適用します。
 @2 S3 バケットポリシーの aws:SecureTransport で、HTTP を拒否する
-L cloud@1,0-1,0 | m router 倉庫の端末/HTTP で写真を送信 0,0!; s s3 Amazon S3/HTTP も受け付ける 1,0; x internet 攻撃者/通信を読み取れる 2,0! | m>s! x>s!
-R cloud@1,0-2,1 | m router 倉庫の端末/HTTPS で写真を送信 0,0; s s3 Amazon S3/HTTP を拒否 1,0; c config AWS Config/HTTP の拒否を確認 2,0; o orgs RCP/全バケットの HTTP を拒否 1,1 | m>s c>s o>s
+L cloud@1,0-1,0 | m client 倉庫の端末/HTTP で写真を送信 0,0!; s s3 Amazon S3/HTTP も受け付ける 1,0; x internet 攻撃者/通信を読み取れる 2,0! | m>s! x>s!
+R cloud@1,0-2,1 | m client 倉庫の端末/HTTPS で写真を送信 0,0; s s3 Amazon S3/HTTP を拒否 1,0; c config AWS Config/HTTP の拒否を確認 2,0; o orgs RCP/全バケットの HTTP を拒否 1,1 | m>s c>s o>s
 MT aws:SecureTransport が false のリクエストを、明示的に拒否する
-M cloud@2,0-4,2 | r users リクエスト元/HTTP か HTTPS で接続 0,1; p s3 バケットポリシー/暗号化の有無を判定 2,1; d permissions 403 AccessDenied/HTTP を拒否 4,0; a iam 許可の評価/HTTPS のリクエスト 4,2; o orgs RCP/全バケットの HTTP を拒否 2,0; l cloudtrail CloudTrail/TLS のバージョンを記録 2,2 | r>p:1 p>d:2 p>a:3 o>p:4 p>l
+M cloud@2,0-4,2 | r client リクエスト元/HTTP か HTTPS で接続 0,1; p s3 バケットポリシー/暗号化の有無を判定 2,1; d permissions 403 AccessDenied/HTTP を拒否 4,0; a iam 許可の評価/HTTPS のリクエスト 4,2; o orgs RCP/全バケットの HTTP を拒否 2,0; l cloudtrail CloudTrail/TLS のバージョンを記録 2,2 | r>p:1 p>d:2 p>a:3 o>p:4 p>l
 比|仕 S3 の API のエンドポイントは、既定で HTTP も受け付けます。拒否する設定がないと、平文の通信ができてしまいます。|違 S3 は、保管時の暗号化を自動で行います。転送中に暗号化するかどうかは、接続するクライアントの設定で決まります。|試 「S3 への転送中の暗号化を強制」→ バケットポリシーの aws:SecureTransport です。
 図|仕 許可の評価では、明示的な拒否が最も優先されます。ほかのポリシーで許可していても、HTTP のリクエストは拒否されます。|違 バケットポリシーは 1 つのバケットに、RCP は組織のメンバーアカウントのすべてのバケットに適用されます。|試 「組織のすべてのバケットに適用」→ RCP です。「HTTP を許可するバケットを検出」→ Config ルール s3-bucket-ssl-requests-only です。
 CT バケットポリシーの Deny・Bool・false で、HTTP だけを拒否する
@@ -28,10 +28,10 @@ TT HTTPS（TLS）を必須にする設定は、サービスごとに違う
 問1|覚 aws:SecureTransport が false のリクエストだけを拒否すると、既存の許可に影響しません。
 問2|覚 Principal が「*」の許可は、条件が aws:SecureTransport だけの場合、公開と同じです。
 @3 rds.force_ssl と証明書の検証で、データベース接続を保護する
-L cloud@0,0-1,0; vpc@0,0-1,0 | b lambda 古いバッチ/TLS の指定なし 0,0; d aurora Amazon Aurora/平文の接続も受け付ける 1,0!; x internet 途中の通信/注文データが平文 2,0! | b>d! d>x!
-R cloud@0,0-2,1; vpc@0,0-1,0 | b lambda バッチ/証明書を検証 0,0; d aurora Amazon Aurora/TLS 接続を必須にする 1,0; c pca RDS の CA/サーバー証明書を発行 2,0; p ssmparam パラメータグループ/rds.force_ssl = 1 1,1 | b>d c>d p>d
+L cloud@0,0-1,0; vpc@0,0-1,0 | b lambda 古いバッチ/TLS の指定なし 0,0; d aurora Amazon Aurora/平文の接続も受け付ける 1,0!; x router 途中の通信/注文データが平文 2,0! | b>d! d>x!
+R cloud@0,0-2,1; vpc@0,0-1,0 | b lambda バッチ/証明書を検証 0,0; d aurora Amazon Aurora/TLS 接続を必須にする 1,0; c pca RDS の CA/サーバー証明書を発行 2,0; p rds パラメータグループ/rds.force_ssl = 1 1,1 | b>d c>d p>d
 MT Aurora で TLS を必須にし、クライアントでサーバー証明書を検証する
-M cloud@0,0-4,2; vpc@2,0-4,2 | p ssmparam パラメータグループ/TLS 接続を必須にする 0,0; d aurora Amazon Aurora/平文の接続を拒否 2,0; s tls サーバー証明書/RDS の CA が発行 4,0; c lambda AWS Lambda/証明書の発行元を検証 4,2; n permissions 接続先の名前の照合/証明書の名前と一致 2,2; m cwmetrics CloudWatch/接続の状態を監視 0,2 | p>d:1 d>s:2 s>c:3 c>n:4 n>m
+M cloud@0,0-4,2; vpc@2,0-4,2 | p rds パラメータグループ/TLS 接続を必須にする 0,0; d aurora Amazon Aurora/平文の接続を拒否 2,0; s tls サーバー証明書/RDS の CA が発行 4,0; c lambda AWS Lambda/証明書の発行元を検証 4,2; n tls 接続先の名前の照合/証明書の名前と一致 2,2; m cwmetrics CloudWatch/接続の状態を監視 0,2 | p>d:1 d>s:2 s>c:3 c>n:4 n>m
 比|仕 rds.force_ssl を 1 にすると、TLS を使わない接続はエラーになります。TLS の設定を忘れた古いバッチも見つかります。|違 KMS による保管時の暗号化の対象は、ディスクとバックアップです。クライアントとの通信は暗号化しません。|試 「データベースへのすべての接続で TLS を強制」→ パラメータグループの設定です。
 図|仕 PostgreSQL の pg_stat_ssl ビューで、現在の接続が暗号化されているかを確認できます。|違 暗号化だけでは、偽のサーバーにも接続してしまいます。サーバー証明書を検証すると、接続先が本物であることを確認できます。|試 「中間者攻撃を防ぐ」→ RDS の CA の証明書を使い、sslmode を verify-full にします。
 CT sslmode=verify-full で、サーバー証明書と接続先の名前を検証する
@@ -61,17 +61,17 @@ M cloud@1,0-4,2 | c onprem 取引先のサーバー/証明書を提示 0,0; g ap
 CT MutualTlsAuthentication に、トラストストアの S3 の場所を指定する
 コ|仕 TruststoreUri には S3 の URI を、TruststoreVersion にはオブジェクトのバージョン ID を指定します。|試 「API Gateway で mTLS を有効にする設定」→ カスタムドメイン名の設定です。API やステージの設定ではありません。
 TT クライアント証明書の検証方法は、API Gateway・ALB・NLB で違う
-表|違 ALB の検証モードでは、ALB が証明書を検証します。パススルーモードでは、検証せずに、証明書をヘッダーでアプリに渡します。|試 「CRL を登録して失効を確認」→ ALB の検証モードです。|注 取引先の証明書には、有効期限があります。取引先ごとに、更新の時期を決めておきます。
+表|違 ALB の検証モードでは、ALB が証明書を検証します。パススルーモードでは、検証せずに、証明書をヘッダーでアプリに渡します。NLB の検証モードは、2026 年 11 月に追加された機能です。|試 「CRL を登録して失効を確認」→ ALB の検証モードです。|注 取引先の証明書には、有効期限があります。取引先ごとに、更新の時期を決めておきます。
 問1|覚 mTLS を有効にしたら、disableExecuteApiEndpoint で既定のエンドポイントを無効にします。
 問2|覚 1 枚の証明書だけを拒否するには、CRL を使います。CA の証明書を削除すると、同じ CA を使うすべての取引先が接続できなくなります。
 @6 AWS PrivateLink で、在庫の API だけを取引先に公開する
 L cloud@0,0-2,0; vpc 取引先の VPC@0,0-0,0; vpc みなと商店の VPC@1,0-2,0 | p ec2 Amazon EC2/取引先のアプリ 0,0; v ecs Amazon ECS/在庫の API 1,0; d rds Amazon RDS/取引先も接続できる 2,0! | p>v v>d!
-R cloud@0,0-3,0; vpc 取引先の VPC@0,0-1,0; vpc みなと商店の VPC@2,0-3,0 | p ec2 Amazon EC2/取引先のアプリ 0,0; e vpce VPC エンドポイント/取引先の VPC 内の IP 1,0; n nlb NLB/承認した接続を転送 2,0; a ecs Amazon ECS/API だけを公開 3,0 | p>e e>n=一方向 n>a
+R cloud@0,0-3,0; vpc 取引先の VPC@0,0-1,0; vpc みなと商店の VPC@2,0-3,0 | p ec2 Amazon EC2/取引先のアプリ 0,0; e vpce インターフェイスエンドポイント/取引先の VPC 内の IP 1,0; n nlb NLB/承認した接続を転送 2,0; a ecs Amazon ECS/API だけを公開 3,0 | p>e e>n=一方向 n>a
 MT 取引先の VPC エンドポイントから、NLB 経由で在庫の API に接続する
-M cloud@0,0-4,2; vpc 取引先の VPC@0,0-1,2; vpc みなと商店の VPC@3,0-4,2 | c ec2 Amazon EC2/取引先のアプリ 0,0; g sg セキュリティグループ/接続元のサーバーを制限 0,2; e vpce VPC エンドポイント/取引先の VPC 内の IP 1,1; s privatelink エンドポイントサービス/取引先の接続を承認 2,1; n nlb NLB/在庫の API に転送 3,1; a ecs Amazon ECS/在庫の API（TLS と認証） 4,0; l cwlogs CloudWatch Logs/API の利用を記録 4,2 | c>e:1 g>e e>s:2 s>n:3 n>a:4 a>l
-S 取引先の VPC 内の IP に接続する｜取引先のアプリは、自分の VPC に作成したエンドポイントの IP アドレスに接続します。
+M cloud@0,0-4,2; vpc 取引先の VPC@0,0-1,2; vpc みなと商店の VPC@3,0-4,2 | c ec2 Amazon EC2/取引先のアプリ 0,0; g sg セキュリティグループ/接続元のサーバーを制限 0,2; e vpce インターフェイスエンドポイント/取引先の VPC 内の IP 1,1; s privatelink エンドポイントサービス/取引先の接続を承認 2,1; n nlb NLB/在庫の API に転送 3,1; a ecs Amazon ECS/在庫の API（TLS と認証） 4,0; l cwlogs CloudWatch Logs/API の利用を記録 4,2 | c>e:1 g>e e>s:2 s>n:3 n>a:4 a>l
+S 取引先が VPC エンドポイントに接続する｜取引先のアプリは、自分の VPC に作成したエンドポイントの IP アドレスに接続します。
 S 許可したアカウントの接続を承認する｜許可したアカウントだけが接続をリクエストでき、みなと商店が承認します。
-S PrivateLink で NLB に転送する｜通信は AWS のネットワークだけを通ります。みなと商店から取引先への接続はできません。
+S PrivateLink で通信を NLB に転送する｜通信は AWS のネットワークだけを通ります。みなと商店から取引先への接続はできません。
 S 在庫の API で TLS と認証を使う｜プライベートな経路でも、通信の暗号化と、API の認証は必要です。
 比|仕 PrivateLink は、接続元の VPC にネットワークインターフェイスを作成し、そこから 1 つのサービスだけに接続できるようにします。|違 VPC ピアリングでは、ルートと SG の設定を誤ると、ほかのサーバーにも接続できてしまいます。PrivateLink で接続できるのは、公開したサービスだけです。|試 「1 つのサービスだけを提供」「IP アドレスの範囲が重複」→ PrivateLink です。
 図|仕 サービスを提供する側は、NLB を指定してエンドポイントサービスを作成します。利用する側は、インターフェイスエンドポイントを作成します。|違 Gateway Load Balancer エンドポイントは、ファイアウォールなどの仮想アプライアンスに通信を送るために使います。|試 「多数のお客様の VPC に SaaS を提供」→ PrivateLink です。|注 NLB を配置する AZ を、取引先のエンドポイントの AZ に合わせます。
@@ -80,23 +80,23 @@ TT VPC 間の接続方法を、公開する範囲・方向・IP の重複で選�
 問1|覚 IP アドレスの範囲が重複する VPC 間では、VPC ピアリングも、Transit Gateway での直接のルーティングも使えません。
 問2|覚 pendingAcceptance は、サービスを提供する側の承認を待っている状態です。
 @7 VPC エンドポイントで、インターネットを経由せずに S3 に接続する
-L cloud@0,0-1,0; vpc@0,0-1,0; priv@0,0-0,0; pub@1,0-1,0 | e ec2 Amazon EC2/注文のサーバー 0,0; n nat NAT ゲートウェイ/すべての宛先に接続 1,0!; x internet 攻撃者の S3/データを送信できる 2,0! | e>n! n>x!
+L cloud@0,0-1,0; vpc@0,0-1,0; priv@0,0-0,0; pub@1,0-1,0 | e ec2 Amazon EC2/注文のサーバー 0,0; n nat NAT ゲートウェイ/すべての宛先に接続 1,0!; x s3 攻撃者の S3/データを送信できる 2,0! | e>n! n>x!
 R cloud@0,0-2,1; vpc@0,0-1,1 | e ec2 Amazon EC2/NAT を使わない 0,0; v vpce ゲートウェイ型/自社の組織だけを許可 1,0; s s3 Amazon S3/自社のバケット 2,0; i vpce インターフェイス型/プライベートに接続 1,1; k secrets Secrets Manager/シークレットを取得 2,1 | e>v e>i v>s i>k
-MT S3 はゲートウェイ型、他のサービスはインターフェイス型で接続する
+MT S3 はゲートウェイエンドポイント、他の多くはインターフェイス型で接続する
 M cloud@0,0-4,2; vpc@0,0-2,2 | a ec2 Amazon EC2/同じ URL で接続 0,1; g vpce ゲートウェイ型/ルートを追加して接続 2,0; i vpce インターフェイス型/サブネットに ENI を作成 2,2; p permissions エンドポイントポリシー/利用者とバケットを制限 3,0; d hostedzone プライベート DNS/VPC 内の IP に名前解決 4,2; b s3 Amazon S3/接続元の VPC を制限 4,1 | a>g:1 a>i:2 g>p:3 i>d:4 p>b
 比|仕 VPC エンドポイントを使うと、パブリック IP アドレスも NAT ゲートウェイも使わずに、AWS のサービスに接続できます。|違 NAT ゲートウェイでは、接続先のバケットを制限できません。エンドポイントポリシーでは、自社のバケットだけに制限できます。|試 「インターネットを経由せずに AWS のサービスに接続」→ VPC エンドポイントです。
 図|仕 バケットポリシーで、aws:SourceVpce の条件を使って接続元を限定すると、盗まれた認証情報を VPC の外から使われることを防げます。|違 エンドポイントポリシーは、エンドポイントから接続できるバケットを制限します。バケットポリシーは、バケットに接続できる利用者と経路を制限します。|試 「社外のバケットへのデータの持ち出しを防ぐ」→ エンドポイントポリシーと、組織の条件キーです。
 CT エンドポイントポリシーで、利用者とバケットを自社の組織に限定する
 コ|仕 aws:PrincipalOrgID はリクエストする利用者やロールが、aws:ResourceOrgID は対象のリソースが、自社の組織に属するかを判定します。|試 「攻撃者のアカウントのバケットへのコピーを防ぐ」→ aws:ResourceOrgID です。
-TT ゲートウェイ型とインターフェイス型を、対象・料金・接続元で選ぶ
+TT VPC エンドポイントの種類を、接続先・接続元・料金で選ぶ
 表|違 インターフェイス型には SG を設定します。443 番の受信を許可しないと、接続できません。|試 「プライベートサブネットの Lambda からシークレットを取得」→ Secrets Manager のインターフェイスエンドポイントです。|注 プライベート DNS を使うには、VPC の enableDnsSupport と enableDnsHostnames を有効にします。
 問1|覚 ゲートウェイ型のエンドポイントには、Direct Connect で接続したオンプレミスのサーバーから接続できません。
 問2|覚 エンドポイントポリシーで接続先を自社の組織に限定するときは、AWS が管理するバケットを例外として許可します。
 @8 AWS Client VPN の承認ルールで、保守担当者の接続先を制限する
-L cloud@1,0-2,0 | m users 保守担当者/VPN で接続 0,0; v vpn 古い VPN/接続先の制限なし 1,0!; a tgw Transit Gateway/14 個の VPC に接続できる 2,0! | m>v! v>a!
+L cloud@1,0-2,0 | m users 保守担当者/VPN で接続 0,0; v cvpn 古い VPN/接続先の制限なし 1,0!; a tgw Transit Gateway/14 個の VPC に接続できる 2,0! | m>v! v>a!
 R cloud@1,0-2,0; vpc@2,0-2,0 | m users 保守担当者/SAML と MFA で認証 0,0; v cvpn AWS Client VPN/承認ルールで制限 1,0; s ec2 制御サーバー/許可した範囲だけに接続 2,0 | m>v v>s
 MT Client VPN の接続を、認証・承認ルール・SG で段階的に制限する
-M cloud@1,0-5,2; vpc@4,0-5,2 | c client 担当者の端末/OpenVPN で接続 0,0; a cvpn AWS Client VPN/証明書か SAML で認証 1,0; r permissions 承認ルール/グループごとの接続先 2,0; n eni 関連付けたサブネット/送信元の IP を変換 4,0; g sg セキュリティグループ/接続先のサーバーを制限 4,2; s ec2 制御サーバー/許可した範囲の IP 5,1; l cwlogs CloudWatch Logs/接続した人と時間を記録 1,2 | c>a:1 a>r:2 r>n:3 n>g:4 g>s a>l
+M cloud@1,0-5,2; vpc@4,0-5,2 | c client 担当者の端末/OpenVPN で接続 0,0; a cvpn AWS Client VPN/証明書か SAML で認証 1,0; r permissions 承認ルール/グループごとの接続先 2,0; n subnet 関連付けたサブネット/送信元の IP を変換 4,0; g sg セキュリティグループ/接続先のサーバーを制限 4,2; s ec2 制御サーバー/許可した範囲の IP 5,1; l cwlogs CloudWatch Logs/接続した人と時間を記録 1,2 | c>a:1 a>r:2 r>n:3 n>g:4 g>s a>l
 比|仕 AWS Client VPN は、端末と VPC の間の通信を TLS で暗号化する、マネージド型の VPN サービスです。|違 Site-to-Site VPN は拠点のネットワークと VPC を接続し、Client VPN は利用者の端末を 1 台ずつ VPC に接続します。|試 「在宅や社外の端末から接続」「多くのポートやプロトコルを使う」→ Client VPN です。
 図|仕 承認ルールは、接続先の IP アドレスの範囲と、接続を許可するグループの組み合わせです。ルートがあっても、承認ルールがなければ接続できません。|違 ルートは通信の経路を、承認ルールは利用者の接続先を、SG はサーバーが受け付ける通信を決めます。|試 「グループごとに接続先の範囲を変える」→ 承認ルールです。|注 端末に割り当てる CIDR は、VPC の CIDR と重複しないようにします。
 TT 社外の端末からの接続方法を、使うアプリと接続先の範囲で選ぶ
@@ -106,19 +106,19 @@ TT 社外の端末からの接続方法を、使うアプリと接続先の範�
 @9 VPC 暗号化コントロールで、EC2 間の平文の通信を検出して防ぐ
 L cloud@0,0-1,0; vpc@0,0-1,0 | a ec2 Amazon EC2/古い t2・m4 インスタンス 0,0!; b ec2 Amazon EC2/平文で通信 1,0!; q users 検査の担当者/暗号化の証拠がない 2,0! | a>b! b>q!
 R cloud@0,0-2,1; vpc@0,0-1,1 | a ec2 Amazon EC2/暗号化に対応したタイプ 0,0; b ec2 Amazon EC2/通信を自動で暗号化 1,0; q flowlogs VPC フローログ/暗号化の状態を記録 2,0; v vpcsvc VPC 暗号化コントロール/平文の通信を検出 1,1 | a>b b>q v>b
-MT モニタモードで平文の通信を調べ、EC2 を置き換えてから強制モードにする
-M cloud@0,0-4,2; vpc@0,0-4,2 | m vpcsvc モニタモード/暗号化の状態を調査 0,0; l flowlogs VPC フローログ/encryption-status 2,0; f ec2 Amazon EC2/平文で通信する古いタイプ 4,0; r asg Auto Scaling/暗号化対応のタイプに変更 4,2; e vpcsvc 強制モード/平文の通信を防止 2,2; c config AWS Config/検査に提出する証拠 0,2 | m>l:1 l>f:2 f>r:3 r>e:4 e>c
+MT VPC 暗号化コントロールで平文の通信を調べ、なくしてから強制モードにする
+M cloud@0,0-4,2; vpc@0,0-4,2 | m vpcsvc モニタリングモード/暗号化の状態を調査 0,0; l flowlogs VPC フローログ/encryption-status 2,0; f ec2 Amazon EC2/平文で通信する古いタイプ 4,0; r asg Auto Scaling/暗号化対応のタイプに変更 4,2; e vpcsvc 強制モード/平文の通信を防止 2,2; c config AWS Config/検査に提出する証拠 0,2 | m>l:1 l>f:2 f>r:3 r>e:4 e>c
 比|仕 対応する Nitro インスタンス間の通信は、ハードウェアで自動的に暗号化されます。設定は不要で、性能も低下しません。|違 TLS では、アプリが通信を暗号化し、証明書で接続先の身元も検証します。Nitro の暗号化は自動ですが、身元は検証しません。|試 「VPC 内の通信が暗号化されている証拠」→ VPC 暗号化コントロールとフローログです。
-図|仕 強制モードでは、暗号化に対応しないリソースを、新しく作成できなくなります。例外にするリソースは、除外に登録します。|違 モニタモードは、通信を止めずに暗号化の状態を調べるだけです。AWS WAF の Count と同じように、強制する前に影響を確認できます。|試 「影響を最小限にして平文の通信を防ぐ」→ モニタモードで調べてから、強制モードに切り替えます。
+図|仕 強制モードでは、暗号化に対応しないリソースを、新しく作成できなくなります。除外に登録できるのは、インターネットゲートウェイや NAT ゲートウェイなど、決められた種類のリソースだけです。|違 モニタリングモードは、通信を止めずに暗号化の状態を調べるだけです。AWS WAF の Count と同じように、強制する前に影響を確認できます。|試 「影響を最小限にして平文の通信を防ぐ」→ モニタリングモードで調べてから、強制モードに切り替えます。
 TT 自動で暗号化される条件は、EC2 間・AZ 間・Direct Connect で違う
-表|違 自動の暗号化の対象は、インスタンス間の直接の通信だけです。ロードバランサーや Transit Gateway を経由すると、条件が変わります。|試 「アプリを変更せずに EC2 間の通信を暗号化」→ 対応するインスタンスタイプに変更します。|注 規制で TLS が指定されている場合は、Nitro の自動の暗号化だけでは要件を満たせません。
-問1|覚 モニタモードで平文の通信を調べ、なくしてから強制モードに切り替えます。
-問2|覚 EC2 間の通信が NLB を経由する場合は、アプリの TLS で暗号化します。
+表|違 自動の暗号化の対象は、インスタンス間の直接の通信だけです。VPC 暗号化コントロールを使うと、ALB、NLB、Fargate、EKS のコントロールプレーンは自動で暗号化に対応します。Transit Gateway では、暗号化のサポートを有効にします。|試 「アプリを変更せずに EC2 間の通信を暗号化」→ 対応するインスタンスタイプに変更します。|注 規制で TLS が指定されている場合は、Nitro の自動の暗号化だけでは要件を満たせません。
+問1|覚 モニタリングモードで平文の通信を調べ、なくしてから強制モードに切り替えます。
+問2|覚 VPC 暗号化コントロールを使わない場合、NLB を経由する EC2 間の通信は、アプリの TLS で暗号化します。
 @10 サービスメッシュの mTLS で、EKS の Pod 間の通信を暗号化する
 L cloud@0,0-2,0; vpc@0,0-2,0 | p eks 侵害された Pod/注文の Pod になりすます 0,0!; s eks 支払いの Pod/HTTP で受け付ける 1,0!; d rds Amazon RDS/支払いの記録を改ざん 2,0! | p>s! s>d!
 R cloud@0,0-2,1; vpc@0,0-2,0 | p eks 注文の Pod/証明書で身元を証明 0,0; s eks 支払いの Pod/注文の Pod だけを許可 1,0; d rds Amazon RDS/正しい支払いだけを記録 2,0; c pca AWS Private CA/有効期限の短い証明書 1,1 | p>s=mTLS s>d c>s
-MT cert-manager が証明書を配布し、プロキシが mTLS で暗号化する
-M cloud@0,0-4,2; vpc EKS クラスターの VPC@2,0-4,2 | a pca AWS Private CA/認証局（CA） 0,0; i eks cert-manager/証明書を配布・更新 2,0; o eks 注文の Pod/プロキシが暗号化 4,0; y eks 支払いの Pod/プロキシが証明書を検証 4,2; r permissions 認可のルール/注文の Pod だけを許可 2,2; n nacl ネットワークポリシー/Pod 間の通信を制限 3,1 | a>i:1 i>o:2 o>y:3 r>y:4 n>y
+MT cert-manager が証明書を配布し、プロキシが Pod 間の通信を暗号化する
+M cloud@0,0-4,2; vpc EKS クラスターの VPC@2,0-4,2 | a pca AWS Private CA/認証局（CA） 0,0; i eks cert-manager/証明書を配布・更新 2,0; o eks 注文の Pod/プロキシが暗号化 4,0; y eks 支払いの Pod/プロキシが証明書を検証 4,2; r permissions 認可のルール/注文の Pod だけを許可 2,2; n eks ネットワークポリシー/Pod 間の通信を制限 3,1 | a>i:1 i>o:2 o>y:3 r>y:4 n>y
 比|仕 サービスメッシュでは、Pod のサイドカーなどのプロキシが通信を処理します。アプリを変更せずに、暗号化と認証ができます。|違 ネットワークポリシーは、IP アドレスやラベルで通信を許可します。暗号化と、証明書による認証は行いません。|試 「アプリの変更なし」「相互認証」→ サービスメッシュの mTLS です。
 図|仕 AWS Private CA は、CA のプライベートキーを HSM で保護します。有効期限の短い証明書を発行するためのモードもあります。|違 ACM のパブリック証明書は、公開する Web サイトに使います。クラスター内の Pod の名前には、プライベート CA の証明書を使います。|試 「社内のサービスの証明書を発行する認証局」→ AWS Private CA です。
 CT PeerAuthentication の STRICT で、Pod 間の平文の通信を拒否する
@@ -136,8 +136,8 @@ M cloud@0,0-4,2; vpc@4,0-4,2 | p s3 Amazon S3/PEM の証明書の zip 0,0; g emr
 図|仕 セキュリティ設定には名前を付け、複数のクラスターで再利用できます。|違 PEM の証明書を S3 に置く方法のほかに、独自の証明書プロバイダーの Java クラスを指定する方法もあります。|試 「実行中のクラスターにセキュリティ設定を追加」→ できません。設定を指定して、クラスターを作り直します。
 CT EnableInTransitEncryption で、EMR のノード間の通信を暗号化する
 コ|仕 CertificateProviderType には PEM を、S3Object には証明書の zip ファイルの場所を指定します。|試 「S3・ディスク・転送中のうち、暗号化が無効なのはどれか」→ JSON の EnableInTransitEncryption と EnableAtRestEncryption の値を確認します。
-TT ノード間の暗号化の設定は、EMR・OpenSearch・MSK で違う
-表|違 ノード間の暗号化は、OpenSearch Service では既存のドメインでも有効にできますが、EMR ではクラスターの作成時にしか指定できません。|試 「MSK のブローカー間の通信を暗号化」→ TLS が既定で有効です。クライアントとの通信も、TLS だけに制限できます。|注 転送中の暗号化は CPU を使います。処理時間への影響を確認します。
+TT 転送中の暗号化の設定は、EMR・OpenSearch・MSK・Glue で違う
+表|違 ノード間の暗号化は、OpenSearch Service では既存のドメインでも有効にできますが、EMR ではクラスターの作成時にしか指定できません。|試 「MSK のブローカー間の通信を暗号化」→ TLS が既定で有効です。クライアントとの通信も、TLS だけに制限できます。|注 AWS Glue のセキュリティ設定で暗号化するのは、S3 のデータ、ログ、ジョブのブックマークです。データベースとの通信は、Glue の接続の設定で暗号化します。
 問1|覚 EMR のセキュリティ設定は、クラスターの作成時に指定します。実行中のクラスターには追加できません。
 問2|覚 OpenSearch Service のノード間の暗号化は、HTTPS の設定とは別に有効にします。
 @12 SageMaker AI の分散学習で、コンテナ間の通信を暗号化する

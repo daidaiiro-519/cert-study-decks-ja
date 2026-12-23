@@ -120,14 +120,14 @@ M cloud@0,0-4,2; region 東京リージョン@0,0-4,2 | p permissions キーポ�
 CT kms:EncryptionContext で、キーを使うロググループを限定する
 コ|仕 暗号化コンテキスト aws:logs:arn には、ロググループの ARN が入ります。ArnLike の条件で一致させます。|試 「ほかのロググループにはキーを使わせない」→ 暗号化コンテキストの条件です。
 TT CloudWatch Logs のロググループで使えるのは、対称の KMS キーだけ
-表|違 非対称のキーは、署名や、AWS の外での暗号化に使います。ロググループには関連付けられません。|試 「担当者がログを検索できない」→ logs の権限に加えて、kms:Decrypt の権限を確認します。|注 キーを削除すると、暗号化したログは二度と読めません。削除の予約には 7〜30 日の待機期間があります。
+表|違 非対称のキーは、署名や、AWS の外での暗号化に使います。ロググループには関連付けられません。|試 「担当者がログを検索できない」→ logs の権限に加えて、kms:Decrypt の権限を確認します。|注 キーを削除すると、暗号化したログは二度と読めません。削除をスケジュールすると、7〜30 日の待機期間が始まります。
 問1|覚 サービスがキーを使えないエラーでは、IAM ポリシーではなく、キーポリシーを直します。
 問2|覚 過去のログは、書き込んだ時点のキーで暗号化されたままです。
 @11 CloudWatch Logs の送信先への転送を、組織 ID で許可する
 L cloud@0,0-2,0; acct 新規アカウント@0,0-0,0; acct ログ用アカウント@1,0-2,0 | n cwlogs CloudWatch Logs/フィルターを作成 0,0; d cwlogs 送信先/許可の一覧にない 1,0!; k kinesis Kinesis/ログが届かない 2,0! | n>d=拒否! d>k!
 R cloud@0,0-2,1; acct 新規アカウント@0,0-0,1; acct ログ用アカウント@1,0-2,1 | n cwlogs CloudWatch Logs/フィルターを作成 0,0; d cwlogs 送信先/組織 ID で許可 1,0; r role IAM ロール/書き込みを許可 1,1; k kinesis Kinesis/ログが届く 2,0 | n>d r>d d>k
 MT CloudWatch Logs の送信先の、アクセスポリシーとロールを確認する
-M cloud@0,0-3,2; acct 注文アカウント@0,0-0,0; acct 新規アカウント@0,2-0,2; acct ログ用アカウント@2,0-3,2 | a cwlogs CloudWatch Logs/フィルター 0,0; n cwlogs CloudWatch Logs/フィルター 0,2; o permissions アクセスポリシー/組織 ID で許可 2,0; d cwlogs 送信先/フィルターの宛先 2,1; r role IAM ロール/kinesis:PutRecord 2,2; k kinesis Kinesis/データストリーム 3,1; x onprem 監視センター/SIEM 4,1 | a>d:1 n>d o>d:2 r>d:3 d>k:4 k>x
+M cloud@0,0-3,2; acct 注文アカウント@0,0-0,0; acct 新規アカウント@0,2-0,2; acct ログ用アカウント@2,0-3,2 | a cwlogs CloudWatch Logs/フィルター 0,0; n cwlogs CloudWatch Logs/フィルター 0,2; o permissions 送信先のアクセスポリシー/組織 ID で許可 2,0; d cwlogs 送信先/フィルターの宛先 2,1; r role IAM ロール/kinesis:PutRecord 2,2; k kinesis Kinesis/データストリーム 3,1; x onprem 監視センター/SIEM 4,1 | a>d:1 n>d o>d:2 r>d:3 d>k:4 k>x
 比|仕 送信先は、別のアカウントの Kinesis や Firehose を、サブスクリプションの宛先に指定できるようにするリソースです。|違 送信側の IAM ポリシーで許可しても、送信先のアクセスポリシーが許可しなければ、登録は拒否されます。|試 「新しいアカウントが増えても変更しない」→ aws:PrincipalOrgID の条件です。
 図|仕 アクセスポリシーは「誰が登録できるか」、ロールは「CloudWatch Logs が書き込めるか」を決めます。|違 登録に失敗する原因はアクセスポリシー、登録できるのに届かない原因はロールです。|試 「届いたデータが文字化けする」→ gzip で圧縮されています。
 CT aws:PrincipalOrgID で、組織のアカウントだけにログの転送を許可する

@@ -41,7 +41,7 @@ const light=(e,n)=>{const f=e&&e.closest('svg.mech,.codewrap');document.querySel
 const go=a=>{const h=a.getAttribute('href').slice(1),i=[...document.querySelectorAll('.slide')].findIndex(s=>s.dataset.anchor===h);hide();if(i>=0)window.__go(i);};
 let at='';const xy=e=>e.clientX+','+e.clientY;                          // 番号を選んで移動した直後は、マウスを動かすまで、移った先の説明を出さない
 document.addEventListener('mouseover',e=>{if(!fine.matches||paper()||at===xy(e))return;at='';const g=near(e,'.svc'),n=near(e,'[data-n]'),c=near(e,'.withnum [data-c]');clearTimeout(W);
- if(near(e,'.svpop')){clearTimeout(T);return;}if(g||near(e,'.casenum'))W=setTimeout(()=>g?show(g):tell(near(e,'.casenum')),90);light(n,n&&n.dataset.n);cases(c,c&&c.dataset.c.split(' '));});
+ if(near(e,'.svpop')){clearTimeout(T);return;}if(g||near(e,'.casenum'))clearTimeout(T),W=setTimeout(()=>g?show(g):tell(near(e,'.casenum')),90);light(n,n&&n.dataset.n);cases(c,c&&c.dataset.c.split(' '));});
 document.addEventListener('mouseout',e=>{if(fine.matches&&near(e,'.svc,.svpop,.casenum')){clearTimeout(T);clearTimeout(W);T=setTimeout(hide,250);}});
 addEventListener('click',e=>{if(paper())return;at='';const c=near(e,'a.casenum,.numlist a,a.cref'),g=near(e,'.svc'),n=near(e,'[data-n]'),stop=()=>{e.preventDefault();e.stopImmediatePropagation();};
  if(c){stop();go(c);at=xy(e);return;}if(near(e,'.tip')){hide();return;}if(g){stop();show(g);return;}if(near(e,'.svpop')){e.stopPropagation();return;}

@@ -2,7 +2,7 @@
 @図
 G cloud@2,0-5,2 | ad onprem 本店の Active Directory/信頼関係 0,0; id onprem 社内の IdP/SAML と SCIM 1,0; me users 会員/サインイン 0,1; mo mobile モバイルアプリ/AWS への接続 1,1; gh code GitHub Actions/デプロイ 1,2; so onprem 監視センター/社外からの操作 6,2; ic idc IAM Identity Center/社員の認証 2,0; mf mfa MFA/追加の認証 3,0; ps permissions アクセス許可セット/権限の割り当て 4,0; ro iam ルートユーザー/20 アカウント 5,0; co cognito Amazon Cognito/会員の認証 2,1; s3 s3 Amazon S3/領収書 3,1; st sts AWS STS/一時的な認証情報 4,2; ct cloudtrail CloudTrail/サインインの記録 4,1 | ad>id id>ic ic>mf mf>ps me>mo mo>co co>s3 gh>st so>st st>ct ps>ct ro>ct
 @1 IAM Identity Center で、複数アカウントの権限を一元管理する
-L cloud@1,0-2,0; org@1,0-2,0 | u users 社員/パスワードが 6 個 0,0; i iam IAM ユーザー/340 個 1,0!; a account 20 アカウント/退職者のキーが残る 2,0! | u>i i>a!
+L cloud@1,0-2,0; org@1,0-2,0 | u users 社員/パスワードが 6 個 0,0; i user IAM ユーザー/340 個 1,0!; a account 20 アカウント/退職者のキーが残る 2,0! | u>i i>a!
 R cloud@1,0-2,1; org@1,0-2,1 | u users 社員/1 回のサインイン 0,0; i idc IAM Identity Center/グループに割り当て 1,0; a account 20 アカウント/一時的な認証情報 2,0; p permissions アクセス許可セット/役割ごとの権限 1,1 | u>i i>a p>i
 MT グループ・アクセス許可セット・アカウントの組で権限を割り当てる
 M cloud@1,0-5,2; acct 委任管理者のアカウント@1,0-2,1; acct 各アカウント@4,0-5,2 | u users 社員/1 つの ID 0,0; i idc IAM Identity Center/グループに追加 1,0; p permissions アクセス許可セット/権限のひな形 2,0; r role IAM ロール/アクセス許可セットから自動作成 4,0; s sts AWS STS/1〜12 時間の認証情報 4,2; c cloudtrail CloudTrail/社員の名前を記録 5,1 | u>i:1 i>p:2 p>r:3 r>s:4 r>c
@@ -16,7 +16,7 @@ TT 社員が AWS を使う場面ごとに、認証の方法を選ぶ
 L cloud@2,0-2,0 | e onprem 社内の IdP/退職で停止 0,0; h users 担当者/手動で登録・削除 1,0; i idc IAM Identity Center/退職者が 11 日残る 2,0! | e>h h>i!
 R cloud@1,0-2,0; org@1,0-2,0 | e onprem 社内の IdP/1 か所で管理 0,0; i idc IAM Identity Center/SCIM で自動同期 1,0; a account 20 アカウント/権限を割り当て 2,0 | e>i=SCIM i>a
 MT SAML はサインイン、SCIM は利用者とグループの同期に使う
-M cloud@3,0-5,2; org@3,0-5,2 | e onprem 社内の IdP/Entra ID など 0,1; m mfa MFA/IdP で追加の認証 0,0; s saml SAML 2.0/認証の結果を送信 1,0; c router SCIM/利用者とグループの同期 1,2; i idc IAM Identity Center/ユーザー名で照合 3,1; a account 20 アカウント/グループに割り当て 5,1 | m>e e>s:1 e>c:2 s>i c>i:3 i>a:4
+M cloud@3,0-5,2; org@3,0-5,2 | e onprem 社内の IdP/Entra ID など 0,1; m mfa MFA/IdP で追加の認証 0,0; s saml SAML 2.0/認証の結果を送信 1,0; c - SCIM/利用者とグループの同期 1,2; i idc IAM Identity Center/ユーザー名で照合 3,1; a account 20 アカウント/グループに割り当て 5,1 | m>e e>s:1 e>c:2 s>i c>i:3 i>a:4
 比|仕 SCIM は、利用者とグループの情報を、システムの間で自動的に同期する標準の仕組みです。|違 SAML だけでは、新しい社員の登録も、退職者の停止も自動では反映されません。|試 「IdP で停止したら AWS も自動で停止」→ SCIM の自動プロビジョニングです。
 図|仕 IdP のグループを AWS に同期し、グループにアクセス許可セットを割り当てます。人事異動のときは、IdP の変更だけで済みます。|違 IAM の SAML フェデレーションは、アカウントごとに設定します。Identity Center は、組織で 1 回だけ設定します。|試 「既存の Entra ID や Okta を使い続ける」→ ID ソースを外部 IdP にします。|注 IdP で利用者を停止しても、使用中のセッションは期限まで有効です。急ぐときは、セッションも終了します。
 TT Identity Center の ID ソースを、社員の ID の管理場所で選ぶ
@@ -40,7 +40,7 @@ TT MFA の種類は、フィッシング耐性があるかで選ぶ
 L cloud@1,0-2,0; org@1,0-2,0 | f doc 共有の表/7 人が閲覧 0,0!; r iam ルートユーザー/20 個の長期の認証情報 1,0!; a account 20 アカウント/すべての権限 2,0! | f>r! r>a!
 R cloud@0,0-2,1; org@0,0-2,1 | m users セキュリティ担当/委任管理者 0,0; s sts AssumeRoot/指定した作業だけ 1,0; a account 19 アカウント/ルートの認証情報なし 2,0; c cloudtrail CloudTrail/ルートの操作を記録 1,1; e ebrule EventBridge/ルートの使用を通知 2,1 | m>s s>a s>c c>e
 MT ルートの認証情報を削除し、必要なときだけ AssumeRoot を使う
-M cloud@0,0-4,2; org@0,0-4,2; acct 管理アカウント@0,0-0,2; acct メンバーアカウント@4,0-4,2 | o orgs AWS Organizations/信頼されたアクセス 0,0; d iam 委任管理者/ルートの管理を委任 2,0; x iam ルートユーザー/認証情報を削除 4,0; t sts AssumeRoot/15 分のセッション 4,2; j s3 Amazon S3/バケットポリシーを修復 2,2; c cloudtrail CloudTrail/ルートの操作を記録 1,2; w ebrule EventBridge/ルートの使用を通知 0,2 | o>d:1 d>x:2 x>t:3 t>j:4 j>c c>w
+M cloud@0,0-4,2; org@0,0-4,2; acct 管理アカウント@0,0-0,2; acct メンバーアカウント@4,0-4,2 | o orgs AWS Organizations/信頼されたアクセス 0,0; d account 委任管理者/ルートの管理を委任 2,0; x iam ルートユーザー/認証情報を削除 4,0; t sts AssumeRoot/15 分のセッション 4,2; j s3 Amazon S3/バケットポリシーを修復 2,2; c cloudtrail CloudTrail/ルートの操作を記録 1,2; w ebrule EventBridge/ルートの使用を通知 0,2 | o>d:1 d>x:2 x>t:3 t>j:4 j>c c>w
 比|仕 ルートユーザーは、そのアカウントのすべての操作ができます。メンバーアカウントでは、ルートの認証情報をなくすのが最も安全です。|違 管理アカウントのルートの認証情報は、一元管理による削除の対象になりません。フィッシング耐性のある MFA で保護します。|試 「多数のメンバーのルートのパスワードと MFA の管理をやめる」→ ルートアクセスの一元管理です。
 図|仕 AssumeRoot でできる作業は、認証情報の監査、削除、再作成の許可と、S3・SQS のポリシーの削除です。作業ごとに、AWS が用意したポリシーを指定します。|違 AssumeRole では、ロールの権限を受け取ります。AssumeRoot では、指定した作業だけに限ったルートの権限を受け取ります。|試 「S3 のバケットポリシーで全員が拒否された」→ 特権セッションで、バケットポリシーを削除します。
 CT assume-root で、対象のアカウントと作業を指定する
@@ -53,7 +53,7 @@ TT 管理アカウントとメンバーアカウントで、ルートの保護�
 L cloud@1,0-2,0; vpc@1,0-2,0 | u users 会員/パスワード 0,0; a ec2 Amazon EC2/自作の認証機能 1,0; d rds Amazon RDS/古いハッシュ方式 2,0! | u>a a>d!
 R cloud@1,0-2,0 | u users 会員/パスキーでサインイン 0,0; s internet Google など/外部の IdP 0,1; c cognito ユーザープール/トークンを発行 1,0; a apigw Amazon API Gateway/トークンを検証 2,0 | u>c c>a s>c
 MT ユーザープールの JWT を、API Gateway で検証する
-M cloud@1,0-4,2 | u users 会員/サインイン 0,0; c cognito ユーザープール/会員を認証 2,0; t tempcred JWT/ID・アクセストークン 4,0; g apigw Amazon API Gateway/JWT を検証 4,2; l lambda AWS Lambda/sub で会員を特定 2,2; d dynamodb DynamoDB/本人の注文だけ 1,2 | u>c:1 c>t:2 t>g:3 g>l:4 l>d
+M cloud@1,0-4,2 | u users 会員/サインイン 0,0; c cognito ユーザープール/会員を認証 2,0; t saml JWT/ID・アクセストークン 4,0; g apigw Amazon API Gateway/JWT を検証 4,2; l lambda AWS Lambda/sub で会員を特定 2,2; d dynamodb DynamoDB/本人の注文だけ 1,2 | u>c:1 c>t:2 t>g:3 g>l:4 l>d
 比|仕 ユーザープールは、アプリの利用者の登録、サインイン、パスワードの再設定、外部の IdP との連携を行います。|違 Identity Center は、社員が AWS と業務アプリを使うためのサービスです。Cognito は、会員が自社のアプリを使うためのサービスです。|試 「モバイルや Web のアプリ」「ソーシャル ID プロバイダー」→ Cognito ユーザープールです。
 図|仕 JWT は署名の付いたトークンです。パブリックキー（JWKS）で、改ざんされていないことを検証できます。更新トークンは暗号化されていて、読み取れるのはユーザープールだけです。|違 認証は「誰か」、認可は「何をしてよいか」です。トークンが正しくても、注文の所有者の確認は別に必要です。|試 「API Gateway で Cognito のトークンを検証」→ HTTP API の JWT オーソライザーか、REST API の Cognito オーソライザーです。
 TT Cognito の ID・アクセス・更新トークンを、用途で使い分ける
@@ -75,7 +75,7 @@ TT 会員アカウントへの攻撃の種類ごとに、対策の機能を選�
 L cloud@1,0-2,0 | g code GitHub Actions/アクセスキーを保存 0,0!; k user IAM ユーザー/3 年間同じキー 1,0!; a account 本番アカウント/管理者の権限 2,0! | g>k! k>a!
 R cloud@1,0-2,1 | g code GitHub Actions/署名付きトークン 0,0; s sts AWS STS/リポジトリを確認 1,0; r role デプロイのロール/1 時間の認証情報 2,0; o iam OIDC プロバイダー/発行元を信頼 1,1 | g>s s>r o>s
 MT AssumeRoleWithWebIdentity で、トークンを一時的な認証情報に換える
-M cloud@2,0-5,2 | j code GitHub Actions/main ブランチのジョブ 0,0; t tempcred OIDC トークン/sub にリポジトリ名 1,0; s sts AWS STS/信頼ポリシーと照合 3,0; r role デプロイのロール/1 時間の認証情報 5,0; d cfn CloudFormation/必要な権限だけ 5,2; l cloudtrail CloudTrail/ジョブの名前を記録 3,2 | j>t:1 t>s:2 s>r:3 r>d:4 d>l
+M cloud@2,0-5,2 | j code GitHub Actions/main ブランチのジョブ 0,0; t saml OIDC トークン/sub にリポジトリ名 1,0; s sts AWS STS/信頼ポリシーと照合 3,0; r role デプロイのロール/1 時間の認証情報 5,0; d cfn CloudFormation/必要な権限だけ 5,2; l cloudtrail CloudTrail/ジョブの名前を記録 3,2 | j>t:1 t>s:2 s>r:3 r>d:4 d>l
 比|仕 OIDC の連携では、GitHub が発行したトークンを、AWS が信頼します。GitHub にシークレットを保存しません。|違 アクセスキーを定期的に変えても、漏えいすると次の変更まで使われます。一時的な認証情報は、短い時間で使えなくなります。|試 「CI/CD」「長期の認証情報を保存しない」→ OIDC とロールです。
 図|仕 sub には「repo:組織名/リポジトリ名:ref:refs/heads/main」のような値が入ります。ジョブの種類で形が変わります。|違 AWS の中の CodeBuild や CodePipeline は、サービスロールを使います。OIDC の設定は不要です。|試 「特定のブランチだけにデプロイを許可」→ 信頼ポリシーの sub の条件です。
 CT 信頼ポリシーで、aud と sub の両方を条件にする
@@ -85,10 +85,10 @@ TT プログラムの実行場所ごとに、長期のアクセスキーを使�
 問1|覚 IdP の登録と、sub を限定したロールの 2 つを設定します。
 問2|覚 aud だけを条件にすると、GitHub のすべてのリポジトリからロールを引き受けられます。
 @8 外部 ID 付きのロールで、サードパーティーのアクセスを許可する
-L cloud@1,0-2,0; acct みなと商店のアカウント@1,0-2,0 | m onprem 監視センター/アクセスキーを共有 0,0!; k longcred アクセスキー/期限なし 1,0!; a s3 AWS のリソース/誰の操作か不明 2,0! | m>k! k>a!
-R cloud@0,0-2,1; acct 監視センター@0,0-0,1; acct みなと商店のアカウント@1,0-2,1 | m role 監視センターのロール/引き受ける側 0,0; r role 読み取りのロール/外部 ID を確認 1,0; a s3 AWS のリソース/1 時間だけ読み取り 2,0; c cloudtrail CloudTrail/担当者の名前を記録 1,1 | m>r r>a r>c
+L cloud@1,0-2,0; acct みなと商店のアカウント@1,0-2,0 | m onprem 監視センター/アクセスキーを共有 0,0!; k longcred アクセスキー/期限なし 1,0!; a account AWS のリソース/誰の操作か不明 2,0! | m>k! k>a!
+R cloud@0,0-2,1; acct 監視センター@0,0-0,1; acct みなと商店のアカウント@1,0-2,1 | m role 監視センターのロール/引き受ける側 0,0; r role 読み取りのロール/外部 ID を確認 1,0; a account AWS のリソース/1 時間だけ読み取り 2,0; c cloudtrail CloudTrail/担当者の名前を記録 1,1 | m>r r>a r>c
 MT 信頼ポリシーで、引き受け元のロール・外部 ID・担当者名を確認する
-M cloud@0,0-4,2; acct 監視センター@0,0-0,2; acct みなと商店のアカウント@2,0-4,2 | m role 監視センターのロール/引き受ける側 0,0; i users 担当者の名前/SourceIdentity 0,2; s sts AWS STS/AssumeRole 2,0; p permissions 信頼ポリシー/ロールと外部 ID 2,2; r role 読み取りのロール/15 分〜12 時間 4,0; n role 次のロール/連鎖は最大 1 時間 4,2 | m>s:1 p>s s>r:2 i>p:3 r>n:4
+M cloud@0,0-4,2; acct 監視センター@0,0-0,2; acct みなと商店のアカウント@2,0-4,2 | m role 監視センターのロール/引き受ける側 0,0; i user 担当者の名前/SourceIdentity 0,2; s sts AWS STS/AssumeRole 2,0; p permissions 信頼ポリシー/ロールと外部 ID 2,2; r role 読み取りのロール/15 分〜12 時間 4,0; n role 次のロール/連鎖は最大 1 時間 4,2 | m>s:1 p>s s>r:2 i>p:3 r>n:4
 S 引き受け元と外部 ID を指定する｜信頼ポリシーに、監視センターのロールと、監視センターが決めた外部 ID を書きます。
 S セッションの時間を指定する｜DurationSeconds で指定します。上限は、ロールの最大セッション時間です。
 S SourceIdentity で担当者を記録する｜SourceIdentity の値は、別のロールを引き受けても変わらずに記録されます。
@@ -118,7 +118,7 @@ TT S3 のファイルを渡す方法を、利用者の種類とファイルの�
 L cloud@2,0-2,0 | p mobile モバイルアプリ/アクセスキーを埋め込み 0,0!; k longcred アクセスキー/全員が同じキー 1,0!; s s3 Amazon S3/全員の写真を読み取り 2,0! | p>k! k>s!
 R cloud@1,0-2,1 | p mobile モバイルアプリ/サインイン 0,0; i cognito ID プール/認証情報に交換 1,0; s s3 Amazon S3/自分のフォルダだけ 2,0; r role IAM ロール/ポリシー変数で限定 1,1 | p>i i>s r>i
 MT ユーザープールで認証し、ID プールで AWS の認証情報に交換する
-M cloud@2,0-5,2 | a mobile モバイルアプリ/店長がサインイン 0,0; u cognito ユーザープール/店長を認証 2,0; t tempcred ID トークン/店長の情報 4,0; i cognito ID プール/認証情報に交換 5,1; r role IAM ロール/1 時間の認証情報 4,2; s s3 Amazon S3/自分のフォルダだけ 2,2 | a>u:1 u>t:2 t>i:3 i>r:4 r>s
+M cloud@2,0-5,2 | a mobile モバイルアプリ/店長がサインイン 0,0; u cognito ユーザープール/店長を認証 2,0; t saml ID トークン/店長の情報 4,0; i cognito ID プール/認証情報に交換 5,1; r role IAM ロール/1 時間の認証情報 4,2; s s3 Amazon S3/自分のフォルダだけ 2,2 | a>u:1 u>t:2 t>i:3 i>r:4 r>s
 比|仕 アプリに入れたキーは、アプリを分解すると取り出せます。暗号化して入れても、使うときに復号されるため防げません。|違 ユーザープールは認証とトークン、ID プールは AWS の一時的な認証情報を渡します。|試 「アプリから S3 や DynamoDB を直接使う」→ ID プールです。
 図|仕 ID プールは、ユーザープールのほか、Google、SAML、OIDC のトークンも受け取れます。|違 API Gateway だけを使うアプリなら、ユーザープールのトークンで足ります。ID プールは不要です。|試 「サインインしていない利用者にも最小限の AWS の権限」→ ID プールの認証されていない ID です。
 CT ポリシー変数の sub で、S3 の本人のフォルダだけを許可する
@@ -131,7 +131,7 @@ TT ユーザープールは認証、ID プールは AWS 認証情報の発行に
 L cloud@2,0-2,0 | u users 社員 14 人/サインインできない 0,0; h users 担当者/パスワードの再設定だけ 1,0; i idc IAM Identity Center/9 人は失敗のまま 2,0! | u>h h>i!
 R cloud@0,0-2,1 | i idc IAM Identity Center/サインイン 0,0; c cloudtrail CloudTrail/サインインイベントを記録 1,0; q athena Athena/AuthWorkflowID で検索 2,0; e eventbridge EventBridge/失敗の急増を通知 1,1 | i>c c>q c>e
 MT サインインイベントを、認証の要求・結果・完了・操作の順に調べる
-M cloud@0,0-4,2 | c idc CredentialChallenge/要求された認証の種類 0,0; v idc CredentialVerification/認証の成功か失敗 2,0; a idc UserAuthentication/サインイン完了 4,0; f role Federate/アカウントへのアクセス 4,2; r cloudtrail CloudTrail/アカウントの操作を記録 2,2; w athena AuthWorkflowID/同じ値のイベントを検索 0,2 | c>v:1 v>a:2 a>f:3 f>r:4 w>c
+M cloud@0,0-4,2 | c idc CredentialChallenge/要求された認証の種類 0,0; v idc CredentialVerification/認証の成功か失敗 2,0; a idc UserAuthentication/サインイン完了 4,0; f idc Federate/アカウントへのアクセス 4,2; r cloudtrail CloudTrail/アカウントの操作を記録 2,2; w athena AuthWorkflowID/同じ値のイベントを検索 0,2 | c>v:1 v>a:2 a>f:3 f>r:4 w>c
 比|仕 失敗の原因は、パスワード、MFA、割り当て、権限のどこかにあります。記録を見ると、最初に失敗した段階が分かります。|違 パスワードの再設定で直るのは、パスワードの間違いだけです。MFA や割り当ての問題は残ります。|試 「誰のサインインが、どの段階で失敗したか」→ CloudTrail です。
 図|仕 サインインのイベントの additionalEventData に、認証の種類と AuthWorkflowID が入ります。|違 外部の IdP を使う場合、パスワードと MFA の失敗は、IdP のログに記録されます。CloudTrail に記録されるのは、結果だけです。|試 「CredentialType が EXTERNAL_IDP」→ 失敗の詳しい理由は、社内の IdP のログで調べます。
 CT CredentialType と検証の結果から、失敗した認証の種類を特定する
@@ -144,7 +144,7 @@ TT サインインの問題を、認証・割り当て・権限に分けて調�
 L cloud@1,0-1,0 | e onprem 社内の IdP/新しい証明書 0,0; i idc IAM Identity Center/古い証明書のまま 1,0!; u users 社員/全員がサインイン失敗 2,0! | e>i! i>u!
 R cloud@1,0-1,1 | e onprem 社内の IdP/新しい証明書 0,0; i idc IAM Identity Center/証明書を追加 1,0; u users 社員/全員がサインイン成功 2,0; a cwalarm CloudWatch/期限の 60 日前に通知 1,1 | e>i i>u a>i
 MT SAML の署名・NameID・宛先・ロールを、AWS の設定と照合する
-M cloud@2,0-5,2 | r onprem 社内の IdP/SAML の応答を発行 0,1; g idc サインインの確認/SAML の応答を検証 2,1; s tls 署名/証明書と一致 3,0; n user NameID/ユーザー名と一致 3,2; a client 宛先/ACS URL・Audience 5,0; o role ロールの属性/ロールと IdP の組 5,2; v account AWS アカウント/サインイン成功 5,1 | r>g g>s:1 g>n:2 s>a:3 n>o:4 a>v o>v
+M cloud@2,0-5,2 | r onprem 社内の IdP/SAML の応答を発行 0,1; g idc サインインの確認/SAML の応答を検証 2,1; s tls 署名/証明書と一致 3,0; n user NameID/ユーザー名と一致 3,2; a saml 宛先/ACS URL・Audience 5,0; o role ロールの属性/ロールと IdP の組 5,2; v account AWS アカウント/サインイン成功 5,1 | r>g g>s:1 g>n:2 s>a:3 n>o:4 a>v o>v
 比|仕 SAML の応答には、IdP のプライベートキーの署名が付きます。AWS は、登録した証明書で署名を検証します。|違 IdP の設定を作り直すと、アクセス許可セットの割り当ても失われることがあります。新しい証明書を追加するだけで、エラーは解消します。|試 「証明書の更新の後に、全員がサインインに失敗」→ メタデータか証明書を更新します。|注 Identity Center には、新旧の証明書を同時に登録できます。切り替えの前に追加します。
 図|仕 IAM の SAML では、属性 Role に「ロールの ARN,プロバイダーの ARN」の組を入れます。RoleSessionName も必須です。|違 Identity Center では、ロールではなく NameID と登録済みの利用者を結び付けます。|試 「1 人だけ失敗」→ NameID を確認します。「全員が失敗」→ 証明書か宛先を確認します。
 TT SAML のエラーメッセージから、原因を特定する

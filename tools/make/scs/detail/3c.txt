@@ -57,7 +57,7 @@ TT Network Firewall の導入後に通信が切れる原因を、症状から見
 L cloud@2,0-3,0 | o onprem 倉庫/古い暗号方式 0,0; t vpn トンネル 1/AWS の保守で停止 1,0!; g tgw Transit Gateway/在庫の VPC に接続 2,0!; u users 倉庫の担当/通信が 40 分停止 3,0! | o>t t>g! g>u!
 R cloud@2,0-2,1 | o onprem 倉庫/IKEv2・AES-256 0,0; t vpn トンネル 1/BGP 1,0; v vpn トンネル 2/別の AZ 1,1; g tgw Transit Gateway/自動で切り替え 2,0 | o>t o>v t>g v>g
 MT Site-to-Site VPN で、認証・暗号・BGP・監視を設定する
-M cloud@3,0-5,2 | c cgw カスタマーゲートウェイ/倉庫の機器 0,1; t vpn トンネル 1/IKEv2 1,0; u vpn トンネル 2/IKEv2 1,2; g tgw Transit Gateway/BGP で経路を交換 3,1; k secrets Secrets Manager/事前共有キー 5,0; p acm AWS Private CA/証明書の認証 5,1; w cwalarm CloudWatch/TunnelState を監視 5,2 | c>t:2 c>u t>g:3 u>g k>g:1 p>g g>w:4
+M cloud@3,0-5,2 | c cgw カスタマーゲートウェイ/倉庫の機器 0,1; t vpn トンネル 1/IKEv2 1,0; u vpn トンネル 2/IKEv2 1,2; g tgw Transit Gateway/BGP で経路を交換 3,1; k secrets Secrets Manager/事前共有キー 5,0; p pca AWS Private CA/証明書の認証 5,1; w cwalarm CloudWatch/TunnelState を監視 5,2 | c>t:2 c>u t>g:3 u>g k>g:1 p>g g>w:4
 比|仕 1 つの VPN 接続には、別の AZ で終端する 2 本のトンネルがあります。AWS の保守では、トンネルが 1 本ずつ更新されます。|違 静的ルートでは、切り替えに機器の設定が必要です。BGP なら、経路が自動で切り替わります。|試 「AWS の保守で VPN が止まる」→ 2 本目のトンネルも設定します。
 図|仕 証明書による認証では、AWS Private CA の証明書を使います。事前共有キーと違い、倉庫のパブリック IP が変わる場合にも使えます。|違 カスタマーゲートウェイが 1 台だけでは、機器の故障に備えられません。2 台に増やし、VPN 接続も 2 つ作成します。|試 「機器が 1 台故障しても接続を続ける」→ 2 台目のカスタマーゲートウェイを追加します。|注 仮想プライベートゲートウェイは ECMP に対応しません。複数のトンネルの帯域を合わせて使うには、Transit Gateway を使います。
 TT 可用性・暗号・認証の要件から、VPN の設定を選ぶ
@@ -68,7 +68,7 @@ TT 可用性・暗号・認証の要件から、VPN の設定を選ぶ
 L cloud@2,0-2,0; vpc@2,0-2,0 | o onprem 本店/暗号化なし 0,0; d dx Direct Connect/平文で通信 1,0!; v ec2 Amazon EC2/監査で指摘 2,0! | o>d d>v!
 R cloud@2,0-3,1; vpc@2,0-2,0 | o onprem 本店/MACsec 対応の機器 0,0; d dx Direct Connect/MACsec 1,0; v ec2 Amazon EC2/TLS も使う 2,0; k secrets Secrets Manager/CKN と CAK 2,1 | o>d d>v k>d
 MT MACsec・VPN・TLS は、通信を暗号化する区間が違う
-M cloud@3,0-5,2; vpc@5,2-5,2 | o router 本店の機器/通信の送信元 0,1; m dx MACsec/レイヤー 2 1,0; p vpn Site-to-Site VPN/レイヤー 3 の IPsec 1,1; t acm TLS/レイヤー 7 1,2; l dx Direct Connect/ロケーションまで 3,0; g tgw Transit Gateway/プライベート IP 4,1; a ec2 Amazon EC2/アプリまで 5,2 | o>m:1 m>l o>p:2 p>g:3 o>t:4 t>a
+M cloud@3,0-5,2; vpc@5,2-5,2 | o router 本店の機器/通信の送信元 0,1; m dx MACsec/レイヤー 2 1,0; p vpn Site-to-Site VPN/レイヤー 3 の IPsec 1,1; t tls TLS/アプリ間の通信 1,2; l dx Direct Connect/ロケーションまで 3,0; g tgw Transit Gateway/プライベート IP 4,1; a ec2 Amazon EC2/アプリまで 5,2 | o>m:1 m>l o>p:2 p>g:3 o>t:4 t>a
 比|仕 Direct Connect は専用の回線ですが、既定では暗号化されません。規制で暗号化が必要なら、MACsec や VPN を別に設定します。|違 VPN は、インターネット経由の通信を暗号化します。Direct Connect は、通信の品質が安定した専用の回線です。組み合わせて使うこともできます。|試 「専用線の通信を暗号化」「10 Gbps 以上」→ MACsec です。
 図|仕 VPN の 1 本のトンネルの帯域には上限があります。大きな帯域の回線の速度を落とさずに暗号化するには、MACsec が適しています。|違 プライベート IP VPN はトランジット VIF を使います。以前の方法では、パブリック VIF とパブリック IP が必要でした。|試 「パブリック IP を使わずに、専用線で IPsec を使う」→ プライベート IP VPN です。
 CT MACsec のキーを登録し、暗号化モードを must_encrypt に変更する
@@ -79,7 +79,7 @@ TT Direct Connect の暗号化は、回線の種類と暗号化する区間で�
 問2|覚 ホスト接続では MACsec を使えません。プライベート IP VPN を選びます。
 @7 Site-to-Site VPN で、別のクラウドとプライベートに接続する
 L cloud@1,0-1,0 | g onprem 分析会社/別のクラウド 0,0; a apigw Amazon API Gateway/全 IP を許可 1,0!; x internet 攻撃者/誰でも接続できる 2,0! | g>a x>a!
-R cloud@1,0-3,0; vpc@3,0-3,0 | g onprem 分析会社/別のクラウド 0,0; v vpn Site-to-Site VPN/BGP と IPsec 1,0; t tgw Transit Gateway/専用のルートテーブル 2,0; r sg データの API/分析会社だけ許可 3,0 | g>v v>t t>r
+R cloud@1,0-3,0; vpc@3,0-3,0 | g onprem 分析会社/別のクラウド 0,0; v vpn Site-to-Site VPN/BGP と IPsec 1,0; t tgw Transit Gateway/専用のルートテーブル 2,0; r ec2 データの API/分析会社だけ許可 3,0 | g>v v>t t>r
 MT 別のクラウドとの接続は、VPN・Interconnect・PrivateLink から選ぶ
 M cloud@2,0-5,2; vpc@5,0-5,2 | g onprem 別のクラウド/IP の重複を確認 0,1; v vpn Site-to-Site VPN/短い期間で接続 2,0; i dx AWS Interconnect/通信の量が多い 2,1; p privatelink AWS PrivateLink/1 つの API だけ 2,2; t tgw Transit Gateway/ルートを限定 4,0; a ec2 Amazon EC2/データの API 5,1; n nlb NLB/API だけ公開 5,2 | g>v:1 v>t:4 g>i:2 i>a g>p:3 p>n t>a
 比|仕 VPN で接続すると、別のクラウドとプライベート IP で通信できます。API をインターネットに公開する必要がありません。|違 API キーや IP の制限だけで API を公開すると、キーの漏えいや設定の間違いによって、誰でも接続できるようになります。|試 「別のクラウド」「短い期間」「暗号化」→ Site-to-Site VPN です。
@@ -102,10 +102,10 @@ TT 社内への接続方法を、接続先（アプリ・ネットワーク・EC
 問1|覚 社員の ID と端末を、アプリごとに毎回確認するのは、Verified Access です。
 問2|覚 ポリシーで存在しない項目を参照すると、評価がエラーになり、リクエストは拒否されます。
 @9 S3 に、専用線とインターフェイスエンドポイントで接続する
-L cloud@2,0-2,0 | o onprem 本店のサーバー/パブリック IP に解決 0,0; i internet インターネット/専用線を通らない 1,0!; s s3 Amazon S3/接続元を制限しない 2,0! | o>i! i>s!
-R cloud@1,0-3,0; vpc@1,0-2,0 | o onprem 本店のサーバー/専用線で接続 0,0; r resolver Route 53 Resolver/プライベート IP に解決 1,0; e vpce VPC エンドポイント/インターフェイス型 2,0; s s3 Amazon S3/エンドポイントだけ許可 3,0 | o>r r>e e>s
+L cloud@2,0-2,0 | o server 本店のサーバー/パブリック IP に解決 0,0; i internet インターネット/専用線を通らない 1,0!; s s3 Amazon S3/接続元を制限しない 2,0! | o>i! i>s!
+R cloud@1,0-3,0; vpc@1,0-2,0 | o server 本店のサーバー/専用線で接続 0,0; r resolver Route 53 Resolver/プライベート IP に解決 1,0; e vpce VPC エンドポイント/インターフェイス型 2,0; s s3 Amazon S3/エンドポイントだけ許可 3,0 | o>r r>e e>s
 MT DNS の転送と VPC エンドポイントで、本店から S3 に接続する
-M cloud@2,0-5,2; vpc@2,0-3,2 | o onprem 本店の DNS/条件付き転送 0,0; w onprem 本店のサーバー/売上を保存 0,2; d dx Direct Connect/専用線 1,2; r resolver Route 53 Resolver/インバウンドエンドポイント 2,0; e vpce VPC エンドポイント/プライベート IP 3,2; g sg セキュリティグループ/本店の 443 番だけ 3,0; s s3 Amazon S3/売上のファイル 5,2; b permissions バケットポリシー/aws:SourceVpce 5,0 | o>r:1 r>e:2 w>d d>e g>e:3 e>s b>s:4
+M cloud@2,0-5,2; vpc@2,0-3,2 | o server 本店の DNS/条件付き転送 0,0; w server 本店のサーバー/売上を保存 0,2; d dx Direct Connect/専用線 1,2; r resolver Route 53 Resolver/インバウンドエンドポイント 2,0; e vpce VPC エンドポイント/プライベート IP 3,2; g sg セキュリティグループ/本店の 443 番だけ 3,0; s s3 Amazon S3/売上のファイル 5,2; b permissions バケットポリシー/aws:SourceVpce 5,0 | o>r:1 r>e:2 w>d d>e g>e:3 e>s b>s:4
 比|仕 インターフェイスエンドポイントは、VPC の中に ENI を作成します。専用線や VPN で接続したオンプレミスからも、そのプライベート IP に接続できます。|違 ゲートウェイエンドポイントは、VPC の中からだけ使えます。オンプレミスからは使えません。|試 「オンプレミスから」「プライベートに S3」→ インターフェイスエンドポイントです。
 図|仕 S3 の名前がプライベート IP に解決されないと、通信はインターネットに向かいます。DNS の設定が最も重要です。|違 Resolver のインバウンドエンドポイントは本店から VPC へ、アウトバウンドエンドポイントは VPC から本店への問い合わせに使います。|試 「本店から AWS のプライベートホストゾーンを解決」→ インバウンドエンドポイントです。
 CT aws:SourceVpce で、指定したエンドポイント以外からの接続を拒否する
@@ -151,7 +151,7 @@ TT VPC BPA は、インターネットとの通信を止め、VPN の通信は�
 L cloud@1,0-2,0 | u users 担当者/1 台ずつ接続を試す 0,0; r routing ルートテーブルと SG/表に書き写す 1,0!; d vpcsvc 14 個の VPC/3 週間で 4 つ目 2,0! | u>r r>d!
 R cloud@0,0-2,1 | e eventbridge EventBridge/毎週実行 0,0; n nwaa Network Access Analyzer/禁止した経路を検出 1,0; l lambda AWS Lambda/検出結果を取得 2,0; s s3 Amazon S3/2 件の結果を保存 2,1; u users 担当者/ルートと SG を修正 3,0 | e>n n>l l>s l>u
 MT Network Access Analyzer のスコープに、禁止する経路の条件を書く
-M cloud@0,0-4,2 | m igw 一致の条件/IGW から DB へ 0,0; x nfwep 除外の条件/検査を通る経路 2,0; a nwaa Network Access Analyzer/VPC の設定を分析 4,0; l lambda AWS Lambda/検出結果を取得 4,2; k s3 Amazon S3/結果を証拠として保存 2,2; r sg ルートと SG/不要な許可を削除 0,2 | m>x:1 x>a:2 a>l:3 l>k k>r:4
+M cloud@0,0-4,2 | m - 一致の条件/IGW から DB へ 0,0; x - 除外の条件/検査を通る経路 2,0; a nwaa Network Access Analyzer/VPC の設定を分析 4,0; l lambda AWS Lambda/検出結果を取得 4,2; k s3 Amazon S3/結果を証拠として保存 2,2; r sg ルートと SG/不要な許可を削除 0,2 | m>x:1 x>a:2 a>l:3 l>k k>r:4
 比|仕 Network Access Analyzer は、ルート、SG、NACL などの設定を数学的に分析します。実際の通信がなくても、通信できる経路が分かります。|違 接続を試す方法では、試していない組み合わせの経路が分かりません。設定を分析すると、接続を試していない経路も調べられます。|試 「経路がないことを証明」→ Network Access Analyzer です。
 図|仕 スコープは、一致の条件（MatchPaths）と除外の条件（ExcludePaths）で作ります。AWS が用意したスコープも使えます。|違 IAM Access Analyzer は、ポリシーによる外部への共有を調べます。Network Access Analyzer は、ネットワークの経路を調べます。|試 「すべての経路が、ファイアウォールを通ることを確認」→ 除外の条件にファイアウォールを書きます。|注 検出結果は、Security Hub CSPM に自動では送られません。API で取得し、S3 に保存するか、Security Hub CSPM に取り込む処理を作ります。
 CT Source と Destination に禁止する経路、ExcludePaths に例外を書く
