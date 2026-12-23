@@ -1,5 +1,5 @@
 @ C MLOps と AI の／CI/CD パイプライン
-@ 3 みなと商店のいまの構成：**CI/CD の 12 の問題**
+@ 3 みなと商店のいまの構成：**CI/CD の 12 個の問題**
 @ 5 3.3 の完成図：**ML と AI の CI/CD パイプライン**
 g 5 ML と AI の CI/CD パイプライン
 | g=git:GitHub | c=codeconnections:GitHub への接続#1{+zip を手動で配置→push で起動} | p=codepipeline:学習のパイプライン | b=codebuild:単体テスト#2{+手動で実行→push ごとに実行} | s=sagemaker:SageMaker Pipelines／前処理から登録まで#3{+ジョブを手動で起動→DAG で自動実行} | r=sagemaker:Model Registry／モデルのバージョン#4{+S3 のファイル名で管理→バージョンと承認}
@@ -56,7 +56,7 @@ g 5 ML と AI の CI/CD パイプライン
 @ 90 ナレッジベースの自動同期で使うサービスと役割
 @ 91 ナレッジベースの取り込みジョブは、同時に 1 つだけ実行できる
 @ 92 少数の文書の更新には、IngestKnowledgeBaseDocuments も使える
-n 3 =5 CI/CD の 12 の問題
+n 3 =5 CI/CD の 12 個の問題
 g 97 =5
 h 1 このページの使い方：AWS Certified Machine Learning Engineer - Associate（MLA-C02）の、タスク 3.3 のデッキです。
 h 1 このページの使い方：タスク 3.3 は、MLOps と AI ワークロードの自動オーケストレーションと、CI/CD パイプラインの実装です。
@@ -430,14 +430,14 @@ h 71 注意：この構成は、公式の機能を組み合わせた、教材の
 b 書き換えの記録がなく、どのバージョンのモデルが応答しているかが分からない
 | d-=users:開発担当 | c=ssm:Parameter Store／モデルの ARN | p+=codepipeline:モデルのパイプライン | m=bedrock:カスタムモデル／FAQ v4
 | u=users:お客様 | a=agentcore:AI チャット | . | e+=bedrock:カスタムモデルのデプロイ
-| [region] *
+| [region] * -m -e [region オレゴン] m e
 | - d>c bad 手動で変更; c>a; u>a; a>m bad バージョンが不明
 | + p>c 保存; p>m 作成; m>e; c>a ARN; u>a; a>e Converse
 f 75 カスタムモデルの作成から推論の切り替えまで
 | . | p=codepipeline:モデルのパイプライン | m=bedrock:カスタムモデル／FAQ v4
 | . | c=ssm:Parameter Store／モデルの ARN | e=bedrock:カスタムモデルのデプロイ
 | u=users:お客様 | a=agentcore:AI チャット | .
-| [region] *
+| [region] * -m -e [region オレゴンリージョン] m e
 | p>m 1 作成; m>e 2 デプロイ; p>c 3 ARN を保存; c>a 4 dash ARN; a>e 5 Converse; u>a
 s カスタムモデルを作成する：パイプラインが、FAQ のデータで基盤モデルをファインチューニングします。
 s オンデマンドのデプロイを作成する：CreateCustomModelDeployment で、カスタムモデルを推論に使えるようにします。
@@ -447,7 +447,7 @@ s デプロイの ARN で推論する：Converse の modelId にデプロイの 
 m UpdateCustomModelDeployment を使うと、デプロイの ARN を変えずに、モデルだけを新しいバージョンに置き換えられます。
 d Provisioned Throughput は、モデルユニットを時間単位で購入します。契約期間は、なし・1 か月・6 か月から選びます。
 e 「一定のスループットを確保」「契約期間で割引」と出たら、カスタムモデルの Provisioned Throughput です。
-w オンデマンドのデプロイに対応する基盤モデルとリージョンは限られます。対応しないモデルは、Provisioned Throughput を使います。
+w オンデマンドのデプロイは、対応する基盤モデルとリージョン（バージニア北部・オレゴン）が限られます。この例では、オレゴンで作成します。
 h 76 しくみと設定：オンデマンドは、入力と出力のトークン数で料金が決まります。Provisioned Throughput は、モデルユニットの数と時間で決まります。
 h 76 しくみと設定：どちらも、ARN を変えずに、使うカスタムモデルを新しいバージョンに置き換えられます。
 h 76 試験での問われ方：「使った分だけの料金」ならカスタムモデルのデプロイ、「一定のスループットを確保」なら Provisioned Throughput です。

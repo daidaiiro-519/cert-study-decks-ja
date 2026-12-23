@@ -1,4 +1,4 @@
-@ 3 みなと商店のいまの構成：**暗号化と機密データの 10 の問題**
+@ 3 みなと商店のいまの構成：**暗号化と機密データの 10 個の問題**
 @ 5 2.2 の完成図：**KMS・ACM・Secrets Manager によるデータ保護**
 @ 8 2.2 で使うサービス（1/2）：**KMS・S3・ACM・Private CA・EC2**
 @ 9 2.2 で使うサービス（2/2）：**CloudWatch Logs・Macie・Secrets Manager など**
@@ -9,7 +9,7 @@ g 5 KMS・ACM・Secrets Manager によるデータ保護
 | d=client:開発者の PC | n=ec2:開発用インスタンス#7{秘密鍵を 5 人で共有→開発者ごとの公開鍵} | l=cwlogs:注文のログ#8{PII を平文で出力→取り込み時にマスク} | o=lambda:注文の関数 | i=alb:在庫の API#6{自己署名証明書→プライベート証明書} | q=privateca:AWS Private CA／社内用の CA#6{+未作成→証明書を発行}
 | [region] *
 | m>r; r>k dash; k>t dash; p>k dash; p>b; a>k dash; a>v; a>e; e>z; u>w; c>w dash; o>l; o>i; q>i dash; d>n; x>y
-n 3 =5 暗号化と機密データの 10 の問題
+n 3 =5 暗号化と機密データの 10 個の問題
 g 74 =5
 h 2 このページの使い方：DVA-C03 の問題は、採点される 50 問と、採点されない 15 問の、合わせて 65 問です。
 h 2 このページの使い方：合格ラインは 1,000 点中 720 点です。合計スコアで合否が決まるため、分野ごとの合格点はありません。

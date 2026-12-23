@@ -147,7 +147,7 @@ class Deck:
         pg = pages(list(enumerate(c['cases'], 1)), 8)
         for i, p in enumerate(pg, 1):
             tr = ''.join('<tr><th><span class="cnum">%s</span>ケース%d</th><td class="w"><div class="cl">%s<span>%s</span></div></td><td class="r"><div class="cl">%s<span>%s</span></div></td></tr>' % (circ(n), n, mk[0], esc(x['wrong']), mk[1], esc(x['right'])) for n, x in p)
-            s.add('<h2>%s で扱う <span class="accent">%d のよくある間違い</span>%s</h2>\n    <table class="caselist%s"><thead><tr><th></th><th>よくある間違い</th><th>正しい設計</th></tr></thead><tbody>%s</tbody></table>' % (t, N, '（%d/%d）' % (i, len(pg)) if len(pg) > 1 else '', ' tight' if sum(figs.tw(x['right'], 1) > 21 or figs.tw(x['wrong'], 1) > 19 for _, x in p) > 2 else '', tr), '', 'タスク %s ・ ケースの一覧' % t,
+            s.add('<h2>%s で扱う <span class="accent">%sのよくある間違い</span>%s</h2>\n    <table class="caselist%s"><thead><tr><th></th><th>よくある間違い</th><th>正しい設計</th></tr></thead><tbody>%s</tbody></table>' % (t, '%d %s' % (N, 'つ' if N < 10 else '個'), '（%d/%d）' % (i, len(pg)) if len(pg) > 1 else '', ' tight' if sum(figs.tw(x['right'], 1) > 21 or figs.tw(x['wrong'], 1) > 19 for _, x in p) > 2 else '', tr), '', 'タスク %s ・ ケースの一覧' % t,
                   '左の列がよくある間違い、右の列が正しい設計です。番号は完成図の番号と同じです。前のケースで直した構成が、次のケースの出発点になります。', t + ' 一覧')
         pg = pages(c['svc'], 5)
         for i, p in enumerate(pg, 1):

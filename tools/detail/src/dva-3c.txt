@@ -1,4 +1,4 @@
-@ 3 みなと商店のいまの構成：**CI/CD の 15 の問題**
+@ 3 みなと商店のいまの構成：**CI/CD の 15 個の問題**
 @ 5 3.3 の完成図：**CodePipeline・CodeDeploy・SAM による CI/CD**
 g 5 CodePipeline・CodeDeploy・SAM による CI/CD
 | d=users:開発者 | o=devopsagent:変更のリスク評価#15{+目視だけで確認→AI がリスクを評価} | c=cfn:SAM テンプレート#7,8{+コンソールで作成→テンプレートで作成} | f=lambda:注文の関数#11{一度に 100% 移行→カナリアで 10% から} | l=lambda:Lambda レイヤー#1{+関数ごとに同梱→3 つの関数で共有}
@@ -7,7 +7,7 @@ g 5 CodePipeline・CodeDeploy・SAM による CI/CD
 | u=users:顧客 | v=alb:在庫の API#12{検証せずに公開→ブルー/グリーン} | s=ecs:在庫サービス#4,5{停止して入れ替え→ローリング更新と自動ロールバック} | k=fargate:在庫のタスク#3{+EC2 で docker run→タスク定義で起動} | .
 | [region] *
 | d>g; g>o both; g>p; p>c; p>b; b>e; e>i dash; e>h dash; c>f; l>f dash; p>y; y>m; a>y dash; u>v; v>s; s>k; e>k dash; p>s
-n 3 =5 CI/CD の 15 の問題
+n 3 =5 CI/CD の 15 個の問題
 g 108 =5
 @ 102 コミットのステータスは、推奨アクションが BLOCK のときだけ失敗になる
 @ 101 AWS Ops Agent は、依存関係・権限・本番環境へのリスクを評価する

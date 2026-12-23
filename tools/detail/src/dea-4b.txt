@@ -42,14 +42,32 @@ p データレイクの権限を管理する（Lake Formation・EMR）:7-11
 @ 78 **aws:PrincipalTag** と aws:ResourceTag を比べる IAM ポリシーの例
 @ 79 RBAC は**職務**、ABAC は**タグ**でアクセスを許可する
 g 5 IAM・Redshift・Lake Formation の認可
-| u=users:分析の担当者 | i=iam:カスタマー管理ポリシー#1 | a=athena:SQL を実行 | l=lakeformation:テーブル・列・行の権限#7,8,9,11 | s=s3:売上のデータレイク
-| b=users:商品・経理のチーム | q=role:チームごとのランタイムロール#10 | e=emr:共有のクラスター | . | .
-| v=users:案件の担当者 | t=iam:ABAC のポリシー#12 | c=secrets:DB の認証情報#3 | g=glue:集計のジョブ | x=iam:Access Analyzer／最小権限のロール#2
-| p=users:店長 | . | w=redshift:DB ロールと RLS#5,6 | . | m=ssm:Parameter Store／設定値#4
+| u=users:分析の担当者 | i=iam:カスタマー管理ポリシー#1{S3FullAccess→reports/ だけ許可} | a=athena:SQL を実行 | l=lakeformation:テーブル・列・行の権限#7,8,9,11{+バケットポリシー→列・行・LF-Tag で許可} | s=s3:売上のデータレイク
+| b=users:商品・経理のチーム | q=role:チームごとのランタイムロール#10{+全チーム共通のロール→ジョブごとの権限} | e=emr:共有のクラスター | . | .
+| v=users:案件の担当者 | t=iam:ABAC のポリシー#12{案件ごとのロール→タグの一致で許可} | c=secrets:DB の認証情報#3{+平文で保存→自動ローテーション} | g=glue:集計のジョブ | x=accessanalyzer:ポリシーを生成#2{+s3:* を許可→使用した操作だけ}
+| p=users:店長 | . | w=redshift:DB ロールと RLS#5,6{1 人ずつ GRANT→ロールと行で制限} | . | m=ssm:Parameter Store／設定値#4{+すべてシークレット→階層で管理}
 | [cloud] *
 | [region] a l s e c g x w m
 | u>i ; i>a 許可; a>l 権限の確認; l>s 許可範囲; b>q ; q>e ステップの権限; e>l 権限の確認; v>t ; t>c タグ一致; x>g dash ポリシー; g>c 認証情報; g>w 接続; g>m 設定値; p>w 自分の店舗の行だけ
+g 85 =5
 # 4.2-1 カスタマー管理ポリシーで S3 の権限を絞る
+! AmazonS3FullAccess をアタッチする
+| u=users:分析の担当者 | p-=iam:AmazonS3FullAccess／AWS 管理ポリシー & p2+=iam:カスタマー管理ポリシー／reports/ の読み取りだけ | s=s3:売上のバケット
+| . | . | k=s3:給与のバケット
+| [region] s k
+| - u>p; p>s bad 読み書きと削除; p>k bad 読み取れる
+| + u>p2; p2>s 許可; p2>k x 拒否
+f 11 IAM の評価では、**明示的な拒否**が許可より優先される
+| . | c=tag:カスタマー管理ポリシー／s3:GetObject を Allow | d=tag:別のポリシー／s3:* を Deny
+| u=users:分析の担当者 | i=iam:リクエストを評価 | .
+| . | s=s3:reports/ のオブジェクト | k=s3:給与のバケット
+| [region] s k
+| u>i 1 GetObject; c>i 2 dash Allow に一致; i>s 3 許可; i>k 4 x 暗黙的な拒否; d>i 5 dash 明示的な拒否
+s 適用されるポリシーを集める：IAM が、担当者に適用されるポリシーをすべて評価します。既定は拒否です。
+s Allow に一致するか調べる：Statement の Action と Resource の両方に一致すると、許可の対象になります。
+s reports/ の読み取りを許可する：Allow に一致し、Deny がないため、許可されます。
+s Allow がなければ拒否する：給与のバケットは、どのポリシーでも許可していないため、拒否されます（暗黙的な拒否）。
+s Deny があれば拒否する：Allow があっても、Deny に一致すると拒否されます（明示的な拒否）。
 m IAM は、適用されるポリシーをすべて評価します。明示的な Deny があれば拒否し、Deny がなく Allow があれば許可し、どちらもなければ暗黙的に拒否します。
 m 1 つのロールにアタッチできる管理ポリシーは、既定で 20 個までです。引き上げを申請すると、25 個まで増やせます。
 d AmazonS3ReadOnlyAccess：書き込みと削除はできませんが、すべてのバケットを読み取れます。
@@ -60,6 +78,22 @@ w バージョンは 5 つまで保存されるので、問題があれば、前
 c 末尾が /* の ARN はオブジェクト、バケット名で終わる ARN はバケットを指します。
 t AWS 管理ポリシーの内容は変更できません。インラインポリシーは、ユーザーやロールを削除すると、一緒に削除されます。
 # 4.2-2 Access Analyzer でロールを最小権限にする
+! 操作を推測して s3:* を許可する
+| r-=role:s3:* を許可 & q+=role:使用した操作だけを許可 | . | g=glue:夜間の集計ジョブ | s=s3:売上のデータ
+| . | a+=accessanalyzer:ポリシーを生成 | t+=cloudtrail:操作の記録 | .
+| [cloud] * [region] g s t a
+| - r>g dash 権限; g>s bad 削除もできる
+| + q>g dash 権限; g>s 必要な操作; g>t dash 記録; t>a 分析; a>q ポリシー
+f 17 Access Analyzer は、**CloudTrail の記録**からポリシーを生成する
+| n=tag:生成に含まれない操作／iam:PassRole、GetObject など | p=iam:カスタマー管理ポリシー | r=role:ジョブのロール
+| . | a=accessanalyzer:ポリシーを生成 | g=glue:夜間の集計ジョブ
+| . | s=s3:証跡のログ | t=cloudtrail:証跡
+| [cloud] * n p r [region] a g s t
+| g>t 1 API の呼び出し; t>s ログを保存; s>a 2 最大 90 日分; a>p 3 生成; p>r アタッチ; r>g dash 権限; n>p 4 dash 追加
+s API の呼び出しを証跡に記録する：ジョブが呼び出した API は、CloudTrail の証跡に記録されます。
+s 証跡のログを分析する：IAM Access Analyzer に、ロール・証跡・期間（最大 90 日）を指定して、ポリシーを生成します。
+s ポリシーをロールにアタッチする：プレースホルダーにバケット名などを指定し、カスタマー管理ポリシーとしてアタッチします。
+s 含まれない操作を追加する：iam:PassRole と、GetObject などのデータイベントの操作は、生成されません。自分で追加します。
 m 生成には、Access Analyzer が証跡のバケットを読み取るためのサービスロールが必要です。
 m 証跡のログを KMS キーで暗号化しているときは、KMS のキーポリシーで、Access Analyzer による復号も許可します。
 d 最終アクセス情報：最後に使用した日時を確認する機能です。ポリシーは生成しません。
@@ -69,6 +103,22 @@ w 月に 1 回だけ実行する処理は、分析の期間に入っていない
 c 生成は非同期です。先にジョブ ID が返されるので、完了してから結果を取得します。
 t アクセス許可の境界は、権限の上限を設定するだけです。実際に許可するには、別に Allow のポリシーが必要です。
 # 4.2-3 Secrets Manager で DB のパスワードを管理する
+! パスワードを String 型のパラメータに保存する
+| x-=users:参照を許可されたユーザー & k+=kms:シークレットを暗号化 | p-=ssm:Parameter Store／String 型（平文） & s+=secrets:DB の認証情報 | .
+| . | g=glue:売上の集計ジョブ | w=redshift:売上の DWH
+| [region] *
+| - x>p bad 平文で読み取れる; g>p 取得; g>w 接続
+| + k>s dash 暗号化; g>s 取得; g>w 接続; s>w ローテーション
+f 23 ジョブは、実行時に **GetSecretValue** で DB の認証情報を取得する
+| r=role:ジョブの実行ロール | . | .
+| g=glue:売上の集計ジョブ | s=secrets:minato/redshift/etl | k=kms:シークレットを暗号化
+| w=redshift:売上の DWH | l=lambda:ローテーション関数 | .
+| [cloud] * [region] g s k w l
+| g>s 1 GetSecretValue; s>k 2 復号; s>l 3 =30 日ごと; l>w パスワードを変更; r>g 4 dash 権限; g>w 接続
+s 認証情報を取得する：ジョブは、接続の直前に GetSecretValue を呼び出し、ユーザー名とパスワードを取得します。コードには保存しません。
+s KMS キーで復号する：シークレットは、KMS キーで暗号化されています。Secrets Manager が、取得のときに復号します。
+s パスワードをローテーションする：Lambda 関数が、データベースとシークレットのパスワードを定期的に変更します。
+s 実行ロールの権限を絞る：このシークレットの GetSecretValue だけを許可します。カスタマーマネージドキーなら、kms:Decrypt も必要です。
 m RDS や Redshift などの認証情報には、ローテーション用の Lambda 関数のテンプレートが用意されています。テンプレートのない認証情報では、Lambda 関数を自分で作成します。
 d Parameter Store の SecureString：値を暗号化できますが、自動ローテーションの機能はありません。
 d AWS KMS：暗号化に使うキーを管理します。パスワードそのものは保存しません。
@@ -78,6 +128,21 @@ c SecretId には、名前か ARN を指定します。別の AWS アカウン�
 x 取得した値を、ログに出力しないようにします。ログを参照できるユーザーに、パスワードが見えてしまいます。
 t Parameter Store の GetParameter でも、/aws/reference/secretsmanager/ で始まる名前を指定すると、Secrets Manager のシークレットを参照できます。
 # 4.2-4 Parameter Store で設定値を階層ごとに管理する
+! 設定値もすべて Secrets Manager に保存する
+| g=glue:売上の集計ジョブ | s-=secrets:200 個すべてを保存 & p+=ssm:Parameter Store／設定値 198 個 | h+=tag:パラメータの階層／/dev/etl と /prod/etl
+| . | c-=tag:毎月の料金／シークレット 200 個分 & t+=secrets:DB の認証情報 2 個 | d+=tag:毎月の料金／シークレット 2 個分
+| [region] *
+| - g>s 設定値も取得; s>c bad 個数分を課金
+| + g>p 設定値; g>t 認証情報; h>p dash; t>d 課金
+f 29 Parameter Store の階層で、**環境ごとに権限を分ける**
+| d=role:開発のジョブのロール | a=ssm:Parameter Store／/dev/etl の階層 | t=tag:スタンダードパラメータ／4 KB まで、追加料金なし
+| q=role:本番のジョブのロール | b=ssm:Parameter Store／/prod/etl の階層 | k=kms:SecureString を暗号化
+| [cloud] * d q [region] a b k t
+| d>a 1 許可; q>b 2 許可; d>b x 拒否; b>k 3 復号; a>t 4 dash 設定値
+s 開発の階層をまとめて取得する：開発のジョブは、GetParametersByPath で /dev/etl の階層のパラメータをまとめて取得します。
+s 本番の階層だけを許可する：本番のロールには、IAM ポリシーの Resource に /prod/etl の階層のパスを指定します。
+s SecureString を復号する：API キーなどの機密の値は、SecureString 型で保存します。取得には、KMS キーの復号の権限も必要です。
+s スタンダードパラメータに保存する：通常の設定値の保存先です。4 KB を超える値や有効期限が必要なときは、アドバンストを使います。
 m GetParametersByPath は、指定したパス（parameter/prod/etl）への権限で判定されます。許可すると、その階層のパラメータをすべて取得できます。
 m パラメータを名前で取得する GetParameter は、Resource に parameter/prod/etl/* を指定して、階層の下だけを許可します。
 d Secrets Manager：シークレット 1 つごとに、毎月の料金がかかります。ローテーションが必要な認証情報に限定して使います。
@@ -87,6 +152,21 @@ w スタンダードパラメータの値は 4 KB までです。最大 8 KB の
 c GetParametersByPath の API が 1 回に返すパラメータは、最大 10 個です。続きは、NextToken を指定して取得します。
 t 有効期限などを設定するパラメータポリシーは、アドバンストパラメータだけで使えます。
 # 4.2-5 Redshift のロールで権限をまとめて付与する
+! ユーザー 1 人ずつに GRANT する
+| u=users:分析の担当者 20 人 | g-=tag:ユーザーごとの GRANT／20 人 × 3 テーブル & r+=tag:DB ロール sales_ro／GRANT ROLE で付与 | w=redshift:売上のスキーマ
+| x=users:異動した担当者 | . | .
+| [region] *
+| - u>g; g>w SELECT; x>w bad 権限が残る
+| + u>r; r>w SELECT; x>r x REVOKE ROLE
+f 35 Redshift のロールは、**別のロールに付与**して権限を継承できる
+| u=users:分析の担当者 | a=tag:DB ロール sales_ro／参照用 | w=redshift:売上のスキーマ
+| i=users:取り込みの担当者 | b=tag:DB ロール sales_rw／書き込み用 | .
+| [region] *
+| u>a 1 GRANT ROLE; a>b 2 dash 権限を継承; i>b 3 GRANT ROLE; a>w 4 USAGE と SELECT; b>w INSERT と UPDATE
+s 参照用のロールを付与する：sales_ro ロールを、分析の担当者に付与します。このロールは、参照の権限だけを持ちます。
+s ロールをロールに付与する：sales_ro を sales_rw に付与すると、sales_rw は参照の権限を継承します。
+s 書き込み用のロールを付与する：sales_rw を、取り込みの担当者に付与します。異動のときは、REVOKE ROLE を 1 回実行します。
+s USAGE と SELECT を付与する：sales_ro に付与します。スキーマの USAGE がないと、テーブルを参照できません。
 m ロールをロールに付与すると、付与されたロールが権限を継承します。参照の権限を変更するときは、sales_ro だけを変更します。
 m ロールには、CREATE TABLE などのシステム権限も付与できます。sys:operator や sys:dba などの、システム定義のロールも用意されています。
 d データベースグループ：テーブルの権限はまとめられますが、グループを入れ子にできず、システム権限も付与できません。
@@ -96,6 +176,23 @@ w スキーマの USAGE がないと、テーブルの SELECT があっても参
 c 今後作成するテーブルにも権限を付与するには、ALTER DEFAULT PRIVILEGES を使います。
 t 値の一部を隠して参照させるときは、動的データマスキングを使います。列を指定した GRANT では、許可していない列は参照できません。
 # 4.2-6 Redshift の行レベルセキュリティで行を絞る
+! 店舗ごとにテーブルをコピーする
+| u=users:3 人の店長 | w=redshift:売上のテーブル | g-=glue:毎晩の複製 & p+=tag:RLS ポリシー／店舗コードで判定
+| . | c-=redshift:店舗ごとのテーブル 3 つ | .
+| [region] *
+| - w>g; g>c bad 失敗で集計がずれる; u>c SELECT
+| + u>w 同じ SQL; w>u dash 自分の店舗の行; p>w dash 適用
+f 41 RLS を有効にした Redshift のテーブルは、**ポリシーに合う行だけ**を返す
+| d=users:DB の管理者／sys:secadmin | p=tag:RLS ポリシー／店舗コードが「港」 | k=users:経理の担当者／ポリシーなし
+| m=users:港店の店長 | w=redshift:RLS を有効にしたテーブル | .
+| . | . | h=users:本部の担当者／IGNORE RLS
+| [region] *
+| p>w dash 適用; m>w 1 SELECT; w>m 2 dash 港店の行だけ; w>k 3 dash =0 行; d>p 4 作成とアタッチ; w>h 5 dash 全店舗の行
+s SELECT に RLS ポリシーを適用する：店長が SELECT * を実行すると、店長のロールにアタッチされた RLS ポリシーが適用されます。
+s 条件に合う行だけを返す：店舗コードが「港」の行だけが返ります。SQL の変更は不要です。
+s ポリシーがなければ 0 行を返す：RLS が有効なテーブルでは、ポリシーのないユーザーに 1 行も返りません。
+s RLS ポリシーをアタッチする：sys:secadmin のロールを持つ管理者が、作成してアタッチし、テーブルの RLS を有効にします。
+s IGNORE RLS で全店舗を参照する：全店舗を集計する本部のロールには、IGNORE RLS を付与します。
 m 1 つのテーブルに複数のポリシーが適用されるときは、既定では AND で組み合わされ、すべての条件に一致する行だけが返ります。
 d 店舗ごとのビュー：データの複製は不要ですが、店舗が増えるたびに、ビューの作成と権限の付与が必要です。
 d 列レベルの GRANT：参照できる列を制限する機能です。行は制限できません。
@@ -104,6 +201,24 @@ w IGNORE RLS を付与したロールには、行の制限が適用されませ�
 c ポリシーを作成しただけでは、適用されません。ATTACH RLS POLICY と ALTER TABLE … ROW LEVEL SECURITY ON の両方が必要です。
 t S3 の外部テーブルの行を制限するときは、Lake Formation のデータフィルターを使います。
 # 4.2-7 Lake Formation でテーブルと列の権限を管理する
+! バケットポリシーでテーブルの列を制限する
+| u=users:分析の担当者 | a=athena:SQL を実行 | s=s3:顧客のテーブル
+| . | l+=lakeformation:3 列の SELECT を許可 | p-=tag:バケットポリシー／パス単位で許可
+| [region] *
+| - u>a SELECT; a>s bad 電話番号も参照; p>s dash
+| + u>a SELECT; a>l both 権限の確認; a>s 許可した列だけ
+f 47 Lake Formation は、Athena に**一時的な認証情報**を発行する
+| . | c=gluecatalog:顧客のテーブルの定義 | .
+| u=users:分析の担当者 | a=athena:SQL を実行 | s=s3:登録した場所のデータ
+| . | l=lakeformation:テーブルと列の権限 | .
+| . | r=role:S3 の場所の登録に使うロール | .
+| [cloud] * r [region] c s a l
+| u>a 1 SELECT; a>c 定義を確認; a>l 2 GetDataAccess; l>a 3 dash 認証情報; a>s 4 許可した列だけ; r>l 5 dash 登録
+s Athena で SELECT を実行する：Athena は、Glue Data Catalog でテーブルの定義を確認します。
+s 担当者の権限を確認する：Athena が GetDataAccess を呼び出すと、Lake Formation が、担当者のテーブルと列の権限を確認します。
+s 一時的な認証情報を発行する：権限があれば、Lake Formation が Athena に返します。
+s 許可した列だけを読み取る：Athena は、その認証情報で S3 のデータを読み取り、許可された列だけを返します。
+s S3 の場所を登録しておく：データを読み書きできる IAM ロールと一緒に、前もって Lake Formation に登録します。
 m S3 の場所を登録すると、Athena などのサービスは、Lake Formation が発行する一時的な認証情報でデータを読み取ります。
 d S3 バケットポリシー：制御の単位はオブジェクトです。1 つのファイルの中の列は制限できません。
 d Glue のリソースポリシー：Data Catalog のテーブルの定義へのアクセスを制御します。S3 のデータの列は制限できません。
@@ -112,6 +227,22 @@ w ユーザーの IAM ポリシーに s3:GetObject が残っていると、Lake 
 c 権限を付与する相手には、IAM のユーザーとロールのほか、別の AWS アカウントも指定できます。
 t Lake Formation の権限を付与する作業は、データレイク管理者に任せます。データを参照する担当者とは、役割を分けます。
 # 4.2-8 Lake Formation の既定の許可を取り消す
+! IAMAllowedPrincipals の許可を残す
+| u=users:許可のない担当者 | a=athena:SQL を実行 | s=s3:給与のデータ
+| . | l=lakeformation:給与のテーブルの権限 | p-=tag:IAMAllowedPrincipals／Super を付与 & q+=tag:経理のロール／SELECT だけを付与
+| [region] *
+| - u>a SELECT; a>l both 権限の確認; a>s bad 読み取れる; p>l dash
+| + u>a SELECT; a>l both 権限の確認; a>s x 拒否; q>l dash
+f 53 **IAMAllowedPrincipals** は、必要な権限を付与してから取り消す
+| u=users:IAM の権限だけの担当者 | p=tag:IAMAllowedPrincipals／Super | t=gluecatalog:給与のテーブル
+| d=users:データレイク管理者 | l=lakeformation:テーブルの権限を管理 | g=glue:夜間のジョブ
+| . | n=tag:Data Catalog の設定／新しいテーブルの既定の許可 | .
+| [region] *
+| u>p; p>t 1 全員が参照; d>l; l>g 2 権限を付与; g>t 参照; l>p 3 x 取り消し; l>n 4 既定を無効化
+s 既定では全員が参照できる：IAMAllowedPrincipals に Super が付与され、IAM で許可されたユーザーは、テーブルを参照できます。
+s 先に権限を付与する：取り消す前に、今使っているユーザーとジョブのロールに、Lake Formation の権限を付与します。
+s Super を取り消す：データベースとテーブルの両方で取り消します。その後は、Lake Formation の権限がないと拒否されます。
+s 新しいテーブルの既定を無効にする：Data Catalog の設定で、IAMAllowedPrincipals を付与する既定を無効にします。
 m 新しいテーブルに付く既定の許可は、Data Catalog の設定で無効にします。既にあるテーブルの許可は、別に取り消します。
 d IAM ポリシーから glue:* を外す：Data Catalog を参照できなくなりますが、Lake Formation による列の制限は始まりません。
 e 「S3 から直接ダウンロードできる」という問題なら、原因は IAMAllowedPrincipals ではなく、IAM ポリシーに残った s3:GetObject です。
@@ -119,6 +250,22 @@ w 稼働中のジョブのロールに Lake Formation の権限を付与する�
 c list-permissions で残りの許可を確認してから、次のテーブルに進みます。
 t ハイブリッドアクセスモードでは、オプトインしたユーザーだけに Lake Formation の権限が適用されます。ほかのユーザーは、IAM の権限で参照を続けます。
 # 4.2-9 Lake Formation のデータフィルターで行と列を絞る
+! 共有先ごとに加工したテーブルを複製する
+| u=users:分析会社 | a=athena:SQL を実行 | s=s3:顧客のテーブル
+| . | c-=s3:共有用のコピー & l+=lakeformation:権限を管理 | g-=glue:毎晩の加工ジョブ & f+=tag:データフィルター／港店の行、電話番号を除く
+| [region] *
+| - u>a SELECT; s>g; g>c bad 除外の漏れ; a>c 読み取り
+| + u>a SELECT; a>l both 権限の確認; a>s 許可した行と列; f>l dash
+f 59 データフィルターは、**Athena・EMR・Redshift Spectrum** に同じ制限を適用する
+| u=users:分析会社 | a=athena:SQL を実行 | f=tag:付与できる権限／SELECT だけ | .
+| . | e=emr:Spark のジョブ | l=lakeformation:データフィルター | s=s3:顧客のテーブル
+| . | w=redshift:Redshift Spectrum | . | .
+| [region] *
+| u>a 1 SELECT *; a>l; l>s 2 港店の行だけ; e>l 3; w>l 3; f>l 4 dash
+s Athena で SELECT * を実行する：分析会社のロールが、Athena で顧客のテーブルを参照します。
+s 行と列を制限する：データフィルターの行の条件（港店）と、除外する列（電話番号）を適用します。元のテーブルは複製しません。
+s ほかのサービスにも適用する：EMR や Redshift Spectrum から参照しても、同じデータフィルターが適用されます。
+s SELECT だけを付与する：データフィルターを指定して付与できる権限は、SELECT だけです。書き込みの権限には使えません。
 m データフィルターは、行フィルターの式（PartiQL の WHERE 句）と、含める列か除外する列の一覧で作成します。
 m SELECT を付与するときに、テーブルの代わりにデータフィルターを指定します。
 d Athena のビュー：元のテーブルの権限が残っていると、ビューを使わずに参照できます。
@@ -128,6 +275,22 @@ w 行と列の制限が適用されるのは、テーブルのデータへの権
 c 列の指定は必須です。行だけを制限するときは、ColumnWildcard に空の指定（{}）を書き、すべての列を含めます。
 t Redshift の中のテーブルは Redshift の RLS、S3 のテーブルは Lake Formation と、データの保存場所で選びます。
 # 4.2-10 EMR のランタイムロールでジョブごとに権限を分ける
+! すべてのジョブが同じ IAM ロールを使う
+| u=users:商品チーム | . | e=emr:共有のクラスター | s=s3:商品のテーブル
+| . | r-=role:インスタンスプロファイル（全チーム共通） & q+=role:商品チームのランタイムロール | . | k=s3:給与のテーブル
+| [cloud] * [region] e s k
+| - u>e ジョブ; r>e dash 権限; e>s 読み取り; e>k bad 読み取れる
+| + u>e ロールを指定; e>q 引き受ける; e>s 読み取り; e>k x 拒否
+f 65 EMR は、ステップごとに**ランタイムロール**を引き受けて実行する
+| . | p=role:チームごとのランタイムロール | .
+| u=users:商品チーム | e=emr:共有のクラスター | s=s3:商品のテーブル
+| v=users:経理チーム | c=tag:セキュリティ設定／ランタイムロールを有効化 | k=s3:給与のテーブル
+| [cloud] * p [region] e s k c
+| u>e 1 ロールを指定; v>e 1; e>p 2 引き受ける; e>s 3 商品のロール; e>k 3 経理のロール; c>e 4 dash
+s ランタイムロールを指定する：チームは、ステップを送信するときに、--execution-role-arn で自分のチームのロールを指定します。
+s ランタイムロールを引き受ける：インスタンスプロファイルのロールが、指定されたロールを引き受けて、ステップを実行します。
+s ロールの権限で S3 を読み取る：Lake Formation と統合すると、テーブル・列・行の単位でも制限できます。
+s セキュリティ設定で有効にする：EMR 6.7.0 以降のクラスターを、ランタイムロールを有効にしたセキュリティ設定で作成します。
 m ランタイムロールの信頼ポリシーで、クラスターのインスタンスプロファイルのロールに、sts:AssumeRole と sts:TagSession を許可します。
 d チームごとにクラスターを分ける：権限は分けられますが、稼働するインスタンスの数と費用が増えます。
 d EMRFS のロールマッピング：ユーザーやグループごとに、S3 へのアクセスに使うロールを分けます。S3 以外の権限は分けられません。
@@ -138,6 +301,22 @@ c ランタイムロールで呼び出した API は、そのロールの操作�
 x ほかのチームのロールを指定されないように、ステップを送信する側の IAM ポリシーで、条件キー elasticmapreduce:ExecutionRoleArn を使って、指定できるロールを制限します。
 t EMR Serverless と EMR on EKS では、ジョブを送信するときに、実行ロールを必ず指定します。
 # 4.2-11 LF-Tag で増え続けるテーブルをまとめて許可する
+! テーブル 1 つずつに権限を付与する
+| u=users:8 つのチーム | l=lakeformation:権限を管理 | c=gluecatalog:120 個のテーブル
+| . | n-=tag:テーブルの名前で付与／120 × 8 回 & t+=tag:LF-Tag の条件で付与／department=sales | w=gluecatalog:毎週増えるテーブル
+| [region] *
+| - u>l; l>c 許可; l>w bad 毎週付与し直す; n>l dash
+| + u>l; l>c 許可; l>w LF-Tag を継承; t>l dash
+f 71 **LF-Tag** は、データベースからテーブルと列に継承される
+| . | g=tag:SELECT を付与する条件／department=sales かつ sensitivity=low | d=gluecatalog:データベース sales／department=sales、sensitivity=low
+| u=users:販売チーム | l=lakeformation:LF-Tag の条件で判定 | t=gluecatalog:テーブル orders／LF-Tag を継承
+| . | . | p=tag:列 phone／sensitivity=high
+| [region] *
+| d>t 1 継承; t>p 2 上書き; g>l 3 dash 付与; u>l SELECT; l>t 4 phone 以外; l>p x 不一致
+s LF-Tag をテーブルと列に継承する：データベースに department=sales と sensitivity=low を付けると、中のテーブルと列に継承されます。
+s 列の LF-Tag を上書きする：電話番号（phone）の列だけは、sensitivity=high で上書きします。
+s LF-Tag の条件で付与する：販売チームのロールに SELECT を付与します。異なるキーの条件は AND、同じキーの複数の値は OR です。
+s 一致する列だけを許可する：phone の列は返りません。新しいテーブルにも、同じ権限が適用されます。
 m 1 つのリソースに付けられる値は、LF-Tag のキーごとに 1 つだけです。
 m 新しいテーブルは、データベースの LF-Tag を継承します。
 d 名前付きリソースの方法：テーブルの名前を指定して、権限を付与します。テーブルが少なく、増えないときに向いています。
@@ -147,6 +326,22 @@ w LF-Tag の値を変更できるユーザーは、参照できる範囲も変�
 c 条件に複数のキーを指定すると、すべてのキーに一致するテーブルと列だけが対象になります。
 t RBAC と ABAC は組み合わせられます。職務はロールで、案件はタグで分けます。
 # 4.2-12 ABAC で案件が増えても同じ IAM ポリシーを使う
+! 案件ごとにロールとポリシーを作る
+| u=users:案件の担当者／project のタグ付き | i-=role:案件ごとのロール 15 個 & p+=iam:共通のポリシー 1 つ | s=secrets:今の案件のシークレット
+| . | . | n=secrets:新しい案件のシークレット
+| [cloud] * [region] s n
+| - u>i 引き受ける; i>s 許可; i>n bad ARN を毎回追加
+| + u>p; p>s タグが一致; p>n ポリシーの変更なし
+f 77 ABAC は、**プリンシパルとリソースのタグ**が一致したら許可する
+| . | c=tag:カスタマー管理ポリシー／PrincipalTag と ResourceTag が一致 | .
+| u=users:担当者のロール／project=tea | i=iam:リクエストを評価 | s=secrets:project=tea のシークレット
+| . | . | k=secrets:project=coffee のシークレット
+| [cloud] * i c [region] s k
+| u>i 1 GetSecretValue; c>i 2 dash タグを比較; i>s 3 許可; i>k 4 x 暗黙的な拒否
+s GetSecretValue を呼び出す：お茶の案件（project=tea）の担当者が、シークレットの取得をリクエストします。
+s 2 つのタグを比べる：IAM が、担当者のロールのタグ（aws:PrincipalTag）と、シークレットのタグ（aws:ResourceTag）を比べます。
+s タグが一致したら許可する：値が一致するシークレットは、許可されます。
+s タグが違えば拒否する：値が違うと、暗黙的に拒否されます。案件が増えても、変更するのはタグだけで、ポリシーは変わりません。
 m セッションタグを使うと、社内の ID プロバイダーが持つユーザーの属性（部門や案件）を、ロールを引き受けるときに渡せます。
 d RBAC：職務の種類が決まっているときに向いています。案件が増えると、ロールも増えます。
 d リソースベースのポリシー：リソースごとに設定するので、リソースが増えると、管理の手間も増えます。

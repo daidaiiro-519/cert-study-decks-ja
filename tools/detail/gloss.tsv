@@ -388,7 +388,7 @@ CreateCustomModelDeployment	Amazon Bedrock の API。カスタムモデルを、
 CreateDataCatalog	Amazon Athena の API。Lambda・Hive・Glue などのデータカタログを、データソースとして登録する
 CreateEndpoint	SageMaker AI の API。エンドポイントの設定をもとに、モデルをデプロイするエンドポイントを作成する
 CreateEndpointConfig	SageMaker AI の API。エンドポイントの設定（モデル、インスタンスの種類と数、バリアント）を作成する
-CreateEvent	AgentCore Memory の API。会話の発言などのイベントを、短期記憶として保存する
+CreateEvent	AgentCore Memory の API。会話の発言などのイベントを、短期メモリとして保存する
 CreateHyperParameterTuningJob	SageMaker AI の API。ハイパーパラメータのチューニングジョブを作成し、開始する
 CreateModel	SageMaker AI の API。推論に使うコンテナイメージと、モデルアーティファクトの場所を指定して、モデルを作成する
 CreateNetworkInterface	IAM のアクション ec2:CreateNetworkInterface。Elastic Network Interface（ENI）を作成する権限
@@ -562,7 +562,7 @@ ENABLED@dva-2c	Bedrock Agents のアクショングループの requireConfirmat
 ENABLED@mla-1b	Glue DataBrew の TOKENIZATION ステップの expandContractions の値。don't のような短縮形を do not に展開する
 ENCODE	Amazon Redshift のテーブル定義の句。列の圧縮エンコーディング（AZ64・ZSTD・LZO など）を指定する
 ENI	Elastic Network Interface。VPC でインスタンスなどにアタッチし、IP アドレスやセキュリティグループを持つ仮想ネットワークインターフェイス
-EPISODIC	AgentCore Memory の長期記憶の戦略の 1 つ。一連のやり取りの過程と結果を、エピソードとして構造化して保存する
+EPISODIC	AgentCore Memory の長期メモリの戦略の 1 つ。一連のやり取りの過程と結果を、エピソードとして構造化して保存する
 ESG	Environment・Social・Governance。環境・社会・ガバナンスの観点で、企業の取り組みを評価する考え方
 ESM	イベントソースマッピング（Event Source Mapping）。Lambda がキューやストリームをポーリングし、レコードのバッチで関数を呼び出す仕組み
 ETL	Extract, Transform, Load。データをソースから抽出し、分析に適した形に変換し、データウェアハウスなどに書き込む処理
@@ -1210,7 +1210,7 @@ PR	プルリクエスト（Pull Request）。ブランチの変更のレビュ�
 PR@mla-1c	PR 曲線。分類のしきい値を変えたときの、適合率（Precision）と再現率（Recall）の関係を表す曲線
 PRE	CONTINUED_PRE_TRAINING の一部。Bedrock のモデルのカスタマイズで、ラベルなしのデータを使う継続的な事前学習
 PRECEDING	SQL のウィンドウ関数のフレームの指定で、現在の行より前にある行を表すキーワード
-PREFERENCE	USER_PREFERENCE の一部。AgentCore Memory の長期記憶の戦略で、会話からユーザーの好みを抽出して保存する
+PREFERENCE	USER_PREFERENCE の一部。AgentCore Memory の長期メモリの戦略で、会話からユーザーの好みを抽出して保存する
 PREPARE	Athena で、パラメータを後から指定できるプリペアドステートメントを作成する SQL の文
 PROFILE	DataBrew のプロジェクトのビューの 1 つ。プロファイルジョブで作成した、データの統計と品質の情報を表示する
 PROGRAM	SAGEMAKER_PROGRAM の一部。コンテナの環境変数で、実行するスクリプトのファイル名を指定する
@@ -1402,7 +1402,7 @@ ResultPath	Step Functions のステートのフィールド。ステートの結
 ResultWriter	Step Functions の分散モードの Map ステートのフィールド。子ワークフローの実行結果を、S3 に書き出す設定
 Retrieve	Bedrock のナレッジベースの API。クエリに関連するチャンクを検索して返し、回答の生成は行わない
 RetrieveAndGenerate	Bedrock のナレッジベースの API。クエリに関連する情報を検索し、その結果を基に FM で回答を生成する
-RetrieveMemoryRecords	AgentCore Memory の API。長期記憶のレコードを、名前空間と検索クエリを指定してセマンティック検索する
+RetrieveMemoryRecords	AgentCore Memory の API。長期メモリのレコードを、名前空間と検索クエリを指定してセマンティック検索する
 Retry	Step Functions のステートのフィールド。指定したエラーが発生したときの、再試行の間隔・回数・待機時間の倍率を定義する
 Robust	Robust Scaler の一部。中央値と四分位範囲など、外れ値の影響を受けにくい統計量でスケーリングする方法
 Robustness	頑健性。Bedrock のモデル評価で、入力の表記を少し変えたときに、出力がどれだけ変わりにくいかを測るメトリクス
@@ -2965,7 +2965,7 @@ vCPU	Virtual CPU（仮想 CPU）。インスタンス・コンテナ・関数な
 フィールド@dea-3c	Quick Sight のデータセットに含まれる列。ディメンション（分類）とメジャー（数値）に分けて、分析に使う
 フェイルオーバー	障害が発生したときに、処理をスタンバイやレプリカなどの別のリソースに自動で切り替えること
 フェイルオーバールーティング	Route 53 で、プライマリが正常な間はプライマリを、異常になるとセカンダリを回答するルーティングポリシー
-フェイルオーバールーティングポリシー	Route 53 で、プライマリが正常な間はプライマリを、異常になるとセカンダリを回答するルーティングポリシー
+フェイルオーバールーティングポリシー	Route 53 のルーティングポリシーの 1 つ。ヘルスチェックに失敗したプライマリの代わりに、セカンダリのレコードを返す
 フェイルオープン	ELB で、すべてのターゲットが異常と判定されたときに、ヘルスステータスにかかわらず全ターゲットへルーティングする動作
 フェデレーション	ID フェデレーション。外部の ID プロバイダーで認証したユーザーに、一時的な認証情報で AWS へのアクセスを許可する仕組み
 フェーズ	処理や計画を区切った段階
@@ -3333,7 +3333,7 @@ vCPU	Virtual CPU（仮想 CPU）。インスタンス・コンテナ・関数な
 リーダーエンドポイント	Aurora DB クラスターで、読み取り専用の接続を Aurora レプリカに分散するエンドポイント
 リードレプリカ	ソースの DB インスタンスから非同期でレプリケーションされる、読み取り専用の DB インスタンス。読み取りの負荷を分散する
 ルックバック	ルックバック期間。Compute Optimizer が、推奨事項を生成するために分析するメトリクスの期間
-ルックバックの窓	Amazon Quick Sight の SPICE の増分更新で、日付の列を基準に再取り込みする期間（ルックバックウィンドウ）
+ルックバックの窓	AWS Quick Sight の SPICE の増分更新で、日付の列を基準に再取り込みする期間（ルックバックウィンドウ）
 ルーター	異なるネットワークの間で、宛先の IP アドレスに基づいてパケットを転送する機器
 ルーター@mla-2b	Bedrock の Intelligent Prompt Routing で、リクエストごとに使うモデルを選ぶプロンプトルーター
 ルーティング	ネットワークの通信やリクエストの送信先を決め、転送すること
@@ -3511,7 +3511,7 @@ vCPU	Virtual CPU（仮想 CPU）。インスタンス・コンテナ・関数な
 名前空間	CloudWatch で、メトリクスを分類して分離する単位。AWS のサービスでは AWS/EC2 や AWS/Lambda のような名前を使う
 名前空間@dea-1c	Kubernetes で、1 つのクラスターの中のリソースを論理的に分割する単位
 名前空間@dea-3c	Redshift Serverless で、データベースオブジェクトとユーザーをまとめる単位。計算の設定はワークグループが持つ
-名前空間@mla-3b	AgentCore Memory で、長期記憶のレコードを整理して保存する、/ で区切った階層のパス
+名前空間@mla-3b	AgentCore Memory で、長期メモリのレコードを整理して保存する、/ で区切った階層のパス
 回帰	売上や需要など、連続する数値を予測する機械学習の課題
 回復力	障害や負荷の急増が起きても回復し、必要な機能を継続して提供する能力（レジリエンス）
 固定	値や設定が変わらないこと
@@ -3629,7 +3629,7 @@ vCPU	Virtual CPU（仮想 CPU）。インスタンス・コンテナ・関数な
 最新でないバージョン	S3 のバージョニングで、上書きや削除の後に残っている、現行ではないオブジェクトのバージョン
 最短経路	グラフで、2 つのノードを結ぶ経路のうち、エッジの数や重みの合計が最も小さいもの
 有効期限	S3 ライフサイクルの有効期限切れ（Expiration）アクション。指定した日数が過ぎたオブジェクトを自動で削除する
-有効期限切れオブジェクト削除マーカー	最新でないバージョンがすべて削除され、削除マーカーだけが残ったもの。S3 ライフサイクルで自動削除できる
+有効期限切れオブジェクト削除マーカー	非現行バージョンがすべて削除され、削除マーカーだけが残ったもの。S3 ライフサイクルで自動削除できる
 木	ツリー構造。1 つの親の下に複数の子が階層状につながるデータ構造。入れ子の JSON や、国・地方・市の階層など
 木@mla-2a,mla-2b	決定木。特徴量の条件による分岐をツリー状につなげて予測するモデル。XGBoost は多数の木を組み合わせる
 未使用のアクセス	IAM Access Analyzer が検出する、一定の期間使用されていない IAM ロール・アクセスキー・パスワード・アクセス許可
@@ -3831,3 +3831,6 @@ CLI@dva-3b	Command Line Interface。コマンドを入力してソフトウェ�
 Runtime@dva-3b	Lambda 関数の設定項目。python3.12 のように、コードを実行する言語とバージョンを指定する
 パラメータ@dva-3b	API のリクエストや関数に渡す値。クエリパラメータは、URL の ? の後ろに 名前=値 の形で付ける
 Config@dva-4c	botocore の Config クラス。Boto3 のクライアントの、再試行やタイムアウトなどの動作を設定する
+アクセス許可セット	IAM Identity Center で、ユーザーやグループに割り当てる権限のテンプレート。割り当てたアカウントに、対応する IAM ロールが作られる
+ルール@soa-4a,soa-4b	AWS Config では、リソースの設定が準拠しているかを評価する条件。EventBridge では、一致したイベントをターゲットに送信する設定
+ルール@soa-5a,soa-5c	AWS WAF・Network Firewall・セキュリティグループ・ネットワーク ACL で、トラフィックを許可・拒否・カウントする条件

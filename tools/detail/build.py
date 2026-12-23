@@ -7,7 +7,7 @@
     m しくみと設定／d ほかの選択肢との違い／e 試験での問われ方／w 注意／c コードの補足／x コードの注意／t 表の補足
     @ 14 伸縮性は**需要に合わせて増減する**性質          ← 14 枚目の題
     | u=users:お客様 | s=s3:…   ← 比較の図を描き直すとき。1 行ごとに | を付け、make/arch.py の書き方で書く
-    ! よくある間違いの題／? 求められていること／b 問題点       ← 図を描き直すときの文（書かなければ今の文）
+    ! よくある間違いの題／? 会社の状況の札｜起きた問題（図の上の帯。札を省くと「求められていること」）／b 問題点       ← 図を描き直すときの文（書かなければ今の文）
     g 5 みなと商店の注文処理                              ← 5 枚目の完成図を描き直す。次の行から | で図を書く。部品の #7{いまの問題→直した後} が「ケース7」の札と状態の文になる
     p 収集とログ:1-4                                       ← 3 枚目に、ケースのまとまり（見出しと、ケースの範囲）を並べる。1 行に 1 まとまり。p@5 1.1 アクセスの制御:1.1-* なら 5 枚目に、タスク 1.1 の全部
     n 3 =5 みなと商店のいまの構成                         ← 3 枚目に、5 枚目と同じ図の「いまの構成」を描く。g 74 =5 なら、74 枚目にも同じ完成図を置く
@@ -35,6 +35,12 @@ CSS = '''
 .slide.episode.cmpnew .eptext p{font-size:27px;line-height:1.45;padding:16px 26px}
 .slide.episode.cmpnew .eptext b{font-size:24px}
 '''
+STORY = '''
+.story{display:flex;align-items:center;gap:22px;background:#FFFFFF;border:2px solid #E3DFD6;border-radius:18px;padding:4px 18px;margin:-22px 0 -18px}
+.story .st-when{flex:none;font-size:25px;font-weight:700;color:#FFFFFF;background:var(--accent);border-radius:12px;padding:6px 16px}
+.story .st-ev{flex:1;font-size:25px;line-height:1.3;color:#1F2328}
+.story .st-no{flex:none;font-size:24px;font-weight:700;color:#57606A;white-space:nowrap}
+'''
 def expand(f, num=False):
     """枠の * に、文字だけの札（tag）も入れる。比較の図では、説明のない番号を描かない"""
     t = '\n'.join(f) if num else re.sub(r'(>[\w,]+(?: (?:bad|dash|x|both))*) \d+(?=[ ;]|$)', r'\1', '\n'.join(f), flags=re.M); ids = re.findall(r'(?:^|[|&])\s*(\w+)[-+]?=tag:', t, re.M)
@@ -52,7 +58,7 @@ def drawn(text, make, where):
             if not n or n == text: raise
             print(where, '文を外した：', w); text = n
     raise arch.ArchError('文が入らない')
-def redraw(b, c, f, right, accent, i, used):
+def redraw(b, c, f, right, accent, i, used, total=0):
     sys.path.insert(0, ROOT + '/tools/make'); import arch
     m = re.search(r'(<div class="ep">)(.*?)(</div>\s*<div class="(?:explain|notes|tip|detail))', b, re.S)
     if not m: print(i, c['id'], '図の場所が分からない'); return b
@@ -60,11 +66,15 @@ def redraw(b, c, f, right, accent, i, used):
     if not bad:
         q = re.search(r'問題点</text>(.*?)</g>', old, re.S) or re.search(r'問題点</b>(.*?)</p>', old, re.S)
         bad = html.unescape(re.sub(r'<[^>]+>', '', q[1])) if q else ''
-    try: v = drawn(expand(f['fig']), lambda x: arch.compare(x, f.get('?', ''), f.get('!', c['wrong'].split('。')[0]), right, accent), i + ' ' + c['id'])
+    q = re.search(r'>求められていること</text>\s*<text[^>]*>(.*?)</text>', old, re.S); ask = f.get('?') or (html.unescape(re.sub(r'<[^>]+>', '', q[1])) if q else ''); story = ''
+    if ask and total:                                                            # 図の上の帯。「? 会社の状況の札｜起きた問題」か「? 求められていること」
+        w, z, e = ask.partition('｜'); w, e = (w, e) if z else ('求められていること', w); b = re.sub(r'\s*<div class="story(?: ask)?">.*?</div>', '', b, count=1, flags=re.S); m = re.search(r'(<div class="ep">)(.*?)(</div>\s*<div class="(?:explain|notes|tip|detail))', b, re.S)
+        story = '<div class="story ask"><span class="st-when">%s</span><span class="st-ev">%s</span><span class="st-no">ケース %s / %d</span></div>\n    ' % (html.escape(w, quote=False), html.escape(e, quote=False), c['id'].rpartition('-')[2], total)
+    try: v = drawn(expand(f['fig']), lambda x: arch.compare(x, '', f.get('!', c['wrong'].split('。')[0]), right, accent), i + ' ' + c['id'])
     except (arch.ArchError, Exception) as e: print(i, c['id'], '図：', e); return b
-    if not f.get('?'): v = v.replace('height="540" viewBox="0 0 1664 540"', 'height="474" viewBox="0 68 1664 474"', 1); v = re.sub(r'(<g font-family="[^"]*">).*?(<rect x="0(?:\.0)?" y="70)', r'\1\2', v, count=1, flags=re.S)
+    v = v.replace('height="540" viewBox="0 0 1664 540"', 'height="474" viewBox="0 68 1664 474"', 1); v = re.sub(r'(<g font-family="[^"]*">).*?(<rect x="0(?:\.0)?" y="70)', r'\1\2', v, count=1, flags=re.S)
     used.update(arch.icons_of(v)); t = lambda x: html.escape(x, quote=False)
-    return b[:m.start()] + '<div class="ep">' + v + '<div class="eptext"><p class="bad"><b>⚠ 問題点</b>%s</p><p class="key"%s><b>見分け方（問題文のキーワード）</b>%s</p></div>' % (t(bad), ' style="font-size:%dpx"' % (23 if width(c['key']) > 100 else 25) if width(c['key']) > 78 else '', t(c['key'])) + m[3] + b[m.end():]
+    return b[:m.start()] + story + '<div class="ep">' + v + '<div class="eptext"><p class="bad"><b>⚠ 問題点</b>%s</p><p class="key"%s><b>見分け方（問題文のキーワード）</b>%s</p></div>' % (t(bad), ' style="font-size:%dpx"' % (23 if width(c['key']) > 100 else 25) if width(c['key']) > 78 else '', t(c['key'])) + m[3] + b[m.end():]
 def goal(b, f, accent, i, n, used, cases):
     """全体の図。f['now'] なら「いまの構成」、そうでなければ「完成図」。番号は「ケース7」の札になり、横に題の一覧が付く（hover.py）"""
     sys.path.insert(0, ROOT + '/tools/make'); import arch
@@ -82,6 +92,8 @@ def flow(b, f, accent, i, n, used):
     """構成と流れの図。左に構成図、右に番号ごとの説明"""
     sys.path.insert(0, ROOT + '/tools/make'); import arch, archfig, figs; figs.A[0] = accent
     st = [tuple(x.split('：', 1)) if '：' in x[:24] else x for x in f.get('s', [])]; t = expand(f['fig'], True)
+    for x in f.get('s', []):
+        if 23 < x.find('：') < 45: print(i, n, '説明の見出しが長くて、本文になった（22 字までにする）：', x[:30])
     try: v = drawn(t, lambda x: archfig.MECH(x, f['t'], st, accent), '%s %d' % (i, n))
     except Exception as e: print(i, n, '流れの図：', e); return b
     got = {int(x) for x in re.findall(r'<path data-n="(\d+)"', v)}
@@ -246,7 +258,7 @@ def build(i):
     def one(m):
         n[0] += 1; c = at.get(n[0]); b = m[2]
         if c and titles.get(c['id']): t = titles[c['id']]; b = head(b, 'ケース%s：<span class="accent">%s</span>' % (c['id'].split('-')[-1], html.escape(t, quote=False)), 'ケース00：' + t)
-        if c and figs.get(c['id'], {}).get('fig'): b = redraw(b, c, figs[c['id']], titles[c['id']] or c['title'], accent, i, used)
+        if c and figs.get(c['id'], {}).get('fig'): b = redraw(b, c, figs[c['id']], titles[c['id']] or c['title'], accent, i, used, sum(1 for x in ids if x.rpartition('-')[0] == c['id'].rpartition('-')[0]))
         if figs.get('g%d' % n[0]): q = re.search(r'data-part="(\d\.\d)', m[1]); b = goal(b, figs['g%d' % n[0]], accent, i, n[0], used, link(q[1] if q else ''))
         if figs.get('f%d' % n[0]): b = flow(b, figs['f%d' % n[0]], accent, i, n[0], used)
         if n[0] in plan: b = groups(b, plan[n[0]], d['cases'], {x: titles.get(x) or re.sub(r'^ケース\s*\d+\s*[：:]\s*', '', q['title']) for x, q in ids.items()})
@@ -256,13 +268,14 @@ def build(i):
         elif 'class="carded mech"' in b and ' mech' not in a: a = a.replace('figfill', 'mech figfill', 1)
         if 'data-view="now"' in b and 'episode' not in a: a = re.sub(r'class="slide(?: figfill)?\b', 'class="slide episode big', a, count=1)
         if 'class="carded cmp2"' in b and 'eptext' in b and 'episode' in a and 'cmpslide' not in a and 'cmpnew' not in a: a = a.replace('slide episode', 'slide episode cmpnew', 1)
+        if 'class="story ask"' in b and 'cmpslide' in a: a = a.replace('cmpslide', 'cmpnew')      # 帯を HTML で置いたページは、ほかのデッキと同じ配置にする
         return a + b + m[3]
     if 0 in pages: s = cover(s, pages[0])
     s = SEC.sub(one, s); ic = json.load(open(ROOT + '/tools/make/parts/icons.json', encoding='utf-8')) if used else {}
     add = [k for k in sorted(used) if 'id="%s"' % k not in s]
     if add: s = s.replace('<symbol ', ''.join(ic[k] for k in add) + '<symbol ', 1)
     s = re.sub(r'\n\.slide\.episode\.cmpnew [^\n]*', '', s)
-    if used: s = s.replace('</style>', CSS + '</style>', 1)
+    if used: s = s.replace('</style>', CSS + ('' if '.story{' in s else STORY) + '</style>', 1)
     import hover; open(p, 'w', encoding='utf-8').write(s); s = uniq(hover.run(s, detail.deck(p)['cases'])); open(p, 'w', encoding='utf-8').write(s)
     print(i, 'ケース', sum(1 for x in data if x[0] != 'p'), '題', sum(1 for t in titles.values() if t), 'ページ', len(pages))
 if __name__ == '__main__':

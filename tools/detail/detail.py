@@ -37,30 +37,35 @@ def note(b):
     return text(m[1]) if m else ''
 
 
+OPT = re.compile(r'([A-F](?:[・、と][A-F])*)\s*(?:は|の(?!よう|方|場合)|だと|では|も)[、]?')   # 「A のように」は、選択肢の理由の始まりではない
 def quiz(b, key):
     ans = text((re.search(r'<p class="callout answer[^>]*>(.*?)</p>', b, re.S) or ['', ''])[1])
     ok, ng = [], []
     opts = {text(m[2])[0]: (text(re.sub(r'<span class="mark.*', '', m[2], flags=re.S))[1:].strip(), 'correct' in m[1])
             for m in re.finditer(r'<div class="opt(| correct)">(.*?)</div>', b, re.S)}
     right = [k for k, v in opts.items() if v[1]]
-    for s in sents(ans):
-        m = re.match(r'([A-F](?:[・、と][A-F])*)\s*(?:は|の|だと|では|も)[、]?', s)
-        if m: ng.append((m[1], s[m.end():].strip()))   # 「C の Scan は…」は「C（…）：Scan は…」にする
-        elif ng and not ok: ok.append(s)
-        elif ng: ng[-1] = (ng[-1][0], ng[-1][1] + s)
-        else: ok.append(s)
+    head_, *rest = re.split(r'\s*[✕×]\s*(?=[A-F](?:[・、と][A-F])*\s*(?:：|は|の))', ans)                # 「✕ B：理由」の形
+    for x in rest: m = re.match(r'([A-F](?:[・、と][A-F])*)\s*(?:：|は|の)[、]?', x); ng.append((m[1], x[m.end():].strip()))
+    for s in sents(head_):
+        m = OPT.match(s)
+        if m and set(re.findall('[A-F]', m[1])) <= set(right): ok.append(s)
+        elif m: ng.append((m[1], s[m.end():].strip()))   # 「C の Scan は…」は「C（…）：Scan は…」にする
+        elif rest or not ng: ok.append(s)
+        elif not ok: ok.append(s)
+        else: ng[-1] = (ng[-1][0], ng[-1][1] + s)
     extra, have = [], set(''.join(k for k, _ in ng))
     for s in sents(note(b)):                                                       # 解説の文に「Bは、…」とあれば、選択肢の理由にする（正解の文の横に同じ選択肢の理由があれば、足さない）
         if re.match(r'クリックで正解|正解は|[A-F](?:[・、と][A-F])* ?が(?:正しい|正解)', s) or s in ans or re.match(r'ケース\s?\d+ ?の確認', s): continue
-        m = re.match(r'([A-F](?:[・、と][A-F])*)\s*(?:は|の|だと|では|も)[、]?', s); ks = re.findall('[A-F]', m[1]) if m else []
+        m = OPT.match(s); ks = re.findall('[A-F]', m[1]) if m else []
         if not m: extra.append(s)
         elif not set(ks) <= have and not set(ks) & set(right): ng.append((m[1], s[m.end():].strip())); have |= set(ks)
     lines = []
     for k, s in sorted(ng, key=lambda x: x[0]):
         ks = re.findall('[A-F]', k); q = opts.get(ks[0], ('', 0))[0]
         lines.append('%s：%s' % ('%s（%s）' % (ks[0], q if len(q) <= 26 else q[:25] + '…') if len(ks) == 1 else '・'.join(ks), s))
+    ok = [x for x in ok if not re.fullmatch(r'正解は ?[A-F](?:[・、と ]+[A-F])* ?(?:です)?。', x)]; ok = [re.sub(r'^正解は ?[A-F](?:[・、と ]+[A-F])* ?(?:です)?。 ?', '', x) for x in ok]
     if ok: ok[0] = re.sub(r'^[A-F](?:[・、と][A-F])* ?が(?:正しく|正解で)、', '', ok[0])
-    return [('正解の理由', ['正解は %s です。' % '・'.join(right)] + ok), ('ほかの選択肢が違う理由', lines), ('覚えること', ([key] if key else []) + extra)]
+    return [('正解の理由', ['正解は %s です。' % '・'.join(right)] + ok), ('ほかの選択肢が違う理由', lines), ('覚えること', list(dict.fromkeys(([key] if key else []) + extra)))]
 
 
 def page(i, a, b, d, by, data, sec_cases):

@@ -47,7 +47,7 @@ D.items([
  ('4.2-S6', 'Construct custom policies that meet the principle of least privilege.', '最小権限の原則を満たすカスタムポリシーを作成する')])
 D.goal('IAM・Redshift・Lake Formation の認可', dea_4b_fig.goal('IAM・Redshift・Lake Formation の認可', '#6D28D9'), [],
  'みなと商店の完成図です。番号はケースの番号と同じです。分析の担当者のクエリは、IAM ポリシーと Lake Formation の権限の両方で許可されます。集計ジョブは、Secrets Manager の認証情報と Parameter Store の設定値を使います。Redshift では、DB ロールと行レベルセキュリティが、参照できるテーブルと行を決めます。',
- back_title='12 のよくある間違いを直した構成', back_note='12 のケースを直した後の構成です。問題文の構成をこの図と比べ、足りない番号を探すと、正解のサービスが分かります。IAM・Redshift・Lake Formation のどれで権限を設定するかは、データの保存場所で決まります。')
+ back_title='12 ケースのよくある間違いを直した構成', back_note='12 のケースを直した後の構成です。問題文の構成をこの図と比べ、足りないケースの札を探すと、正解のサービスが分かります。IAM・Redshift・Lake Formation のどれで権限を設定するかは、データの保存場所で決まります。')
 D.services([
  ('iam', 'IAM ポリシー', '操作・リソース・条件を JSON で指定し、AWS への API リクエストを許可または拒否する'),
  ('iam', 'IAM Access Analyzer', 'CloudTrail の記録を分析し、実際に使用した操作だけのポリシーを生成する'),
@@ -90,7 +90,7 @@ D.case('操作を推測して s3:* を許可する', 'Access Analyzer でロー�
  mech=dict(title='Access Analyzer は、**CloudTrail の記録**からポリシーを生成する',
   steps=['ジョブが呼び出した API は、CloudTrail の証跡に記録されます。', 'IAM Access Analyzer に、ロール・証跡・期間（最大 90 日）を指定して、ポリシーを生成します。', '生成されたポリシーのプレースホルダーに、バケット名などのリソースを指定し、カスタマー管理ポリシーとしてロールにアタッチします。', 'iam:PassRole と、GetObject などのデータイベントの操作は、生成されるポリシーに含まれません。必要な操作を自分で追加します。']),
  code=dict(title='AWS CLI で、**過去の操作**からポリシーを生成する例', sec='IAM Access Analyzer ・ ポリシーの生成', cap='ジョブのロールの記録からポリシーを生成し、結果を取得する AWS CLI のコマンド',
-  src='aws accessanalyzer start-policy-generation \\\n  --policy-generation-details \\\n    principalArn=arn:aws:iam::111122223333:role/NightlyJob \\ ①\n  --cloud-trail-details file://trail.json ②\n\n# trail.json には、証跡の ARN、Access Analyzer のサービスロール、\n# 分析する期間（startTime と endTime）を書く\n\naws accessanalyzer get-generated-policy \\ ③\n  --job-id 11112222-3333-4444-5555-666677778888',
+  src='aws accessanalyzer start-policy-generation \\\n  --policy-generation-details \\ ①\n    principalArn=arn:aws:iam::111122223333:role/NightlyJob \\\n  --cloud-trail-details file://trail.json ②\n\n# trail.json には、証跡の ARN、Access Analyzer のサービスロール、\n# 分析する期間（startTime と endTime）を書く\n\naws accessanalyzer get-generated-policy \\ ③\n  --job-id 11112222-3333-4444-5555-666677778888',
   notes=[('分析する IAM ロール', '操作の記録を分析するロールを、ARN で指定します。'), ('CloudTrail の証跡と期間', '分析する証跡と、開始・終了の日時を指定します。期間は最大 90 日です。'), ('生成されたポリシーの取得', 'ポリシーを JSON で取得し、足りない操作とリソースを追加します。')],
   note='start-policy-generation で生成を開始し、返されたジョブ ID を get-generated-policy に指定して、結果を取得します。'),
  table=dict(title='最小権限に近づける **IAM の 4 つの機能**の違い', sec='AWS IAM ・ 最小権限の機能', head=('機能', '分かること・できること', '使う場面'), hi=(0,), rows=[
@@ -134,7 +134,7 @@ D.case('設定値もすべて Secrets Manager に保存する', 'Parameter Store
  mech=dict(title='Parameter Store の階層で、**環境ごとに権限を分ける**',
   steps=['開発のジョブは、GetParametersByPath で /dev/etl の階層のパラメータをまとめて取得します。', '本番のジョブのロールには、/prod/etl の階層だけを許可します。IAM ポリシーの Resource に、階層のパスを指定できます。', 'API キーなどの機密の値は、SecureString 型で保存します。KMS キーで暗号化されるので、取得には復号の権限も必要です。', '通常の設定値は、スタンダードパラメータに保存します。4 KB を超える値や有効期限が必要なときは、アドバンストを使います。']),
  code=dict(title='本番のジョブに **/prod/etl のパラメータだけ**を許可する例', sec='AWS Systems Manager ・ パラメータの階層', cap='階層のパラメータを取得する AWS CLI と、本番のジョブのロールの IAM ポリシー',
-  src='aws ssm put-parameter --name /prod/etl/api-key \\\n  --type SecureString --value "$API_KEY" ①\n\naws ssm get-parameters-by-path \\\n  --path /prod/etl --with-decryption ②\n\n# 本番のジョブのロール\n{\n  "Effect": "Allow",\n  "Action": "ssm:GetParametersByPath",\n  "Resource":\n    "arn:aws:ssm:ap-northeast-1:111122223333:parameter/prod/etl" ③\n}',
+  src='aws ssm put-parameter --name /prod/etl/api-key \\\n  --type SecureString --value "$API_KEY" ①\n\naws ssm get-parameters-by-path \\\n  --path /prod/etl --with-decryption ②\n\n# 本番のジョブのロール\n{\n  "Effect": "Allow",\n  "Action": "ssm:GetParametersByPath",\n  "Resource": ③\n    "arn:aws:ssm:ap-northeast-1:111122223333:parameter/prod/etl"\n}',
   notes=[('SecureString 型で暗号化する', 'KMS キーを指定しないと、AWS マネージドキーの alias/aws/ssm で暗号化されます。'), ('--with-decryption で復号する', '指定しないと、SecureString の値は暗号化されたまま返ります。'), ('Resource で階層を限定する', '/dev の階層は許可していないので、取得できません。')],
   note='get-parameters-by-path は、指定した階層のパラメータをまとめて返します。下の階層まで取得するときは、--recursive を指定します。'),
  table=dict(title='Parameter Store の型は、**String・StringList・SecureString** の 3 つ', sec='Parameter Store ・ パラメータの型', head=('型', '値の形式', '例'), hi=(2,), rows=[('String', '文字列。暗号化しない', 'バケット名、処理の件数'), ('StringList', 'カンマ区切りの文字列。暗号化しない', '取り込む列の一覧'), ('SecureString', 'KMS キーで暗号化した文字列', 'API キー、外部サービスのトークン')],
@@ -174,7 +174,7 @@ D.case('店舗ごとにテーブルをコピーする', 'Redshift の行レベ�
  mech=dict(title='RLS を有効にした Redshift のテーブルは、**ポリシーに合う行だけ**を返す',
   steps=['港店の店長が SELECT * を実行すると、Redshift は、店長のロールにアタッチされた RLS ポリシーを適用します。', '条件（店舗コードが「港」）に合う行だけが返ります。SQL の変更は不要です。', 'RLS が有効なテーブルでは、ポリシーのないユーザーに 1 行も返りません。', 'sys:secadmin のロールを持つ管理者が、ポリシーを作成してアタッチし、テーブルの RLS を有効にします。', '全店舗を集計する本部のロールには、IGNORE RLS を付与します。']),
  code=dict(title='Redshift の **RLS ポリシー**を作成して有効にする SQL の例', sec='Amazon Redshift ・ 行レベルセキュリティ（RLS）', cap='sys:secadmin のロールを持つユーザーが実行する、行レベルセキュリティの SQL',
-  src="CREATE RLS POLICY only_minato\nWITH (store_code VARCHAR(10)) ①\nUSING (store_code = 'MINATO');\n\nATTACH RLS POLICY only_minato\n  ON sales.orders\n  TO ROLE store_minato; ②\n\nALTER TABLE sales.orders ROW LEVEL SECURITY ON; ③\n\n-- 本部は全店舗の行を参照する\nGRANT IGNORE RLS TO ROLE head_office;",
+  src="CREATE RLS POLICY only_minato\nWITH (store_code VARCHAR(10)) ①\nUSING (store_code = 'MINATO');\n\nATTACH RLS POLICY only_minato\n  ON sales.orders\n  TO ROLE store_minato; ②\n\nALTER TABLE sales.orders\n  ROW LEVEL SECURITY ON; ③\n\n-- 本部は全店舗の行を参照する\nGRANT IGNORE RLS TO ROLE head_office;",
   notes=[('条件に使う列を指定する', 'WITH に列の名前と型、USING に行の条件を書きます。'), ('ポリシーをロールにアタッチする', 'テーブルとロールの組み合わせで指定します。ユーザー、または PUBLIC も指定できます。'), ('テーブルの RLS を有効にする', '有効にすると、ポリシーのないユーザーには 1 行も返りません。')],
   note='CREATE RLS POLICY で条件を作成し、ATTACH RLS POLICY でテーブルとロールに適用し、ALTER TABLE で有効にします。'),
  table=dict(title='Redshift の RLS が適用されるのは、**SELECT・UPDATE・DELETE**', sec='行レベルセキュリティ ・ 適用の範囲', head=('対象', 'RLS の動作'), hi=(0,), rows=[('SELECT・UPDATE・DELETE', 'ポリシーが適用される'), ('INSERT・COPY', 'ポリシーは適用されない。テーブルの権限だけで決まる'), ('ポリシーのないユーザー', '1 行も返らない（既定は拒否）'), ('IGNORE RLS を持つロール', 'すべての行を参照できる'), ('外部テーブル', 'アタッチできない。Lake Formation のデータフィルターを使う')],
@@ -213,7 +213,7 @@ D.case('IAMAllowedPrincipals の許可を残す', 'Lake Formation の既定の�
  mech=dict(title='**IAMAllowedPrincipals** は、必要な権限を付与してから取り消す',
   steps=['既定では、IAMAllowedPrincipals に Super が付与されています。IAM で許可されたユーザーは、全員がテーブルを参照できます。', '取り消す前に、今使っているユーザーとジョブのロールに、Lake Formation の権限を付与します。', 'データベースとテーブルの両方で、IAMAllowedPrincipals の Super を取り消します。その後は、Lake Formation の権限がないと拒否されます。', 'Data Catalog の設定で、新しいデータベースとテーブルに IAMAllowedPrincipals を付与する既定を無効にします。']),
  code=dict(title='**IAMAllowedPrincipals** の許可を取り消す AWS CLI の例', sec='AWS Lake Formation ・ 既定の許可の取り消し', cap='給与のテーブルの IAMAllowedPrincipals の許可を取り消し、残りの許可を確認する AWS CLI',
-  src='aws lakeformation revoke-permissions \\\n  --principal \\\n    DataLakePrincipalIdentifier=IAM_ALLOWED_PRINCIPALS \\ ①\n  --permissions ALL \\ ②\n  --resource \'{"Table":\n    {"DatabaseName":"minato","Name":"payroll"}}\'\n\naws lakeformation list-permissions \\ ③\n  --resource \'{"Table":\n    {"DatabaseName":"minato","Name":"payroll"}}\'',
+  src='aws lakeformation revoke-permissions \\\n  --principal \\ ①\n    DataLakePrincipalIdentifier=IAM_ALLOWED_PRINCIPALS \\\n  --permissions ALL \\ ②\n  --resource \'{"Table":\n    {"DatabaseName":"minato","Name":"payroll"}}\'\n\naws lakeformation list-permissions \\ ③\n  --resource \'{"Table":\n    {"DatabaseName":"minato","Name":"payroll"}}\'',
   notes=[('IAM_ALLOWED_PRINCIPALS', 'コンソールでは、IAMAllowedPrincipals と表示されるグループです。'), ('ALL はコンソールの Super', 'コンソールの Super は、CLI と API では ALL と指定します。'), ('残っている許可を確認する', '必要なユーザーとロールだけが表示されることを確認します。')],
   note='revoke-permissions でテーブルの許可を取り消し、list-permissions で残りを確認します。データベースの許可も、同じように取り消します。'),
  table=dict(title='Lake Formation への移行は、**ハイブリッドアクセスモード**で段階的に進める', sec='AWS Lake Formation ・ 移行の方法', head=('方法', '適用される権限', '向いている状況'), hi=(1,), rows=[('IAMAllowedPrincipals を取り消す', 'すべてのユーザーに、Lake Formation の権限が適用される', '使用するユーザーとジョブを、すべて把握している'), ('ハイブリッドアクセスモード', 'オプトインしたユーザーだけに、Lake Formation の権限が適用される', '稼働中のジョブを止めずに、段階的に移行する'), ('IAMAllowedPrincipals を残す', 'すべてのユーザーに、IAM の権限だけが適用される', 'Lake Formation の権限を使わない')],

@@ -37,7 +37,7 @@ def pages(s):
     """用語集のページの数は変えずに、語を並べ直して、どの列も収まる大きさにする。題に、そのページの最初と最後の語を書く"""
     S = [m for m in re.finditer(r'<section\b.*?</section>', s, re.S) if 'class="glcols"' in m[0]]; E = [e for m in S for e in re.findall(r'<div><dt>[^<]*</dt><dd>[^<]*</dd></div>', m[0])]
     if not E: return s
-    sys.path.insert(0, HERE + '/../make'); from arch import wrap; line = lambda t, fs: len(wrap(html.unescape(t), 726, fs)); T = [re.findall(r'<d[td]>([^<]*)<', e) for e in E]; N = 2 * len(S)
+    sys.path.insert(0, HERE + '/../make'); from arch import wrap; line = lambda t, fs: len(wrap(html.unescape(t), 690, fs)); T = [re.findall(r'<d[td]>([^<]*)<', e) for e in E]; N = 2 * len(S)
     for k in (1, .96, .92, .88, .85, .82, .79, .76, .73):
         H = [k * (37.7 * line(a, 26 * k) + 34.8 * line(b, 24 * k)) + 11 for a, b in T]
         def cut(L):
@@ -48,7 +48,7 @@ def pages(s):
             return c
         lo, hi = max(H), sum(H)
         while hi - lo > 2: mid = (lo + hi) / 2; lo, hi = (lo, mid) if len(cut(mid)) <= N else (mid, hi)
-        if hi <= 680: break
+        if hi <= 662: break
     C = cut(hi)
     while len(C) < N and max(map(len, C)) > 1: j = max(range(len(C)), key=lambda j: (len(C[j]) > 1, sum(H[i] for i in C[j]))); c = C[j]; z = -(-len(c) // 2); C[j:j + 1] = [c[:z], c[z:]]
     C += [[] for _ in range(N - len(C))]; nm = lambda i: re.split('（|・', html.unescape(T[i][0]))[0] or html.unescape(T[i][0]); out, at = [], 0

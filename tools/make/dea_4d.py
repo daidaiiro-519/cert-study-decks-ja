@@ -131,7 +131,7 @@ D.case('管理者が削除できるバケットにログを置く', '整合性�
  src=[('CloudTrail のセキュリティのベストプラクティス', U + 'awscloudtrail/latest/userguide/best-practices-security.html'), ('AWS CLI でのログファイルの検証', U + 'awscloudtrail/latest/userguide/cloudtrail-log-file-validation-cli.html'), ('S3 オブジェクトロック', U + 'AmazonS3/latest/userguide/object-lock.html')])
 
 # ---------- ケース 4
-D.case('アカウントごとにイベント履歴を検索する', 'CloudTrail Lake で全アカウントの操作を SQL で分析する', '1 人の担当者の操作を、全アカウントから 1 回のクエリで調べたい',
+D.case('アカウントごとにイベント履歴を検索する', 'CloudTrail Lake の SQL で全アカウントの操作を分析する', '1 人の担当者の操作を、全アカウントから 1 回のクエリで調べたい',
  problem='イベント履歴は、アカウントとリージョンごとに分かれています。40 個のアカウントを順に検索すると時間がかかり、見落としも起きます',
  key='「複数のアカウントのイベントを 1 か所で SQL」→ CloudTrail Lake（試験の範囲。新規の受付は 2026 年 5 月に終了）',
  story='ケース3 で、証跡のログは監査の証拠として使えるようになりました。監査の当日、「退職した担当者が、最後の 1 か月に行った操作をすべて見せてほしい」と頼まれます。みなと商店は、組織のイベントデータストアを去年から使っています。それでも担当者は、イベント履歴をアカウントごとに検索していました。',
@@ -161,7 +161,7 @@ D.case('アプリケーションログを EC2 のディスクにだけ残す', '
   'Glue 5.0 は、すべてのジョブのログをリアルタイムに送信します。4.0 以前は、継続的なログ記録を有効にします。',
   'どの実行環境でも、ログの書き込みを許可する IAM ロールが必要です。権限がないと、処理が成功してもログは届きません。']),
  code=dict(title='Glue のロガーで、**key=value 形式**のログを出力する', sec='AWS Glue ・ ジョブのログ', cap='売上のデータの行数と失敗の理由を、CloudWatch Logs に出力する Glue のジョブの Python',
-  src='from awsglue.context import GlueContext\nfrom pyspark.context import SparkContext\n\nglue = GlueContext(SparkContext())\nlog = glue.get_logger() ①\n\ndf = glue.spark_session.read.parquet(SRC)\nbad = df.filter("amount < 0").count()\nlog.info(f"job=sales rows={df.count()} bad={bad}") ②\nif bad > 100:\n    log.error(f"job=sales status=FAILED bad={bad}") ③\n    raise ValueError("too many bad rows")',
+  src='from awsglue.context import GlueContext\nfrom pyspark.context import SparkContext\n\nglue = GlueContext(SparkContext())\nlog = glue.get_logger() ①\n\ndf = glue.spark_session.read.parquet(SRC)\nbad = df.filter("amount < 0").count()\nlog.info(f"job=sales rows={df.count()}") ②\nif bad > 100:\n    msg = f"job=sales status=FAILED bad={bad}"\n    log.error(msg) ③\n    raise ValueError(msg)',
   notes=[('Glue のロガー', '出力は、ロググループ /aws-glue/jobs/error に届きます。'), ('key=value 形式で出力する', 'Logs Insights の parse で、フィールドを抽出しやすくなります。'), ('失敗の理由を出力する', 'ジョブを停止する前に、不正な行の件数を記録します。')]),
  quiz=[dict(q='Auto Scaling で増減する EC2 インスタンスで、データの変換処理を動かしています。インスタンスの終了後も、アプリケーションログを調べられるようにします。どうしますか。', a='CloudWatch エージェントをインストールし、ログを CloudWatch Logs に継続的に送信する',
    w=[('インスタンスの終了時に、ログを S3 にコピーする', '障害で突然停止すると、コピーが実行されません。'), ('CloudTrail の証跡を作成する', 'API の呼び出しの記録です。アプリケーションログは記録されません。'), ('ルートボリュームのサイズを大きくする', '既定では、インスタンスの終了とともに削除されます。')], why='CloudWatch エージェントは、処理の実行中からログを送信します。インスタンスが突然停止しても、送信済みのログは残ります。'),
@@ -189,7 +189,7 @@ D.case('CloudWatch Logs のログを無期限で保持する', 'CloudWatch Logs 
  src=[('CloudWatch Logs とは', U + 'AmazonCloudWatch/latest/logs/WhatIsCloudWatchLogs.html'), ('S3 へのログのエクスポート', U + 'AmazonCloudWatch/latest/logs/S3Export.html'), ('サブスクリプションフィルター', U + 'AmazonCloudWatch/latest/logs/SubscriptionFilters.html')])
 
 # ---------- ケース 7
-D.case('個人情報を含むログをそのまま表示する', 'CloudWatch Logs のデータ保護ポリシーで個人情報をマスクする', '運用の担当者に、ログの中のカード番号とメールアドレスを見せたくない',
+D.case('個人情報を含むログをそのまま表示する', 'CloudWatch Logs のデータ保護で個人情報をマスクする', '運用の担当者に、ログの中のカード番号とメールアドレスを見せたくない',
  problem='アプリケーションがログに書いた個人情報は、ログの閲覧権限がある全員に表示されます。ロググループを暗号化しても、表示は変わりません',
  key='「ログの中の機密データ」「自動で検出してマスク」→ CloudWatch Logs のデータ保護ポリシー',
  story='ケース6 で、ログの保存費用は下がりました。監査の担当者が注文の処理のログを開くと、お客様のメールアドレスとカード番号が表示されます。失敗の原因を調べやすいように、アプリケーションがリクエストの全文をログに書いていました。',
@@ -210,7 +210,7 @@ D.case('個人情報を含むログをそのまま表示する', 'CloudWatch Log
  src=[('機密性の高いログデータをマスキングで保護する', U + 'AmazonCloudWatch/latest/logs/mask-sensitive-log-data.html'), ('SNS のメッセージデータ保護の提供の変更', U + 'sns/latest/dg/sns-message-data-protection-availability-change.html')])
 
 # ---------- ケース 8
-D.case('ログをダウンロードして手元で検索する', 'Logs Insights で失敗したジョブのログを検索・集計する', '昨夜から増えたジョブの失敗を、すぐに検索して集計したい',
+D.case('ログをダウンロードして手元で検索する', 'Logs Insights でジョブの失敗を検索・集計する', '昨夜から増えたジョブの失敗を、すぐに検索して集計したい',
  problem='数百万行のログをダウンロードして手元で検索すると、時間がかかります。障害の対応中に、原因のログをすぐに見つけられません',
  key='「CloudWatch Logs のログを対話的に検索・集計」「追加のインフラは不要」→ CloudWatch Logs Insights',
  story='ケース7 で、個人情報を気にせずにログを確認できるようになりました。月曜日の朝、夜間のジョブのどれかが失敗を繰り返しています。担当者は、12 個のロググループを 1 つずつ開いて、ログをダウンロードし始めました。',
@@ -220,7 +220,7 @@ D.case('ログをダウンロードして手元で検索する', 'Logs Insights 
   'stats と bin で、5 分ごと、ジョブごとに件数を集計します。',
   '結果をグラフにし、CloudWatch のダッシュボードに追加します。クエリの料金は、スキャンしたデータ量で決まります。']),
  code=dict(title='ジョブの失敗を **5 分ごと**に集計する Logs Insights のクエリ', sec='CloudWatch Logs Insights ・ クエリ', cap='12 個のロググループと昨夜の期間を選んで、コンソールで実行するクエリ',
-  src='fields @timestamp, @message, @log\n| filter @message like /ERROR/ ①\n| parse @message "job=* status=*" as job, status ②\n| stats count(*) as errors by bin(5m), job ③\n| sort errors desc\n| limit 20',
+  src='fields @timestamp, @message, @logStream, @log\n| filter @message like /ERROR/ ①\n| parse @message "job=* status=*" ②\n    as job, status\n| stats count(*) as errors ③\n    by bin(5m), job\n| sort errors desc\n| limit 20',
   notes=[('filter で行を絞る', 'ERROR を含むログだけを、次のコマンドに渡します。'), ('parse でフィールドを抽出する', '* に一致した値が、job と status のフィールドになります。'), ('stats で件数を集計する', 'bin(5m) は、時刻を 5 分ごとに区切ります。')]),
  quiz=[dict(q='次の Logs Insights のクエリの結果は、どれですか。', code='filter @type = "REPORT"\n| stats max(@duration) as longest by bin(1h)', a='1 時間ごとの、最も長い実行時間',
    w=[('1 時間ごとの、実行の回数', 'count(*) を使った場合の結果です。'), ('1 時間を超えた実行の一覧', 'bin(1h) の意味が違います。bin(1h) は、時刻を 1 時間ごとに区切る関数です。'), ('全期間で、最も長い実行時間', 'by bin(1h) を書かない場合の結果です。')], why='max(@duration) が最大の実行時間を求め、by bin(1h) が 1 時間ごとにグループ化します。'),

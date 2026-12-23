@@ -147,7 +147,7 @@ a>r ModifyCluster; b>r SELECT; r>k 1 API の呼び出し; r>l 2 接続と SQL; p
 12: dict(cmp='''
 s=s3:生のログ 5 TB | l-=lambda:1 つずつ変換 & e+=emr:S3DistCp と Spark | o-=s3:小さなファイル & q+=s3:日付ごとの Parquet | a=athena:SQL で分析
 [region] *
-- s>l bad =300 万回; l>o; o>a bad 遅い
+- s>l bad; l>o; o>a bad 遅い
 + s>e; e>q; q>a''',
  mech='''
 s=s3:生のログ 300 万個 | h=emr:S3DistCp で結合 | p=emr:Spark で変換 | o=s3:日付ごとの Parquet | a=athena:SQL で分析

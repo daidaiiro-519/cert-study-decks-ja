@@ -94,7 +94,7 @@ D.items([
  ('4.5-S7', 'Describe governance data framework and data sharing patterns.', 'データガバナンスの枠組みと、データ共有のパターンを説明する')])
 D.goal('データの共有・保護・監視の構成', dea_4e_fig.goal(), [],
  'みなと商店の完成図です。番号はケースの番号と同じです。東京リージョンのデータレイクと Redshift を、権限だけを渡して別のアカウントに共有します。Macie と AWS Config が個人情報と設定変更を監視し、SCP が国外のリージョンへの作成とコピーを拒否します。',
- back_title='12 の間違いを直した構成', back_note='12 のケースを直した後の構成です。問題文が、データ共有・PII の保護・リージョンの制限・設定変更の監視のどれを求めているかを読み取り、この図と比べて欠けている番号を探します。')
+ back_title='12 ケースの間違いを直した構成', back_note='12 のケースを直した後の構成です。問題文が、データ共有・PII の保護・リージョンの制限・設定変更の監視のどれを求めているかを読み取り、この図と比べて欠けている番号を探します。')
 D.services([
  ('redshift', 'Redshift のデータ共有', 'データをコピーせずに、別のクラスターやアカウントから最新の値を参照させる'),
  ('lakeformation', 'AWS Lake Formation', 'データレイクのテーブルと列の権限を管理し、別のアカウントに共有する'),
@@ -191,7 +191,7 @@ D.case('', '', 'バックアップと複製の宛先も、国内のリージョ�
  key='「許可されていないリージョンへのバックアップと複製を防ぐ」→ backup:CopyTargets と複製の操作の制限',
  story='ケース5 で、国外のリージョンにはバケットを作成できなくなりました。ところが、監査の担当者が、国外のリージョンに売上のバックアップがあるのを見つけます。昨年作成したバックアッププランに、国外へのコピーが残っていました。',
  mech=mix(title='SCP で、**バックアップのコピー先**と**複製の設定**を制限する',
-  steps=['AWS Backup がコピーを開始すると、SCP の backup:CopyTargets が、コピー先のボールトの ARN を評価します。', 'コピー先が大阪リージョンのボールトなら許可し、国外のリージョンなら拒否します。', 'S3・Redshift・DynamoDB では、複製を設定する操作を、データ管理者のロールだけに制限します。操作の名前は、下の表のとおりです。'],
+  steps=['AWS Backup がコピーを開始すると、SCP の backup:CopyTargets が、コピー先のボールトの ARN を評価します。', 'コピー先が大阪リージョンのボールトなら許可し、国外のリージョンなら拒否します。', 'S3・Redshift・DynamoDB では、複製を設定する操作を、データ管理者のロールだけに制限します。'],
   fig=(6, 'リージョンをまたぐ複製と、SCP で制限する操作', Tbl(('サービス', '国外に複製される設定', 'SCP で制限する操作'), ('AWS Backup', 'バックアッププランのコピーアクション', 'backup:CopyFromBackupVault'), ('Amazon S3', 'レプリケーションルール', 's3:PutReplicationConfiguration'), ('Amazon Redshift', 'スナップショットのクロスリージョンコピー', 'redshift:EnableSnapshotCopy'), ('Amazon DynamoDB', 'グローバルテーブルのレプリカ', 'dynamodb:CreateTableReplica'), w0=[1, 1.9, 1.7]))),
  code=dict(title='コピー先を**大阪リージョンのボールト**だけに制限する SCP', sec='AWS Organizations ・ AWS Backup のコピー先', cap='AWS Backup のコピー先と、S3 と Redshift の複製の設定を制限する SCP の Statement',
   src='"Statement": [\n  { "Sid": "BackupCopyOnlyToOsaka",\n    "Effect": "Deny",\n    "Action": "backup:CopyFromBackupVault", ①\n    "Resource": "*",\n    "Condition": {\n      "ForAllValues:ArnNotLike": {\n        "backup:CopyTargets": ②\n          "arn:aws:backup:ap-northeast-3:*:backup-vault:*"\n  }}},\n  { "Sid": "OnlyDataAdminSetsReplication",\n    "Effect": "Deny",\n    "Action": [ ③\n      "s3:PutReplicationConfiguration",\n      "redshift:EnableSnapshotCopy" ],\n    "Resource": "*",\n    "Condition": {"ArnNotLike": {"aws:PrincipalArn":\n      "arn:aws:iam::*:role/DataGovernanceAdmin"}}}\n]',
@@ -211,7 +211,7 @@ D.case('', '', 'リソースの設定が、いつ、どのように変更され�
  mech=dict(title='AWS Config は、リソースの変更のたびに**設定項目**を記録する',
   steps=['設定レコーダーを有効にすると、リソースが変更されるたびに、その時点の設定を設定項目として記録します。', '設定履歴は、指定した S3 バケットにも保存されます。', 'リソースタイムラインで、変更前と変更後の値を日時の順に確認します。CloudTrail のイベントから、変更した人も分かります。', 'アグリゲータは、複数のアカウントとリージョンの設定と準拠状況を集約します。設定の記録は、各アカウントで有効にしておきます。']),
  code=dict(title='AWS CLI で、セキュリティグループの**過去の設定**を取得する', sec='AWS Config ・ 設定の履歴', cap='1 つのセキュリティグループについて、指定した期間の設定項目を取得する AWS CLI と、結果の一部',
-  src='aws configservice get-resource-config-history \\\n  --resource-type AWS::EC2::SecurityGroup \\ ①\n  --resource-id sg-0abc1234 \\\n  --earlier-time 2026-12-01 --later-time 2026-12-21\n\n# 結果の一部（新しい順）\n"configurationItemCaptureTime": "2026-12-18T02:10:00Z", ②\n"configurationItemStatus": "OK",\n"configuration": "{\\"ipPermissions\\": []}" ③\n\n"configurationItemCaptureTime": "2026-12-04T01:00:00Z",\n"configuration": "{\\"ipPermissions\\":\n   [{\\"fromPort\\": 5439, ...}]}"',
+  src='aws configservice get-resource-config-history \\\n  --resource-type AWS::EC2::SecurityGroup \\ ①\n  --resource-id sg-0abc1234 \\\n  --earlier-time 2026-12-01 --later-time 2026-12-21\n\n# 結果の一部（新しい順）\n"configurationItemCaptureTime":\n  "2026-12-18T02:10:00Z", ②\n"configurationItemStatus": "OK",\n"configuration": "{\\"ipPermissions\\": []}" ③\n\n"configurationItemCaptureTime": "2026-12-04T01:00:00Z",\n"configuration": "{\\"ipPermissions\\":\n   [{\\"fromPort\\": 5439, ...}]}"',
   notes=[('リソースタイプ', '記録の対象にしているリソースタイプだけ、履歴を取得できます。'), ('設定項目が記録された日時', '12 月 18 日の変更で、新しい設定項目が作成されています。'), ('変更後の設定', '変更前は 5439 番ポートを許可していましたが、ルールが削除されています。')]),
  table=dict(title='設定の変更は AWS Config、API の呼び出しは CloudTrail で調べる', sec='AWS Config と CloudTrail の違い', head=('調べる内容', 'サービス', '記録される情報'), hi=(0,), rows=[('設定がどのように変更されたか', 'AWS Config', '変更前と変更後の設定項目'), ('誰が、どの API を呼び出したか', 'AWS CloudTrail', '呼び出した人・日時・リクエストの内容'), ('今の設定がルールに準拠しているか', 'AWS Config ルール', '準拠・非準拠の判定'), ('リソースの性能と稼働の状況', 'Amazon CloudWatch', 'メトリクスとログ')]),
  quiz=[dict(q='先週から、Glue のジョブが Redshift に接続できません。セキュリティグループの、先週と今の設定の違いを確認するには、どれを使いますか。', a='AWS Config のリソースタイムライン',

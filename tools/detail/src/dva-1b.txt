@@ -1,5 +1,5 @@
 @ C Lambda 関数の／設定とエラー処理
-@ 3 みなと商店のいまの構成：**Lambda 関数の 11 の問題**
+@ 3 みなと商店のいまの構成：**Lambda 関数の 11 個の問題**
 @ 5 1.2 の完成図：**Lambda 関数の VPC 接続・設定・エラー処理**
 g 5 Lambda 関数の VPC 接続・設定・エラー処理
 | p=internet:決済 API | n=nat:外部への通信#2{+外部に接続できない→決済 API に接続} | e=eni:Hyperplane ENI／VPC への接続#1{+VPC の設定なし→DB に接続} | d=rds:注文の DB | z=s3:商品の画像 | i=lambda:画像の関数#4{メモリ 128 MB→メモリ 1,769 MB}
@@ -8,9 +8,9 @@ g 5 Lambda 関数の VPC 接続・設定・エラー処理
 | . | k=kinesis:クリックのストリーム | c=lambda:クリック集計の関数#9{無制限に再試行→再試行に上限} | t=dynamodb:在庫テーブル#11{1 分ごとに Scan→Streams で起動} | v=lambda:入荷通知の関数 | .
 | [cloud] * [vpc] n e d [public] n [private] e d
 | u>a; a>f; f>e; e>d; e>n; n>p; f>b; b>g; g>x; f>q; q>h; f>s; l>f dash; l>c dash; z>i; u>k; k>c; t>v
-n 3 =5 Lambda 関数の 11 の問題
+n 3 =5 Lambda 関数の 11 個の問題
 g 77 =5
-@ 77 1.2 のまとめ図：**11 のよくある間違いを直した Lambda の構成**
+@ 77 1.2 のまとめ図：**11 個のよくある間違いを直した Lambda の構成**
 @ 12 Lambda は、Hyperplane ENI を通じて VPC に接続する
 @ 13 Lambda の VPC 接続には、サブネット・SG の指定と ENI の権限が必要
 @ 14 Lambda の VPC 設定で、サブネットと SG を指定する

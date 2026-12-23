@@ -55,9 +55,9 @@
 "https://aws.amazon.com/jp/rekognition/"
 ],
 "quick": [
-"Amazon Quick Suite",
-"データをダッシュボードで可視化し、自然言語で質問できる BI サービス（旧 QuickSight）",
-"https://aws.amazon.com/quicksuite/"
+"AWS Quick",
+"AI エージェントが、社内のデータの調査・分析と業務の自動化を行う AI ワークスペース（BI の機能は AWS Quick Sight）",
+"https://aws.amazon.com/jp/quick/"
 ],
 "cloudwatch": [
 "Amazon CloudWatch",
@@ -106,7 +106,7 @@
 ],
 "groundtruth": [
 "Amazon SageMaker Ground Truth",
-"データのラベル付けのワークフローを作成し、ラベル付きデータセットを作成する機能",
+"データのラベル付けのワークフローを作成し、ラベル付きデータセットを作成する機能（2026-07-30 に新規受付終了）",
 "https://docs.aws.amazon.com/ja_jp/sagemaker/latest/dg/sms.html"
 ],
 "kms": [
@@ -231,7 +231,7 @@
 ],
 "securityhub": [
 "AWS Security Hub",
-"セキュリティの検出結果を集約し、セキュリティ標準への準拠状況を確認するサービス",
+"GuardDuty・Inspector・Security Hub CSPM などの検出結果を集約し、関連付けてリスクの優先順位を示すサービス",
 "https://aws.amazon.com/jp/security-hub/"
 ],
 "orgs": [
@@ -287,7 +287,7 @@
 "marketplace": [
 "AWS Marketplace",
 "サードパーティーのソフトウェアを検索・購入し、AWS の請求にまとめて支払えるカタログ",
-"https://aws.amazon.com/jp/marketplace/features/"
+"https://aws.amazon.com/marketplace/features/"
 ],
 "repost": [
 "AWS re:Post",
@@ -481,7 +481,7 @@
 ],
 "securebrowser": [
 "Amazon WorkSpaces Secure Browser",
-"社内サイトと SaaS へのアクセス用に、データを端末に残さない専用ブラウザーを提供するサービス",
+"社内サイトと SaaS へのアクセス用に、データを端末に残さない専用ブラウザーを提供するサービス（2026-10-29 に新規受付終了）",
 "https://aws.amazon.com/workspaces/secure-browser/"
 ],
 "ri": [
@@ -505,8 +505,8 @@
 "https://aws.amazon.com/jp/ec2/dedicated-hosts/"
 ],
 "capres": [
-"キャパシティーの予約",
-"特定の AZ で、インスタンスを起動できるキャパシティーを予約する",
+"キャパシティ予約",
+"特定の AZ で、インスタンスを起動できるキャパシティを予約する機能",
 "https://docs.aws.amazon.com/ja_jp/AWSEC2/latest/UserGuide/ec2-capacity-reservations.html"
 ],
 "budgets": [
@@ -550,8 +550,8 @@
 "https://aws.amazon.com/blogs/training-and-certification/engaging-a-solutions-architect/"
 ],
 "health": [
-"AWS Health Dashboard",
-"AWS のサービスの障害と、自分のリソースに影響するイベントを知らせるサービス",
+"AWS Health",
+"AWS のサービスの障害と、自分のリソースに影響するイベントを知らせるサービス（画面は AWS Health Dashboard）",
 "https://docs.aws.amazon.com/ja_jp/health/latest/ug/what-is-aws-health.html"
 ],
 "prosvc": [
@@ -696,7 +696,7 @@
 ],
 "amazonq": [
 "Amazon Q",
-"業務とソフトウェア開発を支援する、生成 AI のアシスタント",
+"ソフトウェア開発を支援する、生成 AI のアシスタント（コンソールの機能は 2026-11 に AWS assistant へ名称変更）",
 "https://aws.amazon.com/q/"
 ],
 "codedeploy": [
@@ -725,8 +725,8 @@
 "https://docs.aws.amazon.com/ja_jp/sagemaker/latest/dg/how-it-works-training.html"
 ],
 "smnotebook": [
-"SageMaker AI のノートブック",
-"Jupyter ノートブックでデータの探索とモデルの開発を行う環境",
+"SageMaker ノートブックインスタンス",
+"Jupyter Notebook を実行し、データの探索とモデルの開発を行うマネージドのインスタンス",
 "https://docs.aws.amazon.com/ja_jp/sagemaker/latest/dg/nbi.html"
 ],
 "s3gda": [
@@ -835,9 +835,9 @@
 "https://developer.hashicorp.com/terraform"
 ],
 "securityagent": [
-"AWS Security Agent（今は AWS Continuum の一部）",
-"設計とコードのセキュリティレビューと、ペネトレーションテストを行う AI エージェント（現在は AWS Continuum の一部）",
-"https://docs.aws.amazon.com/securityagent/latest/userguide/what-is.html"
+"AWS Continuum for penetration testing",
+"アプリケーションのペネトレーションテスト・脅威モデリング・設計とコードのセキュリティレビューを行う AI エージェント",
+"https://aws.amazon.com/jp/continuum/"
 ],
 "nfw": [
 "AWS Network Firewall",
@@ -901,7 +901,7 @@
 ],
 "a2i": [
 "Amazon A2I",
-"機械学習の予測を人がレビューするワークフローを作るサービス（Amazon Augmented AI）",
+"機械学習の予測を人がレビューするワークフローを作るサービス（Amazon Augmented AI。2026-07-30 に新規受付終了）",
 "https://aws.amazon.com/jp/augmented-ai/"
 ],
 "dedinst": [
@@ -915,8 +915,8 @@
 "https://aws.amazon.com/jp/fsx/lustre/"
 ],
 "hsm": [
-"ハードウェアセキュリティモジュール（HSM）",
-"暗号化キーの生成と保管を行う専用のハードウェア",
+"AWS CloudHSM",
+"暗号化キーの生成と保管に使う、専用のハードウェアセキュリティモジュール（HSM）を提供するサービス",
 "https://aws.amazon.com/jp/cloudhsm/"
 ],
 "awstransform": [
@@ -1011,7 +1011,7 @@
 ],
 "securitylake": [
 "Amazon Security Lake",
-"セキュリティのログを、標準のスキーマ（OCSF）で S3 に集約するサービス",
+"AWS・オンプレミス・SaaS のセキュリティデータを、自分のアカウントの専用のデータレイクに自動で一元化するサービス",
 "https://aws.amazon.com/jp/security-lake/"
 ],
 "securityir": [
@@ -1021,7 +1021,7 @@
 ],
 "auditmanager": [
 "AWS Audit Manager",
-"基準に合わせて、監査の証拠を自動で集めるサービス。新規の受付は終了",
+"監査の証拠を自動で収集し、フレームワークごとに整理するサービス（2026-04-30 に新規受付終了）",
 "https://aws.amazon.com/jp/audit-manager/"
 ],
 "cwalarm": [
@@ -1046,7 +1046,7 @@
 ],
 "grafana": [
 "Amazon Managed Grafana",
-"複数のデータソースのメトリクスとログを、1 つのダッシュボードに表示するサービス",
+"CloudWatch や Prometheus などのメトリクス・ログ・トレースを、Grafana のダッシュボードで可視化するマネージドサービス",
 "https://aws.amazon.com/jp/grafana/"
 ],
 "flowlogs": [
@@ -1191,8 +1191,8 @@
 ],
 "signer": [
 "AWS Signer",
-"コードやコンテナイメージに、改ざんされていないことを確認するための署名を付けるサービス",
-"https://docs.aws.amazon.com/ja_jp/signer/latest/developerguide/Welcome.html"
+"Lambda のコードやコンテナイメージにデジタル署名を付け、改ざんされていないことを検証できるようにするサービス",
+"https://docs.aws.amazon.com/signer/latest/developerguide/Welcome.html"
 ],
 "objectlock": [
 "Amazon S3 Object Lock",
@@ -1256,7 +1256,7 @@
 ],
 "servicecatalog": [
 "AWS Service Catalog",
-"承認したテンプレートを製品として公開し、利用者が決められた範囲で作成できるサービス",
+"承認済みの IaC テンプレートを製品として登録し、組織の利用者がセルフサービスで起動できるようにするサービス",
 "https://aws.amazon.com/jp/servicecatalog/"
 ],
 "resexp": [
@@ -1275,8 +1275,8 @@
 "https://aws.amazon.com/jp/resilience-hub/"
 ],
 "fis": [
-"AWS Fault Injection Service（FIS）",
-"障害を意図的に起こす実験で、システムの回復力を検証するサービス",
+"AWS Fault Injection Service",
+"AWS のリソースに制御された障害を発生させる実験を実行し、アプリケーションの回復力を検証するサービス",
 "https://aws.amazon.com/jp/fis/"
 ],
 "console": [
@@ -1463,5 +1463,155 @@
 "オンプレミスのサーバー",
 "AWS の外に置いた、社内のサーバー",
 ""
+],
+"arc": [
+"Amazon Application Recovery Controller（ARC）",
+"アベイラビリティーゾーンやリージョンの障害のときに、トラフィックの移動とフェイルオーバーを管理するサービス",
+"https://aws.amazon.com/jp/application-recovery-controller/"
+],
+"autoscaling": [
+"AWS Auto Scaling",
+"EC2・ECS・DynamoDB・Aurora などの複数のリソースのスケーリングを、スケーリングプランで一元的に設定するサービス",
+"https://aws.amazon.com/jp/autoscaling/"
+],
+"cloudmap": [
+"AWS Cloud Map",
+"アプリケーションのリソースに名前を付けて登録し、現在の接続先を DNS か API で検出できるようにするサービス",
+"https://aws.amazon.com/jp/cloud-map/"
+],
+"cloudshell": [
+"AWS CloudShell",
+"マネジメントコンソールのブラウザーから、認証済みの AWS CLI などを使えるシェル環境",
+"https://aws.amazon.com/jp/cloudshell/"
+],
+"codeartifact": [
+"AWS CodeArtifact",
+"npm・Maven・PyPI などのソフトウェアパッケージを、保存・公開・共有するマネージドのアーティファクトリポジトリ",
+"https://aws.amazon.com/jp/codeartifact/"
+],
+"cleanrooms": [
+"AWS Clean Rooms",
+"元のデータを相手に開示せずに、複数の企業のデータを組み合わせて分析するサービス",
+"https://aws.amazon.com/jp/clean-rooms/"
+],
+"devicefarm": [
+"AWS Device Farm",
+"Web・モバイルアプリケーションを、実際のスマートフォンとブラウザーでテストするサービス",
+"https://aws.amazon.com/jp/device-farm/"
+],
+"localzones": [
+"AWS Local Zones",
+"大都市の近くに AWS のコンピューティングとストレージを配置し、低レイテンシーで利用できるリージョンの拡張",
+"https://aws.amazon.com/jp/about-aws/global-infrastructure/localzones/"
+],
+"logs": [
+"Amazon CloudWatch Logs",
+"アプリケーションや AWS のサービスのログを収集し、保存、検索、監視するサービス",
+"https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/WhatIsCloudWatchLogs.html"
+],
+"otel": [
+"AWS Distro for OpenTelemetry（ADOT）",
+"OpenTelemetry の標準でアプリケーションを計装し、メトリクスとトレースを CloudWatch などの監視サービスに送信する、AWS の配布版",
+"https://aws.amazon.com/jp/otel/"
+],
+"outposts": [
+"AWS Outposts",
+"AWS のラックやサーバーをオンプレミスに設置し、AWS と同じインフラストラクチャと API を利用できるサービス",
+"https://aws.amazon.com/jp/outposts/"
+],
+"resilience": [
+"AWS Resilience Hub",
+"アプリケーションの回復力を評価・テストし、復旧の目標（RTO・RPO など）を満たすための推奨事項を示すサービス",
+"https://aws.amazon.com/jp/resilience-hub/"
+],
+"rum": [
+"Amazon CloudWatch RUM",
+"実際の利用者のブラウザーとモバイルアプリから、読み込み時間やエラーなどのデータを収集する CloudWatch の機能",
+"https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch-RUM.html"
+],
+"s3tables": [
+"Amazon S3 Tables",
+"Apache Iceberg 形式のテーブルを保存し、コンパクションなどのメンテナンスを自動で行う S3 の機能",
+"https://aws.amazon.com/jp/s3/features/tables/"
+],
+"synthetics": [
+"Amazon CloudWatch Synthetics",
+"Canary（スクリプト）をスケジュールで実行し、エンドポイントと API を利用者と同じ操作で監視する CloudWatch の機能",
+"https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Synthetics_Canaries.html"
+],
+"vpclattice": [
+"Amazon VPC Lattice",
+"VPC やアカウントをまたぐサービス間の通信の接続・アクセス制御・監視を、一元的に行うアプリケーションネットワークのサービス",
+"https://aws.amazon.com/jp/vpc/lattice/"
+],
+"wavelength": [
+"AWS Wavelength",
+"通信事業者の 5G ネットワークの中に AWS のコンピューティングを配置し、モバイル端末に超低レイテンシーで応答するサービス",
+"https://aws.amazon.com/jp/wavelength/"
+],
+"wellarchitected": [
+"AWS Well-Architected Tool",
+"ワークロードを AWS Well-Architected フレームワークの質問でレビューし、リスクと改善の計画を記録するサービス",
+"https://aws.amazon.com/jp/well-architected-tool/"
+],
+"documentdb": [
+"Amazon DocumentDB",
+"MongoDB API と互換性のある、フルマネージドのドキュメントデータベース",
+"https://aws.amazon.com/jp/documentdb/"
+],
+"keyspaces": [
+"Amazon Keyspaces（Apache Cassandra 向け）",
+"Apache Cassandra と互換性のある、サーバーレスのマネージドデータベース",
+"https://aws.amazon.com/jp/keyspaces/"
+],
+"nova": [
+"Amazon Nova",
+"テキスト・画像・動画・音声を扱う、Amazon の基盤モデルのファミリー",
+"https://aws.amazon.com/jp/nova/"
+],
+"datazone": [
+"Amazon DataZone",
+"組織のデータをカタログに登録し、部門をまたいで検索・共有・管理するデータ管理サービス",
+"https://aws.amazon.com/jp/datazone/"
+],
+"timestream": [
+"Amazon Timestream for InfluxDB",
+"InfluxDB のデータベースを AWS が管理する、時系列データベースのサービス",
+"https://aws.amazon.com/timestream/"
+],
+"launchwizard": [
+"AWS Launch Wizard",
+"SQL Server や SAP などのエンタープライズアプリケーションを、ガイドに従って AWS にデプロイするサービス",
+"https://aws.amazon.com/jp/launchwizard/"
+],
+"appstudio": [
+"AWS App Studio",
+"生成 AI を使って、業務アプリケーションをローコードで作成するサービス",
+"https://aws.amazon.com/appstudio/"
+],
+"kendra": [
+"Amazon Kendra",
+"社内の文書を自然言語で検索する、エンタープライズ検索のサービス（2026-07-30 に新規受付終了）",
+"https://aws.amazon.com/jp/kendra/"
+],
+"devopsguru": [
+"Amazon DevOps Guru",
+"機械学習で、アプリケーションの異常な運用パターンを検出するサービス（2027-09 に終了予定）",
+"https://aws.amazon.com/jp/devops-guru/"
+],
+"dataexchange": [
+"AWS Data Exchange",
+"サードパーティーのデータを検索し、購読して利用するサービス（2028-02-28 に終了予定）",
+"https://aws.amazon.com/jp/data-exchange/"
+],
+"qdev": [
+"Amazon Q Developer",
+"コードの作成・テスト・改善を支援する、生成 AI のアシスタント（IDE プラグインは 2027-04-30 に終了予定。後継は Kiro）",
+"https://aws.amazon.com/q/developer/"
+],
+"privateca": [
+"AWS Private CA",
+"プライベート証明書を発行・管理する、マネージドのプライベート認証局（CA）",
+"https://aws.amazon.com/jp/private-ca/"
 ]
 }

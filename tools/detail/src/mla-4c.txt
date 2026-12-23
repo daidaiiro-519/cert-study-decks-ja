@@ -1,5 +1,5 @@
 @ C ML と AI の／セキュリティの確保
-@ 3 みなと商店のいまの構成：**セキュリティの 12 の問題**
+@ 3 みなと商店のいまの構成：**セキュリティの 12 個の問題**
 @ 5 4.3 の完成図：**IAM・VPC・監査・Guardrails による保護**
 @ 10 4.3 で使うサービス（3/3）：**Config・Security Hub CSPM・Macie・Bedrock**
 g 5 IAM・VPC・監査・Guardrails による保護
@@ -9,7 +9,7 @@ g 5 IAM・VPC・監査・Guardrails による保護
 | . | q=role:チャットの実行ロール#11{+長期のキーを使用→一時的な認証情報} | . | . | a=cloudtrail:API の操作の記録#8{+証跡がない→証跡を S3 に保存} | w=cwlogs:FM の入出力のログ{+→}
 | [cloud] * r q [region] b e i h t v s y l p f k a w [vpc] t v l p [private] t l
 | g>b; b>e push; i>e dash; i>h dash; d>r PassRole; r>t dash; t>v; v>s; y>s dash; y>h dash; c>l; q>l dash; l>p; p>f; k>s dash; f>a dash; f>w dash
-n 3 =5 セキュリティの 12 の問題
+n 3 =5 セキュリティの 12 個の問題
 g 99 =5
 @ 99 4.3 のまとめ：**IAM・VPC・監査・Guardrails による保護**
 h 3 この章で学ぶこと：CI/CD（ケース 1〜2）：Inspector で、コンテナイメージと学習コードの脆弱性を検出します。
