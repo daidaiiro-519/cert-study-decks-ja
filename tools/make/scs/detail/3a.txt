@@ -31,7 +31,7 @@ TT オリジンの種類から、迂回を防ぐ方法を選ぶ
 問2|覚 プレフィックスリストは「CloudFront から」を確かめるだけで、「自社の」は確かめません。
 @3 AWS WAF のマネージドルールで、SQLi と XSS を防ぐ
 L cloud@1,0-2,0; vpc@2,0-2,0 | x internet 攻撃者/SeLeCt と記号 0,0!; w waf AWS WAF/自作の 3 種類 1,0!; a ec2 Amazon EC2/攻撃が届く 2,0! | x>w! w>a!
-R cloud@1,0-2,1; vpc@2,0-2,0 | x internet 攻撃者/書き方を変える 0,0; w waf AWS WAF/AWS がルールを更新 1,0; a ec2 Amazon EC2/正常な要求だけ 2,0; c cloudwatch CloudWatch/先に影響を確認 1,1 | x>w w>a w>c
+R cloud@1,0-2,1; vpc@2,0-2,0 | x internet 攻撃者/書き方を変える 0,0; w waf AWS WAF/AWS がルールを更新 1,0; a ec2 Amazon EC2/正常なリクエストだけ 2,0; c cloudwatch CloudWatch/先に影響を確認 1,1 | x>w w>a w>c
 MT Web ACL は、優先度の数字が小さいルールから評価する
 M cloud@1,0-5,2; vpc@5,0-5,2 | u internet リクエスト/HTTP 0,0; i wafrule 優先度 1/IP 評価リスト 1,0; r wafrule 優先度 2/レート制限 2,0; c wafmanaged 優先度 3/共通ルール 3,0; s wafmanaged 優先度 4/SQL のルール 3,2; b wafrule 優先度 5/自社のルール 4,2; d alb ALB/既定は許可 5,2 | u>i:1 i>r:2 r>c c>s:3 s>b:4 b>d
 比|仕 マネージドルールグループは、AWS が攻撃のパターンを更新します。WAF に追加するだけで使えます。|違 自作のルールは業務の条件に使います。一般的な攻撃のパターンを自分で書くと、更新が追いつきません。|試 「OWASP Top 10」「運用の負担を最小限に」→ マネージドルールです。|注 有効にする前に Count で影響を確かめます。
@@ -91,10 +91,10 @@ TT 機器の認証・権限・登録・監査で、使う機能が違う
 問1|覚 個別の証明書、モノ、ポリシー変数の 3 つを組み合わせます。
 問2|覚 同じクライアント ID で新しく接続すると、前の接続が切断されます。
 @8 Shield Advanced と WAF で、HTTP フラッドを自動で緩和する
-L cloud@1,0-2,0; vpc@2,0-2,0 | x internet 数千の IP/正常に見える要求 0,0!; s shield Shield Standard/L3・L4 だけ 1,0!; d rds Amazon RDS/停止 2,0! | x>s! s>d!
-R cloud@1,0-2,1; vpc@2,0-2,0 | x internet 数千の IP/疑わしい要求 0,0; w waf AWS WAF/普段の量と比較 1,0; d rds Amazon RDS/動き続ける 2,0; c shieldadv Shield Advanced/L7 を自動で緩和 1,1 | x>w w>d c>w
+L cloud@1,0-2,0; vpc@2,0-2,0 | x internet 数千の IP/正常に見えるリクエスト 0,0!; s shield Shield Standard/L3・L4 だけ 1,0!; d rds Amazon RDS/停止 2,0! | x>s! s>d!
+R cloud@1,0-2,1; vpc@2,0-2,0 | x internet 数千の IP/疑わしいリクエスト 0,0; w waf AWS WAF/普段の量と比較 1,0; d rds Amazon RDS/動き続ける 2,0; c shieldadv Shield Advanced/L7 を自動で緩和 1,1 | x>w w>d c>w
 MT 普段の量との差を検出し、チャレンジとブロックで緩和する
-M cloud@1,0-4,2; vpc@1,2-1,2 | u internet リクエスト/正常と攻撃 0,0; b waf AWS WAF/普段の量を学習 1,0; e wafmanaged Anti-DDoS ルール/急な増加を検出 2,0; l wafrule ラベル/疑わしさ 高・中・低 4,0; c wafrule チャレンジ/ブラウザを確認 4,2; k wafrule ブロック/疑いの高い要求 2,2; o alb ALB/正常な要求だけ 1,2 | u>b b>e:1 e>l:2 l>c:3 c>k:4 k>o
+M cloud@1,0-4,2; vpc@1,2-1,2 | u internet リクエスト/正常と攻撃 0,0; b waf AWS WAF/普段の量を学習 1,0; e wafmanaged Anti-DDoS ルール/急な増加を検出 2,0; l wafrule ラベル/疑わしさ 高・中・低 4,0; c wafrule チャレンジ/ブラウザを確認 4,2; k wafrule ブロック/疑いの高いリクエスト 2,2; o alb ALB/正常なリクエストだけ 1,2 | u>b b>e:1 e>l:2 l>c:3 c>k:4 k>o
 比|仕 HTTP フラッドの 1 つずつのリクエストは、正常な形をしています。量の変化から攻撃と判断します。|違 レートベースルールは、送信元ごとの数で制限します。多数の IP に分散した攻撃では、1 つごとの数が上限に届きません。|試 「数千の IP から」「1 IP の数は少ない」→ Anti-DDoS のルールか、Shield Advanced の自動緩和です。
 図|仕 チャレンジは、ブラウザに画面を見せずに計算をさせます。答えられないプログラムを見分けられます。|違 CAPTCHA は人に問題を解かせます。チャレンジは人の操作が不要で、お客様への影響が小さくなります。|試 「お客様の操作なしで、ブラウザか確認」→ チャレンジです。|注 API を使うプログラムは、チャレンジに答えられません。API のパスは対象から外します。
 TT 攻撃の層・支援・費用の保護で、サービスを選ぶ

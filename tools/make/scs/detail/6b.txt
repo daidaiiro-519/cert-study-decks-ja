@@ -95,7 +95,7 @@ TT 拒否・確認・検出・修正で、使う機能が違う
 問1|覚 アカウントの管理者にも効き、すべての操作方法で拒否できるのは SCP です。
 問2|覚 RunInstances は、AMI、サブネット、SG なども対象のリソースになります。
 @8 AWS Resource Groups で、タグの付いた EC2 をまとめて操作
-L cloud@1,0-2,0 | l users 手の一覧/先月の内容 0,0; s ssm AWS Systems Manager/一覧の台だけ 1,0!; e ec2 Amazon EC2/13 台が漏れた 2,0! | l>s s>e!
+L cloud@1,0-2,0 | l users 手の一覧/先月の内容 0,0; s ssm Systems Manager/一覧の台だけ 1,0!; e ec2 Amazon EC2/13 台が漏れた 2,0! | l>s s>e!
 R cloud@0,0-2,1 | g resexp AWS Resource Groups/タグで自動的に選択 0,0; s ssmpatch Patch Manager/開発から本番へ 1,0; e ec2 Amazon EC2/漏れなし 2,0; a cloudwatch Amazon CloudWatch/グループごとの状態 1,1 | g>s s>e s>a
 MT タグでグループを作り、開発で試してから本番に広げる
 M cloud@0,0-4,2 | t ec2 Amazon EC2/環境とシステムのタグ 0,0; g resexp AWS Resource Groups/タグで検索 2,0; d ssmpatch 開発のグループ/先に試す 4,0; p ssmpatch 本番のグループ/少しずつ適用 4,2; r ssmcompliance パッチの結果/グループで確認 2,2 | t>g:1 g>d:2 d>p:3 p>r:4
