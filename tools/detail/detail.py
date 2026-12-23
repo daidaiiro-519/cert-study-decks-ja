@@ -49,11 +49,16 @@ def quiz(b, key):
         elif ng and not ok: ok.append(s)
         elif ng: ng[-1] = (ng[-1][0], ng[-1][1] + s)
         else: ok.append(s)
+    extra, have = [], set(''.join(k for k, _ in ng))
+    for s in sents(note(b)):                                                       # 解説の文に「Bは、…」とあれば、選択肢の理由にする（正解の文の横に同じ選択肢の理由があれば、足さない）
+        if re.match(r'クリックで正解|正解は|[A-F](?:[・、と][A-F])* ?が(?:正しい|正解)', s) or s in ans or re.match(r'ケース\s?\d+ ?の確認', s): continue
+        m = re.match(r'([A-F](?:[・、と][A-F])*)\s*(?:は|の|だと|では|も)[、]?', s); ks = re.findall('[A-F]', m[1]) if m else []
+        if not m: extra.append(s)
+        elif not set(ks) <= have and not set(ks) & set(right): ng.append((m[1], s[m.end():].strip())); have |= set(ks)
     lines = []
-    for k, s in ng:
+    for k, s in sorted(ng, key=lambda x: x[0]):
         ks = re.findall('[A-F]', k); q = opts.get(ks[0], ('', 0))[0]
         lines.append('%s：%s' % ('%s（%s）' % (ks[0], q if len(q) <= 26 else q[:25] + '…') if len(ks) == 1 else '・'.join(ks), s))
-    extra = [s for s in sents(note(b)) if not s.startswith('正解は') and s not in ans and not re.match(r'ケース\s?\d+ ?の確認', s)]
     if ok: ok[0] = re.sub(r'^[A-F](?:[・、と][A-F])* ?が(?:正しく|正解で)、', '', ok[0])
     return [('正解の理由', ['正解は %s です。' % '・'.join(right)] + ok), ('ほかの選択肢が違う理由', lines), ('覚えること', ([key] if key else []) + extra)]
 

@@ -299,16 +299,19 @@ def compare(wrong, right, need, bad, good):
     return svg(1664, 540, o, '左：%s。右：%s' % (wrong, right), 'carded cmp2')
 
 def steps_panel(x, y, w, h, title, steps):
-    for fs, lh, gap in ((23, 33, 16), (22, 31, 13), (21, 29, 11), (20, 27, 9)):
-        R = [wrap(s, w - 80, fs) for s in steps]; need = 60 + sum(len(r) * lh + gap for r in R)
+    """番号つきの説明。steps は文か (見出し, 文)。題は、図の番号の説明だと分かる文にする"""
+    if title in ('図の流れ', '番号の説明'): title = '%s：左の図の番号 %s の説明' % (title.replace('番号の説明', '図の説明'), '1' if len(steps) == 1 else '1〜%d' % len(steps))
+    S = [s if isinstance(s, tuple) else ('', s) for s in steps]
+    for fs, lh, gap in ((27, 38, 20), (26, 37, 18), (25, 35, 18), (24, 34, 16), (23, 33, 16), (22, 31, 13), (21, 29, 11), (20, 27, 9)):
+        R = [(wrap(a, w - 80, fs) if a else [], wrap(s, w - 80, fs)) for a, s in S]; need = 60 + sum((len(a) + len(r)) * lh + gap for a, r in R)
         if need <= h: break
     else: raise FigError('図の流れが %d 高すぎる' % (need - h))
     ex = min(26, (h - need) / len(R)); yy = y + 62 + ex / 2
-    o = rect(x, y, w, h, 14, extra=' data-card="1"') + rect(x, y, w, 52, 14, A[0], A[0], 0) + rect(x, y + 30, w, 22, 0, A[0], A[0], 0, '', ' data-deco="1"') + text(x + 20, y + 36, title, 24, '#FFFFFF', bold=True)
-    for i, r in enumerate(R):
-        o += num(x + 34, yy + lh / 2, i + 1, 15)
-        for j, l in enumerate(r): o += text(x + 62, yy + lh * (j + .74), l, fs)
-        yy += len(r) * lh + gap + ex
+    o = rect(x, y, w, h, 14, extra=' data-card="1"') + rect(x, y, w, 52, 14, A[0], A[0], 0) + rect(x, y + 30, w, 22, 0, A[0], A[0], 0, '', ' data-deco="1"') + text(x + 20, y + 36, title, 24 if tw(title, 24) < w - 36 else 22, '#FFFFFF', bold=True)
+    for i, (a, r) in enumerate(R):
+        g = num(x + 34, yy + lh / 2, i + 1, 15 if fs < 24 else 17)
+        for j, l in enumerate(a + r): g += text(x + 62, yy + lh * (j + .74), l, fs, A[0] if j < len(a) else INK, bold=j < len(a))
+        o += '<g class="stepc" data-n="%d"><rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" fill="transparent"/>%s</g>' % (i + 1, x + 8, yy - 4, w - 16, (len(a) + len(r)) * lh + 8, g); yy += (len(a) + len(r)) * lh + gap + ex
     return o
 def stack(rows, x, y, w, h):
     """枠を段に積む。段の高さは中身から決め、余りを配る"""

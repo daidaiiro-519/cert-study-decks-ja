@@ -1,4 +1,9 @@
 # 1.1-1 CloudFormation で検証環境を数分で作成する
+! 検証用サーバーを購入する
+| u=users:開発チーム | c+=cfn:テンプレート & o-=onprem:検証用サーバー | e+=ec2:検証環境
+| [region] c e
+| - u>o bad 納品まで 3 週間
+| + u>c; c>e 数分で作成
 m CloudFormation の利用に追加料金はなく、作成した EC2 や RDS の分だけを支払います。
 m スタックを削除すると、そのスタックが作成したリソースがまとめて削除されます。残したいリソースには DeletionPolicy を設定します。
 d Elastic Beanstalk は、アプリのコードを渡すと実行環境まで用意します。構成を自分で定義するなら CloudFormation です。

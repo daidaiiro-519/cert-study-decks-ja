@@ -20,13 +20,15 @@
 大きさ  'side'（比較の片側 768×396）・'arch'（構成図 1130×720）・'goal'（完成図 1664×770）、または (幅, 高さ)
 枠      (種類, 題, 左の列, 上の段, 右の列, 下の段)。範囲が入れ子なら、描く線も入れ子になる。交わる枠は誤り
         種類: cloud acct region vpc az public private sg asg dc（企業データセンター） ec2 sfn box（任意の枠） vendor（ほかの会社）。題が '' なら既定の名前
-部品    id=(アイコン, 名前, 役目, 列, 段[, dict(n=ケースの番号か番号の一覧, tone='bad'|'key')])
+部品    id=(アイコン, 名前, 役目, 列, 段[, dict(n=ケースの番号か番号の一覧, cs=ケースの番号の一覧, st=状態の文, tone='bad'|'key')])
+        n はアイコンの左上の丸い番号。st は役目の下に色を付けて書く状態（いまの問題、直した後）。cs は、その下の「ケース7」の札（番号ごとに、cases[番号] = (リンク先, 題) のリンクと説明が付く。'1.2-5' は「1.2 ケース5」）
         名前が '' なら、アイコンから公式の短い名前を入れる。列と段は 0 から。間に置くときは 1.5 のように書く
         アイコンの代わりに 'tag'（設定・ポリシー・データなど、公式のアイコンがない物）を書くと、文字だけの札になる
 線      (始点, 終点[, 番号か文か (番号, 文)[, 種類]])。種類: 'dash'（非同期・複製・参照） 'bad'（よくない流れ） 'x'（遮断） 'both'（往復）。'bad dash' のように重ねてよい
 線は直角に曲げ、部品・札・枠の題を避けて引く。避けられない、文字が入らない、枠が交わる、枠の外の物が枠の中に入る、どの線ともつながらない部品があるときは ArchError で止める（strict=False なら PROBLEMS に残して描く）。
+線・線の番号・線の文には data-n="番号" が付く。部品と枠の題は <g class="pt" data-ic data-say data-ns data-c> で包む（tools/detail/hover.py が、サービスの説明と「この図では」の役目のホバーにする）。
 アイコンは <use href="#aws-…">。中身は parts/icons.json の symbol を、使う側が入れる（icons_of(svg) で一覧）。"""
-import heapq, html, json, math, os, re
+import heapq, html, json, math, os, re, zlib
 HERE = os.path.dirname(os.path.abspath(__file__))
 SIZES = {'side': (768, 396), 'arch': (1130, 720), 'goal': (1664, 770)}
 INK, MUTE, LINE, BAD = '#1F2328', '#414D5C', '#545B64', '#B42318'
@@ -62,7 +64,7 @@ _NOHEAD = set('、。）」』】・ー々ぁぃぅぇぉっゃゅょァィゥ�
 def wrap(t, w, fs):
     """英数字とカタカナの語の途中で切らずに、幅 w で折り返す"""
     out, cur = [], ''
-    for k in [z for v in re.findall(r"[A-Za-z0-9_./:%\-+()*@#$&'\"=]+ ?|[ァ-ヶー]+|[一-龥々]{1,4}|.", str(t)) for z in (_KANA.split(v) if len(v) > 7 and v[0] >= 'ァ' and v[0] <= 'ヶ' else [v]) if z]:
+    for k in [z for v in re.findall(r"\d+ ?(?:[一-龥]{1,2}|つ)|[A-Za-z0-9_./:%\-+()*@#$&'\"=]+ ?|[ァ-ヶー]+|[一-龥々]{1,4}|.", str(t)) for z in (_KANA.split(v) if len(v) > 7 and v[0] >= 'ァ' and v[0] <= 'ヶ' else [v]) if z]:
         if cur and tw((cur + k).rstrip(), fs) > w and k[0] not in _NOHEAD:
             tail = ''
             while cur and cur[-1] in '（「『': tail = cur[-1] + tail; cur = cur[:-1]
@@ -81,13 +83,40 @@ def seg_hits(x1, y1, x2, y2, r):
     a, b, c, d = min(x1, x2), max(x1, x2), min(y1, y2), max(y1, y2)
     return a < r[2] and b > r[0] and c < r[3] and d > r[1]
 
-def draw(size, title, frames=(), parts=None, lines=(), accent='#6D28D9', colw=None, strict=True, aria=None, fs=None, inner=False):
+def tagged(kind, x, g):
+    """部品と枠の題を、ホバーの説明のもとになる印で包む。data-say は「名前｜役目｜状態」。透明な下敷きで、札のどこに置いても説明が出る"""
+    if kind == 'frame': a, b, c, d = x['tr']; k = 'f:' + x['k']; say = [x['t'] if x['t'] != FRAME[x['k']][5] else '', '', '']
+    else:
+        l = x['l'] or x['i'] if x['ic'] == 'tag' else x['l']; q = x['q']; a, b, c, d = min(q[0], l[0]), q[1], max(q[2], l[2]), x['bot'] - x['ch']; k = x['ic']; say = [x['name'] if x['name'] != NAME.get(k) else '', x['role'], x['st']]
+    at = f' data-ic="{html.escape(k)}" data-say="{html.escape("｜".join(say))}"' + (f' data-ns="{" ".join(map(str, sorted(set(x["ns"]))))}"' if x.get('ns') else '') + (f' data-c="{" ".join(map(str, x["cs"]))}"' if x.get('cs') else '')
+    g = g.replace('<use ', '<use data-in="1" ')
+    return f'<g class="pt"{at}><rect x="{a:.1f}" y="{b:.1f}" width="{c - a:.1f}" height="{d - b:.1f}" fill="transparent"/>{g}</g>'
+def draw(size, title, frames=(), parts=None, lines=(), accent='#6D28D9', strict=True, **k):
+    """図を描く。利用者の列を端に寄せて描き、入らなければ、列を等分して描く"""
+    if not strict: return _draw(size, title, frames, parts, lines, accent, strict=False, **k)
+    try: return _draw(size, title, frames, parts, lines, accent, **k)
+    except ArchError as e:
+        try: return _draw(size, title, frames, parts, lines, accent, edge=False, **k)
+        except ArchError: raise e
+def _draw(size, title, frames=(), parts=None, lines=(), accent='#6D28D9', colw=None, strict=True, aria=None, fs=None, inner=False, cases=None, tight=False, edge=True):
     W, H = SIZES.get(size, size); small = (W, H) == SIZES['side']; err = []; parts = parts or {}
     FN, FS = fs or ((19, 18) if small else (18, 17)); TT = 18 if small else 17
     P = {}
     for i, p in parts.items():
         ic, nm, role, c, r = p[:5]; o = p[5] if len(p) > 5 else {}
-        P[i] = dict(ic=ic, name=nm or NAME.get(ic, ''), role=role or '', c=float(c), r=float(r), n=[o['n']] if isinstance(o.get('n'), (int, str)) else list(o.get('n', ())), tone=o.get('tone', ''))
+        P[i] = dict(id=i, ic=ic, name=nm or NAME.get(ic, ''), role=role or '', c=float(c), r=float(r), n=[o['n']] if isinstance(o.get('n'), (int, str)) else list(o.get('n', ())), cs=list(o.get('cs', ())), st=o.get('st', ''), ns=[], tone=o.get('tone', ''), add=o.get('add'))
+        g = {}                                                                 # 「ケース7」の札。タスクの番号が付いていれば、タスクごとに分ける
+        for v in P[i]['cs']: t, _, k = str(v).rpartition('-'); g.setdefault(t, []).append((k, v))
+        wide = lambda t, k: 16 + tw((t + ' ' if t else '') + 'ケース', 16) + sum(tw(z, 17) + 8 for z, _ in k) + 9 * (len(k) - 1)
+        rows_ = []
+        for t, k in g.items():                                                  # アイコンの右上に置く札は、長くなるときに段を分ける
+            r = [[]]
+            for z in k:
+                if r[-1] and ic != 'tag' and wide(t, r[-1] + [z]) > 138: r.append([])
+                r[-1].append(z)
+            rows_ += [((t + ' ' if t else '') + 'ケース', x, wide(t, x)) for x in r]
+        P[i]['cg'] = rows_
+        P[i]['cw'] = max([w for *_, w in P[i]['cg']] + [0]); P[i]['ch'] = 30 * len(g) if ic == 'tag' else 0
         if not P[i]['name']: err.append(f'名前がない：{i}（{ic}）')
     G = []
     for f in frames:                                                           # 範囲は、列と段か、中に入れる部品の id の一覧
@@ -125,11 +154,23 @@ def draw(size, title, frames=(), parts=None, lines=(), accent='#6D28D9', colw=No
             fix |= set(big)
     def minw(p):
         m = 24 if p['ic'] == 'tag' else 0; f = lambda t, fs: next((w for w in range(56, 420, 6) if len(q := wrap(t, w, fs)) <= 2 and all(tw(x, fs) <= w + 2 for x in q)), 420)
-        return max([f(p['name'], FN)] + ([f(p['role'], FS)] if p['role'] else [])) + m + 12
+        return max([f(p['name'], FN), p['cw']] + [f(p[k], FS) for k in ('role', 'st') if p[k]]) + m + 12
     free = W - sum(gx) - 4; nw = [max([minw(p) for p in P.values() if p['c'] == i] + [70]) for i in range(C)]
     cw = [free * v / sum(colw[:C]) for v in colw[:C]] if colw else share(free, nw)
     if sum(nw) > free + 2: err.append(f'列の幅が足りない（要る {sum(nw):.0f} > {free:.0f}）')
-    def lab(p, w): return 23 * len(wrap(p['name'], w, FN)) + (21 * len(wrap(p['role'], w, FS)) if p['role'] else 0) + 4
+    lbw = lambda p: max([tw(t, FN) for t in wrap(p['name'], 150, FN)] + [tw(t, FS) for k in ('role', 'st') if p[k] for t in wrap(p[k], 150, FS)]) + (24 if p['tone'] else 8)
+    ltx = lambda l: max([tw(v, TT) for v in (l[2] if isinstance(l[2], (tuple, list)) else (l[2],)) if isinstance(v, str)] + [0]) if len(l) > 2 else 0
+    side = {}                                                                  # 列 → (寄せる向き, 札の幅の半分)
+    if edge and G and not colw and C > 1:
+        for i in (0, C - 1):
+            ps = [p for p in P.values() if p['c'] == i]; z = [p for p in P.values() if p['c'] != int(p['c']) and abs(p['c'] - i) < 1]
+            if not ps or z or any(p['ic'] == 'tag' for p in ps) or any(g['b'][0] <= i <= g['b'][2] for g in G): continue
+            h = max(map(lbw, ps)) / 2 + 4; x = max([ltx(l) if ltx(l) < 130 else ltx(l) * .6 for l in lines if any(l[k] in P and P[l[k]] in ps for k in (0, 1))] + [40]); w = h + 32 + x + (26 if small else 40)
+            if w < free * (.42 if C > 2 else .5): side[i] = (1 if i else -1, h); nw[i] = max(nw[i], w)
+        if side:
+            ot_ = [i for i in range(C) if i not in side]; rest = share(free - sum(nw[i] for i in side), [nw[i] for i in ot_]); cw = [nw[i] if i in side else rest[ot_.index(i)] for i in range(C)]
+            if sum(nw) > free + 2 and not err: err.append(f'列の幅が足りない（要る {sum(nw):.0f} > {free:.0f}）')
+    def lab(p, w): return 23 * len(wrap(p['name'], w, FN)) + sum(21 * len(wrap(p[k], w, FS)) for k in ('role', 'st') if p[k]) + 4 + p['ch']
     def need(ic): return [max([(ic if p['ic'] != 'tag' else 16) + lab(p, cw[min(int(p['c']), C - 1)] - (34 if p['ic'] == 'tag' else 10)) + 6 for p in P.values() if p['r'] == j] + [40]) for j in range(M)]
     room = H - sum(gy) - 4; IC = next((v for v in (64, 56, 48) if sum(need(v)) + 16 * M <= room), 48); rhs = share(room, need(IC))
     if sum(need(IC)) > room + 4: err.append(f'段の高さが足りない（要る {sum(need(IC)):.0f} > {room:.0f}）')
@@ -143,12 +184,13 @@ def draw(size, title, frames=(), parts=None, lines=(), accent='#6D28D9', colw=No
     cen = lambda A, S, v: (A[int(v)] + S(int(v)) / 2) if v == int(v) else (A[int(v)] + S(int(v)) / 2 + A[int(v) + 1] + S(int(v) + 1) / 2) / 2
     for i, p in P.items():
         p['x'] = cen(X0, lambda k: cw[k], p['c']); lw = cw[min(int(p['c']), C - 1)] - 10; p['w'] = lw
+        if p['c'] in side: d, h = side[p['c']]; p['x'] = X0[int(p['c'])] + (h + 4 if d < 0 else cw[int(p['c'])] - h - 4); lw = p['w'] = min(lw, 2 * h + 2)
         if p['ic'] == 'tag':
-            p['nl'] = wrap(p['name'], lw - 24, FN); p['rl'] = wrap(p['role'], lw - 24, FS) if p['role'] else []
-            p['bw'] = min(lw, max([tw(t, FN) for t in p['nl']] + [tw(t, FS) for t in p['rl']]) + 26); p['bh'] = 16 + 24 * len(p['nl']) + 22 * len(p['rl'])
-        else: p['nl'] = wrap(p['name'], lw, FN); p['rl'] = wrap(p['role'], lw, FS) if p['role'] else []
-        if len(p['nl']) > 2 or len(p['rl']) > 2 or any(tw(t, FN) > lw + 2 for t in p['nl']) or any(tw(t, FS) > lw + 2 for t in p['rl']): err.append(f'札の文が入らない：{p["name"]}／{p["role"]}')
-        p['lh'] = 4 + 23 * len(p['nl']) + 21 * len(p['rl'])
+            p['nl'] = wrap(p['name'], lw - 24, FN); p['rl'] = wrap(p['role'], lw - 24, FS) if p['role'] else []; p['sl'] = wrap(p['st'], lw - 24, FS) if p['st'] else []
+            p['bw'] = min(lw, max([tw(t, FN) for t in p['nl']] + [tw(t, FS) for t in p['rl'] + p['sl']] + [p['cw'] - 12]) + 26); p['bh'] = 16 + 24 * len(p['nl']) + 22 * len(p['rl'] + p['sl']) + p['ch']
+        else: p['nl'] = wrap(p['name'], lw, FN); p['rl'] = wrap(p['role'], lw, FS) if p['role'] else []; p['sl'] = wrap(p['st'], lw, FS) if p['st'] else []
+        if len(p['nl']) > 2 or len(p['rl']) > 2 or len(p['sl']) > 2 or any(tw(t, FN) > lw + 2 for t in p['nl']) or any(tw(t, FS) > lw + 2 for t in p['rl'] + p['sl']): err.append(f'札の文が入らない：{p["name"]}／{p["role"]}')
+        p['lh'] = 4 + 23 * len(p['nl']) + 21 * len(p['rl'] + p['sl']) + p['ch']
     rows = {}
     for p in P.values(): rows.setdefault(p['r'], []).append(p)
     def rowtop(r): j = int(r); return Y0[j] + rhs[j] / 2 if r == j else (Y0[j] + rhs[j] / 2 + Y0[j + 1] + rhs[j + 1] / 2) / 2
@@ -158,15 +200,16 @@ def draw(size, title, frames=(), parts=None, lines=(), accent='#6D28D9', colw=No
             cy = top + IC / 2 if has else rowtop(r); p['y'] = cy
             if p['ic'] == 'tag': w, h = p['bw'], p['bh']; p['i'] = (p['x'] - w / 2, cy - h / 2, p['x'] + w / 2, cy + h / 2); p['l'] = None; p['bot'] = cy + h / 2
             else:
-                w = max([tw(t, FN) for t in p['nl']] + [tw(t, FS) for t in p['rl']] + [0]) + 8; p['i'] = (p['x'] - IC / 2, cy - IC / 2, p['x'] + IC / 2, cy + IC / 2)
+                w = max([tw(t, FN) for t in p['nl']] + [tw(t, FS) for t in p['rl'] + p['sl']] + [0]) + 8; p['i'] = (p['x'] - IC / 2, cy - IC / 2, p['x'] + IC / 2, cy + IC / 2)
                 p['l'] = (p['x'] - w / 2, cy + IC / 2 + 3, p['x'] + w / 2, cy + IC / 2 + p['lh'] + 3); p['bot'] = p['l'][3]
-            p['q'] = p['i'] if p['ic'] == 'tag' or not p['tone'] else (min(p['i'][0], p['l'][0]) - 5, p['i'][1] - 7, max(p['i'][2], p['l'][2]) + 5, p['bot'] + 4)
+            if p['cs'] and p['ic'] != 'tag': kx = p['i'][2] + 3 if p['i'][2] + 3 + p['cw'] < W - 6 else p['i'][0] - 3 - p['cw']; p['kr'] = (kx, p['i'][1] + 21 - 29 * len(p['cg']), kx + p['cw'], p['i'][1] + 21)   # 右の端では、アイコンの左に置く
+            p['q'] = p['i'] if p['ic'] == 'tag' or not p['tone'] or p['cs'] else (min(p['i'][0], p['l'][0]) - 5, p['i'][1] - 7, max(p['i'][2], p['l'][2]) + 5, p['bot'] + 4)
             if p['q'] is not p['i']: p['bot'] = p['q'][3]
             if p['q'][1] < 0 or p['bot'] > H: err.append(f'図からはみ出す：{p["name"]}')
     for g in G:
         ico = FRAME[g['k']][4]; l, t, r, u = g['r']; g['tw'] = (32 if ico else 10) + tw(g['t'], TT); g['tr'] = (l, t, l + g['tw'] + 6, t + 27)
         if g['tw'] > r - l - 4: err.append(f'枠の題が長い：{g["t"]}')
-    ob = [(p['q'], i) for i, p in P.items()] + [(p['l'], i) for i, p in P.items() if p['l']]
+    ob = [(p['q'], i) for i, p in P.items()] + [(p['l'], i) for i, p in P.items() if p['l']] + [(p['kr'], i) for i, p in P.items() if p.get('kr')]
     for a in range(len(ob)):
         for b in range(a + 1, len(ob)):
             if ob[a][1] != ob[b][1] and hitr(ob[a][0], ob[b][0], 1): err.append(f'部品が重なる：{P[ob[a][1]]["name"]} と {P[ob[b][1]]["name"]}')
@@ -175,6 +218,12 @@ def draw(size, title, frames=(), parts=None, lines=(), accent='#6D28D9', colw=No
     for g in G:
         for i in g.get('ids') and P or ():
             if i not in g['ids'] and hitr(P[i]['q'], g['r'], 1): err.append(f'枠の外の物が、枠の中に入る：{g["t"]} に {P[i]["name"]}')
+    if tight:                                                                  # 大きく描くときは、部品の上下の間を広めに取る
+        for a in range(len(ob)):
+            for b in range(a + 1, len(ob)):
+                (u, i), (v, j) = ob[a], ob[b]
+                if i != j and u[0] < v[2] and v[0] < u[2] and -1 < max(u[1], v[1]) - min(u[3], v[3]) < 24: err.append(f'部品の間が狭い：{P[i]["name"]} と {P[j]["name"]}')
+    if err and strict: raise ArchError(f'{title}：' + '／'.join(dict.fromkeys(err)))
     # ---- 線の道：通ってよい縦と横の線の上で、短く・曲がりの少ない道を選ぶ
     span = lambda lo, hi, k=6: ([(lo + hi) / 2 + d * 11 for d in range(-k, k + 1) if lo + 3 <= (lo + hi) / 2 + d * 11 <= hi - 3] or [(lo + hi) / 2])
     xs, ys = set(), set(); cols = {}
@@ -202,8 +251,8 @@ def draw(size, title, frames=(), parts=None, lines=(), accent='#6D28D9', colw=No
             L = abs(x1 - x2) + abs(y1 - y2); c = L
             if any(seg_hits(x1, y1, x2, y2, r) for r in rects): memo[k] = None; return None
             for l, t, r, u in border:                                       # 枠の線の上を走らない
-                if x1 == x2 and min(abs(x1 - l), abs(x1 - r)) < 5 and max(min(y1, y2), t) < min(max(y1, y2), u): c += 400
-                if y1 == y2 and min(abs(y1 - t), abs(y1 - u)) < 5 and max(min(x1, x2), l) < min(max(x1, x2), r): c += 400
+                if x1 == x2 and min(abs(x1 - l), abs(x1 - r)) < 11 and max(min(y1, y2), t) < min(max(y1, y2), u): c += 400
+                if y1 == y2 and min(abs(y1 - t), abs(y1 - u)) < 11 and max(min(x1, x2), l) < min(max(x1, x2), r): c += 400
             for (sx1, sy1, sx2, sy2, sa, sb, stn) in done:
                 if x1 == x2 and sx1 == sx2:
                     if abs(x1 - sx1) < 8 and min(max(y1, y2), max(sy1, sy2)) - max(min(y1, y2), min(sy1, sy2)) > 1: c = c * .25 if (sa == a or sb == b) and x1 == sx1 and stn == tone else c + 900
@@ -285,67 +334,86 @@ def draw(size, title, frames=(), parts=None, lines=(), accent='#6D28D9', colw=No
     def shared(l, x, y): return any(m is not l and m['p'] and any((abs(x - x1) < 2 and abs(x - x2) < 2 and min(y1, y2) - 1 <= y <= max(y1, y2) + 1) or (abs(y - y1) < 2 and abs(y - y2) < 2 and min(x1, x2) - 1 <= x <= max(x1, x2) + 1) for (x1, y1), (x2, y2) in zip(m['p'], m['p'][1:])) for m in L)
     segs = [(min(x1, x2), min(y1, y2), max(x1, x2), max(y1, y2), l['z']) for l in L if l['p'] for (x1, y1), (x2, y2) in zip(l['p'], l['p'][1:])]
     NR = 15
-    def fbad(r): return sum((g[0] - 2 < r[2] and g[0] + 2 > r[0] or g[2] - 2 < r[2] and g[2] + 2 > r[0]) and r[1] < g[3] and r[3] > g[1] for g in border) + sum((g[1] - 2 < r[3] and g[1] + 2 > r[1] or g[3] - 2 < r[3] and g[3] + 2 > r[1]) and r[0] < g[2] and r[2] > g[0] for g in border)
+    def fbad(r, m=6): return sum((g[0] - m < r[2] and g[0] + m > r[0] or g[2] - m < r[2] and g[2] + m > r[0]) and r[1] < g[3] and r[3] > g[1] for g in border) + sum((g[1] - 2 < r[3] and g[1] + 2 > r[1] or g[3] - 2 < r[3] and g[3] + 2 > r[1]) and r[0] < g[2] and r[2] > g[0] for g in border)
     def free(r): return r[0] >= 1 and r[2] <= W - 1 and r[1] >= 1 and r[3] <= H - 1 and not any(hitr(r, b) for b in box) and not any(hitr(r, b) for b in put)
     def texts(l):                                                              # 1 行で入らないときは 2 行にする
         if not l['t']: return [([], 0, 0, 0)]
         V = [[l['t']]] + ([wrap(l['t'], f * tw(l['t'], TT), TT) for f in (.55, .62, .7, .8)] if len(l['t']) > 5 else [])
         return [(v, max(tw(x, TT) for x in v) + 6, 21 * len(v) + 1, 14 * i) for i, v in enumerate(V) if len(v) <= 2 and (i == 0 or len(v) == 2)]
     for l in sorted((l for l in L if l['p'] and (l['n'] or l['t'] or 'x' in l['k'])), key=lambda l: sum(abs(x1 - x2) + abs(y1 - y2) for (x1, y1), (x2, y2) in zip(l['p'], l['p'][1:]))):
-        mark = bool(l['n']) or 'x' in l['k']; best = None
+        mark = bool(l['n']) or 'x' in l['k']; best = None; MW = 28 if l['n'] and 'x' in l['k'] else NR + 1; ends = (l['p'][0], l['p'][-1]) if mark else ()
         for x, y, hz, d, n in pts_of(l):
-            r0 = (x - NR - 1, y - NR - 1, x + NR + 1, y + NR + 1) if mark else None
+            r0 = (x - MW, y - NR - 1, x + MW, y + NR + 1) if mark else None
             if mark and (not free(r0) or d < 4): continue
-            base = 60 * shared(l, x, y) - min(n, 160) * .25 - min(d, 60) * .3 + (n / 2 - d) * .06 + (max(0, 26 - d) * 2 + 25 * fbad(r0) if mark else 0)
+            gap = min([abs(x - ex) + abs(y - ey) for ex, ey in ends[1:]] + [99]) - (MW if hz else NR + 1); tight_ = mark and gap < 13
+            base = 60 * shared(l, x, y) - min(n, 160) * .25 - min(d, 60) * .3 + (n / 2 - d) * .06 + (max(0, MW + 10 - d) * 2 + 25 * fbad(r0, 1) + 90 * tight_ if mark else 0)
             for v, w, h, ex in texts(l):
                 if not v: opt = [(None, 0)]
-                elif mark and hz: opt = [((x - w / 2, y - NR - 1 - h, x + w / 2, y - NR - 1), 0), ((x - w / 2, y + NR + 1, x + w / 2, y + NR + 1 + h), 5), ((x + NR + 3, y - 4 - h, x + NR + 3 + w, y - 4), 3), ((x - NR - 3 - w, y - 4 - h, x - NR - 3, y - 4), 3), ((x + NR + 3, y + 4, x + NR + 3 + w, y + 4 + h), 6), ((x - NR - 3 - w, y + 4, x - NR - 3, y + 4 + h), 6)]
+                elif mark and hz: k = MW + 2; opt = [((x - w / 2, y - NR - 1 - h, x + w / 2, y - NR - 1), 0), ((x - w / 2, y + NR + 1, x + w / 2, y + NR + 1 + h), 5), ((x + k, y - 4 - h, x + k + w, y - 4), 3), ((x - k - w, y - 4 - h, x - k, y - 4), 3), ((x + k, y + 4, x + k + w, y + 4 + h), 6), ((x - k - w, y + 4, x - k, y + 4 + h), 6)]
                 elif hz: opt = [((x - w / 2, y - 4 - h, x + w / 2, y - 4), 0), ((x - w / 2, y + 4, x + w / 2, y + 4 + h), 5)]
-                else: g = NR + 3 if mark else 6; opt = [((x + g, y - h / 2, x + g + w, y + h / 2), 0), ((x - g - w, y - h / 2, x - g, y + h / 2), 3)]
+                else: g = MW + 2 if mark else 6; opt = [((x + g, y - h / 2, x + g + w, y + h / 2), 0), ((x - g - w, y - h / 2, x - g, y + h / 2), 3)]
                 for r, s in opt:
                     if r and not free(r): continue
                     c = base + ex + s + (200 * sum(seg_hits(q[0], q[1], q[2], q[3], r) for q in segs) + 30 * fbad(r) + (max(0, w / 2 - d) * .3 if hz else 0) if r else 0)
-                    if best is None or c < best[0]: best = (c, x, y, r, v)
+                    if best is None or c < best[0]: best = (c, x, y, r, v, tight_ or bool(r and fbad(r)))
         if best is None: err.append(f'線の番号か文を置けない：{l["n"] or ""}{l["t"] or ("×" if "x" in l["k"] else "")}（{P[l["a"]]["name"]}→{P[l["b"]]["name"]}）'); continue
-        c, x, y, r, v = best
+        c, x, y, r, v, tight_ = best
+        if tight and tight_: err.append(f'番号か文が、矢印の先か枠の線に重なる：{l["n"] or ""}{l["t"]}')
         if r and any(seg_hits(q[0], q[1], q[2], q[3], (r[0] + 2, r[1] + 3, r[2] - 2, r[3] - 3)) for q in segs): err.append(f'線の文が、線に重なる：{l["t"]}')
-        if mark: l['np'] = (x, y); put.append((x - NR, y - NR, x + NR, y + NR))
+        if mark: l['np'] = (x, y); put.append((x - MW + 1, y - NR, x + MW - 1, y + NR))
         if r: l['tp'] = r; l['tv'] = v; put.append(r)
     # ---- 描く
-    uid = 'a' + format(abs(hash((title, W))) % 0xFFFF, 'x'); o = []
+    uid = 'a' + format(zlib.crc32(f'{title}{W}{len(P)}{len(L)}'.encode()) & 0xFFFFFF, 'x'); o = []; dn = lambda l: f' data-n="{l["n"]}"' if l['n'] else ''
+    def chip(p, y):                                                            # 「ケース7」の札。番号ごとに選べる
+        c = BAD if p['tone'] == 'bad' else accent
+        for lab, ks, cw in p['cg']:
+            x = p['x'] - cw / 2 if p['ic'] == 'tag' else p['kr'][0] if p['kr'][0] > p['x'] else p['kr'][2] - cw; o.append(R(x, y, cw, 25, 12.5, c, c)); a = x + 8 + tw(lab, 16); one = len(ks) == 1; head = T(x + 8, y + 18, lab, 16, '#FFFFFF', True, 'start')
+            if not one: o.append(head)
+            for z, (v, key) in enumerate(ks):
+                if z: o.append(T(a + 4.5, y + 18, '・', 16, '#FFFFFF', True)); a += 9
+                w = tw(v, 17) + 8; b = (x, cw) if one else (a, w); to = (cases or {}).get(key); g = R(b[0], y, b[1], 25, 12.5, c, c) + (head if one else '') + T(a + w / 2, y + 18.5, v, 17, '#FFFFFF', True, ex=' data-num="1"')
+                o.append(f'<a class="casenum" href="#c{to[0].replace(".", "-")}" data-c="{key}" data-tip="{html.escape("ケース" + v + "：" + to[1])}">{g}</a>' if to else g); a += w
+            y += 30 if p['ic'] == 'tag' else 29
     mk = lambda i, c: f'<marker id="{uid}{i}" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="{5.6 if small else 6}" markerHeight="{5.6 if small else 6}" orient="auto-start-reverse"><path d="M2 1.5L10 6L2 10.5" fill="none" stroke="{c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></marker>'
     for g in sorted(G, key=lambda g: -(g['b'][2] - g['b'][0] + 1) * (g['b'][3] - g['b'][1] + 1)):
         b, f, tc, ds, ic, _ = FRAME[g['k']]; l, t, r, u = g['r']
         o.append(R(l, t, r - l, u - t, 0, f or 'none', b, 2, (f' stroke-dasharray="{ds}"' if ds else '') + ' data-frame="1"'))
     for g in G:
         b, f, tc, ds, ic, _ = FRAME[g['k']]; l, t, r, u = g['r']
-        if ic: o.append(f'<use href="#aws-{ic}" x="{l:.1f}" y="{t:.1f}" width="26" height="26"/>')
-        o.append(R(l, t, g['tw'] + 6, 27) + T(l + (32 if ic else 9), t + 20, g['t'], TT, tc, True, 'start'))
+        o.append(tagged('frame', g, (f'<use href="#aws-{ic}" x="{l:.1f}" y="{t:.1f}" width="26" height="26"/>' if ic else '') + R(l, t, g['tw'] + 6, 27) + T(l + (32 if ic else 9), t + 20, g['t'], TT, tc, True, 'start', ' class="nm"')))
     for l in L:
         if not l['p']: continue
         c = BAD if l['tone'] == 'bad' else LINE; m = uid + ('B' if l['tone'] == 'bad' else 'N')
-        o.append('<path d="M' + ' L'.join(f'{x:.1f} {y:.1f}' for x, y in l['p']) + f'" fill="none" stroke="{c}" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#{m})"' + (f' marker-start="url(#{m})"' if 'both' in l['k'] else '') + (' stroke-dasharray="7 5"' if 'dash' in l['k'] else '') + '/>')
+        if l['n']: P[l['a']]['ns'].append(l['n']); P[l['b']]['ns'].append(l['n'])
+        o.append('<path' + dn(l) + ' d="M' + ' L'.join(f'{x:.1f} {y:.1f}' for x, y in l['p']) + f'" fill="none" stroke="{c}" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#{m})"' + (f' marker-start="url(#{m})"' if 'both' in l['k'] else '') + (' stroke-dasharray="7 5"' if 'dash' in l['k'] else '') + '/>')
     for p in P.values():
-        (x1, y1, x2, y2), t = p['i'], p['tone']; c = BAD if t == 'bad' else accent if t == 'key' else INK
+        (x1, y1, x2, y2), t = p['i'], p['tone']; c = BAD if t == 'bad' else accent if t == 'key' else INK; k0 = len(o)
         if p['ic'] == 'tag':
             o.append(R(x1, y1, x2 - x1, y2 - y1, 6, '#FFF5F3' if t == 'bad' else '#FFFFFF', c if t else '#7D8998', 2 if t else 1.6, ' data-card="1"')); y = y1 + 8
-            for s in p['nl']: o.append(T(p['x'], y + 18, s, FN, c, True)); y += 24
+            for s in p['nl']: o.append(T(p['x'], y + 18, s, FN, c, True, ex=' class="nm"')); y += 24
             for s in p['rl']: o.append(T(p['x'], y + 16, s, FS, MUTE)); y += 22
+            for s in p['sl']: o.append(T(p['x'], y + 16, s, FS, BAD if t == 'bad' else accent, True)); y += 22
         else:
-            if t: q = p['q']; o.append(R(q[0], q[1], q[2] - q[0], q[3] - q[1], 8, '#FFF5F3' if t == 'bad' else '#FFFFFF', c, 2, ' data-frame="1"'))
-            o.append(f'<use href="#{p["ic"] if p["ic"].startswith("ci-") else "aws-" + p["ic"]}" x="{x1:.1f}" y="{y1:.1f}" width="{IC}" height="{IC}"' + (f' color="{c if t else INK}"' if p['ic'].startswith('ci-') else '') + '/>')
+            if p['add']: o.append(R(x1 - 1, y1 - 1, IC + 2, IC + 2, 6, '#FFFFFF', '#7D8998', 2, ' stroke-dasharray="5 4" data-frame="1"'))
+            if t and not p['cs']: q = p['q']; o.append(R(q[0], q[1], q[2] - q[0], q[3] - q[1], 8, '#FFF5F3' if t == 'bad' else '#FFFFFF', c, 2, ' data-frame="1"'))
+            o.append(f'<use href="#{p["ic"] if p["ic"].startswith("ci-") else "aws-" + p["ic"]}" x="{x1:.1f}" y="{y1:.1f}" width="{IC}" height="{IC}"' + (' opacity=".38"' if p['add'] else '') + (f' color="{c if t else INK}"' if p['ic'].startswith('ci-') else '') + '/>')
             a, b, d, e = p['l']; o.append(R(a, b, d - a, e - b)); y = b + 1
-            for s in p['nl']: o.append(T(p['x'], y + 18, s, FN, c, True)); y += 23
+            for s in p['nl']: o.append(T(p['x'], y + 18, s, FN, INK if p['cs'] else c, True, ex=' class="nm"')); y += 23
             for s in p['rl']: o.append(T(p['x'], y + 16, s, FS, MUTE)); y += 21
+            for s in p['sl']: o.append(T(p['x'], y + 16, s, FS, BAD if t == 'bad' else accent, True)); y += 21
+        o[k0:] = [tagged('part', p, ''.join(o[k0:]))]
+        if p['cs']: chip(p, y + 4 if p['ic'] == 'tag' else p['kr'][1])
         for k, n in enumerate(p['n']): cx = x1 + 1 + k * 27; o.append(R(cx - 14, y1 - 14, 28, 28, 14, accent, '#FFFFFF', 2) + T(cx, y1 + 6, n, 17, '#FFFFFF', True, ex=' data-num="1"'))
     for l in L:
         if l.get('np'):
             x, y = l['np']
-            if 'x' in l['k']: o.append(R(x - 14, y - 14, 28, 28, 14, BAD, '#FFFFFF', 2) + f'<path d="M{x - 5.5:.1f} {y - 5.5:.1f}l11 11m0 -11l-11 11" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>')
-            else: o.append(R(x - NR, y - NR, 2 * NR, 2 * NR, NR, BAD if l['tone'] == 'bad' else accent, '#FFFFFF', 2) + T(x, y + 6.3, l['n'], 18, '#FFFFFF', True, ex=' data-num="1"'))
+            if 'x' in l['k'] and l['n']: o.append(f'<g{dn(l)}>' + R(x - 27, y - NR, 54, 2 * NR, NR, BAD, '#FFFFFF', 2) + T(x - 12, y + 6.3, l['n'], 18, '#FFFFFF', True, ex=' data-num="1"') + f'<path d="M{x + 5:.1f} {y - 5.5:.1f}l11 11m0 -11l-11 11" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/></g>')
+            elif 'x' in l['k']: o.append(R(x - 14, y - 14, 28, 28, 14, BAD, '#FFFFFF', 2) + f'<path d="M{x - 5.5:.1f} {y - 5.5:.1f}l11 11m0 -11l-11 11" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>')
+            else: o.append(f'<g{dn(l)}>' + R(x - NR, y - NR, 2 * NR, 2 * NR, NR, BAD if l['tone'] == 'bad' else accent, '#FFFFFF', 2) + T(x, y + 6.3, l['n'], 18, '#FFFFFF', True, ex=' data-num="1"') + '</g>')
         if l.get('tp'):
-            r = l['tp']; o.append(R(r[0], r[1], r[2] - r[0], r[3] - r[1]))
+            r = l['tp']; o.append(f'<g{dn(l)}>' + R(r[0], r[1], r[2] - r[0], r[3] - r[1]))
             for k, v in enumerate(l['tv']): o.append(T((r[0] + r[2]) / 2, r[1] + 17 + 21 * k, v, TT, BAD if l['tone'] == 'bad' else '#2F3A47', True, ex=' stroke="#FFFFFF" stroke-width="4" paint-order="stroke" stroke-linejoin="round"'))
+            o.append('</g>')
     err = list(dict.fromkeys(err)); PROBLEMS.extend(f'{title}：{e}' for e in err)
     if err and strict: raise ArchError(f'{title}：' + '／'.join(err))
     say = aria or f'{title}。' + '、'.join(f'{P[l["a"]]["name"]}{"（" + P[l["a"]]["role"] + "）" if P[l["a"]]["role"] else ""}から{P[l["b"]]["name"]}{"（" + P[l["b"]]["role"] + "）" if P[l["b"]]["role"] else ""}へ' + (f'「{l["t"]}」' if l['t'] else '') + ('（遮断）' if 'x' in l['k'] else '') for l in L)
@@ -355,13 +423,14 @@ def draw(size, title, frames=(), parts=None, lines=(), accent='#6D28D9', colw=No
 
 OUT = {'users', 'user', 'client', 'mobile', 'internet', 'onprem', 'server', 'servers', 'device', 'git'}        # AWS の外に置く物
 PLAIN = OUT | {'tag', 'doc', 'docs'}                                         # 札に、公式のサービス名でなく、書いた名前をそのまま出す物
-def parse(text, side=''):
+def parse(text, side='', case=False):
     """図を文字で書く。1 行が 1 段で、| で列を区切る。そのあとに、枠と線を書く。
         u=users:お客様 | a=apigw:注文の API | f=lambda:注文の受付 | q=sqs:注文のキュー#1 | w=lambda:注文の処理
         . | . | k=tag:可視性タイムアウト／処理時間の 6 倍 | x=sqs:デッドレターキュー!
         [region] a f q w x k
         u>a 1 HTTPS; a>f; f>q 2 注文を送る; q>w 3; q>x 4 bad; k>q dash
     部品  id=アイコン:役目（名前は公式の名前が入る）、id=アイコン:名前／役目、空きは . 。末尾の #1,3 はケースの番号、! は赤、* は強調
+          全体の図では、番号のあとに {いまの問題→直した後} を書ける（#6{バケットを公開→署名付き URL}）。side='-' が「いまの構成」、'+' が「完成図」。{+会員ごとに IAM ユーザー→JWT で認証} のように + で始めると、「いまの構成」では、まだ使っていないサービスとして点線の枠で描く。case=True なら、番号は「ケース6」の札になる
           利用者・社内サーバー・札（tag）は、書いた名前がそのまま出る。id の後の @1.5 は列、@1.5,0.5 は列と段
     枠    [種類 題] 中に入れる部品の id。* は、AWS の外の物（利用者、社内、インターネット）と札を除く全部。-u で外す。AWS Cloud の枠は、書かなくても * で付く（要らないときは [none]）
     線    始点>終点 番号 種類 文。a>b>c のようにつなげて書いてよい（番号と文は最初の線に付く）。q>w,x は 2 本になる
@@ -379,14 +448,14 @@ def parse(text, side=''):
             for part in cell.split(' & '):
                 part = part.strip()
                 if part in ('', '.'): continue
-                m = re.match(r'(\w+)([+-]?)(?:@([\d.]+)(?:,([\d.]+))?)?=([\w-]+):?(.*?)(?:#([\d,]+))?([!*]?)$', part)
+                m = re.match(r'(\w+)([+-]?)(?:@([\d.]+)(?:,([\d.]+))?)?=([\w-]+):?(.*?)(?:#((?:\d\.\d-)?\d+(?:,(?:\d\.\d-)?\d+)*))?(?:\{([^{}]*)\})?([!*]?)$', part)
                 if not m: raise ArchError(f'部品の書き方：{part}')
-                i, sd, cc, rr, ic, t, n, tn = m.groups()
+                i, sd, cc, rr, ic, t, n, st, tn = m.groups(); st, _, z = (st or '').partition('→'); add = st[:1] == '+'; st = (z or st if side != '-' else st).strip().lstrip('+')
                 if i in P or i in hide: raise ArchError(f'id が重なる：{i}')
                 if sd and side and sd != side: hide.add(i); continue
                 nm, _, ro = t.strip().partition('／')
                 if not _ and ic not in PLAIN and not ic.startswith('ci-'): nm, ro = '', nm
-                o = dict(n=[int(v) for v in n.split(',')] if n else [], tone={'!': 'bad', '*': 'key'}.get(tn, ('bad' if sd == '-' else 'key') if sd and side else ''))
+                n = [int(v) if v.isdigit() else v for v in n.split(',')] if n else []; o = dict(n=[] if case else n, cs=n if case else [], st=st, add=add and side == '-', tone={'!': 'bad', '*': 'key'}.get(tn, ('bad' if sd == '-' else 'key') if sd and side and not case else 'bad' if case and side == '-' and n else ''))
                 P[i] = (ic, nm.strip(), ro.strip(), float(cc or c), float(rr or row), o)
         row += 1
     lines = []
@@ -430,20 +499,30 @@ def awsfig(t):
     for x in p[2].split(): m = re.match(r'(\w+)>(\w+)(?::(\d+))?(?:=([^!]+))?(!?)$', x); L.append((m[1], m[2], (int(m[3]) if m[3] else '', m[4] or ''), 'bad' if m[5] else ''))
     return F, P, L
 
-def fig(text, title, size='arch', accent='#6D28D9', side='', **k):
-    """文字で書いた図を描く"""
-    f, p, l = awsfig(text) if re.match(r'\s*\w+( [^|]*)?@\d,\d-', text) else parse(text, side); return draw(size, title, f, p, l, accent, **k)
+def fig(text, title, size='arch', accent='#6D28D9', side='', case=False, zoom=(1.5, 1.35, 1.2, 1.1), **k):
+    """文字で書いた図を描く。部品が少ない図は、余白に合わせて、部品と文字を大きく描く"""
+    f, p, l = awsfig(text) if re.match(r'\s*\w+( [^|]*)?@\d,\d-', text) else parse(text, side, case); W, H = SIZES.get(size, size)
+    for z in zoom if k.get('strict', True) and not k.get('inner') else ():
+        try: return re.sub(r'width="[\d.]+" height="[\d.]+"', f'width="{W}" height="{H}"', draw((round(W / z), round(H / z)), title, f, p, l, accent, tight=True, **k), count=1)
+        except ArchError: pass
+    return draw(size, title, f, p, l, accent, **k)
 
 def compare(text, need, wrong, right, accent='#6D28D9', **k):
     """比較のページの図（1664×540）。左がよくある間違い、右が正しい設計。同じ文字の図から、両方を同じ配置で描く"""
     o = R(0, 0, 1664, 54, 12, '#FFFFFF', '#D0D7DE', 1.5) + R(10, 8, 232, 38, 8, accent, accent) + T(126, 35, '求められていること', 22, '#FFFFFF', True) + T(258, 36, need, 24, INK, True, 'start'); say = []
     if tw(need, 24) > 1380: raise ArchError('求められていることが長い：' + need)
+    zm = 1
+    for z in (1.3, 1.2, 1.1) if k.get('strict', True) else ():                 # 左右とも入る大きさまで、部品と文字を大きくする
+        try:
+            for sd in '-+': draw((round(768 / z), round(396 / z)), wrong, *parse(text, sd), accent, inner=True, fs=(19, 18), tight=True, **k)
+            zm = z; break
+        except ArchError: pass
     tint = '#%02X%02X%02X' % tuple(round(255 - (255 - int(accent[i:i + 2], 16)) * .08) for i in (1, 3, 5))
     for x, f, st, sw, lab, c, t, sd in ((0, '#F3F1EC', '#DDD8CF', 2, '✕ よくある間違い', BAD, wrong, '-'), (872, tint, accent, 3, '✓ 正しい設計', accent, right, '+')):
         w = tw(lab, 22) + 38; z = 22 if tw(t, 22) * 1.03 + 26 <= 760 - w else max(17, (734 - w) / tw(t, 1) / 1.03); W = tw(t, z) * 1.03 + 26
         if W > 762 - w: raise ArchError('間違い・正しい設計の題が長い：' + t)
         o += R(x, 70, 792, 470, 22, f, st, sw, ' data-frame="1"') + R(x + 14, 80, w, 40, 20, c, c) + T(x + 14 + w / 2, 108, lab, 22, '#FFFFFF', True) + R(x + 24 + w, 80, W, 40, 10, '#FFFFFF', c, 1.5) + T(x + 37 + w, 108 - (22 - z) * .35, t, z, c, True, 'start')
-        b, s = fig(text, t, 'side', accent, sd, inner=True, **k); say.append(s); o += R(x + 8, 128, 776, 404, 14, '#FFFFFF', '#FFFFFF', 0, ' data-frame="1"') + f'<g transform="translate({x + 12} 132)">{b}</g>'
+        b, s = draw((round(768 / zm), round(396 / zm)), t, *parse(text, sd), accent, inner=True, fs=(19, 18), **k) if zm > 1 else fig(text, t, 'side', accent, sd, zoom=(), inner=True, **k); say.append(s); o += R(x + 8, 128, 776, 404, 14, '#FFFFFF', '#FFFFFF', 0, ' data-frame="1"') + f'<g transform="translate({x + 12} 132){f" scale({zm})" if zm > 1 else ""}">{b}</g>'
     o += R(804, 277, 56, 56, 28, accent, accent) + '<path data-deco="1" d="M816 305 H846 M834 292 L848 305 L834 318" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>'
     return f'<svg class="carded cmp2" width="1664" height="540" viewBox="0 0 1664 540" role="img" aria-label="{html.escape("左：" + say[0] + "。右：" + say[1])}"><g font-family="BIZ UDPGothic, sans-serif">{o}</g></svg>'
 

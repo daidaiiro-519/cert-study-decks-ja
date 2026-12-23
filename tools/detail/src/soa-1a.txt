@@ -1,3 +1,9 @@
+g 5 収集・アラーム・通知
+| u=users:顧客 | c=cloudfront:画像の配信 | a=alb: | w=ec2:Web サーバー#4{メモリを収集していない→CloudWatch エージェント} | d=rds:注文の DB
+| . | . | . | e=ecs:注文のタスク#6{+クラスター単位→Container Insights} | m=cloudwatch:メトリクスとアラーム#2,7,8,9,11{アラームが多すぎる→複合アラーム}
+| [region] a w d e m
+| u>c>a; a>w>d; w>m; e>m; a>e
+n 3 =5 収集・アラーム・通知
 @ 82 暗号化した SNS トピックでは、KMS のキーポリシーも必要
 @ 81 S3 からの発行は、SNS のアクセスポリシーで許可する
 @ 80 暗号化した SNS トピックには、2 つのポリシーの許可が必要
@@ -31,6 +37,12 @@
 @ 14 CloudTrail のマルチリージョンの証跡を CLI で作成する
 @ 13 CloudTrail の証跡は、全リージョンの操作を 3 つの送信先に配信する
 # 1.1-1
+! イベント履歴だけを確認する
+| u=users:運用チーム | s=sg:Web のセキュリティグループ | h-=cloudtrail:イベント履歴 & t+=cloudtrail:マルチリージョンの証跡 | .
+| a=users:監査担当者 | . | . | b+=s3:証跡の長期保存
+| [region] s t h b
+| - u>s 変更; s>h; a>h bad 直近 90 日だけ
+| + u>s 変更; s>t; t>b; a>b 半年前の操作を検索
 m イベント履歴は管理イベントを 90 日だけ保存します。証跡なら S3 に無期限で残り、ログファイルの整合性の検証もできます。
 d CloudTrail は API の操作、Config は設定の変化、CloudWatch Logs はアプリと OS のログです。
 e 「誰が、いつ、どのリソースを削除したか」と出たら、CloudTrail です。

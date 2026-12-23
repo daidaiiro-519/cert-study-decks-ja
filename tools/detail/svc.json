@@ -948,5 +948,520 @@
 "AWS AppSync",
 "GraphQL API とリアルタイムのデータ配信を提供するマネージドサービス",
 "https://docs.aws.amazon.com/appsync/latest/devguide/what-is-appsync.html"
+],
+"user": [
+"ユーザー",
+"1 人の利用者や、1 つの ID を表すアイコン",
+""
+],
+"users": [
+"利用者・担当者",
+"人やチームを表すアイコン。AWS のサービスではない",
+""
+],
+"permissions": [
+"アクセス許可・ポリシー",
+"誰が、どの操作を、どのリソースに行えるかを決める設定",
+"https://docs.aws.amazon.com/ja_jp/IAM/latest/UserGuide/access_policies.html"
+],
+"accessanalyzer": [
+"IAM Access Analyzer",
+"外部と共有しているリソースと未使用のアクセスを見つけ、ポリシーを検証する IAM の機能",
+"https://docs.aws.amazon.com/ja_jp/IAM/latest/UserGuide/what-is-access-analyzer.html"
+],
+"tempcred": [
+"一時的な認証情報",
+"AWS STS が発行する、期限のある認証情報。期限が過ぎると使えない",
+"https://docs.aws.amazon.com/ja_jp/IAM/latest/UserGuide/id_credentials_temp.html"
+],
+"longcred": [
+"IAM のアクセスキー",
+"プログラムから AWS を使うための認証情報。期限がないため、漏えいすると使われ続ける",
+"https://docs.aws.amazon.com/ja_jp/IAM/latest/UserGuide/id_credentials_access-keys.html"
+],
+"mfa": [
+"多要素認証（MFA）",
+"パスワードに加えて、パスキーや認証アプリなどで本人を確認する方法",
+"https://docs.aws.amazon.com/ja_jp/IAM/latest/UserGuide/id_credentials_mfa.html"
+],
+"rolesanywhere": [
+"IAM Roles Anywhere",
+"AWS の外のサーバーが、証明書を使って IAM ロールの一時的な認証情報を受け取る機能",
+"https://docs.aws.amazon.com/ja_jp/rolesanywhere/latest/userguide/introduction.html"
+],
+"avp": [
+"Amazon Verified Permissions",
+"アプリケーションの中の認可を、Cedar のポリシーで判定するサービス",
+"https://aws.amazon.com/jp/verified-permissions/"
+],
+"verifiedaccess": [
+"AWS Verified Access",
+"VPN を使わずに、利用者と端末をリクエストごとに確認して、社内アプリケーションに接続させるサービス",
+"https://aws.amazon.com/jp/verified-access/"
+],
+"managedad": [
+"AWS Managed Microsoft AD",
+"AWS が運用する Microsoft Active Directory。社内の Active Directory と信頼関係を結べる",
+"https://docs.aws.amazon.com/ja_jp/directoryservice/latest/admin-guide/directory_microsoft_ad.html"
+],
+"saml": [
+"SAML 2.0",
+"ID プロバイダーとサービスの間で、認証の結果を受け渡す標準の形式",
+"https://docs.aws.amazon.com/ja_jp/IAM/latest/UserGuide/id_roles_providers_saml.html"
+],
+"securitylake": [
+"Amazon Security Lake",
+"セキュリティのログを、標準のスキーマ（OCSF）で S3 に集約するサービス",
+"https://aws.amazon.com/jp/security-lake/"
+],
+"securityir": [
+"AWS Security Incident Response",
+"検出結果の優先付けと、AWS の専門家による対応の支援を提供するサービス",
+"https://aws.amazon.com/jp/security-incident-response/"
+],
+"auditmanager": [
+"AWS Audit Manager",
+"基準に合わせて、監査の証拠を自動で集めるサービス。新規の受付は終了",
+"https://aws.amazon.com/jp/audit-manager/"
+],
+"cwalarm": [
+"Amazon CloudWatch アラーム",
+"メトリクスがしきい値を超えたときに、通知や操作を実行する機能",
+"https://docs.aws.amazon.com/ja_jp/AmazonCloudWatch/latest/monitoring/AlarmThatSendsEmail.html"
+],
+"cwmask": [
+"CloudWatch Logs のデータ保護ポリシー",
+"ログの中のカード番号などの機密データを検出し、マスクする機能",
+"https://docs.aws.amazon.com/ja_jp/AmazonCloudWatch/latest/logs/mask-sensitive-log-data.html"
+],
+"cwmetrics": [
+"Amazon CloudWatch メトリクス",
+"リソースとアプリケーションの状態を、時間ごとの数値で記録する機能",
+"https://docs.aws.amazon.com/ja_jp/AmazonCloudWatch/latest/monitoring/working_with_metrics.html"
+],
+"cwoam": [
+"CloudWatch のクロスアカウントオブザーバビリティ",
+"複数のアカウントのメトリクス、ログ、トレースを、監視アカウントでまとめて見る機能",
+"https://docs.aws.amazon.com/ja_jp/AmazonCloudWatch/latest/monitoring/CloudWatch-Unified-Cross-Account.html"
+],
+"grafana": [
+"Amazon Managed Grafana",
+"複数のデータソースのメトリクスとログを、1 つのダッシュボードに表示するサービス",
+"https://aws.amazon.com/jp/grafana/"
+],
+"flowlogs": [
+"VPC フローログ",
+"VPC の通信の送信元、宛先、ポート、許可か拒否かを記録する機能",
+"https://docs.aws.amazon.com/ja_jp/vpc/latest/userguide/flow-logs.html"
+],
+"ebrule": [
+"Amazon EventBridge ルール",
+"条件に一致したイベントを、指定したターゲットに送信する設定",
+"https://docs.aws.amazon.com/ja_jp/eventbridge/latest/userguide/eb-rules.html"
+],
+"scheduler": [
+"Amazon EventBridge スケジューラ",
+"決めた日時や間隔で、処理を実行する機能",
+"https://docs.aws.amazon.com/ja_jp/scheduler/latest/UserGuide/what-is-scheduler.html"
+],
+"ssmautomation": [
+"Systems Manager Automation",
+"ランブックに書いた手順を、自動で実行する機能",
+"https://docs.aws.amazon.com/ja_jp/systems-manager/latest/userguide/systems-manager-automation.html"
+],
+"ssmcompliance": [
+"Systems Manager Compliance",
+"パッチの適用状況と設定の状態を、サーバーごとに準拠か非準拠で表示する機能",
+"https://docs.aws.amazon.com/ja_jp/systems-manager/latest/userguide/systems-manager-compliance.html"
+],
+"ssmdoc": [
+"Systems Manager ドキュメント",
+"実行する手順を定義した文書。Automation で使う物をランブックと呼ぶ",
+"https://docs.aws.amazon.com/ja_jp/systems-manager/latest/userguide/documents.html"
+],
+"ssmops": [
+"Systems Manager OpsCenter",
+"運用の問題を OpsItem として、1 か所で管理する機能",
+"https://docs.aws.amazon.com/ja_jp/systems-manager/latest/userguide/OpsCenter.html"
+],
+"ssmparam": [
+"Systems Manager Parameter Store",
+"設定の値や機密の文字列を、階層の名前で保存する機能",
+"https://docs.aws.amazon.com/ja_jp/systems-manager/latest/userguide/systems-manager-parameter-store.html"
+],
+"ssmpatch": [
+"Systems Manager Patch Manager",
+"OS とアプリケーションのパッチのスキャンと適用を自動化する機能",
+"https://docs.aws.amazon.com/ja_jp/systems-manager/latest/userguide/patch-manager.html"
+],
+"ssmrun": [
+"Systems Manager Run Command",
+"多数のサーバーで、コマンドをまとめて実行する機能",
+"https://docs.aws.amazon.com/ja_jp/systems-manager/latest/userguide/run-command.html"
+],
+"ssmsession": [
+"Systems Manager Session Manager",
+"インバウンドのポートを開けずにサーバーに接続し、操作の記録も残せる機能",
+"https://docs.aws.amazon.com/ja_jp/systems-manager/latest/userguide/session-manager.html"
+],
+"ssmstate": [
+"Systems Manager State Manager",
+"サーバーを、決めた設定の状態に保つ機能",
+"https://docs.aws.amazon.com/ja_jp/systems-manager/latest/userguide/systems-manager-state.html"
+],
+"resolver": [
+"Amazon Route 53 Resolver",
+"VPC の名前解決を行い、オンプレミスの DNS とも連携できる機能",
+"https://docs.aws.amazon.com/ja_jp/Route53/latest/DeveloperGuide/resolver.html"
+],
+"dnsfw": [
+"Route 53 Resolver DNS Firewall",
+"VPC からの DNS の問い合わせを、ドメイン名のリストで許可・ブロックする機能",
+"https://docs.aws.amazon.com/ja_jp/Route53/latest/DeveloperGuide/resolver-dns-firewall.html"
+],
+"dnslog": [
+"Route 53 Resolver クエリログ",
+"VPC からの DNS の問い合わせを記録する機能",
+"https://docs.aws.amazon.com/ja_jp/Route53/latest/DeveloperGuide/resolver-query-logs.html"
+],
+"hostedzone": [
+"Route 53 ホストゾーン",
+"ドメインの DNS レコードを管理する単位。プライベートホストゾーンは、指定した VPC の中だけで使える",
+"https://docs.aws.amazon.com/ja_jp/Route53/latest/DeveloperGuide/hosted-zones-working-with.html"
+],
+"routing": [
+"ルートテーブル",
+"通信の宛先ごとに、次の送り先を決める VPC の設定",
+"https://docs.aws.amazon.com/ja_jp/vpc/latest/userguide/VPC_Route_Tables.html"
+],
+"eni": [
+"Elastic Network Interface（ENI）",
+"VPC の中の仮想のネットワークカード。IP アドレスとセキュリティグループを設定する",
+"https://docs.aws.amazon.com/ja_jp/AWSEC2/latest/UserGuide/using-eni.html"
+],
+"vpce": [
+"VPC エンドポイント",
+"インターネットを経由せずに、VPC から AWS のサービスに接続するための機能",
+"https://docs.aws.amazon.com/ja_jp/vpc/latest/privatelink/concepts.html"
+],
+"cgw": [
+"カスタマーゲートウェイ",
+"Site-to-Site VPN で、オンプレミス側の機器の情報を登録する AWS のリソース",
+"https://docs.aws.amazon.com/ja_jp/vpn/latest/s2svpn/your-cgw.html"
+],
+"nfwep": [
+"ファイアウォールエンドポイント",
+"Network Firewall の検査に通信を通すために、サブネットに作成するエンドポイント",
+"https://docs.aws.amazon.com/ja_jp/network-firewall/latest/developerguide/firewall-components.html"
+],
+"nwaa": [
+"Network Access Analyzer",
+"条件に一致する意図しない経路を、ネットワークの設定から見つける VPC の機能",
+"https://docs.aws.amazon.com/ja_jp/vpc/latest/network-access-analyzer/what-is-network-access-analyzer.html"
+],
+"wafrule": [
+"AWS WAF ルール",
+"リクエストの条件と、一致したときの動作（許可、ブロック、カウントなど）を決める設定",
+"https://docs.aws.amazon.com/ja_jp/waf/latest/developerguide/waf-rules.html"
+],
+"wafmanaged": [
+"AWS WAF マネージドルール",
+"AWS や AWS Marketplace の販売者が用意し、更新する WAF のルールのまとまり",
+"https://docs.aws.amazon.com/ja_jp/waf/latest/developerguide/aws-managed-rule-groups.html"
+],
+"wafbot": [
+"AWS WAF Bot Control",
+"ボットのリクエストを見分け、許可、ブロック、チャレンジを選べるマネージドルールグループ",
+"https://docs.aws.amazon.com/ja_jp/waf/latest/developerguide/waf-bot-control.html"
+],
+"shieldadv": [
+"AWS Shield Advanced",
+"高度な DDoS 攻撃の検出と緩和、専門チーム（SRT）の支援を受けられる有料のサービス",
+"https://docs.aws.amazon.com/ja_jp/waf/latest/developerguide/ddos-advanced-summary.html"
+],
+"pca": [
+"AWS Private Certificate Authority",
+"社内で使うプライベート証明書を発行する、認証局のサービス",
+"https://aws.amazon.com/jp/private-ca/"
+],
+"tls": [
+"TLS 証明書",
+"通信の暗号化と、接続先の確認に使う証明書",
+"https://docs.aws.amazon.com/ja_jp/acm/latest/userguide/acm-overview.html"
+],
+"signer": [
+"AWS Signer",
+"コードやコンテナイメージに、改ざんされていないことを確認するための署名を付けるサービス",
+"https://docs.aws.amazon.com/ja_jp/signer/latest/developerguide/Welcome.html"
+],
+"objectlock": [
+"Amazon S3 Object Lock",
+"決めた期間、オブジェクトの上書きと削除を防ぐ S3 の機能",
+"https://docs.aws.amazon.com/ja_jp/AmazonS3/latest/userguide/object-lock.html"
+],
+"s3replication": [
+"Amazon S3 レプリケーション",
+"オブジェクトを、別のバケットに自動でコピーする機能",
+"https://docs.aws.amazon.com/ja_jp/AmazonS3/latest/userguide/replication.html"
+],
+"glaciervault": [
+"S3 Glacier のボールト",
+"アーカイブの保存先。ボールトロックで、変更できないポリシーを設定できる",
+"https://docs.aws.amazon.com/ja_jp/amazonglacier/latest/dev/working-with-vaults.html"
+],
+"snapshot": [
+"Amazon EBS スナップショット",
+"EBS ボリュームの、ある時点の内容を保存したバックアップ",
+"https://docs.aws.amazon.com/ja_jp/ebs/latest/userguide/ebs-snapshots.html"
+],
+"dlm": [
+"Amazon Data Lifecycle Manager",
+"EBS スナップショットと AMI の作成、コピー、削除を自動化する機能",
+"https://docs.aws.amazon.com/ja_jp/ebs/latest/userguide/snapshot-lifecycle.html"
+],
+"backupvault": [
+"AWS Backup のボールト",
+"復旧ポイント（バックアップ）の保存先。アクセスポリシーと暗号化キーを設定できる",
+"https://docs.aws.amazon.com/ja_jp/aws-backup/latest/devguide/vaults.html"
+],
+"vaultlock": [
+"AWS Backup ボールトロック",
+"決めた保持期間の間、バックアップの削除と変更を防ぐ機能",
+"https://docs.aws.amazon.com/ja_jp/aws-backup/latest/devguide/vault-lock.html"
+],
+"disk": [
+"データのコピー",
+"AWS の外に保管する、データのコピーを表すアイコン",
+""
+],
+"ami": [
+"Amazon マシンイメージ（AMI）",
+"OS と設定を含む、EC2 インスタンスの起動に使うイメージ",
+"https://docs.aws.amazon.com/ja_jp/AWSEC2/latest/UserGuide/AMIs.html"
+],
+"agentcore2": [
+"Amazon Bedrock AgentCore",
+"AI エージェントの実行、ID、ツールへの接続を管理するサービス",
+"https://aws.amazon.com/jp/bedrock/agentcore/"
+],
+"account": [
+"AWS アカウント",
+"リソース、権限、請求を分ける単位。別のアカウントからは、許可しない限りアクセスできない",
+"https://docs.aws.amazon.com/ja_jp/accounts/latest/reference/accounts-welcome.html"
+],
+"ctlake": [
+"AWS Control Tower",
+"複数アカウントの環境（ランディングゾーン）を作成し、コントロールで統制するサービス",
+"https://aws.amazon.com/jp/controltower/"
+],
+"servicecatalog": [
+"AWS Service Catalog",
+"承認したテンプレートを製品として公開し、利用者が決められた範囲で作成できるサービス",
+"https://aws.amazon.com/jp/servicecatalog/"
+],
+"resexp": [
+"AWS Resource Groups",
+"タグなどの条件で、リソースをグループにまとめる機能",
+"https://docs.aws.amazon.com/ja_jp/ARG/latest/userguide/resource-groups.html"
+],
+"wat": [
+"AWS Well-Architected Tool",
+"ワークロードを、ベストプラクティスの質問で見直し、リスクを記録するサービス",
+"https://aws.amazon.com/jp/well-architected-tool/"
+],
+"resiliencehub": [
+"AWS Resilience Hub",
+"アプリケーションの回復力を、RTO と RPO の目標に対して評価するサービス",
+"https://aws.amazon.com/jp/resilience-hub/"
+],
+"fis": [
+"AWS Fault Injection Service（FIS）",
+"障害を意図的に起こす実験で、システムの回復力を検証するサービス",
+"https://aws.amazon.com/jp/fis/"
+],
+"console": [
+"AWS マネジメントコンソール",
+"ブラウザで AWS のサービスを操作する画面",
+"https://aws.amazon.com/jp/console/"
+],
+"cfntemplate": [
+"CloudFormation テンプレート",
+"作成するリソースと設定を、YAML か JSON で書いたファイル",
+"https://docs.aws.amazon.com/ja_jp/AWSCloudFormation/latest/UserGuide/template-guide.html"
+],
+"cfnstack": [
+"CloudFormation のスタック",
+"1 つのテンプレートから作成し、まとめて管理するリソースの集まり",
+"https://docs.aws.amazon.com/ja_jp/AWSCloudFormation/latest/UserGuide/stacks.html"
+],
+"cffn": [
+"AWS CloudFormation Hooks",
+"リソースの作成や更新の前に設定を検査し、違反をブロックできる機能",
+"https://docs.aws.amazon.com/ja_jp/cloudformation-cli/latest/hooks-userguide/what-is-cloudformation-hooks.html"
+],
+"code": [
+"ソースコード",
+"アプリケーションやインフラストラクチャの設定を書いたファイル。Git などで管理する",
+""
+],
+"iotcert": [
+"X.509 クライアント証明書",
+"AWS IoT Core に接続する機器を、1 台ずつ認証するための証明書",
+"https://docs.aws.amazon.com/ja_jp/iot/latest/developerguide/x509-client-certs.html"
+],
+"iotpolicy": [
+"AWS IoT Core ポリシー",
+"機器に許可する接続と、送受信できるトピックを決める設定",
+"https://docs.aws.amazon.com/ja_jp/iot/latest/developerguide/iot-policies.html"
+],
+"iotsensor": [
+"IoT の機器",
+"AWS IoT Core に接続する、センサーなどの機器",
+""
+],
+"internet": [
+"インターネット",
+"AWS の外の、インターネット側の相手を表すアイコン",
+""
+],
+"onprem": [
+"社内の拠点・社外の組織",
+"AWS の外にある、自社の拠点、データセンター、取引先などを表すアイコン",
+""
+],
+"client": [
+"利用者の端末",
+"パソコンやブラウザなど、AWS の外から接続する端末",
+""
+],
+"mobile": [
+"モバイル端末",
+"スマートフォンやそのアプリケーションなど、AWS の外から接続する端末",
+""
+],
+"server": [
+"オンプレミスのサーバー",
+"AWS の外に置いた、社内のサーバー",
+""
+],
+"router": [
+"ネットワーク機器",
+"ルーターなど、拠点に置いたネットワークの機器",
+""
+],
+"firewall": [
+"ファイアウォール",
+"通信を検査し、許可・拒否する機器やソフトウェア",
+""
+],
+"doc": [
+"文書・ファイル",
+"手順、設定、報告などの文書やファイルを表すアイコン",
+""
+],
+"email": [
+"メール",
+"メールでの連絡を表すアイコン",
+""
+],
+"f:cloud": [
+"AWS Cloud",
+"AWS の中の範囲。枠の外は、利用者、社内の拠点、ほかの会社",
+""
+],
+"f:region": [
+"リージョン",
+"AWS のデータセンター群がある地理的な地域。多くのサービスは、リージョンごとにリソースを作成する",
+"https://docs.aws.amazon.com/ja_jp/global-infrastructure/latest/regions/aws-regions.html"
+],
+"f:acct": [
+"AWS アカウント",
+"リソース、権限、請求を分ける単位。別のアカウントからは、許可しない限りアクセスできない",
+"https://docs.aws.amazon.com/ja_jp/accounts/latest/reference/accounts-welcome.html"
+],
+"f:vpc": [
+"VPC",
+"AWS の中に作成する、論理的に分離した仮想ネットワーク",
+"https://docs.aws.amazon.com/ja_jp/vpc/latest/userguide/what-is-amazon-vpc.html"
+],
+"f:az": [
+"アベイラビリティーゾーン（AZ）",
+"リージョン内の、電源とネットワークが独立した 1 つ以上のデータセンターの集まり",
+"https://docs.aws.amazon.com/ja_jp/global-infrastructure/latest/regions/aws-availability-zones.html"
+],
+"f:public": [
+"パブリックサブネット",
+"インターネットゲートウェイへのルートがあるサブネット",
+"https://docs.aws.amazon.com/ja_jp/vpc/latest/userguide/configure-subnets.html"
+],
+"f:private": [
+"プライベートサブネット",
+"インターネットから直接接続できないサブネット",
+"https://docs.aws.amazon.com/ja_jp/vpc/latest/userguide/configure-subnets.html"
+],
+"f:sg": [
+"セキュリティグループ",
+"ENI ごとに、許可する通信を決める仮想ファイアウォール",
+"https://docs.aws.amazon.com/ja_jp/vpc/latest/userguide/vpc-security-groups.html"
+],
+"f:asg": [
+"Auto Scaling グループ",
+"最小・最大・希望容量の範囲で、台数を自動で増減する EC2 インスタンスの集まり",
+"https://docs.aws.amazon.com/ja_jp/autoscaling/ec2/userguide/auto-scaling-groups.html"
+],
+"f:org": [
+"AWS Organizations の組織",
+"複数の AWS アカウントを、まとめて管理する範囲",
+"https://docs.aws.amazon.com/ja_jp/organizations/latest/userguide/orgs_introduction.html"
+],
+"f:ou": [
+"組織単位（OU）",
+"組織の中でアカウントをまとめ、SCP などのポリシーを適用する単位",
+"https://docs.aws.amazon.com/ja_jp/organizations/latest/userguide/orgs_manage_ous.html"
+],
+"f:dc": [
+"社内の拠点",
+"AWS の外にある、自社の拠点やデータセンター",
+""
+],
+"f:vendor": [
+"AWS の外の組織",
+"自社の拠点やほかの会社など、AWS の外の範囲",
+""
+],
+"f:ec2": [
+"Amazon EC2 インスタンス",
+"AWS の仮想サーバー。枠の中は、そのインスタンスで動くプロセスとディスク",
+"https://aws.amazon.com/jp/ec2/"
+],
+"f:sfn": [
+"AWS Step Functions のワークフロー",
+"複数の処理の順序・分岐・再試行・並列実行を定義する単位（ステートマシン）",
+"https://aws.amazon.com/jp/step-functions/"
+],
+"translate": [
+"Amazon Translate",
+"テキストを別の言語に翻訳する、機械翻訳のサービス",
+"https://aws.amazon.com/jp/translate/"
+],
+"personalize": [
+"Amazon Personalize",
+"ユーザーの行動データから、パーソナライズした推奨（レコメンデーション）を生成するサービス",
+"https://aws.amazon.com/jp/personalize/"
+],
+"git": [
+"Git リポジトリ",
+"ソースコードと設定のファイルを、変更の履歴とともに管理する場所",
+""
+],
+"device": [
+"利用者の端末",
+"パソコン、スマートフォンなど、AWS の外から接続する端末",
+""
+],
+"servers": [
+"オンプレミスのサーバー",
+"AWS の外に置いた、社内のサーバー",
+""
 ]
 }

@@ -1,3 +1,14 @@
+@ 3 みなと商店のいまの構成：**認証と認可の 10 の問題**
+@ 5 2.1 の完成図：**Cognito・IAM・STS による認証と認可**
+g 5 Cognito・IAM・STS による認証と認可
+| m=mobile:会員アプリ | u=cognito:ユーザープール#1{+会員ごとに IAM ユーザー→JWT で認証} | a=apigw:注文の API | f=lambda:注文の関数#9{すべての操作を許可→最小権限の実行ロール} | o=dynamodb:注文テーブル | j=lambda:集計の関数#8{署名を独自に実装→SDK が SigV4 で署名}
+| . | i=cognito:ID プール#2{+アクセスキーを埋め込む→一時的な認証情報} | r=role:認証済みロール#3{テーブル全体を許可→本人の項目だけ許可} | t=dynamodb:カートテーブル | c=cloudfront:動画の配信#7{ファイルごとに署名→署名付きクッキー} | v=s3:レシートと動画#6{バケットを公開→署名付き URL}
+| s=users:返金の担当者 | k=role:返金のロール#4{パスワードだけ→MFA が必須} | b=lambda:返金の関数 | . | g=s3:監査ログ | y=role:監査用のロール#10{+アクセスキーを共有→AssumeRole}
+| d=client:開発者の PC | n=idc:CLI のサインイン#5{+長期のアクセスキー→aws sso login} | . | . | z=users:監査チーム | .
+| [acct 本番アカウント] u a f o j i r t c v k b y g [acct 監査アカウント] z
+| m>u; m>a; m>i; a>f; f>o; j>o; i>r; r>t; c>v; s>k; k>b; d>n; z>y; y>g
+n 3 =5 認証と認可の 10 の問題
+g 75 =5
 @ 70 AssumeRole のセッションは、既定 1 時間、最大 12 時間
 @ 69 AssumeRole は、アクセスキー・シークレット・トークンの 3 つを返す
 @ 68 本番アカウントのロールは、信頼ポリシーで引き受け元を指定する
@@ -28,51 +39,204 @@
 @ 14 API Gateway は、オーソライザーで呼び出し元を検証する
 @ 12 会員アプリは、Cognito の JWT を付けて API を呼び出す
 # 2.1-1 Cognito ユーザープールで会員を認証する
+! 会員ごとに IAM ユーザーを作成
+| m=mobile:会員アプリ | f-=lambda:会員登録の関数 & u+=cognito:ユーザープール | i-=iam:会員ごとの IAM ユーザー
+| . | a+=apigw:Cognito オーソライザー | l+=lambda:注文の関数
+| [region] *
+| - m>f 会員登録; f>i bad 上限は 5,000
+| + m>u サインイン; m>a JWT; a>l
+f 12 サインインから API の呼び出しまで
+| . | u=cognito:ユーザープール | .
+| m=mobile:会員アプリ | . | .
+| . | a=apigw:Cognito オーソライザー | f=lambda:注文の関数
+| [region] *
+| m>u 1 サインイン; u>m 2 dash; m>a 3 JWT; a>f 4
+s サインインを要求：会員アプリが、ユーザープールにユーザー名とパスワードを送信します。
+s トークンを受け取る：ユーザープールが、ID トークンとアクセストークン（JWT）を発行します。
+s API を呼び出す：アプリは、Authorization ヘッダーに JWT を付けて注文の API を呼び出します。
+s トークンを検証：Cognito オーソライザーが署名と有効期限を検証し、有効なリクエストだけを注文の関数に渡します。
 m ID トークンは利用者の情報、アクセストークンは API の認可、更新トークンは新しいトークンの取得に使います。
 d Lambda オーソライザーは、独自のトークンや、ほかの ID プロバイダーでの認可に使います。
 e 「サインアップ、サインイン、MFA、Google でのログイン」と出たら、ユーザープールです。
 w トークンは JWT です。自分で検証するときは、署名、期限、発行者を確かめます。
 # 2.1-2 Cognito ID プールで一時的な認証情報を渡す
+! アクセスキーをアプリに埋め込む
+| a-=mobile:会員アプリ／アクセスキー入り & m+=mobile:会員アプリ | i+=cognito:ID プール | t+=sts:ロールの引き受け
+| x-=users:第三者 | . | s=s3:レシート
+| [region] *
+| - a>s 長期のアクセスキー; x>a bad キーを抽出; x>s bad 無期限にアクセス
+| + m>i JWT; i>t; m>s 一時的な認証情報
+f 18 トークンを一時的な認証情報に交換するまで
+| . | i=cognito:ID プール | t=sts:AssumeRoleWithWebIdentity
+| m=mobile:会員アプリ | . | .
+| . | s=s3:レシートのバケット | .
+| [region] *
+| m>i 1 JWT; i>t 2; i>m 3 dash; m>s 4 PutObject
+s トークンを渡す：会員アプリが、ユーザープールで取得したトークン（JWT）を ID プールに渡します。
+s ロールを引き受ける：ID プールはトークンを検証し、STS の AssumeRoleWithWebIdentity で認証済みロールを引き受けます。
+s 一時的な認証情報を返す：アクセスキー ID、シークレットアクセスキー、セッショントークンの 3 つを返します。
+s S3 に直接アップロード：アプリは一時的な認証情報で署名し、レシートを S3 に直接保存します。
 m ID プールは、認証済みと未認証の利用者に、別々の IAM ロールを割り当てられます。
 d ユーザープールは「誰か」を確認し、ID プールは「AWS の何を使えるか」の認証情報を渡します。
 e 「モバイルアプリから S3 に直接アップロード」と出たら、ID プールです。
 w ゲストのアクセスを許可する場合は、未認証ロールの権限を最小にします。
 # 2.1-3 ポリシー変数で会員本人の項目だけを許可する
+! ロールがテーブル全体を許可
+| m=mobile:会員 U-1001 | r=role:認証済みロール | t=dynamodb:カートテーブル
+| . | p-=tag:dynamodb:* を許可／条件なし & c+=tag:dynamodb:LeadingKeys／本人の ID と一致 | .
+| [region] *
+| - m>r; r>t bad ほかの会員も; p>r dash
+| + m>r; r>t 本人の項目だけ; c>r dash
+f 24 LeadingKeys の条件の評価
+| . | a=tag:GetItem／userId が本人の ID | . | .
+| m=mobile:会員 U-1001 | b=tag:GetItem／userId がほかの会員の ID | r=role:LeadingKeys の条件 | t=dynamodb:カートテーブル
+| . | c=tag:Scan／パーティションキーの指定なし | . | .
+| [region] * a b c
+| m>a,b,c; a>r 1; b>r 2 x; c>r 3 x; r>t
+s 本人の項目は許可：パーティションキーの値（LeadingKeys）が、ポリシー変数が示す本人の ID と一致します。
+s ほかの会員の項目は拒否：LeadingKeys の値が本人の ID と一致しないため、許可されません。
+s Scan は Null 条件で拒否：Scan は LeadingKeys を含まず、ForAllValues の条件は true になります。Null 条件を追加して拒否します。
 m 条件キー `dynamodb:LeadingKeys` に `${cognito-identity.amazonaws.com:sub}` を指定します。
 d 属性の単位で絞るなら `dynamodb:Attributes`、S3 なら `s3:prefix` とリソースの ARN に変数を使います。
 e 「利用者ごとにポリシーを作らずに、自分のデータだけ」と出たら、ポリシー変数です。
 w Scan を許可すると、ほかの人の項目も読めます。Query と GetItem だけを許可します。
 # 2.1-4 aws:MultiFactorAuthPresent で返金に MFA を求める
+! パスワードだけで返金を実行
+| u=users:返金の担当者 | r=role:返金のロール | f=lambda:返金の関数
+| . | n-=tag:MFA の条件なし & c+=tag:Deny（BoolIfExists）／MFA が false なら拒否 | .
+| [region] *
+| - u>r パスワードだけ; r>f bad 返金できる; n>r dash
+| + u>r MFA で認証; r>f; c>r dash
+f 30 MFA の条件キーの評価
+| . | a=tag:MFA で認証した認証情報／条件キーは true | . | .
+| u=users:返金の担当者 | b=tag:MFA なしの一時的な認証情報／条件キーは false | r=role:Deny と BoolIfExists | f=lambda:返金の関数
+| . | c=tag:長期のアクセスキー／条件キーを含まない | . | .
+| [region] * a b c
+| u>a,b,c; a>r 1; b>r 2 x; c>r 3 x; r>f
+s MFA で認証した場合：aws:MultiFactorAuthPresent が true なので、Deny の条件に一致せず、返金の関数を呼び出せます。
+s MFA なしの一時的な認証情報：条件キーが false なので、Deny の条件に一致し、拒否されます。
+s 長期のアクセスキー：条件キー自体がありません。Bool では拒否できず、BoolIfExists ならキーがない場合も拒否できます。
 m `BoolIfExists` を使うと、キーがないリクエスト（長期のアクセスキー）も拒否の対象にできます。
 d `Bool` だけでは、キーがない場合に条件が一致せず、拒否が効きません。
 e 「重要な操作だけ MFA を必須に」と出たら、Deny と `BoolIfExists` の `false` です。
 w CLI で MFA を使うには、`sts:GetSessionToken` に MFA のコードを渡して、一時的な認証情報を取得します。
 # 2.1-5 IAM Identity Center で CLI の一時的な認証情報を取得する
+! PC に長期のアクセスキーを保存
+| d=client:開発者の PC | i-=iam:長期のアクセスキー & n+=idc:アクセス許可セット | .
+| x-=users:第三者 | . | t=dynamodb:注文テーブル
+| [region] *
+| - i>d キーを保存; x>d bad キーが漏えい; x>t bad 無期限にアクセス
+| + d>n aws sso login; n>d dash 一時的な認証情報; d>t API
+f 36 aws sso login から API の呼び出しまで
+| . | n=idc:アクセス許可セット | .
+| d=client:開発者の PC／AWS CLI・SDK | . | .
+| . | t=dynamodb:注文テーブル | .
+| [region] *
+| d>n 1 aws sso login; n>d 2 dash; d>t 3
+s サインイン：開発者は aws sso login を実行し、IAM Identity Center にサインインします。
+s ロールの認証情報を取得：CLI は、プロファイルに設定したアカウントとアクセス許可セットの、一時的な認証情報を受け取ってキャッシュします。
+s API を呼び出す：CLI と SDK が、その認証情報で API を呼び出します。期限が切れても、サインインのセッションが有効な間は自動で更新されます。
 m `aws configure sso` でプロファイルを作り、`aws sso login` でサインインします。認証情報は期限で切れ、自動で更新されます。
 d EC2 や Lambda の上ではロール、開発者の PC では Identity Center です。AWS の外のサーバーには、IAM Roles Anywhere があります。
 e SDK は、コード、環境変数、設定ファイル、コンテナやインスタンスのロールの順に認証情報を探します。
 w 環境変数に古いアクセスキーが残っていると、ロールより先に使われます。
 # 2.1-6 S3 の署名付き URL で非公開のファイルを配布する
+! レシートのバケットを公開
+| u-=internet:URL を知る全員 & m+=mobile:会員アプリ | f+=lambda:注文の関数 | .
+| . | . | s-=s3:レシート／公開のバケット & r+=s3:レシート／非公開のバケット
+| [region] *
+| - u>s bad ほかの会員のレシートも読める
+| + m>f 要求; f>m dash 署名付き URL; m>r GET
+f 42 署名付き URL の作成と検証
+| . | f=lambda:注文の関数 | .
+| m=mobile:会員アプリ | . | .
+| . | s=s3:レシート／非公開のバケット | .
+| [region] *
+| m>f 1 レシートを要求; f>m 2 dash; m>s 3 GET
+s レシートを要求：会員アプリが、注文の API を通じて注文の関数にレシートを要求します。
+s 署名付き URL を返す：注文の関数は、実行ロールの認証情報で署名付き URL を作成して返します。
+s S3 が検証：S3 は、署名、有効期限、作成者のアクセス許可を検証します。作成者に s3:GetObject がなければ 403 です。
 m 有効期限は最長 7 日です。一時的な認証情報で作ると、その認証情報の期限で切れます。
 d GET はダウンロード、PUT はアップロードに使えます。ファイルの大きさなどの条件を付けたアップロードには、署名付き POST を使います。
 e 「サーバーを通さずに、利用者から S3 へ直接アップロード」と出たら、署名付き URL です。
 w URL を知っていれば、誰でも使えます。期限は短くします。
 # 2.1-7 CloudFront の署名付きクッキーで複数の動画を許可する
+! ファイルごとに署名付き URL を作成
+| b=client:会員のブラウザ | c=cloudfront:動画の配信 | v=s3:動画
+| . | p-=tag:再生リスト／数百の URL を書き換え & k+=tag:信頼されたキーグループ／公開鍵で検証 | .
+| [cloud] * k p [region] v
+| - b>c bad ファイルごとの署名; c>v; p>c dash
+| + b>c 署名付きクッキー; c>v OAC; k>c dash
+f 48 署名付きクッキーの発行と検証
+| . | f=lambda:会員の関数 | .
+| b=client:会員のブラウザ | . | .
+| . | c=cloudfront:動画の配信 | v=s3:動画のバケット
+| [cloud] f c v
+| b>f 1 サインイン; f>b 2 dash; b>c 3; c>v 4 OAC
+s サインイン：会員がサインインすると、会員の関数が、秘密鍵で閲覧のポリシーに署名します。
+s 3 つのクッキーを発行：CloudFront-Policy、CloudFront-Signature、CloudFront-Key-Pair-Id を返します。
+s クッキーを付けて要求：CloudFront は、信頼されたキーグループの公開鍵で署名を検証します。動画の URL は変わりません。
+s S3 から取得：検証に成功すると、OAC（オリジンアクセスコントロール）で S3 から動画を取得して返します。
 m 信頼されたキーグループに公開鍵を登録し、アプリの側で秘密鍵を使って署名します。
 d S3 の署名付き URL は S3 に直接アクセスします。CloudFront の署名は、キャッシュした配信でも使えます。
 e 「会員だけが、多数の動画を見られる」「URL を変えない」と出たら、署名付きクッキーです。
 w S3 への直接のアクセスは、オリジンアクセスコントロール（OAC）で防ぎます。
 # 2.1-8 SDK と CLI で SigV4 の署名を自動で付ける
+! 署名を独自に実装
+| f=lambda:集計の関数 | . | t=dynamodb:注文テーブル
+| p-=tag:独自に実装した署名／誤りや時刻のずれ & k+=tag:AWS SDK／SigV4 の署名を自動で付ける | . | .
+| [region] * p k
+| - f>t x SignatureDoesNotMatch; p>f dash
+| + f>t 署名＋セッショントークン; k>f dash
+f 53 SigV4 の署名の作成と検証
+| f=lambda:集計の関数 | k=tag:署名キー／日付・リージョン・サービスから導出 | .
+| . | r=tag:署名したリクエスト／Authorization ヘッダー | t=dynamodb:注文テーブル
+| [region] * k r
+| f>k 1; k>r 2; r>t 3
+s 署名キーを導出：シークレットアクセスキーから、日付、リージョン、サービスの順に HMAC で署名キーを導出します。シークレットアクセスキー自体は送信しません。
+s リクエストに署名：正規化したリクエストに署名します。一時的な認証情報では、セッショントークンも付けます。
+s AWS が検証：同じ手順で署名を計算して比較します。タイムスタンプから 5 分以上ずれたリクエストは拒否されます。
 m 署名には、日付、リージョン、サービス名が入ります。同じ署名を、別のリージョンでは使えません。
 d SDK を使えない場合は、curl の `--aws-sigv4` や、各言語の署名ライブラリを使います。
 e `SignatureDoesNotMatch` はキーや署名の誤り、`RequestTimeTooSkewed` は PC の時計のずれです。
 w IAM 認証の API Gateway を呼び出すときも、SigV4 の署名が必要です。
 # 2.1-9 Lambda の実行ロールを最小権限にする
+! 実行ロールがすべての操作を許可
+| f=lambda:注文の関数 | r=role:実行ロール | t=dynamodb:注文テーブル
+| . | p-=tag:Action と Resource が * の許可 & c+=tag:PutItem と UpdateItem／orders テーブルだけ | .
+| [region] * p c
+| - f>r; r>t bad DeleteTable も可能; p>r dash
+| + f>r; r>t 書き込みだけ; c>r dash
+f 59 S3 から注文の関数を呼び出すときの、IAM ポリシーの評価
+| s=s3:アップロードのバケット | d=tag:明示的な拒否の確認 | .
+| . | a=tag:許可の確認／ID ベースとリソースベース | x=tag:リクエストを拒否!
+| f=lambda:注文の関数 | b=tag:アクセス許可の境界の確認 | .
+| [region] * d a b x
+| s>d 1; d>a 2; a>b 3; b>f 4; d>x bad; a>x bad; b>x bad
+s 明示的な拒否を確認：どのポリシーでも、明示的な拒否があれば拒否されます。最も優先されます。
+s 許可を確認：アイデンティティベースとリソースベースのどちらにも許可がなければ、暗黙的に拒否されます。
+s 境界を確認：アクセス許可の境界を設定している場合は、境界も許可していなければなりません。
+s 関数を呼び出す：同じアカウント内では、リソースベースのポリシーの許可だけで、S3 が注文の関数を呼び出せます。
 m IAM Access Analyzer は、CloudTrail の記録から、実際に使った操作だけのポリシーを作れます。
 d 実行ロールは関数ができること、リソースベースのポリシーは誰が関数を呼び出せるかを決めます。
 e 「S3 が関数を呼び出せない」はリソースベースのポリシー、「関数が DynamoDB に書けない」は実行ロールです。
 w CloudWatch Logs への書き込みの権限がないと、ログが出ません。
 # 2.1-10 AssumeRole で別のアカウントのログを読む
+! 本番アカウントのアクセスキーを共有
+| u=users:監査チーム | i-=iam:長期のアクセスキー & r+=role:監査用のロール／信頼ポリシー | g=s3:監査ログ
+| [acct 監査アカウント] u [acct 本番アカウント] i r g
+| - u>i bad キーを共有; i>g
+| + u>r AssumeRole; r>g 既定 1 時間
+f 67 監査アカウントから本番アカウントのロールを引き受けるまで
+| . | t=sts:AssumeRole | r=role:監査用のロール／信頼ポリシー
+| u=users:監査チーム | . | .
+| . | . | g=s3:監査ログ
+| [cloud] * u [acct 監査アカウント] u [acct 本番アカウント] r g
+| u>t 1; t>r 2; t>u 3 dash; u>g 4
+s ロールの引き受けを要求：監査アカウント側のポリシーで許可された、sts:AssumeRole を呼び出します。
+s 信頼ポリシーを確認：本番アカウントの監査用のロールが、監査アカウントを Principal に指定しているかを確認します。
+s 一時的な認証情報を返す：STS が、既定で 1 時間有効な認証情報を返します。
+s ログを読み取る：監査チームが、本番アカウントの監査ログを読み取ります。CloudTrail にはロールセッション名が記録されるため、操作した人を区別できます。
 m 引き受ける側に `sts:AssumeRole` の許可、引き受けられる側に信頼ポリシーが必要です。
 d 外部の会社に渡すロールには外部 ID を付けて、混乱した代理の問題を防ぎます。社内のアカウントなら必須ではありません。
 e 「別のアカウントのリソースに、期限付きでアクセス」と出たら、AssumeRole です。
