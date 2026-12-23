@@ -398,15 +398,15 @@ m 確約した額までの使用量には Savings Plans の割引の料金、超
 d Compute Savings Plans は、EC2・Fargate・Lambda が対象です。
 d SageMaker AI のインスタンスには、SageMaker AI Savings Plans を使います。
 e 「急がない大量の FM の処理」→ Bedrock のバッチ推論 ／ 「数週間だけの検証」→ オンデマンド
-w マネージドスポットトレーニングは、学習ジョブのための機能です。リアルタイム推論のエンドポイントには使えません。
+w マネージドスポットトレーニングは、トレーニングジョブのための機能です。リアルタイム推論のエンドポイントには使えません。
 | o-@0,0.5=tag:オンデマンド／割引なし & p+=savingsplans:使用額の確約で最大 64% の割引 | e=sagemaker:解約予測の推論（常時） | .
-| s+=spot:余剰の容量で最大 90% の割引 | j=smtrain:SageMaker AI／毎週の学習ジョブ | c+=s3:チェックポイント
+| s+=spot:余剰の容量で最大 90% の割引 | j=smtrain:SageMaker AI／毎週のトレーニングジョブ | c+=s3:チェックポイント
 | [cloud] * o [region] e j c
 | - o>e bad 割引なし; o>j bad 割引なし
 | + p>e dash 適用; s>j dash 容量; j>c both 保存と再開
 f 62 Savings Plans とスポットを適用するまで
 | p=savingsplans:1 年か 3 年の使用額を確約 | e=sagemaker:解約予測の推論（常時 2 台） | .
-| s=spot:AWS の余剰の容量 | j=smtrain:SageMaker AI の学習ジョブ／毎週の再学習 | c=s3:チェックポイント
+| s=spot:AWS の余剰の容量 | j=smtrain:SageMaker AI のトレーニングジョブ／毎週の再学習 | c=s3:チェックポイント
 | [cloud] * [region] e j c
 | p>e 1 dash 最大 64% 割引; s>j 2 dash 最大 90% 割引; j>c 3 保存; c>j 4 dash 再開
 s 常時の推論に適用：1 年を通して動く 2 台の分だけを、Savings Plans で確約します。

@@ -76,7 +76,7 @@
  "p99": {
   "このページの使い方": [
    "ケース 7 から 12 までの振り返りです。番号は、完成図の番号と同じです。",
-   "SageMaker Model Monitor は、2026-06-30 で新規の受付が終了しました。",
+   "SageMaker Model Monitor は、2026-07-30 で新規の受付が終了しました。",
    "Model Monitor を使わない場合も、CloudWatch のカスタムメトリクスのアラームから、再学習を起動できます。"
   ]
  },
@@ -178,7 +178,7 @@
    "シャドウテストは、リクエストのコピーを使うため、お客様への応答は変わりません。カナリアは、一部のお客様に新しいモデルの応答を返します。"
   ],
   "注意": [
-   "QualityCheck ステップが使う SageMaker Model Monitor は、2026-06-30 で新規の受付が終了しました。",
+   "QualityCheck ステップが使う SageMaker Model Monitor は、2026-07-30 で新規の受付が終了しました。",
    "新しく作る構成では、処理ジョブでデータの品質を検証します。",
    "この表は、公式の機能をパイプラインの段階ごとに並べた、教材の整理です。"
   ]
@@ -194,7 +194,7 @@
    "「評価の基準を満たすモデルだけを登録」と出たら、Condition ステップを使います。"
   ],
   "w": [
-   "SageMaker Clarify（ClarifyCheck）と Model Monitor（QualityCheck）は、2026-06-30 で新規の受付が終了しました。"
+   "SageMaker Clarify（ClarifyCheck）と Model Monitor（QualityCheck）は、2026-07-30 で新規の受付が終了しました。"
   ]
  },
  "p27": {
@@ -206,7 +206,7 @@
    "Python の関数に @step デコレータを付けると、その関数をステップとして実行できます。"
   ],
   "注意": [
-   "SageMaker Clarify（ClarifyCheck）と Model Monitor（QualityCheck）は、2026-06-30 で新規の受付が終了しました。"
+   "SageMaker Clarify（ClarifyCheck）と Model Monitor（QualityCheck）は、2026-07-30 で新規の受付が終了しました。"
   ]
  },
  "p28": {
@@ -391,7 +391,7 @@
    "試験ガイドの日本語では、再学習を「再トレーニング」と表記しています。同じ意味です。"
   ],
   "w": [
-   "SageMaker Model Monitor は、2026-06-30 で新規の受付が終了しました。",
+   "SageMaker Model Monitor は、2026-07-30 で新規の受付が終了しました。",
    "新しく作るときは、処理ジョブでデータの統計を計算し、CloudWatch のカスタムメトリクスに送ります。"
   ]
  },
@@ -404,7 +404,7 @@
    "「データの傾向が変わったとき」ならドリフトのアラーム、「毎月」ならスケジュール、「データの到着後すぐ」なら S3 のイベントです。"
   ],
   "注意": [
-   "SageMaker Model Monitor は、2026-06-30 で新規の受付が終了しました。",
+   "SageMaker Model Monitor は、2026-07-30 で新規の受付が終了しました。",
    "新しく作る構成では、処理ジョブで計算した統計を CloudWatch に送信します。"
   ]
  },
@@ -427,7 +427,7 @@
    "人の承認を省略する場合は、Condition ステップで基準を満たしたモデルを、Approved で登録します。"
   ],
   "注意": [
-   "SageMaker Model Monitor は、2026-06-30 で新規の受付が終了しました。既存の利用者は、続けて使えます。"
+   "SageMaker Model Monitor は、2026-07-30 で新規の受付が終了しました。既存の利用者は、続けて使えます。"
   ]
  },
  "3.3-8": {

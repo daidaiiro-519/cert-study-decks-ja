@@ -128,11 +128,11 @@ def boiler(s):
         if q: n = '%s問題文のキーワードと正解の対応%s' % (k + ' の' if k else '', q[1] or '')
         if n: a, c, z = n.partition('：'); P[i] = head(b, html.escape(a, quote=False) + c + ('<span class="accent">%s</span>' % html.escape(z, quote=False) if z else ''), n)
     return ''.join(P)
-HUE = {'1': '#1D4ED8', '2': '#6D28D9', '3': '#0E7490', '4': '#B45309', '5': '#A21CAF'}   # 分野ごとの色。どの試験でも、分野 1 は青、2 は紫、3 は青緑、4 は茶、5 は赤紫
+HUE = {'CLF': '#0369A1', 'AIF': '#4338CA', 'SAA': '#1E3A8A', 'DVA': '#0F766E', 'SOA': '#B45309', 'DEA': '#6D28D9', 'MLA': '#A21CAF'}   # 試験ごとに 1 色（基準の 3）
 KEEP = {'FAF8F3', 'F6F8FA', 'F3F5F7', 'E6F4F4', 'E3F4F4', 'F3F1EC', 'F1F3F5', 'F1EEE6', 'EEF1F4', 'F4F1EA', 'F7F5F0'}   # 地の色と、AWS の枠の面の色
 def hue(s):
-    """デッキの色を、分野の色にそろえる。色を白と混ぜた薄い色（図の面など）も、同じ割合で置き換える"""
-    q = re.search(r'data-anchor="c(\d)-', s) or re.search(r'data-(?:case|part)="(\d)\.', s); m = re.search(r'--accent:\s*(#[0-9A-Fa-f]{6})', s); new = q and HUE.get(q[1])
+    """デッキの色を、試験の色にそろえる。色を白と混ぜた薄い色（図の面など）も、同じ割合で置き換える"""
+    q = re.search(r'<title>[^<]*?\b([A-Z]{3})-C\d\d', s); m = re.search(r'--accent:\s*(#[0-9A-Fa-f]{6})', s); new = q and HUE.get(q[1])
     if not new or not m or m[1].upper() == new: return s
     rgb = lambda h: [int(h[i:i + 2], 16) for i in (1, 3, 5)]; A, B = rgb(m[1]), rgb(new)
     def one(k):

@@ -89,7 +89,7 @@ h 97 このページの使い方：足りない部分を補うサービスが、
 h 98 このページの使い方：左がよくある間違い、右が正しい設計で使うサービスと設定です。問題文の状況に近い行を左から探し、右の設計を選びます。
 h 98 このページの使い方：プロジェクトを管理する AWS CodeStar は、提供が終了しました。GitHub との接続は、CodeConnections で作成します。
 h 99 このページの使い方：ケース 7 から 12 までの振り返りです。番号は、完成図の番号と同じです。
-h 99 このページの使い方：SageMaker Model Monitor は、2026-06-30 で新規の受付が終了しました。
+h 99 このページの使い方：SageMaker Model Monitor は、2026-07-30 で新規の受付が終了しました。
 h 99 このページの使い方：Model Monitor を使わない場合も、CloudWatch のカスタムメトリクスのアラームから、再学習を起動できます。
 # 3.3-1 CodeConnections で GitHub をパイプラインのソースにする
 ! コードを zip にして手動で S3 に配置する
@@ -162,7 +162,7 @@ h 21 しくみと設定：レポートグループは、テストの合否と所
 h 21 注意：パスワードを env の variables に書くと、コンソールと CLI に平文で表示されます。
 h 22 しくみと設定：短時間で終わる単体テストを先に実行し、費用のかかる学習や評価の前に、コードの誤りを検出します。
 h 22 ほかの選択肢との違い：シャドウテストは、リクエストのコピーを使うため、お客様への応答は変わりません。カナリアは、一部のお客様に新しいモデルの応答を返します。
-h 22 注意：QualityCheck ステップが使う SageMaker Model Monitor は、2026-06-30 で新規の受付が終了しました。
+h 22 注意：QualityCheck ステップが使う SageMaker Model Monitor は、2026-07-30 で新規の受付が終了しました。
 h 22 注意：新しく作る構成では、処理ジョブでデータの品質を検証します。
 h 22 注意：この表は、公式の機能をパイプラインの段階ごとに並べた、教材の整理です。
 # 3.3-3 SageMaker Pipelines で前処理から登録までを自動化する
@@ -189,11 +189,11 @@ s 基準未満なら失敗で終了する：Fail ステップがエラーメッ�
 m ステップの順序は、前のステップの出力の参照から自動で決まります。キャッシュを有効にすると、入力が同じステップの再実行を省略できます。
 d Step Functions は、SageMaker 以外のサービスを含むワークフローに使います。既存の Airflow の DAG なら MWAA です。
 e 「評価の基準を満たすモデルだけを登録」と出たら、Condition ステップを使います。
-w SageMaker Clarify（ClarifyCheck）と Model Monitor（QualityCheck）は、2026-06-30 で新規の受付が終了しました。
+w SageMaker Clarify（ClarifyCheck）と Model Monitor（QualityCheck）は、2026-07-30 で新規の受付が終了しました。
 h 27 しくみと設定：ほかに、Lambda、Callback（SQS で外部の処理を待機）、EMR、AutoML などのステップがあります。
 h 27 しくみと設定：Model ステップは、CreateModel と RegisterModel の 2 つのステップの後継です。
 h 27 ほかの選択肢との違い：Python の関数に @step デコレータを付けると、その関数をステップとして実行できます。
-h 27 注意：SageMaker Clarify（ClarifyCheck）と Model Monitor（QualityCheck）は、2026-06-30 で新規の受付が終了しました。
+h 27 注意：SageMaker Clarify（ClarifyCheck）と Model Monitor（QualityCheck）は、2026-07-30 で新規の受付が終了しました。
 h 28 しくみと設定：JsonGet は、評価ステップが PropertyFile として出力した JSON から、json_path の値を読みます。
 h 28 しくみと設定：基準を満たさないときは else_steps の Fail ステップを実行し、パイプラインの実行を失敗にします。
 h 28 しくみと設定：基準の 0.8 をパイプラインのパラメータにすると、定義を変えずに、実行ごとに変更できます。
@@ -335,12 +335,12 @@ m ルールのロールに、sagemaker:StartPipelineExecution を許可します
 d SageMaker Pipelines のスケジュール機能は、時刻での起動だけに使います。アラームでも起動するなら、EventBridge のルールです。
 e 「毎月決まった日時に再学習」と出たら、EventBridge のスケジュールか、SageMaker Pipelines のスケジュールです。
 e 試験ガイドの日本語では、再学習を「再トレーニング」と表記しています。同じ意味です。
-w SageMaker Model Monitor は、2026-06-30 で新規の受付が終了しました。
+w SageMaker Model Monitor は、2026-07-30 で新規の受付が終了しました。
 w 新しく作るときは、処理ジョブでデータの統計を計算し、CloudWatch のカスタムメトリクスに送ります。
 h 55 しくみと設定：EventBridge のルールは、SageMaker Pipelines を直接ターゲットにできます。起動用の Lambda 関数は不要です。
 h 55 しくみと設定：決まった間隔の起動には、EventBridge Scheduler も使えます。タイムゾーンと、1 回だけの実行を指定できます。
 h 55 試験での問われ方：「データの傾向が変わったとき」ならドリフトのアラーム、「毎月」ならスケジュール、「データの到着後すぐ」なら S3 のイベントです。
-h 55 注意：SageMaker Model Monitor は、2026-06-30 で新規の受付が終了しました。
+h 55 注意：SageMaker Model Monitor は、2026-07-30 で新規の受付が終了しました。
 h 55 注意：新しく作る構成では、処理ジョブで計算した統計を CloudWatch に送信します。
 h 56 しくみと設定：ルール churn-drift は、CloudWatch アラームが ALARM に変わったイベントに一致します。
 h 56 しくみと設定：RoleArn は、EventBridge が引き受けるロールです。sagemaker:StartPipelineExecution を許可します。
@@ -349,7 +349,7 @@ h 56 注意：パイプラインの実行が始まらないときは、ロール
 h 57 しくみと設定：再学習したモデルは、PendingManualApproval で登録します。基準を満たしても、承認するまではデプロイされません。
 h 57 しくみと設定：AWS の公式ブログの例も、ドリフトのアラーム、EventBridge、Model Registry の承認、CodePipeline の順に処理します。
 h 57 ほかの選択肢との違い：人の承認を省略する場合は、Condition ステップで基準を満たしたモデルを、Approved で登録します。
-h 57 注意：SageMaker Model Monitor は、2026-06-30 で新規の受付が終了しました。既存の利用者は、続けて使えます。
+h 57 注意：SageMaker Model Monitor は、2026-07-30 で新規の受付が終了しました。既存の利用者は、続けて使えます。
 # 3.3-8 プロンプトマネジメントでプロンプトをバージョン管理する
 ! プロンプトをアプリのコードに直接書く
 b 文言を変えるたびにアプリのデプロイが必要で、前の文言にもすぐに戻せない

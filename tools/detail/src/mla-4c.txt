@@ -4,7 +4,7 @@
 @ 10 4.3 で使うサービス（3/3）：**Config・Security Hub CSPM・Macie・Bedrock**
 g 5 IAM・VPC・監査・Guardrails による保護
 | g=git:GitHub／ML のコード | . | b=codebuild:イメージのビルド#1{脆弱性を検査しない→push の前に検査} | e=ecr:推論のイメージ | i=inspector:脆弱性の検出#2{+依存関係は目視→コードも自動で検査} | h=securityhub:AWS Security Hub CSPM／検出結果の集約#9{+設定を検査しない→設定を自動で評価}
-| d=users:開発担当／ジョブの作成#5{VPC の指定は任意→VPC の指定が必須} | r=role:学習の実行ロール#4,10{管理者の権限を共有→ジョブごとに最小権限} | t=smtrain:SageMaker AI／学習ジョブ#6{外部に送信できる→ネットワーク分離} | v=endpoint:S3 ゲートウェイ型{+→} | s=s3:minato-ml#3{全員が読み書き可能→最小権限と KMS} | y=macie:機密データの検出{+→}
+| d=users:開発担当／ジョブの作成#5{VPC の指定は任意→VPC の指定が必須} | r=role:学習の実行ロール#4,10{管理者の権限を共有→ジョブごとに最小権限} | t=smtrain:SageMaker AI／トレーニングジョブ#6{外部に送信できる→ネットワーク分離} | v=endpoint:S3 ゲートウェイ型{+→} | s=s3:minato-ml#3{全員が読み書き可能→最小権限と KMS} | y=macie:機密データの検出{+→}
 | c=users:お客様 | . | l=lambda:AI チャット | p=endpoint:Bedrock の API#7{+NAT ゲートウェイ経由→プライベート接続} | f=bedrock:FM と Guardrails#12{入出力を検査しない→入出力を検査} | k=kms:ml-data キー{+→}
 | . | q=role:チャットの実行ロール#11{+長期のキーを使用→一時的な認証情報} | . | . | a=cloudtrail:API の操作の記録#8{+証跡がない→証跡を S3 に保存} | w=cwlogs:FM の入出力のログ{+→}
 | [cloud] * r q [region] b e i h t v s y l p f k a w [vpc] t v l p [private] t l
@@ -19,7 +19,7 @@ h 3 この章で学ぶこと：FM の保護（ケース 11〜12）：IAM ロー�
 h 3 読み方：みなと商店は、タスク 4.2 で性能とコストを最適化したモデル・FM・エージェントを、このデッキで保護します。
 h 3 読み方：赤い文は、いまの問題です。点線の枠の部品は、まだ使っていないサービスです。
 h 5 この章で学ぶこと：上の段：CodeBuild と Inspector がイメージとコードの脆弱性を検出し、Security Hub CSPM が検出結果を集約します。
-h 5 この章で学ぶこと：2 段目：学習ジョブは、ジョブごとの実行ロールを使い、プライベートサブネットで、ネットワーク分離を有効にして実行します。
+h 5 この章で学ぶこと：2 段目：トレーニングジョブは、ジョブごとの実行ロールを使い、プライベートサブネットで、ネットワーク分離を有効にして実行します。
 h 5 この章で学ぶこと：3 段目：AI チャットは、VPC エンドポイント経由で Bedrock を呼び出し、Guardrails で入力と応答を検査します。
 h 5 この章で学ぶこと：4 段目：API の操作は CloudTrail、FM の入力と出力は CloudWatch Logs に記録します。
 h 5 読み方：いまの構成と同じ配置です。青い文が、直した後の設定です。
@@ -110,21 +110,21 @@ h 23 しくみと設定：プロンプトインジェクションを防ぐアプ
 h 23 しくみと設定：学習データの改ざん（データポイズニング）には、S3 の書き込みの最小権限、バージョニング、データの検証を組み合わせます。
 h 23 ほかの選択肢との違い：IAM・VPC・KMS は問題を防ぐ予防的統制、Inspector・Config・Macie は問題を検出する発見的統制です。
 h 23 試験での問われ方：「学習データを外部に送信させない」→ VPC とネットワーク分離 ／ 「悪意のある指示を含む入力」→ Guardrails のプロンプト攻撃フィルター
-@ 27 学習ジョブは、許可したプレフィックスと KMS キーだけを使う
+@ 27 トレーニングジョブは、許可したプレフィックスと KMS キーだけを使う
 @ 28 学習の実行ロールに、S3 のプレフィックスと KMS キーだけを許可する
 @ 29 ML のアーティファクトごとの、アクセスを制限するポリシー
 @ 30 モデルグループは、リソースポリシーで別のアカウントに共有する
 # 4.3-3 IAM と KMS で学習データとモデルへのアクセスを最小権限にする
 ! バケット全体に s3:* を許可
 b 学習に使わない raw/ の個人情報も、読み取りと削除ができる
-| r=role:学習の実行ロール | t=smtrain:SageMaker AI／学習ジョブ | w=s3:minato-ml／raw/ の個人情報
+| r=role:学習の実行ロール | t=smtrain:SageMaker AI／トレーニングジョブ | w=s3:minato-ml／raw/ の個人情報
 | p-=tag:s3:* を許可／バケット全体 & c+=tag:限定した許可／操作とプレフィックス | k+=kms:ml-data キー | d=s3:minato-ml／train/ と models/
 | [cloud] * r p c [region] t w k d
 | - p>r dash; r>t dash; t>d; t>w bad 読み取りと削除
 | + c>r dash; r>t dash; t>d 読み書き; t>w x 許可なし; k>d dash
 f 27 実行ロールで許可する 3 つのアクセス
 | . | k=kms:ml-data キー | d=s3:minato-ml／train/ の学習データ
-| r=role:学習の実行ロール | t=smtrain:SageMaker AI／学習ジョブ | m=s3:minato-ml／models/ のモデル
+| r=role:学習の実行ロール | t=smtrain:SageMaker AI／トレーニングジョブ | m=s3:minato-ml／models/ のモデル
 | . | . | w=s3:minato-ml／raw/ の個人情報
 | [cloud] * r [region] k d t m w
 | r>t dash; t>d 1 GetObject; k>d 2 dash Decrypt; t>m 3 PutObject; t>w 4 x
@@ -136,10 +136,10 @@ m SSE-KMS で暗号化した大きいモデルをマルチパートアップロ�
 d IAM ポリシーは、ロールが実行できる操作を定義します。バケットポリシーは、バケットにアクセスできるプリンシパルを定義し、別のアカウントも許可できます。
 e 「S3 の許可はあるのに、暗号化したオブジェクトを読み取れない」と出たら、kms:Decrypt の許可とキーポリシーを確認します。
 w GetObject はオブジェクトの ARN（minato-ml/train/*）、ListBucket はバケットの ARN（minato-ml）に対して許可します。
-h 28 しくみと設定：解約予測の学習ジョブの実行ロールに付けるポリシーの例です。読み取りと書き込みのプレフィックスを分けています。
+h 28 しくみと設定：解約予測のトレーニングジョブの実行ロールに付けるポリシーの例です。読み取りと書き込みのプレフィックスを分けています。
 h 28 しくみと設定：KMS のキーポリシーでも、この実行ロールにキーの使用を許可します。
 h 28 ほかの選択肢との違い：AmazonS3FullAccess や AmazonSageMakerFullAccess は、許可の範囲が広い AWS 管理ポリシーです。本番環境では、カスタマー管理ポリシーで限定します。
-h 28 注意：学習ジョブには、s3:ListBucket、ECR のイメージの pull、CloudWatch Logs への書き込みの許可も必要です。この例では省略しています。
+h 28 注意：トレーニングジョブには、s3:ListBucket、ECR のイメージの pull、CloudWatch Logs への書き込みの許可も必要です。この例では省略しています。
 h 29 しくみと設定：リソースベースのポリシーは、S3 バケット・KMS キー・ECR リポジトリ・モデルグループに設定でき、別のアカウントのプリンシパルを許可できます。
 h 29 ほかの選択肢との違い：同じアカウントの S3 は、IAM ポリシーとバケットポリシーのどちらかの許可で足ります。KMS キーは、キーポリシーの許可が必ず必要です。
 h 29 試験での問われ方：「学習用のイメージを別のアカウントから pull」→ ECR のリポジトリポリシー ／ 「SSE-KMS のデータを別のアカウントに共有」→ カスタマーマネージドキーのキーポリシー
@@ -155,18 +155,18 @@ h 30 注意：DescribeModelPackage の対象は、モデルグループではな
 # 4.3-4 ジョブごとの実行ロールで学習と推論の権限を分離する
 ! すべてのジョブが 1 つの実行ロールを共有
 b 推論のコードの誤りや改ざんが、学習データにも影響する
-| r+=role:学習の実行ロール & s-@0,0.5=role:共有の実行ロール／AmazonS3FullAccess など | t=smtrain:SageMaker AI／学習ジョブ | d=s3:minato-ml／train/ の学習データ
+| r+=role:学習の実行ロール & s-@0,0.5=role:共有の実行ロール／AmazonS3FullAccess など | t=smtrain:SageMaker AI／トレーニングジョブ | d=s3:minato-ml／train/ の学習データ
 | q+=role:推論の実行ロール | e=sagemaker:churn エンドポイント | m=s3:minato-ml／models/ のモデル
 | [cloud] * r s q [region] t d e m
 | - s>t dash; s>e dash; t>d; e>m; e>d bad 変更と削除も可能
 | + r>t dash; q>e dash; t>d 読み取り; t>m 書き込み; e>m 読み取り
 f 34 CreateTrainingJob から実行ロールの引き受けまで
 | . | p=iam:開発担当のポリシー | r=role:学習の実行ロール
-| d=users:開発担当 | a=sagemaker:CreateTrainingJob | t=smtrain:SageMaker AI／学習ジョブ
+| d=users:開発担当 | a=sagemaker:CreateTrainingJob | t=smtrain:SageMaker AI／トレーニングジョブ
 | . | . | s=s3:minato-ml／train/ の学習データ
 | [cloud] * p r [region] a t s
 | d>a 1 ロールの ARN; a>p 2 dash PassRole; a>t; t>r 3 dash AssumeRole; t>s 4 GetObject
-s 学習ジョブの作成をリクエスト：開発担当が、MinatoTrainRole の ARN を指定して、CreateTrainingJob を呼び出します。
+s トレーニングジョブの作成をリクエスト：開発担当が、MinatoTrainRole の ARN を指定して、CreateTrainingJob を呼び出します。
 s iam:PassRole の許可を評価：開発担当のポリシーに、このロールを SageMaker AI に渡す許可がないと、リクエストを拒否します。
 s 実行ロールを引き受ける：信頼ポリシーで許可された sagemaker.amazonaws.com が、ロールを引き受けます。
 s 実行ロールの権限で読み取る：学習コンテナが、許可されたプレフィックスだけを、一時的な認証情報で読み取ります。
@@ -185,21 +185,21 @@ h 37 ほかの選択肢との違い：Role Manager は、ML アクティビテ�
 h 37 試験での問われ方：「ML のペルソナごとに、最小権限のロールをすばやく作成」→ SageMaker Role Manager
 h 37 注意：Role Manager は、新規の受付が終了しています。既存の利用者は引き続き利用できます。
 h 37 注意：S3 の GetObject などのデータイベントと iam:PassRole は、IAM Access Analyzer が生成するポリシーに含まれません。手動で追加します。
-@ 41 IAM の条件キーで、VPC のない学習ジョブの作成を拒否する
+@ 41 IAM の条件キーで、VPC のないトレーニングジョブの作成を拒否する
 @ 42 条件キーで、サブネット・KMS キー・ネットワーク分離を必須にする
 @ 43 SageMaker AI の条件キーで強制できる設定
 @ 44 ForAllValues だけでは、VPC を省略したジョブが許可される
 # 4.3-5 SageMaker AI の条件キーで VPC と暗号化の指定を強制する
 ! VPC と KMS キーを指定しないジョブも許可
-b 会社の基準を満たさない学習ジョブが、インターネットに接続できる環境で実行される
-| d=users:開発担当 | p=iam:開発担当のポリシー | t-=smtrain:SageMaker AI／VPC のないジョブ & u+=smtrain:SageMaker AI／学習ジョブ
+b 会社の基準を満たさないトレーニングジョブが、インターネットに接続できる環境で実行される
+| d=users:開発担当 | p=iam:開発担当のポリシー | t-=smtrain:SageMaker AI／VPC のないジョブ & u+=smtrain:SageMaker AI／トレーニングジョブ
 | x-=internet:インターネット | c+=tag:条件キー／VpcSubnets など | k+=kms:ml-data キー
 | [cloud] * p c [region] t u k [vpc] u
 | - d>p ジョブを作成; p>t 条件なしで許可; t>x bad 接続できる
 | + d>p ジョブを作成; c>p dash; p>u 条件を満たす; k>u dash
-f 41 学習ジョブの作成のリクエストの評価
+f 41 トレーニングジョブの作成のリクエストの評価
 | . | a=tag:VPC と KMS キーを指定／会社の基準どおり | . | .
-| d=users:開発担当 | b=tag:VpcConfig を省略／条件キーがない | p=iam:開発担当のポリシー | t=smtrain:SageMaker AI／学習ジョブ
+| d=users:開発担当 | b=tag:VpcConfig を省略／条件キーがない | p=iam:開発担当のポリシー | t=smtrain:SageMaker AI／トレーニングジョブ
 | . | c=tag:別のサブネットを指定／条件に一致しない | . | k=kms:ml-data キー
 | [cloud] * a b c p [region] t k [vpc] t
 | d>a,b,c; a>p 1; b>p 2 x; c>p 3 x; p>t 4; k>t dash
@@ -221,14 +221,14 @@ h 44 しくみと設定：ForAllValues は、リクエストの値がすべて�
 h 44 しくみと設定：Null の条件の値を false にすると、リクエストにキーがあることが必須になります。
 h 44 ほかの選択肢との違い：ForAnyValue は、1 つでも一致する値があれば true になります。許可のないサブネットを混ぜたリクエストは拒否できません。
 h 44 試験での問われ方：「サブネットを条件で限定したのに、VPC のないジョブを作成できた」→ Null の条件を追加します。
-@ 48 学習ジョブは、VPC エンドポイント経由で S3 を読み取る
-@ 49 学習ジョブに、VPC・ネットワーク分離・暗号化を設定する
+@ 48 トレーニングジョブは、VPC エンドポイント経由で S3 を読み取る
+@ 49 トレーニングジョブに、VPC・ネットワーク分離・暗号化を設定する
 @ 50 プライベートサブネットでの学習に必要な 4 つの設定
 @ 51 VPC 設定・ネットワーク分離・暗号化が保護する対象の違い
 # 4.3-6 VPC とネットワーク分離で学習データの持ち出しを防ぐ
 ! インターネットに接続できる環境で学習
 b 悪意のあるライブラリが、学習データをインターネットに送信できる
-| t=smtrain:SageMaker AI／学習ジョブ | n-=nat:パブリックサブネット & v+=endpoint:S3 ゲートウェイ型 | g-=igw:VPC の出口 | x-=internet:外部のサイト
+| t=smtrain:SageMaker AI／トレーニングジョブ | n-=nat:パブリックサブネット & v+=endpoint:S3 ゲートウェイ型 | g-=igw:VPC の出口 | x-=internet:外部のサイト
 | i+=tag:ネットワーク分離／外部との通信を禁止 | . | s=s3:minato-ml／学習データ | .
 | [region] t n v g i s [vpc] t n v g
 | - t>n; n>g; g>x bad 学習データ; g>s
@@ -252,7 +252,7 @@ x ローカルストレージ（NVMe）があるインスタンス（ml.g5 な�
 h 50 しくみと設定：VpcConfig には、サブネットを 16 個まで、セキュリティグループを 5 個まで指定できます。
 h 50 しくみと設定：EFA を使うインスタンスでは、同じセキュリティグループの中の送信と受信を、すべて許可します。
 h 50 ほかの選択肢との違い：ゲートウェイエンドポイントは、S3 と DynamoDB 用です。ほかの AWS のサービスには、インターフェイスエンドポイントを使います。
-h 50 試験での問われ方：「プライベートサブネットの学習ジョブが S3 に接続できない」→ S3 のゲートウェイエンドポイントと、サブネットのルートテーブルを確認します。
+h 50 試験での問われ方：「プライベートサブネットのトレーニングジョブが S3 に接続できない」→ S3 のゲートウェイエンドポイントと、サブネットのルートテーブルを確認します。
 h 50 注意：SageMaker Studio のドメインも、AppNetworkAccessType を VpcOnly（VPC 専用モード）にすると、インターネットに直接接続しません。
 h 51 しくみと設定：VpcConfig とネットワーク分離を両方設定すると、S3 の入出力は、SageMaker AI が指定した VPC を経由して行います。
 h 51 しくみと設定：コンテナ間の暗号化では、セキュリティグループで UDP 500 と ESP（プロトコル 50）を許可します。
@@ -377,15 +377,15 @@ h 71 注意：Macie の機密データの検出結果は、既定では Security
 # 4.3-10 AccessDenied のメッセージで拒否したポリシーを特定する
 ! AccessDenied の対処に管理者の権限を付与
 b 実行ロールに過剰な権限が残り、SCP による拒否は解消しない
-| u=users:ML 担当 | r=role:学習の実行ロール | t=smtrain:SageMaker AI／学習ジョブ | s=s3:minato-ml／raw/
+| u=users:ML 担当 | r=role:学習の実行ロール | t=smtrain:SageMaker AI／トレーニングジョブ | s=s3:minato-ml／raw/
 | . | . | m+=tag:拒否の理由／identity-based policy | .
 | [cloud] * r m [region] t s m
 | - u>r bad 管理者の権限; r>t dash; t>s bad 全操作が可能
 | + u>r 不足分だけ追加; r>t dash; t>s x 拒否; t>m dash
 f 76 AccessDenied の発生から修正まで
 | . | r=role:学習の実行ロール | .
-| u=users:ML 担当 | t=smtrain:SageMaker AI／学習ジョブ | s=s3:minato-ml／raw/
-| . | w=cwlogs:学習ジョブのログ | .
+| u=users:ML 担当 | t=smtrain:SageMaker AI／トレーニングジョブ | s=s3:minato-ml／raw/
+| . | w=cwlogs:トレーニングジョブのログ | .
 | [cloud] * r [region] t s w
 | r>t dash; t>s 1 x GetObject; t>w 2 dash AccessDenied; w>u 3 dash メッセージ; u>r 4 許可を追加
 s S3 がリクエストを拒否：実行ロールのポリシーに raw/ の Allow がないため、S3 が GetObject を拒否します。
