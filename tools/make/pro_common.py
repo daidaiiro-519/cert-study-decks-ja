@@ -8,7 +8,7 @@
  CASES    [dict(wrong, right, need, L, Lc, R, Rc, prob, key, story, fig, code, table, quiz)]。強調は |…|。quiz は正解を先頭に書く（並びは deckmaker が混ぜる）
  KEYWORDS [(問題文の言葉, 答え, ケース番号, 覚え方)]。または、各ケースに kw=(言葉, 答え, 覚え方)
  SERVICES [(アイコン, 名前, 説明)]／SOURCES ['URL|題']"""
-import importlib, json, os, re, sys
+import glob, importlib, json, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import arch, figs, gridfig, html, jaline
 from deckmaker import Deck, NUMS, esc, rich, plain
@@ -44,6 +44,11 @@ TERMS = {  # 共通の用語の説明が、別の試験の場面に寄ってい�
 TERMS_AIP = {  # AIP では、同じ語が生成 AI の意味になる
  'トークン': 'モデルが文章を処理する単位。料金とクォータは、この数で決まる', 'モデル': '大量のデータで学習し、入力から出力を作るもの。ここでは主に基盤モデル（FM）', 'パラメータ': 'モデルの呼び出しで指定する、temperature や最大トークン数などの設定',
  'エージェント': '目的に合わせて、モデルが手順を考え、ツールを呼び出しながら作業を進めるアプリケーション', 'ツール': 'エージェントやモデルが呼び出す関数・API・検索など', 'チャンク': '検索しやすい大きさに分けた、文書の一部分'}
+def terms_pro(ex):
+    """プロ用の用語の辞書（parts/terms_pro_*.json）。値が null の語には、下線を自動で付けない。{"_": …, "aip": …} は、試験ごとの説明"""
+    D = {}
+    for f in sorted(glob.glob(os.path.dirname(os.path.abspath(__file__)) + '/parts/terms_pro_*.json')): D.update(json.load(open(f, encoding='utf-8')))
+    return {k: v.get(ex, v.get('_')) if isinstance(v, dict) else v for k, v in D.items()}
 DATE = '2026-12-23'      # 公式の文書で確かめた日
 TITLES = json.load(open(os.path.dirname(os.path.abspath(__file__)) + '/parts/pro_titles.json', encoding='utf-8'))
 sk = lambda n: (lambda x: x if x[0] == 'K' else 'S' + x)(n.split('.')[-1])  # '1.2.3' → 'S3'、'1.2.K1' → 'K1'
@@ -177,6 +182,7 @@ def hover(self, t):
     for a, b in (("addEventListener('resize',hide);addEventListener('hashchange',hide);})();", None),                         # アイコンの説明の表示のしくみの、最後の行
                  ("box.append(b,p,a);box.classList.add('on');", "box.append(b,p);if(g.dataset.role){const r=document.createElement('div');r.className='role';r.textContent='この図での役目：'+g.dataset.role;box.append(r);}box.append(a);box.classList.add('on');"),
                  ("if(t){e.stopPropagation();e.preventDefault();show(t);}", "if(t&&t.closest('a')){hide();return;}if(t){e.stopPropagation();e.preventDefault();show(t);}"), (",.tip,.svc,.svpop,.toc'", ",.tip,.svc,.st,.svpop,.toc'"),
+                 (" [...s.querySelectorAll('td,th,.col3,.svcard,li,p,dd,dt')].filter(e=>e.scrollWidth>e.clientWidth+2).length;};", " [...s.querySelectorAll('pre .tag')].filter(e=>e.getBoundingClientRect().right>e.closest('pre').getBoundingClientRect().right-16*kk).length+\n [...s.querySelectorAll('td,th,.col3,.svcard,li,p,dd,dt,.notes-list b')].filter(e=>e.scrollWidth>e.clientWidth+2).length;};"),   # 余白を埋める拡大で、コードの印と説明の見出しが、枠の端に触れないようにする
                  ("{e.stopPropagation();return;}\n if(box.classList.contains('on')&&!e.target.closest('.nav')){", "{e.stopPropagation();return;}\n if(box.classList.contains('on')&&!e.target.closest('.nav,a.casenum')){")):
         assert t.count(a) == 1, ('表示のしくみが変わった', a, t.count(a)); t = t.replace(a, HOVER_JS + a if b is None else b)
     return t
@@ -216,6 +222,10 @@ def make2(m, d, E):
     d.end()
     for x in d.sl:
         for k in ('body', 'note'): x[k] = re.sub(r' ([A-F]) は、' + WHY, r' \1：', x[k])
+    # コードの説明の見出し（長い項目名）は、1 行に入る字の大きさにする（幅は 470px）
+    note_b = lambda k: k[0] if arch.tw(html.unescape(re.sub('<[^>]+>', '', k[1])), 32) <= 470 else '<b style="font-size:%dpx">%s</b>' % (max(20, int(470 / arch.tw(html.unescape(re.sub('<[^>]+>', '', k[1])), 1))), k[1])
+    for x in d.sl:
+        if 'notes-list' in x['body']: h, z = x['body'].split('notes-list', 1); x['body'] = h + 'notes-list' + re.sub(r'<b>(.*?)</b>', note_b, z)
     # 表紙の大きい題は、2 行に収まる字の大きさにする（左の列の幅は 812px）
     w = max(sum(1 if ord(c) > 0x2E7F else .34 if c == ' ' else .66 for c in x) * 100 + .8 * len(x) for x in M['hero']); fs = min(100, int(81000 / w))
     if fs < 60: d._err('表紙', '題が長い（1 行に 13 字まで）：' + '／'.join(M['hero']))
@@ -275,9 +285,9 @@ def make(name):
              guide='%s (%s) Exam Guide' % (E['cert'], E['code']), date=DATE, facts=[('65 + 10', '採点＋採点外の問題'), ('750', '合格ライン／1,000'), ('%d 項目' % len(m.ITEMS), 'このデッキの項目'), ('補償型', '全体の点で合否')])
     d.svcd.update(arch.SVCD)
     d.guide_url = G + '%s/%s.pdf' % (E['guide'], E['guide'])
-    own = {**TERMS, **(TERMS_AIP if ex == 'aip' else {}), **M.get('terms', {})}; d.allterms = {k: v for k, v in d.allterms.items() if 'ここでは' not in v and '系譜' not in v or k in own}
+    pro = terms_pro(ex); own = {**TERMS, **(TERMS_AIP if ex == 'aip' else {}), **{k: v for k, v in pro.items() if v}, **M.get('terms', {})}; d.allterms = {k: v for k, v in d.allterms.items() if 'ここでは' not in v and '系譜' not in v or k in own}
     d.gl_per = M.get('gl_per', 12)
-    d.terms(own, no=[x for x in NO + list(M.get('no', ())) if x not in M.get('terms', {})])
+    d.terms(own, no=[x for x in NO + [k for k, v in pro.items() if not v] + list(M.get('no', ())) if x not in M.get('terms', {})])
     N = len(m.CASES); gridfig.ACC = E['accent']
     d.front(M['hero_sub'], 'タスク %s の %d 項目を %d ケースで' % (M['task'], len(m.ITEMS), N), M['intro'], FRONT % E['code'], em(M['how_title']), M['how'], M.get('how_note', ''))
     d.task(M['task'], M['title'], 'タスク %s。%s' % (M['task'], M['task_ja']), M['intro'])

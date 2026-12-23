@@ -173,5 +173,10 @@
 "Amazon Bedrock ポリシー": ["orgs", "組織のアカウントのすべての Bedrock の推論リクエストに、指定したガードレールを自動で適用する Organizations のポリシー", "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_bedrock.html"],
 "EC2 ポリシー": ["orgs", "AMI の公開のブロックなど、EC2・VPC・EBS の設定を組織全体で宣言し、維持する Organizations のポリシー", "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_ec2.html"],
 "リージョン NAT ゲートウェイ": ["nat", "ワークロードのある AZ に合わせて自動で拡張・縮小し、1 つで VPC の複数の AZ に対応する NAT ゲートウェイ", "https://docs.aws.amazon.com/vpc/latest/userguide/nat-gateways-regional.html"],
-"S3 File Gateway": ["sgw", "オンプレミスから NFS・SMB で書き込んだファイルを、S3 のオブジェクトとして保存する Storage Gateway のゲートウェイ", "https://aws.amazon.com/jp/storagegateway/file/s3/"]
+"S3 File Gateway": ["sgw", "オンプレミスから NFS・SMB で書き込んだファイルを、S3 のオブジェクトとして保存する Storage Gateway のゲートウェイ", "https://aws.amazon.com/jp/storagegateway/file/s3/"],
+"S3 ストレージノード": ["bedrock", "Bedrock Flows で、前のノードの出力を、指定した S3 バケットに保存するノード", "https://docs.aws.amazon.com/bedrock/latest/userguide/flows-nodes.html"],
+"手動承認": ["codepipeline", "承認者が承認するまで、パイプラインを次のステージに進めない CodePipeline のアクション", "https://docs.aws.amazon.com/codepipeline/latest/userguide/approvals.html"],
+"CountTokens API": ["bedrock", "モデルを呼び出す前に、入力のトークン数を数える Bedrock の API。料金はかからない", "https://docs.aws.amazon.com/bedrock/latest/userguide/count-tokens.html"],
+"アクセス許可セット": ["idc", "IAM Identity Center で、各アカウントに作成する IAM ロールのポリシーとセッション時間を決めるテンプレート", "https://docs.aws.amazon.com/ja_jp/singlesignon/latest/userguide/permissionsetsconcept.html"],
+"Pod Identity エージェント": ["eks", "EKS のノードごとに動き、Pod に IAM ロールの一時認証情報を渡すエージェント", "https://docs.aws.amazon.com/ja_jp/eks/latest/userguide/pod-identities.html"]
 }
