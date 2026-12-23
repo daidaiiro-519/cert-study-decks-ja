@@ -70,7 +70,7 @@
 @ 80 RAG の評価は、検索と応答の生成を分けて行う
 @ 81 Bedrock の RAG 評価：**検索だけのジョブと、検索と生成のジョブ**
 @ 82 retrieveConfig で、RAG の検索だけを評価する
-@ 3 みなと商店のいまの構成：**モデルの評価の 12 の問題**
+@ 3 みなと商店のいまの構成：**モデルの評価の 12 個の問題**
 @ 5 2.3 の完成図：**実験の記録・モデルの比較・評価**
 g 5 実験の記録・モデルの比較・評価
 | u=users:ML 担当 | e=sagemaker:SageMaker Processing／分類と要約の評価#7,9{正解率と完全一致だけ→再現率・F1・ROUGE} | l=sagemaker:SageMaker AI の MLflow／実験の記録#1{+表計算に転記→実行ごとに記録} | t=smtrain:トレーニングジョブ／解約予測と分類 | g=sagemaker:SageMaker Debugger／収束の監視#6{+原因が不明→組み込みルール}
@@ -79,7 +79,7 @@ g 5 実験の記録・モデルの比較・評価
 | v=users:お客様 | . | b=bedrock:Bedrock ナレッジベース／店のマニュアル | r=bedrock:Bedrock RAG 評価／検索と生成の評価#12{+回答だけを確認→検索と生成を分ける} | .
 | [region] *
 | u>e; e>l; t>l; t>g; t>p; p>c; c>s; p>k dash; p>m; d>q; q>f; v>b; b>f; f>h; b>r
-n 3 =5 モデルの評価の 12 の問題
+n 3 =5 モデルの評価の 12 個の問題
 g 87 =5
 # 2.3-1 MLflow で実験のパラメータと結果を記録する
 ! 実験の結果を表計算に手で転記する

@@ -1,5 +1,5 @@
 @ C DNS とコンテンツ配信／Route 53・CloudFront
-@ 3 みなと商店のいまの構成：**DNS とコンテンツ配信の 12 の問題**
+@ 3 みなと商店のいまの構成：**DNS とコンテンツ配信の 12 個の問題**
 @ 5 5.2 の完成図：**Route 53・CloudFront・Global Accelerator**
 g 5 Route 53・CloudFront・Global Accelerator による DNS とコンテンツ配信
 | . | l=cwlogs:DNS クエリ#9{+記録なし→2 種類のログ} | . | . | g=ga:在庫の API の受付#12{+ALB の IP を登録→静的 IP を登録} | p=users:取引先
@@ -8,7 +8,7 @@ g 5 Route 53・CloudFront・Global Accelerator による DNS とコンテンツ�
 | . | z=r53:プライベートホストゾーン#4{DB 名を公開→VPC の中だけに応答} | r=r53:Route 53 Resolver／VPC の DNS | e=r53:Resolver エンドポイント／本社との転送#1,2{+未作成→双方向に転送} | . | d=server:本社の DNS サーバー
 | [region us-east-1] l [region 大阪・シンガポール] o [region] a s m r e
 | u>h; h>a; h>l dash; u>c; c>s; c>a; p>g; g>a; h>o; r>z dash; e>r both; e>d both; m>e dash
-n 3 =5 DNS とコンテンツ配信の 12 の問題
+n 3 =5 DNS とコンテンツ配信の 12 個の問題
 g 92 =5
 @ 6 5.2 で扱う **12 のケース**：よくある間違いと正しい設計（1/2）
 @ 7 5.2 で扱う **12 のケース**：よくある間違いと正しい設計（2/2）

@@ -1,5 +1,5 @@
 @ C MLOps と AI の／CI/CD パイプライン
-@ 3 みなと商店のいまの構成：**CI/CD の 12 の問題**
+@ 3 みなと商店のいまの構成：**CI/CD の 12 個の問題**
 @ 5 3.3 の完成図：**ML と AI の CI/CD パイプライン**
 g 5 ML と AI の CI/CD パイプライン
 | g=git:GitHub | c=codeconnections:GitHub への接続#1{+zip を手動で配置→push で起動} | p=codepipeline:学習のパイプライン | b=codebuild:単体テスト#2{+手動で実行→push ごとに実行} | s=sagemaker:SageMaker Pipelines／前処理から登録まで#3{+ジョブを手動で起動→DAG で自動実行} | r=sagemaker:Model Registry／モデルのバージョン#4{+S3 のファイル名で管理→バージョンと承認}
@@ -56,7 +56,7 @@ g 5 ML と AI の CI/CD パイプライン
 @ 90 ナレッジベースの自動同期で使うサービスと役割
 @ 91 ナレッジベースの取り込みジョブは、同時に 1 つだけ実行できる
 @ 92 少数の文書の更新には、IngestKnowledgeBaseDocuments も使える
-n 3 =5 CI/CD の 12 の問題
+n 3 =5 CI/CD の 12 個の問題
 g 97 =5
 h 1 このページの使い方：AWS Certified Machine Learning Engineer - Associate（MLA-C02）の、タスク 3.3 のデッキです。
 h 1 このページの使い方：タスク 3.3 は、MLOps と AI ワークロードの自動オーケストレーションと、CI/CD パイプラインの実装です。

@@ -1,5 +1,5 @@
 @ C アプリケーションの／テストの自動化
-@ 3 みなと商店のいまの構成：**アプリケーションのテストの 13 の問題**
+@ 3 みなと商店のいまの構成：**アプリケーションのテストの 13 個の問題**
 @ 4 アプリケーションのテスト
 @ 5 3.2 の完成図：**SAM CLI・モック統合・CodeBuild によるテストの自動化**
 g 5 SAM CLI・モック統合・CodeBuild によるテストの自動化
@@ -8,7 +8,7 @@ g 5 SAM CLI・モック統合・CodeBuild によるテストの自動化
 | h=users:顧客 | a=apigw:注文の API#9{変更を 100% に適用→Canary 10%} | o=lambda:注文の関数#8{新バージョンに 100%→新バージョンに 5%} | d=dynamodb:注文テーブル | b=codebuild:テストの実行#13{+手動で実行→自動で実行と記録} | w=amplify:画面のホスティング#10{main だけで確認→PR ごとの URL}
 | [box 開発者の PC] q s v k [cloud] p t x r e a o d b w [region] p t x r e a o d b w [box テスト環境] p t x r e [box 本番環境] a o d
 | u>q; q>s; s>t; v>x; k>g; j>p; r>x; x>t; g>e; g>b; g>w; h>a; a>o; o>d
-n 3 =5 アプリケーションのテストの 13 の問題
+n 3 =5 アプリケーションのテストの 13 個の問題
 g 91 =5
 ~ <pre style="font-size:24px"><span class="line"><span class="t">phases</span>: => <pre style="font-size:24px;letter-spacing:-.02em"><span class="line"><span class="t">phases</span>:
 ~ DVA-C03 分野3 中編・テスト => DVA-C03 分野 3 中編・テスト

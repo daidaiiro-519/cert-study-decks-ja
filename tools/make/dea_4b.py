@@ -47,7 +47,7 @@ D.items([
  ('4.2-S6', 'Construct custom policies that meet the principle of least privilege.', '最小権限の原則を満たすカスタムポリシーを作成する')])
 D.goal('IAM・Redshift・Lake Formation の認可', dea_4b_fig.goal('IAM・Redshift・Lake Formation の認可', '#6D28D9'), [],
  'みなと商店の完成図です。番号はケースの番号と同じです。分析の担当者のクエリは、IAM ポリシーと Lake Formation の権限の両方で許可されます。集計ジョブは、Secrets Manager の認証情報と Parameter Store の設定値を使います。Redshift では、DB ロールと行レベルセキュリティが、参照できるテーブルと行を決めます。',
- back_title='12 のよくある間違いを直した構成', back_note='12 のケースを直した後の構成です。問題文の構成をこの図と比べ、足りないケースの札を探すと、正解のサービスが分かります。IAM・Redshift・Lake Formation のどれで権限を設定するかは、データの保存場所で決まります。')
+ back_title='12 ケースのよくある間違いを直した構成', back_note='12 のケースを直した後の構成です。問題文の構成をこの図と比べ、足りないケースの札を探すと、正解のサービスが分かります。IAM・Redshift・Lake Formation のどれで権限を設定するかは、データの保存場所で決まります。')
 D.services([
  ('iam', 'IAM ポリシー', '操作・リソース・条件を JSON で指定し、AWS への API リクエストを許可または拒否する'),
  ('iam', 'IAM Access Analyzer', 'CloudTrail の記録を分析し、実際に使用した操作だけのポリシーを生成する'),

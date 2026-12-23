@@ -1,4 +1,4 @@
-@ 3 みなと商店のいまの構成：**認証と認可の 10 の問題**
+@ 3 みなと商店のいまの構成：**認証と認可の 10 個の問題**
 @ 5 2.1 の完成図：**Cognito・IAM・STS による認証と認可**
 g 5 Cognito・IAM・STS による認証と認可
 | m@0,0.5=mobile:会員 | u@1,0=cognito:ユーザープール#1{+IAM ユーザーを作成→JWT で認証} | a@2,0=apigw:注文の API | f@3,0=lambda:注文の関数#9{すべての操作を許可→最小権限の実行ロール} | o@4,0=dynamodb:注文テーブル | j@5,0=lambda:集計の関数#8{署名を独自に実装→SDK が SigV4 で署名}
@@ -7,7 +7,7 @@ g 5 Cognito・IAM・STS による認証と認可
 | d=client:開発者の PC | n=idc:CLI のサインイン#5{+長期のアクセスキー→aws sso login} | . | . | . | z=users:監査チーム
 | [acct 本番アカウント] u a f o j c v i r t k b g y [acct 監査アカウント] z
 | m>u; m>a; m>i; m>v; m>c; a>f; f>o; j>o; c>v; i>r; r>t; s>k; k>b; d>n; z>y; y>g
-n 3 =5 認証と認可の 10 の問題
+n 3 =5 認証と認可の 10 個の問題
 g 75 =5
 ~ <th>条件キー</th><th>制限する対象</th> => <th>条件キー・ポリシー変数</th><th>制限する対象</th>
 ~ <span class="line">  <span class="t">"Principal"</span>: {</span><span class="line hl">    <span class="t">"AWS"</span>: <span class="s">"arn:aws:iam::444455556666:root"</span>},<span class="tag">1</span></span> => <span class="line hl">  <span class="t">"Principal"</span>: {<span class="t">"AWS"</span>:</span><span class="line hl">    <span class="s">"arn:aws:iam::444455556666:root"</span>},<span class="tag">1</span></span>

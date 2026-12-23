@@ -74,7 +74,7 @@ D.terms({'AI': '人工知能。人間の知的な作業を、コンピュータ�
  'SageMaker Pipelines': 'データ処理・トレーニング・評価・モデルの登録を、自動のワークフローにする SageMaker AI の機能',
  'Model Registry': 'SageMaker Model Registry。モデルのバージョンと承認の状態を管理する機能',
  'Bedrock': 'Amazon Bedrock。複数の会社の基盤モデルを、サーバーレスの API で使えるサービス',
- 'Amazon Quick': 'データの可視化、自然言語の質問、業務の自動化に対応するサービス',
+ 'AWS Quick': 'データの可視化、自然言語の質問、業務の自動化に対応するサービス',
  'Kiro': '仕様からコードを生成する、AWS の AI 開発ツール',
  'パイプライン': 'データ処理・トレーニング・評価・デプロイの手順を、順番に自動で実行する仕組み',
  'MLOps': 'ML モデルの開発・デプロイ・監視・再トレーニングを、自動化して反復可能にする運用の方法',
@@ -269,14 +269,14 @@ D.items([
  ('1.3-6', 'Describe model performance metrics (for example, accuracy, precision, recall, F1 score) and business metrics (for example, cost per user, development costs, customer feedback, ROI) to evaluate ML models.', 'モデルのパフォーマンスメトリクス（正解率、適合率、再現率、F1 など）と、ビジネスメトリクス（ROI など）を説明する')])
 D.goal('需要予測の MLOps と紹介文の生成 AI', G.goal('1.3', '需要予測の MLOps と紹介文の生成 AI', T3), [],
  'みなと商店の本番環境の構成です。店長が決めたビジネス目標から始め、SageMaker Pipelines でトレーニングと評価を行い、承認済みのモデルをエンドポイントにデプロイします。CloudWatch が予測の誤差の増加を検知すると、EventBridge が再トレーニングを開始します。不正検出モデルは再現率と適合率で評価し、モデルの継続は Quick の ROI のダッシュボードで判断します。紹介文のアプリは、Bedrock の事前トレーニング済みモデルを API で呼び出します。「ケース1」などの札を選ぶと、そのケースに移動します。', back_title='開発から監視・再トレーニングまで')
-D.services([('sagemaker', 'Amazon SageMaker AI', 'データの準備から、トレーニング・評価・デプロイ・監視までを行う'), ('bedrock', 'Amazon Bedrock', '複数の会社の基盤モデルを、サーバーレスの API で提供する'), ('smmodel', 'SageMaker JumpStart', '事前トレーニング済みのモデルを、SageMaker AI のエンドポイントにデプロイする'), ('kiro', 'Kiro', '仕様に基づいてコードを生成する、AI 搭載の統合開発環境'), ('quick', 'Amazon Quick', 'データをダッシュボードで可視化し、自然言語の質問と業務の自動化に対応する')], 'ライフサイクルで使うサービス')
+D.services([('sagemaker', 'Amazon SageMaker AI', 'データの準備から、トレーニング・評価・デプロイ・監視までを行う'), ('bedrock', 'Amazon Bedrock', '複数の会社の基盤モデルを、サーバーレスの API で提供する'), ('smmodel', 'SageMaker JumpStart', '事前トレーニング済みのモデルを、SageMaker AI のエンドポイントにデプロイする'), ('kiro', 'Kiro', '仕様に基づいてコードを生成する、AI 搭載の統合開発環境'), ('quick', 'AWS Quick', 'データをダッシュボードで可視化し、自然言語の質問と業務の自動化に対応する')], 'ライフサイクルで使うサービス')
 D.case('ビジネス目標を決めずに、トレーニングを始める', T3[0], '開発のやり直しを減らし、業務で使われるモデルを作りたい',
  problem='解決する課題と成功の基準がないと、精度が高くても業務で使われないモデルになります。データの収集もやり直しになります',
  key='フェーズの順番：ビジネス目標 → ML の問題の定義 → データ処理 → モデル開発 → デプロイ → 監視',
  story='本番環境に向けて、担当者は手元の売上データで、すぐにトレーニングを始めました。3 か月後に来客数の予測モデルを見せると、店長は「必要なのは、廃棄の量を減らすことだ」と言います。来客数の予測は、使われませんでした。',
  mech=dict(title='ML ライフサイクルは、ビジネス目標から監視までの **6 つのフェーズ**', frame='ML ライフサイクル', fcolor='gray', panel='番号の説明', rows=[
    F('ML ライフサイクルのフェーズ', Flow('users:①ビジネス目標|廃棄を 2 割減らす -> ci-split:②ML の問題の定義|販売数を回帰で予測 -> s3:③データ処理|収集・前処理・特徴量 ;; sagemaker:④モデル開発|トレーニング・評価 -> ci-check:⑤デプロイ|本番環境で推論 -> *cloudwatch:⑥監視|精度が下がれば③へ'), color='blue'),
-   F('各フェーズで使う AWS のサービス', Tbl(('フェーズ', 'サービスと機能'), ('③データ処理', 'Amazon S3・AWS Glue・SageMaker Data Wrangler・Amazon Quick（可視化）'), ('④モデル開発', 'SageMaker AI・Amazon Bedrock・Kiro（コードの作成）'), ('⑤デプロイ・⑥監視', 'SageMaker AI のエンドポイント・SageMaker Pipelines・Amazon CloudWatch'), w0=[.8, 2.6]), color='green')],
+   F('各フェーズで使う AWS のサービス', Tbl(('フェーズ', 'サービスと機能'), ('③データ処理', 'Amazon S3・AWS Glue・SageMaker Data Wrangler・AWS Quick（可視化）'), ('④モデル開発', 'SageMaker AI・Amazon Bedrock・Kiro（コードの作成）'), ('⑤デプロイ・⑥監視', 'SageMaker AI のエンドポイント・SageMaker Pipelines・Amazon CloudWatch'), w0=[.8, 2.6]), color='green')],
   steps=['解決する業務の課題と、成功の基準を決めます。', '入力データと、予測する値を決めます。', 'データの収集、欠損値などの前処理、特徴量エンジニアリングを行います。', 'モデルをトレーニングし、ハイパーパラメータを調整して、テストデータで評価します。', 'モデルを、本番環境で推論に使えるようにします。', '予測の精度とデータの変化を監視し、必要なら前のフェーズに戻ります。']),
  quiz=[dict(q='ML のプロジェクトで、最初に行うことはどれですか。', a='解決するビジネス上の課題と、成功の基準を決める',
    w=[('トレーニングに使うアルゴリズムを選ぶ', '予測する値を決めた後に選びます。'), ('本番環境のエンドポイントを作成する', 'モデルを評価した後の作業です。'), ('モデルの監視を設定する', 'デプロイするときの作業です。')], why='ビジネス目標が決まらないと、必要なデータも、成功の基準も決められません。'),

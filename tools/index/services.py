@@ -101,7 +101,7 @@ add('分析とデータ',
  ('glue', 'AWS Glue', r'Glue(?! DataBrew| Data Quality)'), ('databrew', 'AWS Glue DataBrew', r'DataBrew'),
  ('gluedq', 'AWS Glue Data Quality', r'Glue Data Quality|DQDL'), ('athena', 'Amazon Athena', r'Athena'),
  ('redshift', 'Amazon Redshift', r'Redshift'), ('emr', 'Amazon EMR', r'(?<![A-Za-z])EMR' + _),
- ('opensearch', 'Amazon OpenSearch Service', r'OpenSearch'), ('quicksight', 'Amazon Quick（旧 QuickSight）', r'QuickSight|Quick Sight|Amazon Quick|Quick Suite'),
+ ('opensearch', 'Amazon OpenSearch Service', r'OpenSearch'), ('quicksight', 'AWS Quick（旧 QuickSight）', r'QuickSight|Quick Sight|Amazon Quick|Quick Suite'),
  ('lakeformation', 'AWS Lake Formation', r'Lake Formation'), ('datazone', 'Amazon DataZone・SageMaker Catalog', r'DataZone|SageMaker Catalog'),
  ('dataexchange', 'AWS Data Exchange', r'Data Exchange'), ('iceberg', 'Apache Iceberg', r'Iceberg'))
 add('AI と機械学習',

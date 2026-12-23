@@ -1,5 +1,5 @@
 @ C ML・AI リソースの／プロビジョニング
-@ 3 みなと商店のいまの構成：**料金・構築・推論・RAG の 12 の問題**
+@ 3 みなと商店のいまの構成：**料金・構築・推論・RAG の 12 個の問題**
 @ 5 3.2 の完成図：**SageMaker AI・Bedrock・AgentCore の構成**
 g 5 SageMaker AI・Bedrock・AgentCore の構成
 | . | y=agentcore:AgentCore／Memory#11{+会話を保存しない→短期・長期メモリ} | f=sagemaker:SageMaker AI／FM の推論#8{最小 1 台→最小 0 台} | . | i=ecr:学習用のイメージ#4{一から作成→事前構築を拡張} | .
@@ -8,9 +8,9 @@ g 5 SageMaker AI・Bedrock・AgentCore の構成
 | m=users:ML 担当 | x=savingsplans:常時稼働の推論#1{+オンデマンド料金→使用量を確約} | . | . | . | .
 | [cloud] * -b [region] * -x -b [vpc] e v
 | u>r; r>y; r>f 生成; r>k 検索; k>o; d>k dash 同期; i>t dash; p>t dash; t>d モデル; s>t .sync; c>s; m>b; b>e; e>v; v>d; x>e dash 割引
-n 3 =5 料金・構築・推論・RAG の 12 の問題
+n 3 =5 料金・構築・推論・RAG の 12 個の問題
 g 97 =5
-@ 97 3.2 のまとめ図：**12 の間違いを直した構成**
+@ 97 3.2 のまとめ図：**12 個の間違いを直した構成**
 @ 12 Savings Plans の割引は、確約した金額まで自動で適用される
 @ 13 SageMaker AI の料金の方式は、稼働時間と中断の可否で選ぶ
 @ 14 SageMaker AI Savings Plans の割引率・期間・適用範囲
