@@ -30,7 +30,7 @@ META = dict(gl_per=10,
  m=ssm:Systems Manager Automation／設定の修復#6 | . | s=s3:S3 Object Lock／判断の記録と証拠#2 | q=athena:Amazon Athena／項目ごとの証拠#7 | u=users:監査対応の担当
  c=config:AWS Config／設定の評価と履歴#6 | . | t=cloudtrail:AWS CloudTrail／全アカウントの操作 | f=artifact:AWS Artifact／AWS のレポート#7 | .
  [cloud] o k g b a n m s q c t f
- o>b; a>k dash; a>b; a>n; g>n; a>s; c>m; m>b; c>s; t>s; u>q; q>s; u>f''',
+ o>b; a>k dash; a>b; a>n; g>n dash; a>s; c>m; m>b; c>s; t>s; u>q; q>s; u>f''',
  d_goal='''章 アプリは、用途とリスクを登録してから公開します。推論には全社のガードレールが適用され、検索の結果には出典が付きます。
 章 判断の記録・操作の記録・設定の履歴は S3 に集め、5 年間保護します。取引先の質問票には、この証拠で回答します。
 読 上の段が、ルールと台帳です。2 段目のアプリが、モデルとナレッジベースを呼び出します。
@@ -40,14 +40,14 @@ CASES = [
 dict(skill='3.3.1 3.3.3',
  t='|SageMaker Model Cards|で、モデルの用途とリスクを記録する',
  wrong='台帳がなく、すべて同じ審査をする',
- right='台帳に登録し、リスクで審査を分ける',
+ right='用途を登録し、リスクで審査を分ける',
  need='どこで何に AI を使っているかを把握し、リスクに合う審査をしたい',
  cmp='''
- f-=users:審査の担当／すべて 40 項目 | l+=dynamodb:AI の台帳 | k+=sagemaker:SageMaker Model Cards／用途とリスク
+ f-=users:審査の担当／すべて 40 項目 | w+=sfn:審査のワークフロー | k+=sagemaker:SageMaker Model Cards／用途・リスク・承認
  u=users:アプリの担当 | a=ecs:59 のアプリ | b=bedrock:基盤モデル
- [cloud] l k a b
+ [cloud] w k a b
  - u>f 40 だけ; u>a; a>b bad 19 は審査なし
- + u>l 登録; l>k; u>a; a>l 照合; a>b''',
+ + u>w 申請; w>k; u>a; a>b''',
  prob='AI の台帳がなく、審査はすべて同じ 40 項目だったため、19 のアプリが届け出ないまま動き、1 つは応募者の選考に使われていた',
  key='「モデルの用途・リスク評価・評価の結果を文書化し、監査に使う」→ SageMaker Model Cards',
  kw=('AWS の AI サービスの、想定する用途と制限を知りたい', 'AWS AI Service Cards', 'AWS が公開する文書。自社の用途のリスクは自社で評価する'),

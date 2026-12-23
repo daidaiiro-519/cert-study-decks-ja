@@ -16,7 +16,7 @@ META = dict(gl_per=10,
  closing=('定型の対応は自動化し、', '判断が要る障害を通知する'),
  rules=[('AWS が用意したアクションを先に使う', 'EC2 の復旧と RDS の容量の追加は、設定だけでできる'), ('ポーリングを、イベントパターンに変える', '必要なイベントだけを選び、担当チームに通知する'), ('自動対応の失敗も検知できるようにする', 'デッドレターキューと Config の再評価で確認する')],
  next='次は「分野5 その1・イベントの処理」（タスク 5.1）',
- terms={'アラームアクション': 'CloudWatch アラームの状態が変わったときに、自動で実行する動作。通知・復旧・関数の呼び出しなど', 'システムステータスチェック': 'EC2 を動かす AWS の側（電源・ネットワーク・ホスト）の障害を検出する、EC2 のチェック', 'recover': '障害のある EC2 を、同じ ID と IP アドレスのまま、別のホストで起動するアラームのアクション', '簡易自動復旧': 'ホストの障害のとき、対応するインスタンスタイプの EC2 を自動で復旧する、既定の機能', '最大ストレージしきい値': 'RDS が、ストレージを自動で増やすときの上限の容量', 'ストレージの自動スケーリング': 'RDS の空き容量が減ったときに、ストレージを自動で増やす機能', 'マネージドスケーリング': 'ECS が、配置できないタスクに合わせて、EC2 の台数を自動で変更する機能', 'デフォルトのイベントバス': '各アカウントに最初からあり、AWS のサービスのイベントを受け取る EventBridge のバス', 'イベントパターン': 'EventBridge のルールで、受け取るイベントを、発生元や値で選ぶ条件', '入力トランスフォーマー': 'EventBridge で、イベントから必要な値を取り出し、ターゲットに送る文を作成する機能', '関連付け': 'State Manager で、SSM ドキュメント・対象のサーバー・スケジュールを組み合わせた設定', '修復アクション': 'AWS Config のルールに設定する、違反を直すための Automation ランブック', '修復の例外': 'AWS Config で、指定したリソースを自動修復の対象から外す設定', 'canary': 'お客様と同じ操作を定期的に実行し、サイトの状態を確認するスクリプト。CloudWatch Synthetics で作成する', '計算されたヘルスチェック': '複数の Route 53 のヘルスチェックの結果を集約して、正常か異常かを決めるヘルスチェック', 'ポーリング': '変化がないかを、一定の間隔でくり返し確認する方法'},
+ terms={'アラームアクション': 'CloudWatch アラームの状態が変わったときに、自動で実行する動作。通知・復旧・関数の呼び出しなど', 'システムステータスチェック': 'EC2 を動かす AWS の側（電源・ネットワーク・ホスト）の障害を検出する、EC2 のチェック', 'recover': '障害のある EC2 を、同じ ID と IP アドレスのまま、別のホストで起動するアラームのアクション', '簡易自動復旧': 'ホストの障害のとき、対応するインスタンスタイプの EC2 を自動で復旧する、既定の機能', '最大ストレージしきい値': 'RDS が、ストレージを自動で増やすときの上限の容量', 'ストレージの自動スケーリング': 'RDS の空き容量が減ったときに、ストレージを自動で増やす機能', 'マネージドスケーリング': 'ECS が、配置できないタスクに合わせて、EC2 の台数を自動で変更する機能', 'デフォルトのイベントバス': '各アカウントに最初からあり、AWS のサービスのイベントを受け取る EventBridge のバス', 'イベントパターン': 'EventBridge のルールで、受け取るイベントを、発生元や値で選ぶ条件', '入力トランスフォーマー': 'EventBridge で、イベントから必要な値を取り出し、ターゲットに送る文を作成する機能', '関連付け': 'State Manager で、SSM ドキュメント・対象のサーバー・スケジュールを組み合わせた設定', '修復アクション': 'AWS Config のルールに設定する、違反を直すための Automation ランブック', '修復の例外': 'AWS Config で、指定したリソースを自動修復の対象から外す設定', 'canary': 'お客様と同じ操作を定期的に実行し、サイトの状態を確認するスクリプト。CloudWatch Synthetics で作成する', '計算されたヘルスチェック': '複数の Route 53 のヘルスチェックの結果を集約して、正常か異常かを決めるヘルスチェック', 'Allow': '再帰ループの検出の設定値。ループを検出しても、関数の呼び出しを停止しない（既定は Terminate）', 'デフォルトのホスト管理設定': 'IAM インスタンスプロファイルがない EC2 も、Systems Manager で管理できるようにする設定', 'ポーリング': '変化がないかを、一定の間隔でくり返し確認する方法'},
  d_how='''章 タスク 4.3 で問われるのは、アラームのアクション、自動スケーリング、イベントパターン、S3 のイベント、エージェントの導入、Config の修復、ヘルスチェックです。
 章 共通する考え方は「同じ対応を 2 回以上、人が行わない」です。直し方が決まった障害は自動で対応し、人には判断が必要な障害だけを通知します。
 読 左の列から順に設計します。検知の種類（数値・イベント・設定）が決まると、使うサービスと自動対応の方法が決まります。''',
@@ -25,18 +25,18 @@ META = dict(gl_per=10,
 章 State Manager・AWS Config・ヘルスチェックで、導入漏れと違反と停止を検知し、自動で対応します。
 読 ケース 1・2 が障害と容量への対応、ケース 3・4 がイベント駆動の処理、ケース 5・6 がサーバーと設定の管理、ケース 7 が外部からの監視です。''',
  goal_g='''
- u=users:お客様 | r=r53:Amazon Route 53／外部のヘルスチェック#7 | a=alb:Application Load Balancer／通販の Web | e=ec2:Amazon EC2／エージェント入り#1,5 | d=rds:Amazon RDS／ストレージを自動で増加#2
+ u=users:お客様 | r=r53:Amazon Route 53／外部のヘルスチェック#7 | a=alb:Application Load Balancer／通販のサイト | e=ec2:Amazon EC2／エージェント入り#1,5 | d=rds:Amazon RDS／ストレージを自動で増加#2
  . | y=synthetics:CloudWatch Synthetics／TLS 証明書の確認#7 | b=s3:Amazon S3／アクセスログ#4 | s=ssm:State Manager／エージェントの導入#5 | w=cloudwatch:CloudWatch アラーム／復旧と通知#1
  . | l=lambda:AWS Lambda／ログの変換#4 | q=sqs:Amazon SQS／ログのキュー#4 | c=config:AWS Config／違反の評価#6 | n=sns:Amazon SNS／担当別のトピック#1
  . | o=opensearch:Amazon OpenSearch Service／ログの検索 | m=ssm:Systems Manager Automation／違反の修復#6 | . | v=eventbridge:Amazon EventBridge／イベントパターン#3
  [cloud] r y a e d b s w o l q c n m v
- u>r; r>a; a>e; e>d; a>b; b>q; q>l; l>o; s>e; e>w dash; w>n; c>m; c>v; v>n; y>a''',
+ u>r; r>a; a>e; e>d; a>b; b>q; q>l; l>o; s>e; e>w dash both; w>n; c>m; c>v; v>n; y>a''',
  d_goal='''章 月 31 回の夜間の呼び出しは、自動の復旧と修復で 3 回になりました。通知は、担当のチームだけに届きます。
 章 残る 3 回は、注文の失敗のように、人の判断が必要な障害です。
 読 上の段がお客様のリクエストの経路、右の列が検知と通知です。CloudWatch アラームと EventBridge の通知は、担当別の SNS のトピックに集まります。
 読 中央の S3 から、SQS と Lambda へ進む線が、ログの処理です。AWS Config が見つけた違反は、下の段の Automation が修復します。''',
  names={'EC2 アクション': ('CloudWatch アラームから、EC2 インスタンスの復旧・再起動・停止・終了を実行する機能', 'https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/UsingAlarmActions.html')},
- no=('環境', '分類', 'コンソール', '予測', 'バージョン', 'アカウント', 'タスク', 'コマンド', 'OS', 'URL', 'トリガー'))
+ no=('環境', '分類', 'コンソール', '予測', 'バージョン', 'アカウント', 'タスク', 'コマンド', 'OS', 'URL', 'トリガー', 'デフォルト'))
 CASES = [
 dict(skill='4.3.K3 4.3.2',
  t='CloudWatch の|アラームアクション|で、EC2 を自動で復旧する',
@@ -59,10 +59,10 @@ dict(skill='4.3.K3 4.3.2',
 試 「Auto Scaling グループの EC2 が異常になった」→ recover ではなく、ヘルスチェックによるインスタンスの置き換えです。''',
  fig=dict(title='EC2 は|自動で復旧|し、注文の失敗だけを担当者に通知する', g='''
  s=cloudwatch:CloudWatch アラーム／システムの障害 | e=ec2:Amazon EC2／在庫管理アプリ | i=cloudwatch:CloudWatch アラーム／OS の応答なし | q=sns:Amazon SNS／通常のトピック | t=users:担当チーム
- f=ec2:Amazon EC2／店舗連携 | l=lambda:AWS Lambda／古いログを削除 | d=cloudwatch:CloudWatch アラーム／ディスク使用率 85% | . | .
+ f=ec2:Amazon EC2／店舗連携 | x=ssm:Run Command／古いログを削除 | l=lambda:AWS Lambda／削除を開始 | d=cloudwatch:CloudWatch アラーム／ディスク使用率 85% | .
  . | . | o=cloudwatch:CloudWatch アラーム／注文の失敗率 1% | h=sns:Amazon SNS／重大のトピック | u=users:オンコール担当者
  [region] * -t -u
- s>e 1 recover; i>e 2 reboot; d>l 3; l>f; i>q 4; d>q; q>t; o>h 5; h>u''', steps=['AWS の基盤の障害では、アラームの recover アクションが、EC2 を別のホストで復旧します。', 'OS が応答しない障害では、reboot アクションが、同じ EC2 を再起動します。', 'ディスク使用率が 85% を超えると、アラームが Lambda 関数を直接呼び出し、古いログを削除します。', '自動で対応した結果は、通常のトピックからメールで送り、担当チームが翌朝に確認します。', '注文の失敗率が 1% を超えると、重大のトピックが、オンコール担当者に SMS を送ります。'], d='''し recover アクションでは、インスタンス ID・プライベート IP アドレス・Elastic IP アドレスが変わりません。メモリの内容は失われます。
+ s>e 1 recover; i>e 2 reboot; d>l 3; l>x; x>f; i>q 4; d>q; q>t; o>h 5; h>u''', steps=['AWS の基盤の障害では、アラームの recover アクションが、EC2 を別のホストで復旧します。', 'OS が応答しない障害では、reboot アクションが、同じ EC2 を再起動します。', 'ディスク使用率が 85% を超えると、アラームが Lambda 関数を呼び出し、Run Command で古いログを削除します。', '自動で対応した結果は、通常のトピックからメールで送り、担当チームが翌朝に確認します。', '注文の失敗率が 1% を超えると、重大のトピックが、オンコール担当者に SMS を送ります。'], d='''し recover アクションでは、インスタンス ID・プライベート IP アドレス・Elastic IP アドレスが変わりません。メモリの内容は失われます。
 し 注文の失敗率は、アプリが送るカスタムメトリクスです。ログの文字列から数える場合は、メトリクスフィルターで作成します。
 ほ 複数のステップや承認が必要な対応は、Lambda 関数ではなく、Systems Manager Automation のランブックで実行します。
 試 「メモリ使用率のアラームを作成したい」→ CloudWatch エージェントが必要です。EC2 の標準メトリクスには、メモリとディスクの使用率がありません。
@@ -74,11 +74,10 @@ dict(skill='4.3.K3 4.3.2',
       Dimensions: [ { Name: InstanceId, Value: !Ref App } ],
       Statistic: Maximum, Period: 60, EvaluationPeriods: 2,
       Threshold: 1,
-      ComparisonOperator: GreaterThanOrEqualToThreshold }
-    AlarmActions:
-      - !Sub arn:aws:automate:${AWS::Region}:ec2:recover
-      - !Ref LowTopic
-    OKActions: [ !Ref LowTopic ]
+      ComparisonOperator: GreaterThanOrEqualToThreshold,
+      AlarmActions: [ !Ref LowTopic,
+        !Sub "arn:aws:automate:${AWS::Region}:ec2:recover" ],
+      OKActions: [ !Ref LowTopic ] }
 OsBroken:
   Type: AWS::CloudWatch::Alarm
   Properties:
@@ -87,7 +86,8 @@ OsBroken:
       Statistic: Maximum, Period: 60, EvaluationPeriods: 3,
       Threshold: 1,
       ComparisonOperator: GreaterThanOrEqualToThreshold,
-      AlarmActions: [ !Sub "arn:aws:automate:${AWS::Region}:ec2:reboot" ] }''', marks=[(4, '_System', 'AWS の基盤の障害です。別のホストで起動すると復旧します。'), (10, 'recover', 'ID・プライベート IP・Elastic IP は変わりません。'), (16, '_Instance', 'OS や設定の障害です。ホストを変えずに再起動します。')], d='''し `Period: 60` と `EvaluationPeriods: 2` で、2 分続けて失敗したときに ALARM の状態になります。
+      AlarmActions: [ !Ref LowTopic,
+        !Sub "arn:aws:automate:${AWS::Region}:ec2:reboot" ] }''', marks=[(4, '_System', 'AWS の基盤の障害です。別のホストで起動すると復旧します。'), (10, 'recover', 'ID・プライベート IP・Elastic IP は変わりません。'), (15, '_Instance', 'OS や設定の障害です。ホストを変えずに再起動します。')], d='''し `Period: 60` と `EvaluationPeriods: 2` で、2 分続けて失敗したときに ALARM の状態になります。
 し `OKActions` は、アラームが OK に戻ったときのアクションです。復旧の完了を通知します。
 ほ ステータスチェックには、アタッチ済みの EBS のチェックもあります。ボリュームへの I/O が完了しない障害を検出します。
 注 評価期間は、復旧を 2 回、再起動を 3 回に分けます。2 つのアクションが同時に動くことを防ぐためです。'''),
@@ -95,7 +95,7 @@ OsBroken:
 ほ EC2 のアプリケーションステータスチェックは、指定したポートとパスを 60 秒ごとに確認します。OS が正常で、アプリだけが応答しない障害を検出できます。
 試 「インスタンスストアを使う EC2 が基盤の障害になった」→ 復旧するとデータが失われます。必要なデータは、EBS や S3 に保存しておきます。
 注 recover と reboot のアクションを設定できるのは、1 つのインスタンスの EC2 のメトリクスに基づくアラームです。'''),
- quiz=[('Auto Scaling グループに入っていない 1 台の EC2 で、業務アプリが動いている。AWS の基盤の障害が 2 分続いたら、同じインスタンス ID とプライベート IP アドレスで自動で復旧し、指定の SNS トピックに通知したい。どうするか。', [('StatusCheckFailed_System のアラームに、recover アクションと SNS トピックを設定する', '別のホストで起動します。ID・プライベート IP アドレス・EBS ボリュームは変わりません。'), ('StatusCheckFailed_Instance のアラームに、reboot アクションと SNS トピックを設定する', 'OS の障害に使うアクションです。再起動ではホストが変わらず、基盤の障害は直りません。'), ('最小と最大を 1 台にした Auto Scaling グループに入れ、通知を設定する', '自動で復旧しますが、新しいインスタンスに置き換わるので、ID が変わります。'), ('AWS Backup で 1 時間ごとに AMI を作成し、障害のときに復元する', '復元すると新しいインスタンスになり、ID が変わります。復元も自動では始まりません。')], '基盤の障害は recover、OS の障害は reboot、Auto Scaling グループでは置き換えです。'), ('CloudWatch アラームのアクションに、Lambda 関数を直接指定した。アラームは ALARM の状態になるが、アクションに失敗し、関数が実行されない。どうするか。', [('関数のリソースベースのポリシーで、CloudWatch アラームからの呼び出しを許可する', 'プリンシパルに lambda.alarms.cloudwatch.amazonaws.com を指定します。'), ('関数の実行ロールに、cloudwatch:SetAlarmState の権限を追加する', '実行ロールは、関数が行う操作の権限です。関数の呼び出しは許可されません。'), ('アラームの評価期間を短くする', 'アラームは、すでに ALARM の状態です。アクションの失敗は直りません。'), ('関数の予約された同時実行を増やす', 'スロットリングを防ぐ設定です。アラームからの呼び出しの許可は増えません。')], 'アラームから Lambda 関数を直接呼び出すには、関数のリソースベースのポリシーが必要です。')]),
+ quiz=[('Auto Scaling グループに入っていない 1 台の EC2 で、業務アプリが動いている。AWS の基盤の障害が 2 分続いたら、同じインスタンス ID とプライベート IP アドレスで自動で復旧し、指定の SNS トピックに通知したい。どうするか。', [('StatusCheckFailed_System のアラームに、recover アクションと SNS トピックを設定する', '別のホストで起動します。ID・プライベート IP アドレス・EBS ボリュームは変わりません。'), ('StatusCheckFailed_Instance のアラームに、reboot アクションと SNS トピックを設定する', 'OS の障害に使うアクションです。再起動ではホストが変わらず、基盤の障害は直りません。'), ('最小と最大を 1 台にした Auto Scaling グループに入れ、通知を設定する', '自動で復旧しますが、新しいインスタンスに置き換わるので、ID が変わります。'), ('AWS Backup で 1 時間ごとに AMI を作成し、障害のときに復元する', '復元すると新しいインスタンスになり、ID が変わります。復元も自動では始まりません。')], '基盤の障害は recover、OS の障害は reboot、Auto Scaling グループでは置き換えです。'), ('CloudWatch アラームのアクションに、Lambda 関数を直接指定した。アラームは ALARM の状態になるが、アクションに失敗し、関数が実行されない。どうするか。', [('関数のリソースベースのポリシーで、CloudWatch アラームからの呼び出しを許可する', 'プリンシパルに lambda.alarms.cloudwatch.amazonaws.com を指定します。'), ('関数の実行ロールに、cloudwatch:SetAlarmState の権限を追加する', '実行ロールは、関数が行う操作の権限です。関数の呼び出しは許可されません。'), ('アラームに IAM ロールを設定し、lambda:InvokeFunction を許可する', 'メトリクスのアラームには、アクション用の IAM ロールを設定する項目がありません。'), ('関数の予約された同時実行を増やす', 'スロットリングを防ぐ設定です。アラームからの呼び出しの許可は増えません。')], 'アラームから Lambda 関数を直接呼び出すには、関数のリソースベースのポリシーが必要です。')]),
 
 dict(skill='4.3.1 4.3.K2',
  t='|RDS・DynamoDB・ECS| の容量を、自動で増やす',
@@ -182,12 +182,13 @@ dict(skill='4.3.K1 4.3.4',
  [cloud] t d b r n e q [acct 65 のアカウント] t e d [acct 運用アカウント] b r n q
  t>d; e>d 1; d>b 2; b>r 3; r>n 4; n>u; r>q 5 bad''', steps=['ECS がタスクの停止を、CloudTrail が API の操作を、デフォルトのイベントバスに送ります。', '各アカウントのルールが、必要なイベントだけを、運用アカウントのイベントバスに転送します。', '運用アカウントのルールが、発生元と値の条件で、注文のチームのイベントを選びます。', '入力トランスフォーマーが、停止の理由を含む文を作成し、SNS で担当のチームに通知します。', '再試行しても配信できないイベントは、デッドレターキューに保存し、後で確認します。'], d='''し 転送のルールは、StackSets で全アカウントに配布します。運用アカウントのバスのポリシーで、`aws:PrincipalOrgID` が自社の組織のアカウントだけを許可します。
 し 配信に失敗すると、既定では 24 時間、最大 185 回まで再試行します。
-ほ 発生元・種類・値のほか、前方一致（prefix）・除外（anything-but）・数値の範囲も、イベントパターンの条件にできます。
+ほ EventBridge Pipes は、SQS や Kinesis などの 1 つのソースを、1 つのターゲットにつなぐ機能です。多数のアカウントのイベントを 1 か所に集めるには、バスとルールを使います。
 試 「S3 の GetObject をルールで検知したい」→ CloudTrail の証跡で、データイベントを有効にします。
 注 ルールで配信するカスタムイベントバスは、classic という種類です。新しい種類のバスは、ルールではなくサブスクライバーで配信します。'''),
  code=dict(title='|異常停止した ECS タスク|だけを選び、理由を通知する', sec='CloudFormation ・ EventBridge', cap='注文のサービスで異常停止したタスクを選び、通知の文に変換するルール', lang='yaml', src='''TaskStopped:
   Type: AWS::Events::Rule
   Properties:
+    EventBusName: !Ref OpsBus
     EventPattern:
       source: [ aws.ecs ]
       detail-type: [ ECS Task State Change ]
@@ -199,13 +200,13 @@ dict(skill='4.3.K1 4.3.4',
       - Id: order-team
         Arn: !Ref OrderTopic
         DeadLetterConfig: { Arn: !GetAtt FailedEvents.Arn }
-        RetryPolicy: { MaximumRetryAttempts: 20 }
         InputTransformer:
           InputPathsMap: { t: $.detail.taskArn, a: $.account,
             why: $.detail.stoppedReason }
           InputTemplate: |
             "注文のタスクが停止しました。アカウント：<a>"
-            "理由：<why>  タスク：<t>"''', marks=[(9, 'prefix', '前方一致の条件です。注文のサービスのタスクだけを選びます。'), (10, 'anything-but', 'デプロイやスケールインで停止したタスクを除きます。'), (16, 'InputTransformer', '必要な値を取り出し、担当者が読める文にします。')], d='''し イベントパターンの項目は、すべて一致したときだけ選ばれます。1 つの項目の中の複数の値は、どれか 1 つの一致で選ばれます。
+            "理由：<why>  タスク：<t>"''', marks=[(10, 'prefix', '前方一致の条件です。注文のサービスのタスクだけを選びます。'), (11, 'anything-but', 'デプロイやスケールインで停止したタスクを除きます。'), (16, 'InputTransformer', '必要な値を取り出し、担当者が読める文にします。')], d='''し `EventBusName` を省略すると、ルールはデフォルトのイベントバスに作成されます。転送先の運用のバスを指定します。
+し イベントパターンの項目は、すべて一致したときだけ選ばれます。1 つの項目の中の複数の値は、どれか 1 つの一致で選ばれます。
 し `InputPathsMap` で取り出した値を、`InputTemplate` の `<名前>` に入れます。取り出せる値は 100 個までです。
 ほ 値の検索や計算が必要な場合は、ルールのターゲットを Lambda 関数にします。23 個の関数のうち、残した 4 個がこの種類です。
 注 デッドレターキューには、EventBridge からの送信を許可するキューポリシーが必要です。'''),
@@ -228,7 +229,7 @@ dict(skill='4.3.3',
  prob='ALB と CloudFront の 1 日 9 万個のログを、夜間に 1 台の EC2 で取り込んでいたため、昼の攻撃が翌朝まで分からなかった',
  key='「S3 に届いたログを変換し、OpenSearch Service に配信する」→ S3 イベント通知 → Amazon SQS → Lambda',
  kw=('1 つのファイルの通知を、複数の処理で使いたい', 'S3 から EventBridge か SNS に送る', '1 つの通知を、複数の送信先に配信できる'),
- d='''場 5 分ごとに動く関数は、23 個から 4 個に減りました。次に残る大きな処理は、夜間のログの取り込みです。
+ d='''場 5 分ごとの確認はなくなり、関数は 23 個から 4 個に減りました。次に残る大きな処理は、夜間のログの取り込みです。
 場 昼に不正なアクセスが増えた日、担当者は翌朝の取り込みが終わるまで、ログを検索できませんでした。
 し S3 は、オブジェクトの作成を、通常は数秒で SQS のキューに通知します。通知する範囲は、プレフィックスとサフィックスで絞れます。
 し Lambda は、キューからメッセージを受け取ります。急にログが増えても、処理を待つ通知はキューに残ります。
@@ -267,7 +268,7 @@ def handler(event, context):
     return {"batchItemFailures": failed}''', marks=[(13, 'unquote_plus', '通知のキーは URL エンコードされています。元の名前に戻してから使います。'), (18, 'doc_prefix', 'ファイル名と行から ID を作成します。2 回届いても、重複しません。'), (21, 'batchItemFailures', '失敗したメッセージだけが、キューに戻ります。')], d='''し 一部の失敗を返すには、イベントソースマッピングの `FunctionResponseTypes` に `ReportBatchItemFailures` を設定します。
 し 通知を設定すると、S3 が `s3:TestEvent` という確認用のメッセージを送ります。`Records` がないので、空のリストとして扱います。
 ほ この設定がないと、1 件の失敗で、バッチの 10 件すべてがキューに戻ります。成功したログも、もう一度処理されます。
-注 例外を握りつぶすと、失敗した通知がキューから削除されます。失敗は、必ず ID を返すか、例外として終了します。'''),
+注 例外を捕捉して ID を返さないと、処理に成功したとみなされ、失敗した通知がキューから削除されます。'''),
  table=dict(title='S3 の通知の|送信先|を、処理の条件で選ぶ', cols=['送信先', '向いている条件', '注意点'], rows=[('Lambda 関数に直接', 'ファイルが少なく、処理が短い', '急な増加で同時実行数の上限に達する'), ('SQS → Lambda 関数', 'ファイルが多く、再処理が必要', 'キューのポリシーで S3 を許可'), ('SNS → 複数の SQS', '同じ通知を、複数の処理で使う', '標準のトピックだけに対応'), ('EventBridge', '細かい条件で、送信先を分ける', 'バケットで配信を有効にする')], hi=1, d='''し EventBridge への配信を有効にすると、バケットのすべてのイベントが届きます。オブジェクトのサイズやキーの条件は、ルールで設定します。
 ほ 同じイベントの種類で、プレフィックスの範囲が重なる通知は、2 つ設定できません。複数の処理で使うときは、SNS か EventBridge で配信します。
 試 「ファイルの内容の一部だけを、多数の関数で並列に処理する」→ Step Functions の分散マップです。
@@ -339,9 +340,9 @@ dict(skill='4.3.6',
  right='修復アクションを自動で実行する',
  need='修復の方法が決まった違反は数分で直し、影響の大きい修復だけを、人が承認してから行いたい',
  cmp='''
- b=s3:Amazon S3／請求書のコピー | c=config:Config ルール／公開を検出 | .
- a+=ssm:Systems Manager Automation／公開を停止 | n-=sns:Amazon SNS／毎朝の一覧 | u-=users:担当者
- - b>c; c>n; n>u bad 19 日
+ b=s3:Amazon S3／請求書のコピー | c=config:Config ルール／公開を検出 | l-=lambda:AWS Lambda／毎朝、一覧を作成 | .
+ a+=ssm:Systems Manager Automation／公開を停止 | . | n-=sns:Amazon SNS／一覧を送信 | u-=users:担当者
+ - b>c; c>l; l>n; n>u bad
  + b>c; c>a; a>b 4 分''',
  prob='設定の違反が 430 件あり、修復までに平均 19 日かかった。請求書のコピーを保存した S3 バケットも、公開されたままだった',
  key='「Config の違反を、コードを書かずに自動で修復」→ 修復アクション（Systems Manager Automation のランブック）',
@@ -397,13 +398,13 @@ dict(skill='4.3.7 4.3.K4',
  right='外部と内部の両方から確認する',
  need='お客様がサイトを使えない状態を外部からすぐに検知し、お知らせのページに切り替えたい',
  cmp='''
- u=users:お客様 | a=alb:Application Load Balancer／TLS 証明書 | e=ec2:Amazon EC2／さざなみ雑貨の Web
- . | y+=synthetics:CloudWatch Synthetics／1 分ごとの canary | w=cloudwatch:CloudWatch アラーム／サイトの監視
- - u>a bad 期限切れ; a>e; e>w 正常
- + u>a; a>e; y>a 証明書も確認; y>w 失敗; e>w''',
+ u=users:お客様 | . | a=alb:Application Load Balancer／TLS 証明書 | e=ec2:Amazon EC2／さざなみ雑貨の Web
+ . | h+=r53:Route 53 ヘルスチェック／10 秒ごとに停止を確認 | y+=synthetics:CloudWatch Synthetics／1 分ごとに証明書を確認 | w=cloudwatch:CloudWatch アラーム／サイトの監視
+ - u>a bad 期限切れ; a>e; e>w
+ + u>a; a>e; h>a; y>a; y>w; e>w''',
  prob='さざなみ雑貨のサイトで TLS 証明書の期限が切れ、お客様は 51 分間利用できなかった。サーバー内部のメトリクスは正常のままだった',
- key='「プライベートなリソースの状態で、DNS を切り替える」→ CloudWatch アラームに基づく Route 53 のヘルスチェック',
- kw=('3 つのヘルスチェックのうち、2 つ以上が正常なら正常とする', '計算されたヘルスチェック', '子のヘルスチェックは、256 個まで設定できる'),
+ key='「お客様と同じ経路で、停止と証明書の期限切れを検知する」→ Route 53 のヘルスチェックと CloudWatch Synthetics',
+ kw=('3 つのヘルスチェックのうち、2 つ以上が正常なら正常とする', '計算されたヘルスチェック', '正常な数のしきい値（HealthThreshold）を 2 にする'),
  d='''場 設定の違反は、数分で修復されるようになりました。最後に残った夜間の呼び出しは、買収した「さざなみ雑貨」の通販サイトの停止です。
 場 CPU もディスクも正常でした。しかし ALB の証明書の期限が切れ、お客様のブラウザーには、エラーが表示されていました。
 し Route 53 のヘルスチェックは、30 秒か 10 秒の間隔を選べます。10 秒の間隔で 3 回続けて失敗すると、約 30 秒で異常になります。
@@ -412,10 +413,10 @@ dict(skill='4.3.7 4.3.K4',
 注 Route 53 の HTTPS のヘルスチェックは、TLS 証明書を検証しません。期限が切れても、正常のままです。証明書は canary で確認します。''',
  fig=dict(title='|外部・ALB・DB| の状態を確認し、お知らせのページに切り替える', g='''
  . | f=cloudfront:Amazon CloudFront／お知らせのページ | y=synthetics:CloudWatch Synthetics／購入の画面と証明書 | k=cloudwatch:CloudWatch アラーム／canary の失敗 | n=sns:Amazon SNS／重大のトピック
- u=users:お客様 | r=r53:Amazon Route 53／フェイルオーバー | a=alb:Application Load Balancer／さざなみ雑貨のサイト | e=ec2:Amazon EC2／/ready で応答 | .
- . | c=r53:Route 53 ヘルスチェック／外部と DB の結果を集約 | w=cloudwatch:CloudWatch アラーム／DB の接続の失敗 | d=rds:Amazon RDS／サイトの DB | .
+ u=users:お客様 | r=r53:Amazon Route 53／フェイルオーバー | a=alb:Application Load Balancer／さざなみ雑貨のサイト | e=ec2:Amazon EC2／/ready で応答 | d=rds:Amazon RDS／サイトの DB
+ . | c=r53:Route 53 ヘルスチェック／外部と DB の結果を集約 | . | w=cloudwatch:CloudWatch アラーム／DB の接続の失敗 | .
  [cloud] f y k n r a e c w d
- u>r; r>a; c>a 1; a>e 2; y>a 3; y>k; k>n; e>d; d>w; w>c 4; c>r; r>f 5 dash''', steps=['Route 53 が、世界の複数の場所から、10 秒ごとに ALB の /ready を確認します。', 'ALB が、ターゲットの EC2 の /ready を確認し、正常なインスタンスだけにリクエストを送ります。', 'canary が、1 分ごとに購入の画面と TLS 証明書を確認します。失敗すると、アラームが通知します。', '外部から接続できない DB は、CloudWatch アラームに基づくヘルスチェックで確認します。', '外部か DB の確認が異常になると、Route 53 が、お知らせのページの DNS の値を返します。'], d='''し ACM は、証明書の残りの日数を `DaysToExpiry` メトリクスで送ります。30 日前のアラームを設定すると、期限が切れる前に更新できます。
+ u>r; r>a; c>a 1; a>e 2; y>a 3; y>k; k>n; e>d; e>w; w>c 4; c>r; r>f 5 dash''', steps=['Route 53 が、世界の複数の場所から、10 秒ごとに ALB の /ready を確認します。', 'ALB が、ターゲットの EC2 の /ready を確認し、正常なインスタンスだけにリクエストを送ります。', 'canary が、1 分ごとに購入の画面と TLS 証明書を確認します。失敗すると、アラームが通知します。', 'アプリが DB の接続の失敗を記録します。そのアラームに基づくヘルスチェックで、DB を確認します。', '外部か DB の確認が異常になると、Route 53 が、お知らせのページの DNS の値を返します。'], d='''し ACM は、証明書の残りの日数を `DaysToExpiry` メトリクスで送ります。30 日前のアラームを設定すると、期限が切れる前に更新できます。
 し Route 53 は、18% を超えるチェッカーが正常と報告すれば、正常と判断します。一部の地域の通信の障害では、切り替わりません。
 ほ ALB へのエイリアスレコードでは、「ターゲットの正常性の評価」を有効にすると、ヘルスチェックを作成せずに切り替えられます。
 試 「サイトは使えるのに、ヘルスチェックが常に異常になる」→ ALB のセキュリティグループで、Route 53 のヘルスチェッカーの IP アドレス範囲を許可します。

@@ -31,7 +31,7 @@ META = dict(id='sap-2e',
  u=users:お客様／質問を送信 | c=lambda:AWS Lambda／通販のチャット | f=appconfig:AWS AppConfig／停止の機能フラグ#7 | p=lambda:AWS Lambda／返金の処理 | s=sfn:AWS Step Functions／高額の返金の承認#6
  [acct AI 共通アカウント] r v i g b w y [acct 管理アカウント] o [acct 通販アカウント] c f p s
  e>r; r>v dash; r>g; g>b; o>b dash; r>w; i>w; w>y; w>p; w>s; s>p; f>p; u>c; c>g''',
- d_goal='''章 アプリとエージェントの推論は、ガードレールで検査されます。自分のアカウントで推論を呼び出す 5 つのアプリにも、Bedrock ポリシーで同じ検査が適用されます。
+ d_goal='''章 アプリとエージェントの推論は、ガードレールで検査されます。自分のアカウントで推論を呼び出す 5 つのアプリにも、Bedrock ポリシーで検査が適用されます。
 章 エージェントは、社員本人のトークンで動きます。返金のツールは、5,000 円以下なら自動で実行し、超える返金は人が承認します。
 読 上の枠が AI 共通アカウントです。左側が内容の検査、右側がツールの権限の判定です。
 読 下の枠が通販アカウントです。返金の処理は、承認と停止の機能フラグの両方で制御されます。中央の点線は、管理アカウントが適用する組織のポリシーです。''',
@@ -56,11 +56,11 @@ dict(skill='2.5.1',
 し 日本語の内容を検査するには、Standard ティアを選びます。Classic ティアは、英語・フランス語・スペイン語だけに対応します。
 ほ AWS WAF は、リクエストの数や送信元を制限するサービスです。モデルの出力が拒否トピックに当たるかは、判定しません。
 試 「検索した社内の文書の中の命令を、モデルが実行した」→ 間接プロンプトインジェクションです。利用者の質問だけでなく、文書も検査します。''',
- fig=dict(title='通販のチャットの|入力と出力|を、別々に検査する', g='''
+ fig=dict(title='|ガードレール|が、チャットの入力と出力を別々に検査する', g='''
  u=users:お客様／質問を送信 | a=apigw:Amazon API Gateway／チャットの API | l=lambda:AWS Lambda／通販のチャット | g=bedrock:Amazon Bedrock Guardrails／入力の検査 | b=bedrock:Amazon Bedrock／基盤モデル
  . | . | . | h=bedrock:Amazon Bedrock Guardrails／出力の検査 | w=cloudwatch:Amazon CloudWatch／検査と介入の回数
  [acct 通販アカウント] a l [acct AI 共通アカウント] g b h w
- u>a 1; a>l; l>g 2; g>b 3; b>h 4; h>w 5''', steps=['お客様の質問を、API Gateway が受け付け、Lambda 関数に渡します。', 'Lambda 関数が、ガードレールのバージョンを指定して、AI 共通アカウントの Bedrock を呼び出します。', 'ガードレールが質問を検査し、合格した質問だけをモデルに渡します。', 'モデルの回答も検査し、電話番号はマスクして、Lambda 関数に返します。', '検査した回数と、ブロックやマスクをした回数を、CloudWatch に記録します。'], d='''し 入力をブロックすると、モデルは呼び出されず、ガードレールに設定したブロックメッセージが返ります。
+ u>a 1; a>l; l>g 2; g>b 3; b>h 4; h>l; h>w 5''', steps=['お客様の質問を、API Gateway が受け付け、Lambda 関数に渡します。', 'Lambda 関数が、ガードレールのバージョンを指定して、AI 共通アカウントの Bedrock を呼び出します。', 'ガードレールが質問を検査し、合格した質問だけをモデルに渡します。', 'モデルの回答も検査し、電話番号はマスクして、Lambda 関数に返します。', '検査した回数と、ブロックやマスクをした回数を、CloudWatch に記録します。'], d='''し 入力をブロックすると、モデルの回答の代わりに、ガードレールに設定したブロックメッセージが返ります。
 し ストリーミングでは、既定の同期モードが、文章をためて検査してから返します。非同期モードは速く返せますが、個人情報をマスクできません。
 ほ システムプロンプトは、`guardContent` に入れない限り検査されません。自社が書いた文なので、通常は対象から外します。
 試 「適切な質問まで拒否される」→ フィルターの動作を検出だけ（`NONE`）にして記録し、強さを調整してからブロックに戻します。
@@ -88,7 +88,8 @@ dict(skill='2.5.1',
       PiiEntitiesConfig: [{ Type: PHONE, Action: ANONYMIZE }]''', marks=[(9, 'STANDARD', '日本語の検査に必要です。ガードレールプロファイルも指定します。'), (11, 'PROMPT_ATTACK', '指示の上書きを検出します。対象は入力だけなので、出力は NONE です。'), (21, 'ANONYMIZE', '電話番号を {PHONE} に置き換えて返します。')], d='''し 拒否トピックは、定義の文と、5 つまでの例文で作成します。Standard ティアの定義は、1,000 文字までです。
 し `AWS::Bedrock::GuardrailVersion` で、番号付きのバージョンを発行します。アプリは番号を指定するので、編集中の変更の影響を受けません。
 ほ 会員番号や注文番号のような自社の形式は、`RegexesConfig` に正規表現を登録して検出します。
-注 Standard ティアの検査は、ガードレールプロファイルの送信先のリージョンでも処理されます。国内で処理する条件があるアプリでは、送信先を確認します。
+注 東京から使えるガードレールプロファイルは `apac.` だけで、日本国内だけの物はありません。Standard ティアの検査は、ムンバイやシドニーなどでも行われます。
+注 国内で処理する健康相談には、クロスリージョン推論を設定しないガードレールを別に作り、会員番号などの正規表現だけを登録します。内容の判定は、`jp.` のモデルで行います。
 注 拒否トピックの名前には、日本語を使えません。英数字と、一部の記号だけを使えます。'''),
  table=dict(title='ガードレールのポリシーを、|検出する内容|で選ぶ', cols=['検出する内容', 'ガードレールのポリシー', '検出したときの動作'], rows=[('有害な内容・プロンプト攻撃', 'コンテンツフィルター', 'ブロック'), ('社内の割引など、回答しない話題', '拒否トピック', 'ブロック'), ('競合の会社名など、決まった語', 'ワードフィルター', 'ブロック'), ('電話番号・カード番号・会員番号', '機密情報フィルター', 'ブロックかマスク'), ('資料に基づかない回答', 'コンテキストグラウンディングチェック', 'ブロック')], hi=0, d='''し コンテンツフィルターの強さは、`NONE`・`LOW`・`MEDIUM`・`HIGH` から選びます。`HIGH` では、疑いが弱い内容もブロックします。
 し 料金は、使ったポリシーごとに、1,000 文字までを 1 単位として計算します。ワードフィルターと正規表現は無料です。
@@ -101,7 +102,7 @@ dict(skill='2.5.1',
  t='|Bedrock ポリシー|で、全アカウントにガードレールを適用する',
  wrong='ガードレールの指定をアプリに委ねる',
  right='組織のポリシーで自動的に適用する',
- need='40 アカウントのすべての Bedrock の推論に、共通のガードレールを必ず適用したい',
+ need='40 アカウントのすべての Bedrock の推論に、ガードレールを必ず適用したい',
  cmp='''
  . | r-=tag:社内の規則／「必ず指定する」! & o+=orgs:Amazon Bedrock ポリシー／組織のルートに適用 | .
  a=lambda:AWS Lambda／返品の案内 | g+=bedrock:Amazon Bedrock Guardrails／共通の検査 | b=bedrock:Amazon Bedrock／基盤モデル
@@ -116,7 +117,7 @@ dict(skill='2.5.1',
 し 対象は、Converse・ConverseStream・InvokeModel・InvokeModelWithResponseStream の 4 つの API です。
 ほ SCP の条件キー `bedrock:GuardrailIdentifier` でも、指定のない推論を拒否できます。ただし、コードを直すまで、アプリはエラーになります。
 試 「ガードレールを指定しない呼び出しを拒否する」→ SCP か IAM ポリシーです。Bedrock ポリシーは、拒否せずに検査を追加します。''',
- fig=dict(title='共通のガードレールを、|アプリの変更なし|で適用する', g='''
+ fig=dict(title='|Bedrock ポリシー|で、アプリを変更せずに検査を適用する', g='''
  a=lambda:AWS Lambda／返品の案内 | e=bedrock:Amazon Bedrock Guardrails／共通の検査 | m=bedrock:Amazon Bedrock／基盤モデル
  g=bedrock:Amazon Bedrock Guardrails／番号付きバージョン | p=orgs:Amazon Bedrock ポリシー／組織のルートに適用 | .
  c=lambda:AWS Lambda／店舗の質問への回答 | f=bedrock:Amazon Bedrock Guardrails／共通と追加の検査 | n=bedrock:Amazon Bedrock／基盤モデル
@@ -142,7 +143,8 @@ dict(skill='2.5.1',
 } } }''', marks=[(4, ':3', 'ガードレールの ARN に、番号付きのバージョンを付けます。'), (7, 'comprehensive', 'メッセージの全体を検査します。アプリのタグで範囲を狭められません。'), (10, 'excluded_models', '文章を生成しない、埋め込みモデルを対象から外します。')], d='''し `@@assign` は、値を設定する継承演算子です。上の階層のポリシーに同じ項目があれば、その値を上書きします。
 し `selective` は、`guardContent` のタグが付いた部分だけを検査します。タグのないシステムプロンプトは、検査されません。
 ほ 大阪リージョンでも推論を使う場合は、大阪リージョンにガードレールを作成し、`ap-northeast-3` の項目を追加します。
-注 組織のルートにアタッチする前に、検証 OU で適切な回答がブロックされないかを確認します。すべての推論が対象なので、誤った設定の影響が大きくなります。'''),
+注 組織のルートにアタッチする前に、検証 OU で適切な回答がブロックされないかを確認します。すべての推論が対象なので、誤った設定の影響が大きくなります。
+注 健康相談アカウントには、国内だけで検査するガードレールの Bedrock ポリシーを直接アタッチします。`@@assign` が、ルートの指定を上書きします。'''),
  table=dict(title='ガードレールの適用方法を、|適用する範囲|で選ぶ', cols=['適用する範囲', '適用方法', '指定のない推論の結果'], rows=[('組織や OU の全アカウント', 'Organizations の Amazon Bedrock ポリシー', '共通の検査を自動で適用'), ('1 つのアカウント', 'アカウント単位のガードレールの強制', '共通の検査を自動で適用'), ('特定の IAM ロール', '条件キー bedrock:GuardrailIdentifier', '推論を拒否'), ('1 つのアプリ', '推論のリクエストでの指定', '検査なし'), ('Bedrock の外のモデル', 'ApplyGuardrail API の呼び出し', '検査なし')], hi=0, d='''し 条件キーの値は、ガードレールの ARN とバージョンの番号です。ARN だけを書くと、`DRAFT` だけに一致します。
 し アカウント単位の強制は、`PutEnforcedGuardrailConfiguration` で設定します。組織とアカウントの両方の設定があれば、両方が適用されます。
 ほ AWS Config のカスタムルールは、ガードレールのないアカウントを検出できます。推論に検査を追加する機能は、ありません。
@@ -169,7 +171,7 @@ dict(skill='2.5.1',
 し 日本語の回答には、Standard ティアを使います。検査の対象は、モデルの出力だけです。
 ほ 拒否トピックは、話題で拒否する機能です。返品の質問への回答は必要なので、誤った回答だけを止めることはできません。
 試 「モデルが、社内の新しい規則を知らない」→ 検査ではなく、ナレッジベースによる RAG を追加します。''',
- fig=dict(title='|日本語と英語|の返品の案内を、別の方法で検査する', g='''
+ fig=dict(title='日本語は|グラウンディング|、英語は|自動推論チェック|でも検査する', g='''
  . | k=bedrock:ナレッジベース／返品の規則 | b=bedrock:Amazon Bedrock／回答を生成 | .
  u=users:お客様／返品の質問 | l=lambda:AWS Lambda／返品の案内 | g=bedrock:Amazon Bedrock Guardrails／根拠のスコアを判定 | .
  h=users:担当者／回答を引き継ぐ | n=sns:Amazon SNS／担当者に通知 | . | r=bedrock:Amazon Bedrock Guardrails／自動推論チェック
@@ -225,7 +227,7 @@ dict(skill='2.5.2',
 し 取得したトークンは、トークンボールトに、利用者とエージェントの組ごとに暗号化して保管します。
 ほ Amazon Cognito のユーザープールは、アプリの利用者のサインインを処理します。エージェントが使う外部の API のトークンは管理しません。
 試 「どのエージェントが、だれの代わりに操作したかを監査する」→ エージェントごとの ID と、社員の ID の両方が残る構成を選びます。''',
- fig=dict(title='|受信と送信の認証|を分け、本人のトークンで呼び出す', g='''
+ fig=dict(title='|AgentCore Identity| で、API ごとに本人のトークンを取得する', g='''
  . | . | t=cloudtrail:AWS CloudTrail／呼び出しの記録 | .
  u=users:社員／給与と予定を質問 | r=agentcore:AgentCore Runtime／社内のエージェント | g=agentcore:AgentCore Gateway／社内のツール | h=apigw:Amazon API Gateway／人事の API
  c=ci-cube:予定表の SaaS／本人の予定 | . | i=agentcore:AgentCore Identity／トークンボールト | .
@@ -276,7 +278,7 @@ dict(skill='2.5.2',
 し 判定には、社員のトークンのクレーム・ツールの名前・引数の値を使います。エージェントのコードは変更しません。
 ほ IAM ポリシーは、AWS の API の呼び出しを許可するかを決めます。返金の金額のような、ツールの引数の値は判定できません。
 試 「エージェントが、Gateway を通さずに Lambda 関数を呼び出せる」→ エージェントの実行ロールから `lambda:InvokeFunction` を外します。''',
- fig=dict(title='|返金のツールの呼び出し|を、役割と金額で判定する', g='''
+ fig=dict(title='|AgentCore Gateway| が、返金を役割と金額で判定する', g='''
  u=users:担当者／返金を依頼 | a=agentcore:AgentCore Runtime／返金のエージェント | g=agentcore:AgentCore Gateway／返金のツール | . | l=lambda:AWS Lambda／返金の処理
  . | w=cloudwatch:Amazon CloudWatch／許可と拒否の件数 | p=agentcore:AgentCore Policy／Cedar のポリシー | x=tag:30 万円の返金／エラーを返す! | .
  [acct AI 共通アカウント] a g w p x [acct 通販アカウント] l
@@ -284,7 +286,7 @@ dict(skill='2.5.2',
 し Gateway は、自分の IAM ロールで Lambda 関数を呼び出します。別のアカウントの関数では、関数のリソースベースのポリシーにも許可を書きます。
 ほ ガードレールは、文章の内容を検査します。「30 万円を返金する」という文は有害ではないので、ガードレールでは止まりません。
 試 「1 つの会話で、上限以下の返金を何度も繰り返す」→ Dogwood のポリシーで、同じセッションの合計の金額も条件にします。'''),
- code=dict(title='|役割と金額|を条件に、返金のツールを許可する', sec='Cedar ・ AgentCore Policy', cap='お客様対応の担当者だけに、5,000 円以下の返金を許可するポリシー', lang='text', src='''permit(
+ code=dict(title='|Cedar| で、役割と金額を条件に返金のツールを許可する', sec='Cedar ・ AgentCore Policy', cap='お客様対応の担当者だけに、5,000 円以下の返金を許可するポリシー', lang='text', src='''permit(
   principal is AgentCore::OAuthUser,
   action == AgentCore::Action::"refund___create_refund",
   resource == AgentCore::Gateway::"arn:aws:bedrock-agentcore:..."
@@ -310,10 +312,10 @@ dict(skill='2.5.3',
  need='5,000 円を超える返金だけを人が承認し、返事が数時間後でも処理を再開したい',
  cmp='''
  u=users:担当者 | q-=tag:承認の一覧／1 日 400 件! & s+=sfn:AWS Step Functions／承認を待つ | l=lambda:AWS Lambda／返金の処理
- . | g=agentcore:AgentCore Gateway／返金のツール | .
- [cloud] q s l g
+ . | k+=lambda:AWS Lambda／申請のツール | g=agentcore:AgentCore Gateway／ツールを公開
+ [cloud] q s l g k
  - g>q; q>u both; q>l bad 見ずに承認
- + g>s 20 件; s>u both; s>l; g>l 380 件''',
+ + g>k 20 件; k>s; s>u both; s>l; g>l 380 件''',
  prob='30 万円の返金の事故の後、1 日 400 件の返金をすべて人が承認する規則にしたため、内容を見ずに承認する担当者が増えた',
  key='「人の承認があるまで待ち、結果を受け取って再開する」→ Step Functions の .waitForTaskToken',
  kw=('承認の期限を過ぎたら、自動で上長に依頼したい', 'タスクの TimeoutSeconds と Catch', 'States.Timeout を受けて、別の状態に進む'),
@@ -323,7 +325,7 @@ dict(skill='2.5.3',
 し `.waitForTaskToken` のタスクは、タスクトークンを渡して停止し、`SendTaskSuccess` か `SendTaskFailure` が届くと再開します。
 ほ Amazon A2I も人による確認のサービスですが、新規の受付は終了しています。
 試 「承認を待つ間のコストを抑える」→ 標準ワークフローです。料金は状態遷移の回数で決まり、待っている時間にはかかりません。''',
- fig=dict(title='|承認の依頼から再開まで|を、ワークフローで実行する', g='''
+ fig=dict(title='|Step Functions| が、承認を待ってから返金を再開する', g='''
  g=agentcore:AgentCore Gateway／申請のツール | l=lambda:AWS Lambda／ワークフローの開始 | s=sfn:AWS Step Functions／承認を待つ | q=lambda:AWS Lambda／承認の依頼 | .
  . | r=lambda:AWS Lambda／返金の処理 | . | n=sns:Amazon SNS／依頼の通知 | u=users:担当者／根拠を確認
  . | d=dynamodb:Amazon DynamoDB／承認の記録 | b=lambda:AWS Lambda／承認の結果を返す | a=apigw:Amazon API Gateway／承認の API | .
@@ -333,7 +335,7 @@ dict(skill='2.5.3',
 ほ AWS CodePipeline の手動承認は、アプリのリリースの承認に使います。業務の処理の途中の承認には、Step Functions を使います。
 試 「再試行で、同じ返金が 2 回実行された」→ 返金の Lambda 関数を、注文番号をキーにしたべき等な処理にします。
 注 通知にはタスクトークンを書きません。トークンは DynamoDB に保存し、ID を検証した後に、承認の API の Lambda 関数が読み取ります。'''),
- code=dict(title='|担当者の返事を待つ状態|を、ワークフローに定義する', sec='JSON ・ AWS Step Functions', cap='承認を依頼し、返事か 24 時間の期限まで待つ状態の定義', lang='json', src='''"AskHuman": {
+ code=dict(title='|.waitForTaskToken| で、返事を待つ状態を定義する', sec='JSON ・ AWS Step Functions', cap='承認を依頼し、返事か 24 時間の期限まで待つ状態の定義', lang='json', src='''"AskHuman": {
   "Type": "Task",
   "QueryLanguage": "JSONata",
   "Resource": "arn:aws:states:::lambda:invoke.waitForTaskToken",
@@ -370,7 +372,7 @@ dict(skill='2.5.3',
  u=users:お客様 | . | o=users:運用の担当者
  [cloud] a e w
  - a>u bad 誤った案内; u>o bad 9 日後に苦情
- + a>u; a>e; e>w; w>o 通知''',
+ + a>u; a>e; e>w; w>o SNS で通知''',
  prob='モデルのバージョンを変更した後に誤った案内が増えたが、苦情で気付くまで 9 日、ツールを停止するまで 3 時間かかった',
  key='「本番のエージェントの品質を、継続して採点する」→ AgentCore Evaluations のオンライン評価と CloudWatch アラーム',
  kw=('コードをデプロイせずに、エージェントのツールをすぐに無効にしたい', 'AWS AppConfig の機能フラグ', '設定だけを配布し、前の設定にも戻せる'),

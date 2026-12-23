@@ -29,7 +29,7 @@ META = dict(gl_per=10,
  b=codebuild:AWS CodeBuild／マルチステージビルド#4 | s=s3:Amazon S3／コミット ID の ZIP#1 | . | . | l=lambda:AWS Lambda／クーポン
  c=codeartifact:AWS CodeArtifact／社内の名前を保護#2 | e=ecr:Amazon ECR／20 バージョンを保持#3,7 | . | . | t=ecs:Amazon ECS／東京のカート
  . | . | o=ecr:Amazon ECR／複製したイメージ#3 | . | q=ecs:Amazon ECS／大阪のカート
- [acct ツールアカウント] p v n i b s c e o [acct 本番アカウント] a l t q [region 大阪リージョン] o [region 大阪リージョン] q
+ [acct ツールアカウント] p v n i b s c e o [acct 本番アカウント] a l t q [region 東京リージョン] p v n i b s c e [region 大阪リージョン] o [region 東京リージョン] a l t [region 大阪リージョン] q
  i>n; n>v; v>p; i>a; p>b; c>b; b>s; b>e; s>l; e>t; e>o dash; o>q''',
  d_goal='''章 アーティファクトの作成と保存はツールアカウント、実行は本番アカウントで行います。東京と大阪のカートは、同じイメージを使います。
 章 ZIP の名前とイメージのタグに、コミット ID が入っています。本番で動くコードの元のコミットを、名前だけで特定できます。
@@ -50,7 +50,7 @@ dict(skill='1.3.K1 1.3.1',
  - u>f bad だれでも上書き; f>l bad 元が不明
  + b>s; s>l; u>s x 書き込みを拒否''',
  prob='クーポンの障害で前の ZIP に戻そうとしたが、名前は final_v3.zip だった。元のコミットの特定に 2 日かかった',
- key='「元のコミットを特定する」「ビルドだけが書き込む」→ S3 のバージョニング・KMS・バケットポリシー',
+ key='「元のコミットを特定する」「ビルドだけが書き込む」→ ZIP のキー名に付けるコミット ID と、S3 のバケットポリシー',
  kw=('組織内のすべてのアカウントに、読み取りを許可したい', 'バケットポリシーの aws:PrincipalOrgID', 'アカウントを追加しても、ポリシーの変更は不要'),
  d='''場 テストに合格した変更を、毎日リリースできるようになりました。しかし、クーポンの Lambda 関数の障害では、戻す ZIP を特定できませんでした。
 場 この ZIP は、パイプラインを作る前に担当者がビルドし、共有フォルダに保存した物です。いつのコードから作ったかの記録はありません。
@@ -68,7 +68,7 @@ dict(skill='1.3.K1 1.3.1',
 ほ Lambda のコード署名は、信頼した発行元の署名がない ZIP のデプロイを拒否します。署名には AWS Signer を使います。
 試 「だれが ZIP を読み書きしたかを記録する」→ CloudTrail のデータイベントです。S3 のオブジェクトの操作は、既定では記録されません。
 注 Lambda は、既定で ZIP を内部にコピーします。`S3ObjectStorageMode` を REFERENCE にすると、バケットの ZIP を直接読むので、削除すると関数が起動しません。'''),
- code=dict(title='|S3 のバケットポリシー|で、書き込みをビルドに限定する', sec='Amazon S3 ・ バケットポリシー', cap='ZIP の書き込みをビルドのロールに、読み取りを組織内のアカウントに限定するポリシー', lang='json', src='''{
+ code=dict(title='|S3 のバケットポリシー|で、書き込みをビルドに限定する', sec='JSON ・ Amazon S3', cap='ZIP の書き込みをビルドのロールに、読み取りを組織内のアカウントに限定するポリシー', lang='json', src='''{
   "Version": "2012-10-17",
   "Statement": [
     { "Sid": "OnlyBuildWrites", "Effect": "Deny",
@@ -115,7 +115,7 @@ dict(skill='1.3.1 1.3.K1',
 ほ パッケージごとの設定は、リポジトリ単位です。社内の名前をドメイン全体で保護するには、`/npm/minato/*` のパッケージグループに設定します。
 試 「公開のパッケージは使い続け、社内の名前だけを保護する」→ 外部接続は残し、社内の名前空間だけ、外部からの取得を拒否します。
 注 設定が制御するのは、新しいバージョンの追加だけです。すでに取得した偽物は、リポジトリから削除します。''',
- fig=dict(title='社内は|アップストリーム|、公開は|外部接続|から取得する', g='''
+ fig=dict(title='パッケージを、|アップストリームと外部接続|から取得する', g='''
  u=users:通販の開発者 | b=codebuild:AWS CodeBuild／通販のビルド | . | h=codeartifact:AWS CodeArtifact／shared（社内用） | .
  . | . | s=codeartifact:AWS CodeArtifact／shop（通販用） | p=codeartifact:AWS CodeArtifact／npm-store（公開用） | n=internet:公開の npm
  . | . | . | g=ci-list:パッケージグループ／@minato/ は社内だけ* | f=ci-warn:偽の @minato/price
@@ -125,7 +125,7 @@ dict(skill='1.3.1 1.3.K1',
 ほ ECR のプルスルーキャッシュは、公開のコンテナイメージを保存する機能です。npm のパッケージには使えません。
 試 「複数のチームで、社内のパッケージを共有する」→ shared を、各チームのリポジトリのアップストリームに追加します。
 注 既定の設定は、最初の追加の方法で決まります。shared で直接発行した名前でも、npm-store では、公開の npm から取得できます。'''),
- code=dict(title='社内の名前空間で、|外部からの取得|を拒否する', sec='AWS CLI ・ CodeArtifact', cap='パッケージグループを設定し、npm の接続先を CodeArtifact に変更するコマンド', lang='bash', src='''# 社内の名前（@minato/）は、外部から取得しない
+ code=dict(title='社内の名前空間で、|外部からの取得|を拒否する', sec='AWS CLI ・ AWS CodeArtifact', cap='パッケージグループを設定し、npm の接続先を CodeArtifact に変更するコマンド', lang='bash', src='''# 社内の名前（@minato/）は、外部から取得しない
 aws codeartifact create-package-group \\
   --domain minato --package-group '/npm/minato/*'
 aws codeartifact update-package-group-origin-configuration \\
@@ -150,7 +150,7 @@ aws codeartifact list-package-versions \\
 ほ S3 にパッケージのファイルを保存する方法では、`npm install` で名前とバージョンを指定した取得ができません。
 試 「チームごとの設定を変えずに、全リポジトリを保護する」→ パッケージグループです。ドメインの全リポジトリに適用されます。
 注 アップストリームの順番は、優先順位です。同じ名前とバージョンがあれば、先に指定したリポジトリから取得します。'''),
- quiz=[('社内の npm パッケージと同じ名前の偽物が、公開のリポジトリに出された。ビルドは CodeArtifact を使い、公開のパッケージも利用する。今後追加する社内のパッケージも、名前空間ごと保護したい。どうするか。', [('社内の名前空間のパッケージグループを作成し、EXTERNAL_UPSTREAM を BLOCK にする', 'ドメインの全リポジトリに適用されます。ほかの公開のパッケージは、続けて取得できます。'), ('put-package-origin-configuration で、社内のパッケージごとにアップストリームを拒否する', 'リポジトリとパッケージごとの設定です。追加のたびに設定が必要です。'), ('npm-store リポジトリの外部接続を削除する', '偽物を防げますが、新しい公開のパッケージも取得できなくなります。'), ('package-lock.json で、社内のパッケージのバージョンを固定する', 'アプリごとの設定です。次にバージョンを更新するときに、偽物を選ぶ可能性が残ります。')], '名前空間の全体を保護するなら、CodeArtifact のパッケージグループです。'), ('昨日取得した CodeArtifact の認可トークンを、Secrets Manager に保存した。今日のビルドでこの値を使うと、npm ci が 401 Unauthorized で失敗する。サービスロールの権限は変えていない。どうするか。', [('ビルドの pre_build で aws codeartifact login を実行し、トークンを毎回取得する', 'トークンは最長 12 時間で失効します。ビルドのたびに新しい値を取得します。'), ('Secrets Manager の自動ローテーションで、トークンを 30 日ごとに更新する', 'トークンは最長 12 時間なので、次の更新の前に失効します。'), ('CodeArtifact のリポジトリポリシーで、サービスロールに読み取りを許可する', '昨日は取得できたので、権限は足りています。401 は、トークンの失効です。'), ('get-authorization-token の --duration-seconds で、有効期間を 30 日に延ばす', '指定できる最大の値は、43,200 秒（12 時間）です。')], 'CodeArtifact の認可トークンは保存せず、ビルドのたびに取得します。')]),
+ quiz=[('社内の npm パッケージと同じ名前の偽物が、公開のリポジトリに出された。ビルドは CodeArtifact を使い、公開のパッケージも利用する。社内のパッケージは今後も増えるが、そのたびに設定を追加したくない。どうするか。', [('社内の名前空間のパッケージグループを作成し、EXTERNAL_UPSTREAM を BLOCK にする', 'ドメインの全リポジトリに適用されます。ほかの公開のパッケージは、続けて取得できます。'), ('put-package-origin-configuration で、社内のパッケージごとにアップストリームを拒否する', 'リポジトリとパッケージごとの設定です。追加のたびに設定が必要です。'), ('npm-store リポジトリの外部接続を削除する', '偽物を防げますが、新しい公開のパッケージも取得できなくなります。'), ('package-lock.json で、社内のパッケージのバージョンを固定する', 'アプリごとの設定です。次にバージョンを更新するときに、偽物を選ぶ可能性が残ります。')], '名前空間の全体を保護するなら、CodeArtifact のパッケージグループです。'), ('昨日取得した CodeArtifact の認可トークンを、Secrets Manager に保存した。今日のビルドでこの値を使うと、npm ci が 401 Unauthorized で失敗する。サービスロールの権限は変えていない。どうするか。', [('ビルドの pre_build で aws codeartifact login を実行し、トークンを毎回取得する', 'トークンは最長 12 時間で失効します。ビルドのたびに新しい値を取得します。'), ('Secrets Manager の自動ローテーションで、トークンを 30 日ごとに更新する', 'トークンは最長 12 時間なので、次の更新の前に失効します。'), ('CodeArtifact のリポジトリポリシーで、サービスロールに読み取りを許可する', '昨日は取得できたので、権限は足りています。401 は、トークンの失効です。'), ('get-authorization-token の --duration-seconds で、有効期間を 30 日に延ばす', '指定できる最大の値は、43,200 秒（12 時間）です。')], 'CodeArtifact の認可トークンは保存せず、ビルドのたびに取得します。')]),
 
 dict(skill='1.3.1',
  t='|ECR のレプリケーション|で、同じイメージを大阪に配布する',
@@ -182,7 +182,7 @@ dict(skill='1.3.1',
 ほ 別のアカウントに複製する方法もありますが、保存するイメージが増えます。同じリージョンなら、リポジトリポリシーで読み取りを許可します。
 試 「同じイメージのまま、大阪でも起動する」→ 複製に加えて、大阪のタスク定義で、大阪の ECR の URI を指定します。
 注 イメージの URI には、リージョン名が含まれます。東京の URI のままでは、東京の障害のときに取得できません。'''),
- code=dict(title='大阪への|レプリケーション|を、CloudFormation で定義する', sec='AWS CloudFormation ・ Amazon ECR', cap='shop/ のイメージを大阪に複製し、Docker Hub のイメージを ECR に保存するテンプレート', lang='yaml', src='''Replication:
+ code=dict(title='大阪への|レプリケーション|を、CloudFormation で定義する', sec='CloudFormation ・ Amazon ECR', cap='shop/ のイメージを大阪に複製し、Docker Hub のイメージを ECR に保存するテンプレート', lang='yaml', src='''Replication:
   Type: AWS::ECR::ReplicationConfiguration
   Properties:
     ReplicationConfiguration:
@@ -231,12 +231,12 @@ dict(skill='1.3.2 1.3.K2',
  a=codeartifact:AWS CodeArtifact／npm のパッケージ | s=ci-cube:ビルドステージ／コンパイラを含む | r=ci-cube:実行ステージ／実行用のファイル* | e=ecr:Amazon ECR／142 MB のイメージ | p=ecs:Amazon ECS／起動に 21 秒
  c=ecr:Amazon ECR／レイヤーのキャッシュ | . | . | . | .
  [acct ツールアカウント] l b a s r e c [box CodeBuild のビルド環境] b s r [acct 本番アカウント] p
- l>b 1; b>s; a>s 2; c>s 3 dash; s>r 4; r>e 5; e>p 6''', steps=['package-lock.json で、すべてのパッケージのバージョンを固定します。', 'ビルドステージは、固定したバージョンを CodeArtifact から取得し、コンパイルします。', '変更のないレイヤーは、ECR に保存したキャッシュを再利用します。', '実行に必要なファイルだけを、実行ステージにコピーします。', '実行ステージだけがイメージになります。1.9 GB から 142 MB に減りました。', 'ECS がイメージを取得する時間も短くなり、起動は 96 秒から 21 秒になりました。'], d='''し Dockerfile では、変更の少ない行を先に書きます。ある行の入力が変わると、それより後の行はキャッシュを使えません。
+ l>b 1; b>s; a>s 2; c>s 3 dash; s>r 4; r>e 5; e>p 6''', steps=['package-lock.json で、すべてのパッケージのバージョンを固定します。', 'ビルドステージは、固定したバージョンを CodeArtifact から取得し、コンパイルします。', '変更のないレイヤーには、ECR に保存したキャッシュを再利用します。', '実行に必要なファイルだけを、実行ステージにコピーします。', '実行ステージだけがイメージになります。1.9 GB から 142 MB に減りました。', 'ECS がイメージを取得する時間も短くなり、起動は 96 秒から 21 秒になりました。'], d='''し Dockerfile では、変更の少ない行を先に書きます。ある行の入力が変わると、それより後の行はキャッシュを使えません。
 し BuildKit のキャッシュは、`--cache-to type=registry` で ECR に保存できます。ビルドごとに新しい環境を使う CodeBuild でも、再利用できます。
 ほ CodeBuild のローカルキャッシュは、同じビルドホストが使われたときだけ有効です。ECR のキャッシュは、どのホストでも使えます。
 試 「イメージに含まれるパッケージの一覧を提出する」→ ソフトウェア部品表（SBOM）です。Amazon Inspector から、S3 に出力できます。
 注 シェルを含まないベースイメージでは、ECS Exec を使っても、コンテナの中でシェルを起動できません。'''),
- code=dict(title='|2 つのステージ|に分けた、カートの Dockerfile', sec='Dockerfile', cap='固定したバージョンのパッケージでビルドし、実行に必要なファイルだけを残す Dockerfile', lang='docker', src='''ARG HUB=111122223333.dkr.ecr.ap-northeast-1.amazonaws.com/docker-hub
+ code=dict(title='|2 つのステージ|に分けた、カートの Dockerfile', sec='Dockerfile ・ コンテナイメージ', cap='固定したバージョンのパッケージでビルドし、実行に必要なファイルだけを残す Dockerfile', lang='docker', src='''ARG HUB=111122223333.dkr.ecr.ap-northeast-1.amazonaws.com/docker-hub
 # ビルドステージ
 FROM $HUB/library/node:24 AS build
 WORKDIR /src
@@ -292,7 +292,7 @@ dict(skill='1.3.3',
 ほ 起動許可（launch permission）だけを設定すると、AMI の所有者はツールアカウントのままです。コピーした AMI は、本番アカウントが所有します。
 試 「暗号化した AMI を、別のアカウントに配布する」→ カスタマーマネージドキーを使い、配布先のアカウントに利用を許可します。
 注 Image Builder 自体に追加の料金はありません。作成とテストの EC2 や、AMI のスナップショットなどに料金がかかります。'''),
- code=dict(title='AMI の作成と配布を、|CloudFormation| で定義する', sec='AWS CloudFormation ・ EC2 Image Builder', cap='更新がある週だけ AMI を作成し、本番アカウントに AMI と AMI ID を渡すテンプレート', lang='yaml', src='''BasePipeline:
+ code=dict(title='AMI の作成と配布を、|CloudFormation| で定義する', sec='CloudFormation ・ EC2 Image Builder', cap='更新がある週だけ AMI を作成し、本番アカウントに AMI と AMI ID を渡すテンプレート', lang='yaml', src='''BasePipeline:
   Type: AWS::ImageBuilder::ImagePipeline
   Properties:
     Name: minato-base
@@ -353,7 +353,7 @@ dict(skill='1.3.3',
 ほ ルールのターゲットを Lambda 関数や Step Functions にすると、1 つのルールで 18 本を開始できます。ただし、管理する処理が増えます。
 試 「ベースイメージを、別のアカウントの ECR にも配布する」→ Image Builder のコンテナの配布先は、同じアカウントの ECR だけです。ECR のレプリケーションを使います。
 注 18 アプリのビルドは、同時に始まります。CodeBuild の同時実行のクォータを超えるとエラーになるので、先に引き上げを申請します。'''),
- code=dict(title='|base/node の push| で、パイプラインを開始するルール', sec='Amazon EventBridge ・ CloudFormation', cap='標準のベースイメージの latest が更新されたら、アプリのパイプラインを開始するテンプレート', lang='yaml', src='''OnBaseUpdate:
+ code=dict(title='|base/node の push| で、パイプラインを開始するルール', sec='CloudFormation ・ Amazon EventBridge', cap='標準のベースイメージの latest が更新されたら、アプリのパイプラインを開始するテンプレート', lang='yaml', src='''OnBaseUpdate:
   Type: AWS::Events::Rule
   Properties:
     EventPattern:
@@ -409,7 +409,7 @@ dict(skill='1.3.K3',
 ほ Amazon Data Lifecycle Manager は、EBS スナップショットの作成と削除を自動にします。Image Builder が作成した AMI の削除には、Image Builder の機能を使います。
 試 「最近起動に使われた AMI は、数に関係なく残す」→ Image Builder の除外ルールで、最後に起動に使われた時期を指定します。
 注 S3 の ZIP を直接参照する Lambda 関数では、ZIP を削除すると、新しい実行環境が起動しません。使用中の ZIP には、開発用のタグを付けません。'''),
- code=dict(title='|本番は数、開発は日数|で削除する、ライフサイクルポリシー', sec='Amazon ECR ・ ライフサイクルポリシー', cap='本番の 20 個を残し、14 日を過ぎた開発のイメージを削除する、ECR リポジトリのポリシー', lang='json', src='''{ "rules": [
+ code=dict(title='|本番は数、開発は日数|で削除する、ライフサイクルポリシー', sec='JSON ・ Amazon ECR', cap='本番の 20 個を残し、14 日を過ぎた開発のイメージを削除する、ECR リポジトリのポリシー', lang='json', src='''{ "rules": [
   { "rulePriority": 1, "description": "prod: keep 20 versions",
     "selection": { "tagStatus": "tagged",
       "tagPatternList": ["prod-*"],

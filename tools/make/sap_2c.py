@@ -15,7 +15,7 @@ META = dict(id='sap-2c',
  closing=('OU ごとに設定を適用し、', '違反を自動で修復する'),
  rules=[('OU は、コントロールの単位で分ける', '部署ごとではなく、同じ SCP を適用する単位にする'), ('ログは、別のアカウントに保存する', '組織の証跡と、S3 Object Lock を使う'), ('検出と修復を分けて設計する', '検出は AWS Config、修復は Automation')],
  next='次は「分野2 その4・規制とデータの保護」（タスク 2.4）',
- terms={'コントロール': 'OU のアカウントに適用する、セキュリティと運用のルール。予防・検出・プロアクティブの 3 種類がある', 'ガードレール': 'Control Tower ではコントロールの前の名前。Bedrock では、入力と応答を検査する Guardrails', '予防コントロール': 'SCP・RCP・宣言型ポリシーで、違反する操作や設定の変更を実行の前に拒否するコントロール', '検出コントロール': 'AWS Config ルールなどで、作成した後のリソースの違反を見つけるコントロール', 'プロアクティブコントロール': 'CloudFormation がリソースを作成する前に、設定を確認して違反を止めるコントロール', 'ベースライン': 'Control Tower が OU のアカウントに配布する、記録や権限の標準の設定', 'ブループリント': 'Account Factory で新しいアカウントに追加の設定を配布するための、登録済みのテンプレート', 'ドリフト': 'Control Tower や CloudFormation を使わない変更で、実際の設定が管理されている設定とずれた状態', 'Account Factory': 'コントロールと標準の設定を適用したアカウントを作成する、AWS Control Tower の機能', 'AFC': 'Account Factory Customization。作成するアカウントに、自社のテンプレートの設定も配布する機能', 'コンフォーマンスパック': 'AWS Config ルールと修復アクションを 1 つのテンプレートにまとめ、アカウントや組織に配布する単位', 'Config アグリゲータ': '複数のアカウントとリージョンの設定と評価の結果を、1 か所に集めて表示する AWS Config の機能', '宣言型ポリシー': 'サービスの設定そのものを組織の単位で決めて維持する、AWS Organizations のポリシーの種類', 'EC2 ポリシー': 'EC2・VPC・EBS の設定（AMI の公開のブロックなど）を組織で固定する、宣言型ポリシーの 1 つ', 'タグポリシー': 'タグのキーと値の表記を組織でそろえ、違反を報告する AWS Organizations のポリシー', 'バックアップポリシー': 'AWS Backup のプランを、OU やアカウントにまとめて配布する AWS Organizations のポリシー', 'FullAWSAccess': 'すべての操作を許可する既定の SCP。外すと、別の SCP で許可した操作だけが使える', '共有 VPC': 'AWS RAM でサブネットをほかのアカウントに共有し、同じネットワークを使わせる VPC', 'AZ ID': 'どのアカウントでも同じ物理的な場所を指す、アベイラビリティーゾーンの識別子（apne1-az4 など）', 'VPC IPAM': '組織の IP アドレスの範囲を計画し、VPC への割り当てと重複を管理する機能', 'VPC Lattice': 'VPC とアカウントをまたいで、サービスどうしの接続と認可を管理するサービス', 'OCSF': 'Open Cybersecurity Schema Framework。セキュリティのログの形式をそろえるオープンな標準', 'Security Lake': 'Amazon Security Lake。複数のサービスのセキュリティのログを OCSF 形式で S3 に集めるサービス', 'CloudTrail Lake': 'CloudTrail のイベントを保存して SQL で検索する機能。新規の受付は終了', '一元化ルール': 'CloudWatch Logs で、組織のアカウントのロググループを、1 つのアカウントに自動でコピーする設定', 'コンプライアンスモード': 'S3 Object Lock のモード。保持期間が終わるまで、ルートユーザーも削除・変更できない', 'CIS': 'Center for Internet Security。AWS の安全な設定の基準（CIS ベンチマーク）を公開する団体', 'CloudFormation Hooks': 'スタックやリソースの作成・更新・削除の前に、設定がルールに合うかを確認する機能', 'ハイブリッドアクティベーション': 'オンプレミスのサーバーを、Systems Manager のマネージドノードとして登録する設定'},
+ terms={'ガードレールのトレース': 'ガードレールの評価の結果と、入力や応答をブロックした理由を、API の応答で確認できる情報', 'コントロール': 'OU のアカウントに適用する、セキュリティと運用のルール。予防・検出・プロアクティブの 3 種類がある', 'ガードレール': 'Control Tower ではコントロールの前の名前。Bedrock では、入力と応答を検査する Guardrails', '予防コントロール': 'SCP・RCP・宣言型ポリシーで、違反する操作や設定の変更を実行の前に拒否するコントロール', '検出コントロール': 'AWS Config ルールなどで、作成した後のリソースの違反を見つけるコントロール', 'プロアクティブコントロール': 'CloudFormation がリソースを作成する前に、設定を確認して違反を止めるコントロール', 'ベースライン': 'Control Tower が OU のアカウントに配布する、記録や権限の標準の設定', 'ブループリント': 'Account Factory で新しいアカウントに追加の設定を配布するための、登録済みのテンプレート', 'ドリフト': 'Control Tower や CloudFormation を使わない変更で、実際の設定が管理されている設定とずれた状態', 'Account Factory': 'コントロールと標準の設定を適用したアカウントを作成する、AWS Control Tower の機能', 'AFC': 'Account Factory Customization。作成するアカウントに、自社のテンプレートの設定も配布する機能', 'コンフォーマンスパック': 'AWS Config ルールと修復アクションを 1 つのテンプレートにまとめ、アカウントや組織に配布する単位', 'Config アグリゲータ': '複数のアカウントとリージョンの設定と評価の結果を、1 か所に集めて表示する AWS Config の機能', '宣言型ポリシー': 'サービスの設定そのものを組織の単位で決めて維持する、AWS Organizations のポリシーの種類', 'EC2 ポリシー': 'EC2・VPC・EBS の設定（AMI の公開のブロックなど）を組織で固定する、宣言型ポリシーの 1 つ', 'タグポリシー': 'タグのキーと値の表記を組織でそろえ、違反を報告する AWS Organizations のポリシー', 'バックアップポリシー': 'AWS Backup のプランを、OU やアカウントにまとめて配布する AWS Organizations のポリシー', 'FullAWSAccess': 'すべての操作を許可する既定の SCP。外すと、別の SCP で許可した操作だけが使える', '共有 VPC': 'AWS RAM でサブネットをほかのアカウントに共有し、同じネットワークを使わせる VPC', 'AZ ID': 'どのアカウントでも同じ物理的な場所を指す、アベイラビリティーゾーンの識別子（apne1-az4 など）', 'VPC IPAM': '組織の IP アドレスの範囲を計画し、VPC への割り当てと重複を管理する機能', 'VPC Lattice': 'VPC とアカウントをまたいで、サービスどうしの接続と認可を管理するサービス', 'OCSF': 'Open Cybersecurity Schema Framework。セキュリティのログの形式をそろえるオープンな標準', 'Security Lake': 'Amazon Security Lake。複数のサービスのセキュリティのログを OCSF 形式で S3 に集めるサービス', 'CloudTrail Lake': 'CloudTrail のイベントを保存して SQL で検索する機能。新規の受付は終了', '一元化ルール': 'CloudWatch Logs で、組織のアカウントのロググループを、1 つのアカウントに自動でコピーする設定', 'コンプライアンスモード': 'S3 Object Lock のモード。保持期間が終わるまで、ルートユーザーも削除・変更できない', 'CIS': 'Center for Internet Security。AWS の安全な設定の基準（CIS ベンチマーク）を公開する団体', 'CloudFormation Hooks': 'スタックやリソースの作成・更新・削除の前に、設定がルールに合うかを確認する機能', 'ハイブリッドアクティベーション': 'オンプレミスのサーバーを、Systems Manager のマネージドノードとして登録する設定'},
  d_how='''章 タスク 2.3 で問われるのは、組織の構造、ログと設定の集約、リソースの共有、SCP と RCP、コンプライアンスの監視、脆弱性の管理の 6 つです。
 章 共通する考え方は、アカウントごとに設定せず、組織か OU の単位で設定することです。後から作るアカウントにも、自動で適用されます。
 読 左の列はアカウントを作る前に決めること、中央の列は全アカウントから集める情報、右の列は検出した問題の直し方です。''',
@@ -35,7 +35,7 @@ META = dict(id='sap-2c',
 読 上の段は「作る前に決めること」、中央の段は「アカウントの中で動くこと」、下の段は「集約して確認すること」の順に読みます。
 読 点線は、適用される設定です。SCP はアカウント全体の権限の上限になり、AWS RAM は共有 VPC のサブネットを EC2 に使わせます。
 読 ほかのメンバーアカウントも同じ構成です。設定の違反の自動修復だけは、本番 OU の 12 アカウントから始めています。''',
- no=('リクエスト', 'リソース', 'エンドポイント', 'イメージ', 'エージェント', 'アタッチ', '実行環境', 'トークン', 'ソリューション', 'モニタリング', 'プロビジョニング', '回復力', 'デフォルト', 'ツール', 'インストール', 'パッケージ', 'ハッシュ', 'ベクトル', '埋め込み', 'Macie', 'Config', 'Systems Manager', 'Inspector', 'ロール'))
+ no=('ランタイム', 'リクエスト', 'リソース', 'エンドポイント', 'イメージ', 'エージェント', 'アタッチ', '実行環境', 'トークン', 'ソリューション', 'モニタリング', 'プロビジョニング', '回復力', 'デフォルト', 'ツール', 'インストール', 'パッケージ', 'ハッシュ', 'ベクトル', '埋め込み', 'Macie', 'Config', 'Systems Manager', 'Inspector', 'ロール'))
 CASES = [
 dict(skill='2.3.1',
  t='|Control Tower|で、コントロール付きのアカウントを作る',
@@ -63,12 +63,12 @@ dict(skill='2.3.1',
  u=users:アプリの担当者／名前と OU を申請 | f=controltower:Control Tower Account Factory／作成を開始 | s=cfn:CloudFormation StackSets／ベースラインを配布 | c=config:AWS Config／設定を記録
  . | o=orgs:AWS Organizations／本番 OU とコントロール | . | a=ecs:Amazon ECS／新しいアプリ
  [acct 管理アカウント] f s i o [acct 新しいアカウント（本番 OU）] c r a
- u>f 1; f>o 2; f>s; s>c 3; f>i; i>r 4; o>a 5 dash 上限''', steps=['アプリの担当者が、アカウントの名前と、本番や開発などの OU を指定して申請します。', 'Account Factory が、AWS Organizations で指定の OU にアカウントを作成します。', 'CloudFormation StackSets が、ベースライン（AWS Config の記録など）を新しいアカウントに配布します。', 'IAM Identity Center が担当者を割り当て、新しいアカウントに IAM ロールを作ります。', '本番 OU で有効なコントロールが、新しいアカウントの操作の上限になります。'], d='''し ランディングゾーン 4.0 では、AWS Config や CloudTrail の統合は任意です。メンバーアカウントの記録は、OU ごとに AWS Config のベースラインを有効にして配布します。
+ u>f 1; f>o 2; f>s; s>c 3; f>i; i>r 4; o>a 5 dash 上限''', steps=['アプリの担当者が、アカウントの名前と、本番や開発などの OU を指定して申請します。', 'Account Factory が、AWS Organizations で指定の OU にアカウントを作成します。', 'CloudFormation StackSets が、ベースライン（AWS Config の記録など）を新しいアカウントに配布します。', 'IAM Identity Center が担当者を割り当て、新しいアカウントに IAM ロールを作ります。', '本番 OU で有効な予防コントロールが、新しいアカウントの操作の上限になります。'], d='''し ランディングゾーン 4.0 では、AWS Config や CloudTrail の統合は任意です。メンバーアカウントの記録は、OU ごとに AWS Config のベースラインを有効にして配布します。
 し 自社の設定も加えるときは、Account Factory Customization（AFC）で、CloudFormation のテンプレートをブループリントとして登録します。
 ほ Terraform でアカウントの申請と設定を管理する場合は、Account Factory for Terraform（AFT）を使います。申請は、Git リポジトリの変更として記録されます。
 試 「侵害が疑われるアカウントを、すぐに隔離する」→ すべての操作を拒否する SCP をアタッチした、隔離用の OU に移動します。
 注 Control Tower が作った SCP や IAM ロールを直接変更すると、ドリフトになります。変更は、Control Tower のコンソールか API で行います。'''),
- code=dict(title='|本番 OU| に、Control Tower のコントロールを適用する', sec='AWS Control Tower ・ CloudFormation', cap='本番 OU で、2 つのコントロールを有効にする CloudFormation テンプレート', lang='yaml', src='''NoRootKey:
+ code=dict(title='|本番 OU| に、Control Tower のコントロールを適用する', sec='CloudFormation ・ AWS Control Tower', cap='本番 OU で、2 つのコントロールを有効にする CloudFormation テンプレート', lang='yaml', src='''NoRootKey:
   Type: AWS::ControlTower::EnabledControl
   Properties:
     TargetIdentifier: !Ref ProdOuArn
@@ -110,7 +110,7 @@ dict(skill='2.3.2',
 ほ CloudTrail Lake でもイベントを SQL で検索できますが、新規の受付は終了しました。新しい設計では、S3 のログを Athena で検索します。
 試 「証跡の停止を、メンバーアカウントでも拒否したい」→ 組織の証跡がない場合は、`cloudtrail:StopLogging` を拒否する SCP を使います。
 注 S3 Object Lock のログを KMS のキーで暗号化するときは、キーの削除も防ぎます。キーがないと、ログを読めません。''',
- fig=dict(title='ログと検出結果を、|専用のアカウント|に集約する', g='''
+ fig=dict(title='|組織の証跡と Security Hub| で、ログと検出結果を集約する', g='''
  t=cloudtrail:AWS CloudTrail／操作を記録 | s=s3:S3 Object Lock／組織の証跡のログ | q=athena:Amazon Athena／SQL で検索 | . | p@4,0.5=users:調査の担当者
  c=config:AWS Config／設定を記録 | g=config:Config アグリゲータ／設定を集約 | . | . | .
  d=guardduty:Amazon GuardDuty／脅威を検出 | h=securityhub:AWS Security Hub／優先順位を付ける | e=eventbridge:EventBridge ルール／重大な検出結果 | n=sns:Amazon SNS／通知 | u=users:オンコール担当者
@@ -120,7 +120,7 @@ dict(skill='2.3.2',
 ほ AWS Security Hub は、検出結果を関連付けて優先順位を示します。標準のコントロールで設定をチェックするのは、別のサービスの AWS Security Hub CSPM です。
 ほ VPC フローログや他社製品のログも同じ形式で保存する場合は、Amazon Security Lake を使います。
 注 Config アグリゲータは、設定と準拠状況を表示するだけの機能です。集約先から、ルールの配布やリソースの変更はできません。'''),
- code=dict(title='|組織の証跡|を、ログアーカイブアカウントに保存する', sec='AWS CloudTrail ・ CloudFormation', cap='管理アカウントの証跡と、ログアーカイブアカウントのバケットを作る CloudFormation テンプレート', lang='yaml', src='''# 管理アカウントのスタック
+ code=dict(title='|組織の証跡|を、ログアーカイブアカウントに保存する', sec='CloudFormation ・ AWS CloudTrail', cap='管理アカウントの証跡と、ログアーカイブアカウントのバケットを作る CloudFormation テンプレート', lang='yaml', src='''# 管理アカウントのスタック
 OrgTrail:
   Type: AWS::CloudTrail::Trail
   Properties:
@@ -174,7 +174,7 @@ dict(skill='2.3.2',
 ほ CloudTrail には `InvokeModel` や `Converse` の呼び出しが残ります。だれがどのモデルを使ったかは、CloudTrail で確認します。
 試 「全アカウントの呼び出しに、同じガードレールを適用する」→ ログ記録ではなく、AWS Organizations の Amazon Bedrock ポリシーです。
 注 対象は `bedrock-runtime` のエンドポイントです。`bedrock-mantle` の呼び出しは記録されません。''',
- fig=dict(title='AI の入力と応答を、|ログアーカイブ|に集約する', g='''
+ fig=dict(title='CloudWatch Logs の|一元化ルール|で、AI のログを集約する', g='''
  . | t=cloudtrail:AWS CloudTrail／呼び出しの記録 | . | o=s3:Amazon S3／組織の証跡のログ | . | .
  f=lambda:AWS Lambda／返品の案内 | b=bedrock:Amazon Bedrock／回答を生成 | w=logs:CloudWatch Logs／入力と応答 | c=logs:CloudWatch Logs／マスクしたコピー | i=logs:CloudWatch Logs Insights／検索 | u=users:監査の担当者
  . | s=s3:Amazon S3／100 KB を超えた本文 | . | . | . | .
@@ -184,7 +184,7 @@ dict(skill='2.3.2',
 ほ サブスクリプションフィルターでも、別のアカウントへ転送できます。Lambda や Firehose でログを加工する場合に使います。
 試 「調査の担当者の 1 人だけに、元の値を見せる」→ 元のログがあるアカウントで、IAM ロールに `logs:Unmask` を許可します。コピー先では、元の値を表示できません。
 注 一元化ルールは、既定ではマスクする前のログをコピーします。マスクした値をコピーするには、データ保護を引き継ぐ設定を有効にします。'''),
- code=dict(title='|モデル呼び出しのログ記録|を、2 つのリージョンで有効にする', sec='Amazon Bedrock ・ AWS CLI', cap='東京と大阪で、入力と応答のログ記録を有効にするスクリプト', lang='bash', src='''for r in ap-northeast-1 ap-northeast-3; do
+ code=dict(title='|モデル呼び出しのログ記録|を、2 つのリージョンで有効にする', sec='AWS CLI ・ Amazon Bedrock', cap='東京と大阪で、入力と応答のログ記録を有効にするスクリプト', lang='bash', src='''for r in ap-northeast-1 ap-northeast-3; do
   cat > logging.json <<EOF
 { "cloudWatchConfig": {
     "logGroupName": "/bedrock/invocations",
@@ -216,7 +216,7 @@ dict(skill='2.3.3',
  cmp='''
  e-=endpoint:インターフェイスエンドポイント／在庫の専用! & h+@0,0.5=endpoint:インターフェイスエンドポイント／2 アプリで共用 | a-=ecs:Amazon ECS／在庫アカウント & p+=ecs:Amazon ECS／在庫アカウント | t-@2,0.5=tgw:AWS Transit Gateway／接続が 2 つ! & u+@2,0.5=tgw:AWS Transit Gateway／接続は 1 つ
  f-=endpoint:インターフェイスエンドポイント／会計の専用! | b-=ecs:Amazon ECS／会計アカウント & q+=ecs:Amazon ECS／会計アカウント | .
- [vpc 在庫の VPC] a e [vpc 会計の VPC] b f [vpc 共有 VPC] p q h
+ [vpc 在庫の VPC] a e [vpc 会計の VPC] b f [vpc 共有 VPC（AWS RAM で共有）] p q h
  - a>e; b>f; a>t; b>t
  + p>h; q>h; p>u; q>u''',
  prob='小さなアプリにも専用の VPC を作り、Transit Gateway の接続と VPC エンドポイントの固定のコストだけで、月 60 万円かかっていた',
@@ -232,14 +232,14 @@ dict(skill='2.3.3',
  fig=dict(title='|共有 VPC|のサブネットを、本番と開発の OU に共有する', g='''
  n=users:ネットワークチーム | . | r@2.5,0=ram:AWS RAM／OU にサブネットを共有 | . | .
  . | e=endpoint:インターフェイスエンドポイント／共用 | a=ecs:Amazon ECS／在庫アカウント | b=lambda:AWS Lambda／開発アカウント | f=endpoint:インターフェイスエンドポイント／共用
- s=servers:本社のサーバー | . | t@2.5,2=tgw:AWS Transit Gateway／接続のハブ | . | .
- [acct ネットワークアカウント] r e a b f t [vpc 本番の共有 VPC] e a [vpc 開発の共有 VPC] b f [dc 本社データセンター] s
- n>r 1; r>a 2 dash; r>b 3 dash; a>e 4; b>f; a>t 5; b>t; t>s''', steps=['ネットワークチームが、共有 VPC・ルートテーブル・エンドポイントを作り、サブネットを共有します。', '本番 OU のアカウントは、本番の共有 VPC のサブネットに、ECS などを作成します。', '開発 OU のアカウントは、開発の共有 VPC のサブネットだけを使えます。', '各アプリは、共用のインターフェイスエンドポイントから、AWS のサービスに接続します。', '本社のサーバーへの通信は、VPC ごとに 1 つの Transit Gateway の接続を通ります。'], d='''し EC2 や ECS の料金は、作成したアカウントに請求されます。Transit Gateway の接続とエンドポイントの料金は、所有者に請求されます。
+ s=servers:本社のサーバー | x=dx:AWS Direct Connect／専用線 | t@2.5,2=tgw:AWS Transit Gateway／接続のハブ | . | .
+ [acct ネットワークアカウント] r e a b f t x [vpc 本番の共有 VPC] e a [vpc 開発の共有 VPC] b f [dc 本社データセンター] s
+ n>r 1; r>a 2 dash; r>b 3 dash; a>e 4; b>f; a>t 5; b>t; t>x; x>s''', steps=['ネットワークチームが、共有 VPC・ルートテーブル・エンドポイントを作り、サブネットを共有します。', '本番 OU のアカウントは、本番の共有 VPC のサブネットに、ECS などを作成します。', '開発 OU のアカウントは、開発の共有 VPC のサブネットだけを使えます。', '各アプリは、共用のインターフェイスエンドポイントから、AWS のサービスに接続します。', '本社のサーバーへの通信は、VPC ごとに 1 つの Transit Gateway の接続と、Direct Connect を通ります。'], d='''し EC2 や ECS の料金は、作成したアカウントに請求されます。Transit Gateway の接続とエンドポイントの料金は、所有者に請求されます。
 し AZ の名前（ap-northeast-1a など）は、アカウントごとに別の AZ を指すことがあります。配置をそろえるときは、AZ ID で確認します。
 ほ CodeBuild のように、共有 VPC に対応しないサービスもあります。そのサービスを使うアカウントには、専用の VPC を残します。
 注 共有 VPC の IP アドレスは、参加する全アカウントで使います。みなと商店グループは、開発の共有 VPC に 10.20.0.0/16 を割り当て、空きの数を監視します。
 注 共有を停止しても、作成済みのリソースは動き続けます。新しいリソースは作成できなくなります。'''),
- code=dict(title='|本番 OU| に、共有 VPC のサブネットを共有する', sec='AWS RAM ・ CloudFormation', cap='ネットワークアカウントの 2 つのサブネットを、本番 OU に共有する CloudFormation テンプレート', lang='yaml', src='''ProdSubnets:
+ code=dict(title='|本番 OU| に、共有 VPC のサブネットを共有する', sec='CloudFormation ・ AWS RAM', cap='ネットワークアカウントの 2 つのサブネットを、本番 OU に共有する CloudFormation テンプレート', lang='yaml', src='''ProdSubnets:
   Type: AWS::RAM::ResourceShare
   Properties:
     Name: prod-subnets
@@ -268,7 +268,8 @@ dict(skill='2.3.4',
  need='承認していないリージョンと危険な操作を拒否し、業務に必要な操作は続けたい',
  cmp='''
  p-@0,0.5=orgs:SCP／例外なしでルートに適用! & q+@0,0.5=orgs:SCP／例外を付けて検証 OU から | r@1,0.5=role:IAM ロール／アプリの担当者 | i=iam:AWS IAM／ロールの作成
- . | . | x=ec2:Amazon EC2／海外のリージョン
+ . | . | x=ec2:Amazon EC2／インスタンスの起動
+ [region 海外のリージョン] x
  - p>r dash; r>i x; r>x x
  + q>r dash; r>i; r>x x''',
  prob='東京と大阪以外を拒否する SCP をルートにアタッチした直後から、39 アカウントで IAM ロールの作成と CloudFront の設定が失敗した',
@@ -291,7 +292,7 @@ dict(skill='2.3.4',
 ほ IAM Access Analyzer のポリシーの検証は、SCP と RCP の文法の誤りを見つけます。業務の操作が拒否されるかどうかは、検証 OU で確認します。
 試 「1 つのアカウントだけに、別のリージョンも使わせる」→ リージョンの一覧が違う SCP を付けた OU に移します。上の階層の拒否は、下の階層で取り消せません。
 注 1 つのルート・OU・アカウントに直接アタッチできる SCP は 10 個、1 つの大きさは 10,240 文字までです。'''),
- code=dict(title='|リージョンを制限する SCP| に、例外を定義する', sec='AWS Organizations ・ SCP', cap='東京と大阪以外のリージョンの操作を拒否する SCP', lang='json', src='''{ "Version": "2012-10-17", "Statement": [ {
+ code=dict(title='|リージョンを制限する SCP| に、例外を定義する', sec='SCP ・ AWS Organizations', cap='東京と大阪以外のリージョンの操作を拒否する SCP', lang='json', src='''{ "Version": "2012-10-17", "Statement": [ {
   "Sid": "DenyOtherRegions", "Effect": "Deny",
   "NotAction": [ "iam:*", "organizations:*", "sts:*", "kms:*",
     "route53:*", "cloudfront:*", "globalaccelerator:*", "acm:*",
@@ -353,7 +354,7 @@ dict(skill='2.3.5',
 ほ 図の Security Hub CSPM は、設定をチェックするサービスです。名前の似た AWS Security Hub は、脅威や脆弱性の検出結果も関連付けて、優先順位を示します。
 試 「修復の前に、人の承認を入れる」→ ランブックに `aws:approve` のステップを加えます。承認がないと、既定では 7 日でタイムアウトします。
 注 パックの配布では OU を選べず、除外するアカウントを指定します。新しい開発アカウントを作ったら、除外の一覧に加えます。'''),
- code=dict(title='Config ルールに、|自動修復のアクション|を設定する', sec='AWS Config ・ CloudFormation', cap='SSH の全世界への公開を検出し、公開のルールを削除する CloudFormation テンプレート', lang='yaml', src='''NoOpenSsh:
+ code=dict(title='Config ルールに、|自動修復のアクション|を設定する', sec='CloudFormation ・ AWS Config', cap='SSH の全世界への公開を検出し、公開のルールを削除する CloudFormation テンプレート', lang='yaml', src='''NoOpenSsh:
   Type: AWS::Config::ConfigRule
   Properties:
     ConfigRuleName: no-open-ssh
@@ -400,7 +401,7 @@ dict(skill='2.3.6',
 ほ GuardDuty は、不正な API の呼び出しなどの脅威を検出します。攻撃を受ける前に、既知の脆弱性を見つけるのは Inspector です。
 試 「本番で使用中のイメージから直す」→ Inspector の検出結果で、そのイメージを使う ECS タスクと EKS の Pod の数を確認します。
 注 Inspector は、検出するだけで更新しません。EC2 は Patch Manager で、コンテナと Lambda 関数は再作成と再デプロイで直します。''',
- fig=dict(title='脆弱性の検出から、|更新の適用|までを自動化する', g='''
+ fig=dict(title='|Inspector とパッチポリシー|で、検出とパッチ適用を自動化する', g='''
  p=ssm:パッチポリシー／毎晩 2 時に適用 | v=ec2:Amazon EC2／公開の 1 日後に承認 | h=securityhub:AWS Security Hub／優先順位を表示 | . | s=ecs:Amazon ECS／新しいイメージ
  . | e=ec2:Amazon EC2／公開の 3 日後に承認 | i=inspector:Amazon Inspector／継続してスキャン | . | c=ecr:Amazon ECR／コンテナイメージ
  . | . | . | r=eventbridge:EventBridge ルール／重大な検出結果 | b=codebuild:AWS CodeBuild／イメージを再作成
@@ -410,7 +411,7 @@ dict(skill='2.3.6',
 ほ メンテナンスウィンドウは、1 つのアカウントとリージョンの設定です。パッチの適用のほかに、停止やバックアップの処理も順番に実行できます。
 試 「更新の後の再起動を、担当者が決めた時刻まで延ばす」→ `RebootOption` を `NoReboot` にします。再起動するまで、その EC2 は非準拠と表示されます。
 注 パッチポリシーの対象は、Systems Manager のマネージドノードです。SSM Agent が動いていない EC2 や、権限のない EC2 には適用されません。'''),
- code=dict(title='|パッチベースライン|に、自動で承認する条件を定義する', sec='AWS Systems Manager ・ CloudFormation', cap='公開の 3 日後に自動で承認する、パッチベースラインのテンプレート', lang='yaml', src='''ProdBaseline:
+ code=dict(title='|パッチベースライン|に、自動で承認する条件を定義する', sec='CloudFormation ・ AWS Systems Manager', cap='公開の 3 日後に自動で承認する、パッチベースラインのテンプレート', lang='yaml', src='''ProdBaseline:
   Type: AWS::SSM::PatchBaseline
   Properties:
     Name: prod-al2023

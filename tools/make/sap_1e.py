@@ -32,7 +32,7 @@ META = dict(id='sap-1e',
  u>c; c>m; a>s; s>m; w>g; g>e; g>x dash; m>t; k>t; e>t; p>m dash; t>o; t>f; f>n; n>i''',
  d_goal='''章 左の列は、会社の外から接続する会員・取引先と、海外の 2 店です。用途ごとに、CloudFront・PrivateLink・Global Accelerator を使います。
 章 VPC の間の通信と、本社・外部への通信は、すべてネットワークアカウントの Transit Gateway を通ります。
-読 上から順に、会員サイト、取引先への公開、海外の店舗の発注、大阪の受付です。
+読 上から順に、会員サイト、取引先への公開、海外の店舗の発注、大阪の受付です。CloudFront の WAF は、監査アカウントの Firewall Manager が適用します。
 読 Network Firewall から NAT ゲートウェイへの通信も、実際は Transit Gateway を経由します。図では省略しています。''',
  no=('AWS Firewall Manager', 'AWS Network Firewall', 'Block', 'EU', 'Gateway', 'HTTP', 'HTTPS', 'IP', 'IP アドレス', 'Limit', 'URI', 'URL', 'アーキテクチャ', 'インスタンス', 'エンドポイント', 'ガバナンス', 'クエリ', 'グローバル', 'ゲートウェイ', 'コマンド', 'コンテンツ', 'コンプライアンス', 'コントロール', 'タイムアウト', 'ドメイン', 'ドメイン名', 'ハイブリッド', 'パブリック', 'フィルタリング', 'フローログ', 'リソース', '可用性', '回復力', '関連付け'),
  names={'Transit Gateway ルートテーブル': ('Transit Gateway に届いた通信を、どのアタッチメントに転送するかを決めるルートの一覧。', 'https://docs.aws.amazon.com/ja_jp/vpc/latest/tgw/tgw-route-tables.html'), 'Egress-Only\xa0インターネットゲートウェイ': ('VPC から外部への IPv6 の通信だけを許可し、外部から始まる接続を拒否するゲートウェイ。', 'https://docs.aws.amazon.com/ja_jp/vpc/latest/userguide/egress-only-internet-gateway.html')})
@@ -57,7 +57,7 @@ dict(skill='1.4.1',
 し 40 の VPC をすべて相互に接続すると、780 本のピアリングが必要です。Transit Gateway では、VPC ごとにアタッチメントを 1 つ作成します。
 ほ VPC が数個だけで転送量が多い場合は、VPC ピアリングも候補です。接続の時間ごとの料金がかかりません。
 試 「開発の VPC どうしも通信させない」→ 開発用のルートテーブルに、開発の VPC の経路を伝播させず、共有サービスの経路だけを登録します。''',
- fig=dict(title='|ルートテーブル|を分け、本番と開発を分離する', g='''
+ fig=dict(title='|Transit Gateway のルートテーブル|で、本番と開発を分離する', g='''
  p=vpcsvc:Amazon VPC／本番側 | t1=tgw:Transit Gateway ルートテーブル／本番用 | x=dx:Direct Connect ゲートウェイ／4 本の専用線 | o=onprem:本社
  d=vpcsvc:Amazon VPC／開発側 | t2=tgw:Transit Gateway ルートテーブル／開発用 | s=vpcsvc:Amazon VPC／共有サービス | .
  [cloud] p d t1 t2 x s [acct 本番のアカウント] p [acct 開発のアカウント] d [acct ネットワークアカウント] t1 t2 x s [box AWS Transit Gateway] t1 t2 [dc 本社データセンター] o
@@ -66,7 +66,7 @@ dict(skill='1.4.1',
 ほ リージョンの間は、Transit Gateway のピアリングアタッチメントで接続します。経路は伝播しないので、静的ルートを登録します。
 試 「特定の CIDR への通信だけを、確実に破棄したい」→ Transit Gateway ルートテーブルに、ブラックホールの静的ルートを登録します。
 注 アタッチメントに指定できるサブネットは、AZ ごとに 1 つです。可用性のために、2 つ以上の AZ を指定します。'''),
- code=dict(title='本番の VPC に、|関連付けと伝播|を設定する', sec='AWS Transit Gateway ・ CloudFormation', cap='本番の VPC を本番用のルートテーブルに関連付け、共有サービスの経路を伝播させるテンプレート', lang='yaml', src='''ProdAssociation:
+ code=dict(title='|Transit Gateway の関連付けと伝播|を、本番の VPC に設定する', sec='CloudFormation ・ AWS Transit Gateway', cap='本番の VPC を本番用のルートテーブルに関連付け、共有サービスの経路を伝播させるテンプレート', lang='yaml', src='''ProdAssociation:
   Type: AWS::EC2::TransitGatewayRouteTableAssociation
   Properties:
     TransitGatewayAttachmentId: !Ref ProdAttachment
@@ -117,7 +117,7 @@ dict(skill='1.4.1',
 ほ 会員 API をパスで振り分けるときは、NLB のターゲットに ALB を登録します。ALB を、直接エンドポイントサービスに登録することはできません。
 試 「エンドポイントに接続できる送信元を制限したい」→ エンドポイントに関連付けたセキュリティグループで、取引先のアプリだけを許可します。
 注 PrivateLink は、通信を既定では暗号化しません。API の通信は、HTTPS（TLS）で暗号化します。'''),
- code=dict(title='|エンドポイントサービス|に、接続できるアカウントを登録する', sec='AWS PrivateLink ・ CloudFormation', cap='会員 API の NLB を、2 つの取引先のアカウントだけに公開するテンプレート', lang='yaml', src='''MemberService:
+ code=dict(title='|エンドポイントサービス|に、接続できるアカウントを登録する', sec='CloudFormation ・ AWS PrivateLink', cap='会員 API の NLB を、2 つの取引先のアカウントだけに公開するテンプレート', lang='yaml', src='''MemberService:
   Type: AWS::EC2::VPCEndpointService
   Properties:
     NetworkLoadBalancerArns: [ !Ref MemberNlb ]
@@ -158,7 +158,7 @@ dict(skill='1.4.2',
 し 既存の VPC の CIDR は、プールの自動インポートで取り込みます。使用中の範囲を除いて、新しい CIDR が割り当てられます。
 ほ Transit Gateway の 1:1 NAT は、CIDR を変えずに接続する方法です。変換の規則を管理し続けるので、作り直せる VPC は割り当て直します。
 試 「作成した VPC の CIDR を、別の範囲に変更したい」→ プライマリ CIDR は変更できません。新しい VPC を作成して移行します。''',
- fig=dict(title='|階層に分けたプール|から、VPC の CIDR を割り当てる', g='''
+ fig=dict(title='|IPAM の階層に分けたプール|から、CIDR を割り当てる', g='''
  top=vpcsvc:VPC IPAM／最上位 10.0.0.0/8 | k=tag:東京のプール／10.0.0.0/10 | p=tag:本番用のプール／既定は /20 | r=ram:AWS RAM／プールを共有 | v=vpcsvc:Amazon VPC／新しい /20
  . | o=tag:大阪のプール／10.64.0.0/10 | d=tag:開発用のプール／既定は /20 | . | x=vpcsvc:Amazon VPC／プールの指定なし
  . | . | . | s=orgs:SCP／プールの指定を必須に | .
@@ -168,7 +168,7 @@ dict(skill='1.4.2',
 試 「IP アドレスが不足する前に、通知を受けたい」→ プールの使用率の CloudWatch アラームを作成し、Amazon SNS で担当者に通知します。
 注 重複する 5 つの VPC は、/20 の新しい VPC に移行します。EKS のクラスターは、作成した後に別の VPC へ移せないので、新しく作成します。
 注 複数のアカウントを管理するには、IPAM の Advanced Tier が必要です。使用中の IP アドレスの数と時間に応じて、料金がかかります。'''),
- code=dict(title='|SCP|で、IPAM を使わない VPC の作成を拒否する', sec='AWS Organizations ・ SCP', cap='IPAM のプールを指定しない VPC の作成と、CIDR の追加を拒否する SCP', lang='json', src='''
+ code=dict(title='|SCP|で、IPAM を使わない VPC の作成を拒否する', sec='JSON ・ AWS Organizations の SCP', cap='IPAM のプールを指定しない VPC の作成と、CIDR の追加を拒否する SCP', lang='json', src='''
 { "Version": "2012-10-17", "Statement": [ {
   "Sid": "RequireIpamPool",
   "Effect": "Deny",
@@ -221,7 +221,7 @@ dict(skill='1.4.3',
 試 「外部の会社が、接続元の IP アドレスを許可リストに登録する」→ 共通の NAT ゲートウェイの Elastic IP アドレスを通知します。VPC ごとの通知は不要です。
 注 外部への通信は Transit Gateway を 2 回通るため、データ処理の料金も 2 回かかります。
 注 Network Firewall は、リージョンごとに作成します。大阪の VPC の通信は、大阪に作成した Network Firewall で検査します。'''),
- code=dict(title='|許可リスト|で、接続できるドメインを制限する', sec='AWS Network Firewall ・ ルールグループ', cap='許可したドメインへの HTTP と HTTPS だけを通すルールグループのテンプレート', lang='yaml', src='''EgressAllowList:
+ code=dict(title='|Network Firewall の許可リスト|で、ドメインを制限する', sec='CloudFormation ・ AWS Network Firewall', cap='許可したドメインへの HTTP と HTTPS だけを通すルールグループのテンプレート', lang='yaml', src='''EgressAllowList:
   Type: AWS::NetworkFirewall::RuleGroup
   Properties:
     RuleGroupName: egress-allow
@@ -252,11 +252,11 @@ dict(skill='1.4.3',
  right='WAF を全サイトに自動で適用する',
  need='全アカウントの公開サイトに同じ WAF のルールを適用し、ALB への直接のアクセスも防ぎたい',
  cmp='''
- u=users:会員 | c+=cloudfront:Amazon CloudFront／WAF で検査 | a=alb:Application Load Balancer／会員サイト
- x=client:攻撃者 | . | .
- [cloud] c a
+ u=users:会員 | c+=cloudfront:Amazon CloudFront／WAF で検査 | a-=alb:Application Load Balancer／公開 & b+=alb:Application Load Balancer／内部向け
+ x=client:攻撃者 | . | f+=fwm:AWS Firewall Manager／WAF を全サイトに適用
+ [cloud] f c a b
  - u>a; x>a bad 1 分に 3 万回
- + u>c; c>a; x>c x 拒否''',
+ + f>c dash; u>c; c>b; x>c x 拒否''',
  prob='ログイン画面に 1 分間に 3 万回の試行があり、WAF のない 12 の公開サイトが停止した。ALB にも直接アクセスできた',
  key='「HTTP の攻撃」→ AWS WAF、「全アカウントに自動で適用」→ Firewall Manager、「ALB を公開しない」→ VPC オリジン',
  kw=('大規模な DDoS 攻撃のときに、AWS の専門チームの支援を受けたい', 'AWS Shield Advanced', '攻撃で増えた料金の保護も含まれる'),
@@ -277,7 +277,7 @@ dict(skill='1.4.3',
 ほ AWS Shield Standard は、ネットワーク層とトランスポート層の一般的な DDoS 攻撃を、追加料金なしで緩和します。ログインの総当たりは検査しません。
 試 「別のアカウントの ALB を、共通の CloudFront のオリジンにしたい」→ VPC オリジンを、AWS RAM でそのアカウントに共有します。
 注 CloudFront に関連付けるウェブ ACL は、バージニア北部リージョン（us-east-1）で作成します。ALB のウェブ ACL は、ALB と同じリージョンです。'''),
- code=dict(title='|レートベースのルール|で、ログインの試行を制限する', sec='AWS WAF ・ レートベースのルール', cap='同じ IP アドレスから 5 分間に 100 回を超えるログインを、拒否するルール', lang='json', src='''{ "Name": "LoginRate", "Priority": 1,
+ code=dict(title='|WAF のレートベースのルール|で、ログインの試行を制限する', sec='JSON ・ AWS WAF', cap='同じ IP アドレスから 5 分間に 100 回を超えるログインを、拒否するルール', lang='json', src='''{ "Name": "LoginRate", "Priority": 1,
   "Statement": { "RateBasedStatement": {
     "Limit": 100,
     "EvaluationWindowSec": 300,
@@ -332,7 +332,7 @@ dict(skill='1.4.4',
 ほ Pod から IPv4 の API への変換は、EKS のノードが自動で行います。DNS64 と NAT64 は、IPv6 だけのサブネットの EC2 などで使います。
 注 IPv6 の外部への通信は、共通の Network Firewall を通りません。DNS Firewall の許可リストで、接続できるドメインを制限します。
 注 IPv6 の CIDR の追加も、ケース 3 の SCP の対象です。NetworkAdmin ロールで追加します。'''),
- code=dict(title='VPC に IPv6 を追加し、|IPv6 のクラスター|を作成する', sec='Amazon VPC ・ CloudFormation', cap='VPC に IPv6 の CIDR と外部への経路を追加し、IPv6 の EKS クラスターを作成するテンプレート', lang='yaml', src='''
+ code=dict(title='VPC に IPv6 を追加し、|IPv6 の EKS クラスター|を作成する', sec='CloudFormation ・ Amazon EKS', cap='VPC に IPv6 の CIDR と外部への経路を追加し、IPv6 の EKS クラスターを作成するテンプレート', lang='yaml', src='''
 Ipv6Block:
   Type: AWS::EC2::VPCCidrBlock
   Properties: { VpcId: !Ref Vpc, AmazonProvidedIpv6CidrBlock: true }
@@ -382,7 +382,7 @@ dict(skill='1.4.5',
 ほ Route 53 のフェイルオーバールーティングは、低いコストで切り替えられます。切り替わる時間は、端末とリゾルバーのキャッシュに左右されます。
 ほ CloudFront は、HTTP のコンテンツのキャッシュと配信に使います。TCP・UDP の独自のプロトコルには、Global Accelerator を使います。
 注 アクセラレーターごとの 1 時間あたりの料金と、転送量に応じた追加の料金がかかります。''',
- fig=dict(title='固定の IP アドレスのまま、|正常なリージョン|に送る', g='''
+ fig=dict(title='|Global Accelerator|で、正常なリージョンに通信を送る', g='''
  . | . | a=tag:東京のエンドポイントグループ／トラフィックダイヤル 100 | b=alb:Application Load Balancer／東京 | e=ecs:Amazon ECS／受発注
  u=users:海外の 2 店／発注の端末 | g=ga:AWS Global Accelerator／固定 IP アドレス 2 つ | . | . | .
  . | . | c=tag:大阪のエンドポイントグループ／トラフィックダイヤル 0 | d=alb:Application Load Balancer／大阪 | f=ecs:Amazon ECS／受発注の受付
@@ -392,7 +392,7 @@ dict(skill='1.4.5',
 ほ 2 つのリージョンを同時に使う場合は、両方を 100 にします。利用者に最も近い、正常なリージョンに送られます。
 試 「ALB のログに、利用者の IP アドレスを残したい」→ クライアント IP アドレスの保持を使います。ALB のエンドポイントでは、既定で有効です。
 注 大阪で動くのは、受発注の受付だけです。在庫や決済も含めた切り替えには、データベースの複製と、大阪の処理の用意が必要です。'''),
- code=dict(title='リージョンごとの|エンドポイントグループ|を作成する', sec='AWS Global Accelerator ・ エンドポイントグループ', cap='東京に通信を送り、大阪を待機にする、2 つのエンドポイントグループを作成するコマンド', lang='bash', src='''
+ code=dict(title='Global Accelerator の|エンドポイントグループ|を作成する', sec='AWS CLI ・ AWS Global Accelerator', cap='東京に通信を送り、大阪を待機にする、2 つのエンドポイントグループを作成するコマンド', lang='bash', src='''
 # 東京：通常はすべての通信を受信する
 aws globalaccelerator create-endpoint-group \\
   --region us-west-2 \\

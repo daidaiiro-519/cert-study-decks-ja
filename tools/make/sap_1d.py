@@ -15,7 +15,7 @@ META = dict(id='sap-1d',
  closing=('社内のアプリを変更せず、', '冗長な回線で連携する'),
  rules=[('99.99% は、2 拠点に専用線を 2 本ずつ', '別々の AWS デバイスに終端し、BGP で切り替える'), ('既存のアプリは、接続先だけを変更する', 'S3 File Gateway と Amazon MQ に接続する'), ('DNS は、問い合わせの向きで選ぶ', '社内からはインバウンド、VPC からはアウトバウンド')],
  next='次は「分野1 その5・ネットワークの設計」（タスク 1.4）',
- terms={'BGP': 'ネットワークの間で、宛先までの経路の情報を交換するルーティングプロトコル', 'BFD': '双方向転送検出。隣の機器との間で短い間隔の確認を行い、障害を早く検出するプロトコル', 'VIF': '仮想インターフェイス。1 本の Direct Connect の上に作る、接続先ごとの論理的な接続', 'トランジット VIF': 'Direct Connect ゲートウェイを経由して、Transit Gateway に接続する仮想インターフェイス', 'Direct Connect ゲートウェイ': '複数の専用線と、複数のリージョンの VPC や Transit Gateway を接続する、グローバルなリソース', '接続拠点': 'Direct Connect ロケーション。AWS のデバイスと、お客様や通信会社の機器を接続するデータセンター', 'AWS デバイス': '接続拠点で専用線を終端する、AWS のルーター', 'ASN': '自律システム番号。BGP で、ネットワークを識別する番号', 'ECMP': '等コストマルチパス。優先度が同じ複数の経路に、通信を分散する方法', 'LAG': 'リンクアグリゲーショングループ。同じ AWS デバイスの複数の専用接続を、1 本の接続として扱う機能', 'BGP コミュニティ': 'BGP の経路に付ける値。AWS に、使う経路の優先順位などを伝える', 'プライベート IP VPN': 'Direct Connect の上に、プライベート IP アドレスで作る Site-to-Site VPN', 'カスタマーゲートウェイ': 'VPN を接続する社内のルーターと、その IP アドレスを登録した AWS のリソース', 'トンネル': '2 つの拠点の間に作る、IPsec で暗号化した論理的な接続', 'DataSync エージェント': '社内の仮想マシンで動き、ファイルを読み取って DataSync に転送するソフトウェア', 'S3 File Gateway': '社内のアプリから、NFS か SMB の共有フォルダーとして S3 を使う、Storage Gateway の種類', 'ローカルキャッシュ': 'S3 File Gateway が、よく使うファイルを社内のディスクに保持する領域', 'Volume Gateway': '社内のアプリから、iSCSI のディスクとして使う、Storage Gateway の種類', 'Tape Gateway': 'バックアップソフトから、仮想のテープ装置として使う、Storage Gateway の種類', '変更データキャプチャ': 'データベースのログから、追加・更新・削除された行を継続して取り出す方法', 'Kinesis Data Streams': '大量のデータを受け取って保存し、複数のアプリがほぼリアルタイムに読み取るサービス', 'ブローカー': 'アプリの間でメッセージを受け取り、保存して配信するソフトウェアやサーバー', '固定長': '項目ごとに桁の数を決めて並べる、データの形式', 'STOMP': 'メッセージブローカーに接続するための、テキスト形式のプロトコル', 'AMQP': 'メッセージブローカーに接続するための、標準のプロトコル', '条件付き転送': '指定したドメイン名の問い合わせだけを、別の DNS サーバーに転送する設定', 'インバウンドエンドポイント': '社内からの DNS の問い合わせを受け取る、VPC の中の IP アドレス', 'アウトバウンドエンドポイント': 'VPC からの DNS の問い合わせを、社内の DNS サーバーに転送する VPC の中の IP アドレス', '転送ルール': 'Resolver ルール。転送するドメイン名と、転送先の DNS サーバーを決める設定', 'プライベートホストゾーン': '関連付けた VPC の中だけで使える、Route 53 の DNS レコードの集まり', 'スプリットホライズン DNS': '同じドメイン名に、社内とインターネットで違う IP アドレスを返す構成', 'Route 53 VPC Resolver': 'VPC の中の名前解決を行う DNS サーバー。社内との間で問い合わせを転送する', 'EKS Hybrid Nodes': '社内のサーバーを、Amazon EKS のクラスターのノードとして使う機能', 'ハイブリッドノード': 'EKS のクラスターに参加した、社内の物理サーバーか仮想マシン', 'ハイブリッドアクティベーション': '社内のサーバーを Systems Manager に登録し、IAM ロールの一時認証情報を渡す機能'},
+ terms={'ルーター': '宛先に応じてパケットを転送するネットワーク機器', 'hosts ファイル': 'ホスト名と IP アドレスの対応を書く、サーバーの中のファイル', 'BGP': 'ネットワークの間で、宛先までの経路の情報を交換するルーティングプロトコル', 'BFD': '双方向転送検出。隣の機器との間で短い間隔の確認を行い、障害を早く検出するプロトコル', 'VIF': '仮想インターフェイス。1 本の Direct Connect の上に作る、接続先ごとの論理的な接続', 'トランジット VIF': 'Direct Connect ゲートウェイを経由して、Transit Gateway に接続する仮想インターフェイス', 'Direct Connect ゲートウェイ': '複数の専用線と、複数のリージョンの VPC や Transit Gateway を接続する、グローバルなリソース', '接続拠点': 'Direct Connect ロケーション。AWS のデバイスと、お客様や通信会社の機器を接続するデータセンター', 'AWS デバイス': '接続拠点で専用線を終端する、AWS のルーター', 'ASN': '自律システム番号。BGP で、ネットワークを識別する番号', 'ECMP': '等コストマルチパス。優先度が同じ複数の経路に、通信を分散する方法', 'LAG': 'リンクアグリゲーショングループ。同じ AWS デバイスの複数の専用接続を、1 本の接続として扱う機能', 'BGP コミュニティ': 'BGP の経路に付ける値。AWS に、使う経路の優先順位などを伝える', 'プライベート IP VPN': 'Direct Connect の上に、プライベート IP アドレスで作る Site-to-Site VPN', 'カスタマーゲートウェイ': 'VPN を接続する社内のルーターと、その IP アドレスを登録した AWS のリソース', 'トンネル': '2 つの拠点の間に作る、IPsec で暗号化した論理的な接続', 'DataSync エージェント': '社内の仮想マシンで動き、ファイルを読み取って DataSync に転送するソフトウェア', 'S3 File Gateway': '社内のアプリから、NFS か SMB の共有フォルダーとして S3 を使う、Storage Gateway の種類', 'ローカルキャッシュ': 'S3 File Gateway が、よく使うファイルを社内のディスクに保持する領域', 'Volume Gateway': '社内のアプリから、iSCSI のディスクとして使う、Storage Gateway の種類', 'Tape Gateway': 'バックアップソフトから、仮想のテープ装置として使う、Storage Gateway の種類', '変更データキャプチャ': 'データベースのログから、追加・更新・削除された行を継続して取り出す方法', 'Kinesis Data Streams': '大量のデータを受け取って保存し、複数のアプリがほぼリアルタイムに読み取るサービス', 'ブローカー': 'アプリの間でメッセージを受け取り、保存して配信するソフトウェアやサーバー', '固定長': '項目ごとに桁の数を決めて並べる、データの形式', 'STOMP': 'メッセージブローカーに接続するための、テキスト形式のプロトコル', 'AMQP': 'メッセージブローカーに接続するための、標準のプロトコル', '条件付き転送': '指定したドメイン名の問い合わせだけを、別の DNS サーバーに転送する設定', 'インバウンドエンドポイント': '社内からの DNS の問い合わせを受け取る、VPC の中の IP アドレス', 'アウトバウンドエンドポイント': 'VPC からの DNS の問い合わせを、社内の DNS サーバーに転送する VPC の中の IP アドレス', '転送ルール': 'Resolver ルール。転送するドメイン名と、転送先の DNS サーバーを決める設定', 'プライベートホストゾーン': '関連付けた VPC の中だけで使える、Route 53 の DNS レコードの集まり', 'スプリットホライズン DNS': '同じドメイン名に、社内とインターネットで違う IP アドレスを返す構成', 'Route 53 VPC Resolver': 'VPC の中の名前解決を行う DNS サーバー。社内との間で問い合わせを転送する', 'EKS Hybrid Nodes': '社内のサーバーを、Amazon EKS のクラスターのノードとして使う機能', 'ハイブリッドノード': 'EKS のクラスターに参加した、社内の物理サーバーか仮想マシン', 'ハイブリッドアクティベーション': '社内のサーバーを Systems Manager に登録し、IAM ロールの一時認証情報を渡す機能'},
  d_how='''章 タスク 1.3 で問われるのは、接続の冗長化、データの同期、既存システムとの連携、DNS、ハイブリッドのコンピューティングの 5 つです。
 章 判断の基準は、社内のアプリを変更できるか、回線が停止したときに処理を続けられるか、の 2 つです。
 読 左の列がケース 1・2、中央の列がケース 3・4・5、右の列がケース 6・7 です。''',
@@ -59,7 +59,7 @@ dict(skill='1.3.1',
 し SLA 99.99% には、4 本を別々の AWS デバイスに終端するほかに、エンタープライズサポートと Well-Architected レビューも必要です。
 ほ LAG は、複数の専用接続を 1 本の接続として扱う機能です。同じ AWS デバイスに終端するため、デバイスと拠点の障害には備えられません。
 試 「1 つの拠点が停止しても、性能を下げない」→ 残りの拠点の専用線だけで、必要な帯域を確保します。''',
- fig=dict(title='4 本の専用線を、|Direct Connect ゲートウェイ| に集約する', g='''
+ fig=dict(title='4 本の専用線を、|Direct Connect ゲートウェイ|に集約する', g='''
  r=server:ルーター 1／1 つ目の通信会社 | a=dx:AWS Direct Connect／拠点 A に 2 本 | g=dx:Direct Connect ゲートウェイ／専用線を集約 | t=tgw:AWS Transit Gateway／東京リージョン | v=vpcsvc:Amazon VPC／社内と通信する 8 つ
  q=server:ルーター 2／2 つ目の通信会社 | b=dx:AWS Direct Connect／拠点 B に 2 本 | . | . | .
  o=users:ネットワーク担当者 | n=sns:Amazon SNS／メールで通知 | w=cloudwatch:CloudWatch アラーム／接続の状態 | . | .
@@ -69,7 +69,7 @@ dict(skill='1.3.1',
 ほ VPC に直接接続するプライベート VIF もあります。1 つの Direct Connect ゲートウェイで、トランジット VIF とは併用できません。
 試 「1 組の専用線で、複数のリージョンの VPC に接続する」→ Direct Connect ゲートウェイです。最大 6 つの Transit Gateway を関連付けられます。
 注 社内から広告できる経路は、1 つの BGP セッションで 100 までです。超えるとセッションが切れるため、社内の CIDR を集約して広告します。'''),
- code=dict(title='|フェイルオーバーテスト|で、BGP を 30 分だけ停止する', sec='AWS Direct Connect ・ フェイルオーバーテスト', cap='拠点 A の仮想インターフェイスの BGP を停止し、切り替えと履歴を確認する AWS CLI のコマンド', lang='bash', src='''aws directconnect start-bgp-failover-test \\
+ code=dict(title='|Direct Connect のフェイルオーバーテスト|を実行する', sec='AWS CLI ・ AWS Direct Connect', cap='拠点 A の仮想インターフェイスの BGP を停止し、切り替えと履歴を確認する AWS CLI のコマンド', lang='bash', src='''aws directconnect start-bgp-failover-test \\
   --virtual-interface-id dxvif-a1example \\
   --test-duration-in-minutes 30
 
@@ -109,7 +109,7 @@ dict(skill='1.3.1',
 し 1 つの VPN 接続には、トンネルが 2 本あります。帯域は 1 本あたり最大 1.25 Gbps で、大容量のトンネルでは最大 5 Gbps です。
 ほ Accelerated Site-to-Site VPN は、インターネットの区間を短くし、AWS のグローバルネットワークを使います。
 試 「VPN の帯域を 5 Gbps より増やす」→ Transit Gateway に複数の VPN を接続し、ECMP で分散します。仮想プライベートゲートウェイでは使えません。''',
- fig=dict(title='専用線の停止を、|BGP の経路|で VPN に切り替える', g='''
+ fig=dict(title='専用線の停止時に、|BGP| で VPN の経路に切り替える', g='''
  w=server:倉庫のルーター／カスタマーゲートウェイ | i=internet:インターネット | v=vpn:Site-to-Site VPN／トンネル 2 本 | t=tgw:AWS Transit Gateway／経路を選択 | s=ecs:Amazon ECS／在庫サービス
  . | . | d=dx:AWS Direct Connect／2 か月後に開通 | g=dx:Direct Connect ゲートウェイ／トランジット VIF | .
  [dc 大阪の倉庫] w [cloud] v t s d g [acct ネットワークアカウント] v t d g [acct 在庫アカウント] s
@@ -118,7 +118,7 @@ dict(skill='1.3.1',
 ほ VPN を予備にするのは、1 Gbps 以下の専用線が目安です。それより速い専用線では帯域が不足するため、2 本目の専用線を予備にします。
 試 「専用線が停止しても、VPN に切り替わらない」→ VPN でも、専用線と同じ経路を BGP で広告しているかを確認します。
 注 トンネルは 2 本とも設定します。AWS がトンネルのメンテナンスを行う間、もう 1 本で通信を続けるためです。'''),
- code=dict(title='倉庫の VPN 接続を、|Transit Gateway| に作成する', sec='Site-to-Site VPN ・ CloudFormation', cap='倉庫のルーターを登録し、Transit Gateway と BGP の VPN で接続する CloudFormation テンプレート', lang='yaml', src='''WarehouseRouter:
+ code=dict(title='倉庫の VPN 接続を、|Transit Gateway| に作成する', sec='YAML ・ AWS CloudFormation', cap='倉庫のルーターを登録し、Transit Gateway と BGP の VPN で接続する CloudFormation テンプレート', lang='yaml', src='''WarehouseRouter:
   Type: AWS::EC2::CustomerGateway
   Properties:
     Type: ipsec.1
@@ -134,7 +134,7 @@ WarehouseVpn:
 し `IpAddress` は、倉庫のルーターのグローバル IP アドレスです。NAT の内側にあるときは、NAT の機器のグローバル IP アドレスを指定します。
 ほ 仮想プライベートゲートウェイに接続するときは、`VpnGatewayId` を指定します。Accelerated Site-to-Site VPN は使えません。
 注 テンプレートで作成するのは、AWS 側の設定だけです。倉庫のルーターには、2 本のトンネルと BGP を設定します。'''),
- table=dict(title='接続の方法を、|開通までの期間と帯域|で選ぶ', cols=['接続の方法', '開通までの期間と帯域', '暗号化と条件'], rows=[('Site-to-Site VPN', '数分で作成。1 トンネルは最大 1.25 Gbps', 'IPsec。インターネットの状態で遅延が変わる'), ('Accelerated Site-to-Site VPN', '帯域は同じ。AWS のネットワークで遅延が安定', 'IPsec。Transit Gateway への接続が必要'), ('Direct Connect の専用接続', '開通まで数週間から数か月。1〜400 Gbps', '既定は暗号化なし。10 Gbps 以上は MACsec'), ('Direct Connect ＋ プライベート IP VPN', '専用線の開通後に作成。帯域は VPN と同じ', 'IPsec。トランジット VIF が必要'), ('Transit Gateway Connect', 'Direct Connect か VPC の接続の上に作成', 'GRE と BGP。SD-WAN の機器を接続')], hi=0, d='''し 既存の VPN 接続を、Accelerated に変更することはできません。新しい VPN 接続を作成し、ルーターの接続先を切り替えます。
+ table=dict(title='社内と AWS の接続方法を、|開通までの期間と帯域|で選ぶ', cols=['接続の方法', '開通までの期間と帯域', '暗号化と条件'], rows=[('Site-to-Site VPN', '数分で作成。1 トンネルは最大 1.25 Gbps', 'IPsec。インターネットの状態で遅延が変わる'), ('Accelerated Site-to-Site VPN', '帯域は同じ。AWS のネットワークで遅延が安定', 'IPsec。Transit Gateway への接続が必要'), ('Direct Connect の専用接続', '開通まで数週間から数か月。1〜400 Gbps', '既定は暗号化なし。10 Gbps 以上は MACsec'), ('Direct Connect ＋ プライベート IP VPN', '専用線の開通後に作成。帯域は VPN と同じ', 'IPsec。トランジット VIF が必要'), ('Transit Gateway Connect', 'Direct Connect か VPC の接続の上に作成', 'GRE と BGP。SD-WAN の機器を接続')], hi=0, d='''し 既存の VPN 接続を、Accelerated に変更することはできません。新しい VPN 接続を作成し、ルーターの接続先を切り替えます。
 し Direct Connect には、AWS のポートを専有する専用接続のほかに、パートナーが 50 Mbps〜25 Gbps で提供するホスト型接続があります。
 ほ MACsec は、社内のルーターと接続拠点の AWS デバイスの間を、レイヤー 2 で暗号化します。1 Gbps の専用接続とホスト型接続では使えません。
 試 「グローバル IP アドレスを使わずに、専用線を IPsec で暗号化する」→ プライベート IP VPN です。
@@ -162,15 +162,15 @@ dict(skill='1.3.2',
 ほ 拡張モードのタスクは、ファイルの一覧の作成・転送・検証を並列に行います。社内からの転送で使えるのは、NFS・SMB から S3 への転送です。
 試 「回線の停止で、転送が途中で止まった」→ 次の実行で、足りないファイルだけを転送します。転送済みのファイルは送信しません。''',
  fig=dict(title='|DataSync エージェント|が差分を読み取り、S3 に転送する', g='''
- f=server:NFS サーバー／写真と伝票 80 TB | x=dx:AWS Direct Connect／500 Mbps まで | e=endpoint:インターフェイスエンドポイント／DataSync 用 | d=datasync:AWS DataSync／毎晩 1 時のタスク | s=s3:Amazon S3／写真と伝票
- a=datasync:DataSync エージェント／仮想マシン | . | . | l=logs:CloudWatch Logs／転送と検証の結果 | .
- [dc 本社データセンター] f a [cloud] x e d s l [acct データアカウント] e d s l
- f>a 1; a>x 2; x>e; e>d 3; d>s 4; d>l 5''', steps=['毎晩 1 時にタスクが始まり、DataSync エージェントが NFS でファイルの一覧と内容を読み取ります。', 'エージェントは、専用線とインターフェイスエンドポイントを通り、TLS で暗号化して送信します。', 'DataSync が、転送元と S3 を比較し、追加・変更されたファイルだけを転送します。', 'S3 に保存した後、チェックサムを比較して、内容が一致していることを検証します。', '転送したファイルと検証の結果を、CloudWatch Logs に記録します。'], d='''し エージェントは、VMware ESXi・KVM・Hyper-V・Nutanix AHV の仮想マシンとして、社内に配置します。
+ f=server:NFS サーバー／写真と伝票 80 TB | t=tgw:AWS Transit Gateway／VPC に転送 | e=endpoint:インターフェイスエンドポイント／DataSync 用 | d=datasync:AWS DataSync／毎晩 1 時のタスク | s=s3:Amazon S3／写真と伝票
+ a=datasync:DataSync エージェント／仮想マシン | x=dx:AWS Direct Connect／500 Mbps まで | . | l=logs:CloudWatch Logs／転送と検証の結果 | .
+ [dc 本社データセンター] f a [cloud] t x e d s l [acct ネットワークアカウント] t x [acct データアカウント] e d s l
+ f>a 1; a>x 2; x>t; t>e; e>d 3; d>s 4; d>l 5''', steps=['毎晩 1 時にタスクが始まり、DataSync エージェントが NFS でファイルの一覧と内容を読み取ります。', 'エージェントは、専用線から Transit Gateway とエンドポイントを経由し、TLS で暗号化して送信します。', 'DataSync が、転送元と S3 を比較し、追加・変更されたファイルだけを転送します。', 'S3 に保存した後、チェックサムを比較して、内容が一致していることを検証します。', '転送したファイルと検証の結果を、CloudWatch Logs に記録します。'], d='''し エージェントは、VMware ESXi・KVM・Hyper-V・Nutanix AHV の仮想マシンとして、社内に配置します。
 し ファイルの更新日時・所有者・アクセス権は、S3 のオブジェクトのメタデータに保存されます。社内に戻すときに、同じ値を復元できます。
 ほ 同じアカウントの S3・EFS・FSx の間で転送するときは、エージェントは不要です。
 試 「どのファイルを転送・スキップしたかを監査する」→ DataSync のタスクレポートです。実行ごとの一覧を、S3 に保存します。
 注 VPC エンドポイントを使う設定は、エージェントをアクティブ化するときに指定します。指定しないと、公開のエンドポイントに接続します。'''),
- code=dict(title='|帯域の上限とスケジュール|を、DataSync のタスクに設定する', sec='AWS DataSync ・ タスクの作成', cap='毎晩 1 時に、差分だけを S3 に転送するタスクを作成する AWS CLI のコマンド', lang='bash', src='''aws datasync create-task \\
+ code=dict(title='|帯域の上限とスケジュール|を、DataSync のタスクに設定する', sec='AWS CLI ・ AWS DataSync', cap='毎晩 1 時に、差分だけを S3 に転送するタスクを作成する AWS CLI のコマンド', lang='bash', src='''aws datasync create-task \\
   --name photos-nightly \\
   --source-location-arn "$NFS_LOCATION" \\
   --destination-location-arn "$S3_LOCATION" \\
@@ -213,7 +213,7 @@ dict(skill='1.3.2',
 し ファイルの更新日時・所有者・アクセス権は、S3 のオブジェクトのメタデータに保存されます。
 ほ DataSync は、決めた時刻にファイルをコピーするサービスです。倉庫のディスクには元のファイルが残るため、容量の不足は解決しません。
 試 「写真を保存した直後に、AWS の分析で使う」→ S3 File Gateway です。保存した写真は、S3 のイベント通知の対象にもなります。''',
- fig=dict(title='|ローカルキャッシュ|に最近の写真を残し、S3 に全件を送る', g='''
+ fig=dict(title='|S3 File Gateway| が、倉庫の写真をすべて S3 に送る', g='''
  a=server:検品アプリ／SMB で保存 | g=sgw:S3 File Gateway／SMB の共有フォルダー | s=s3:Amazon S3／すべての写真 | . | w=ecs:Amazon ECS／検品の確認画面
  . | c=server:ローカルキャッシュ／最近の写真 | l=s3:S3 ライフサイクル／30 日後に移行 | i=s3ia:S3 標準-IA／古い写真 | .
  [dc 倉庫] a g c [cloud] s l i w [acct データアカウント] s l i [acct 物流アカウント] w
@@ -222,7 +222,7 @@ dict(skill='1.3.2',
 ほ Volume Gateway と Tape Gateway のデータも S3 に保存されますが、AWS が管理するバケットのため、S3 の API では読み取れません。
 試 「S3 ライフサイクルの後、共有フォルダーの古いファイルで I/O エラーになる」→ S3 Glacier に移したファイルは、S3 で復元してから開きます。
 注 1 つのバケットに書き込むゲートウェイは、1 つにします。複数のゲートウェイで同じファイルに書き込むと、内容を上書きすることがあります。'''),
- code=dict(title='|SMB のファイル共有|を、S3 バケットに対応付ける', sec='AWS Storage Gateway ・ SMB ファイル共有', cap='検品の写真を保存するファイル共有を、S3 File Gateway に作成する AWS CLI のコマンド', lang='bash', src='''aws storagegateway create-smb-file-share \\
+ code=dict(title='|SMB のファイル共有|を、S3 バケットに対応付ける', sec='AWS CLI ・ AWS Storage Gateway', cap='検品の写真を保存するファイル共有を、S3 File Gateway に作成する AWS CLI のコマンド', lang='bash', src='''aws storagegateway create-smb-file-share \\
   --client-token kenpin-2026 \\
   --gateway-arn "$GATEWAY_ARN" \\
   --role "$S3_ACCESS_ROLE" \\
@@ -270,7 +270,7 @@ dict(skill='1.3.3',
 し Lambda は、同じ結果を 2 回処理することがあります。相関 ID で、処理済みの結果を判定します。
 ほ リクエストの中で結果を待つ、同期の構成もあります。REST API の統合タイムアウトは既定で 29 秒のため、基幹システムの応答が遅いときには使えません。
 試 「別のアカウントのアプリも、引き当ての結果を使いたい」→ イベントバスにルールを追加します。基幹システムと Lambda は変更しません。'''),
- code=dict(title='JSON を|固定長のメッセージ|に変換し、キューに送信する', sec='AWS Lambda ・ 変換の関数', cap='在庫の引き当てのリクエストを固定長に変換し、STOMP で Amazon MQ に送信する Python のコード', lang='python', src='''def to_fixed(o):
+ code=dict(title='JSON を固定長に変換し、|Amazon MQ のキュー|に送信する', sec='Python ・ AWS Lambda', cap='在庫の引き当てのリクエストを固定長に変換し、STOMP で Amazon MQ に送信する Python のコード', lang='python', src='''def to_fixed(o):
     # 基幹システムの仕様：区分 2・店舗 4・商品 10・数量 5（計 21 桁）
     return "%2s%04d%-10s%05d" % (
         "HK", o["store"], o["sku"], o["qty"])
@@ -280,11 +280,12 @@ def handler(event, context):
     body = to_fixed(order)
     conn.send(destination="/queue/HIKIATE",
               body=body.encode("cp932"),
-              headers={"correlation-id": order["requestId"]})
+              headers={"correlation-id": order["requestId"],
+                       "persistent": "true"})
     return {"statusCode": 202,
-            "body": json.dumps({"requestId": order["requestId"]})}''', marks=[(8, 'to_fixed', '基幹システムの形式を扱うのは、この変換の関数だけです。'), (11, 'correlation-id', '後から届く結果を、元のリクエストに対応付ける相関 ID です。'), (12, '202', '受け付けたことだけを返します。結果は、後からイベントで届きます。')], d='''し `conn` は、STOMP のライブラリで作成した接続です。ブローカーのパスワードは、AWS Secrets Manager から取得します。
+            "body": json.dumps({"requestId": order["requestId"]})}''', marks=[(8, 'to_fixed', '基幹システムの形式を扱うのは、この変換の関数だけです。'), (11, 'correlation-id', '後から届く結果を、元のリクエストに対応付ける相関 ID です。'), (13, '202', '受け付けたことだけを返します。結果は、後からイベントで届きます。')], d='''し `conn` は、STOMP のライブラリで作成した接続です。ブローカーのパスワードは、AWS Secrets Manager から取得します。
 し `%04d` は 0 で埋めた 4 桁、`%-10s` は右側を空白で埋めた 10 桁です。桁数を超える値は、変換の前に検証します。
-し `cp932` は、Windows で使われる日本語の文字コードです。基幹システムの文字コードに合わせます。
+し `persistent` を `true` にすると、ブローカーがメッセージを保存し、切り替わった後も失われません。STOMP では、指定しないと保存されません。
 ほ ActiveMQ は、JMS・AMQP・STOMP・MQTT・WebSocket に対応します。Python は STOMP、Java は JMS で、同じキューに接続できます。
 注 店舗のアプリは、再試行のときも同じ `requestId` を送ります。同じ ID のリクエストを検出し、在庫を二重に引き当てないためです。'''),
  table=dict(title='既存システムとの連携を、|対応している方式|で選ぶ', cols=['既存システムの方式', '使うサービス', '理由'], rows=[('JMS・AMQP・STOMP・MQTT', 'Amazon MQ', '接続先の変更だけで、アプリのコードを保てる'), ('SOAP・独自の HTTP', 'API Gateway ＋ Lambda', 'リクエストとレスポンスの形式を変換できる'), ('SFTP・AS2 のファイル', 'Transfer Family ＋ Lambda', 'S3 に保存されたファイルを、イベントで処理できる'), ('データベースだけ', 'AWS DMS の変更データキャプチャ', 'アプリを変更せずに、行の変更を取り出せる'), ('Salesforce などの SaaS', 'Amazon AppFlow', 'コードを書かずに、S3 や Redshift に転送できる')], hi=0, d='''し AppFlow のフローは、スケジュール・イベント・オンデマンドの 3 つの方法で実行できます。
@@ -313,7 +314,7 @@ dict(skill='1.3.4',
 し VPC の中の VPC Resolver は、VPC の CIDR ＋ 2 の IP アドレスで動きます。VPC の外からの問い合わせには応答しないため、インバウンドエンドポイントが必要です。
 ほ Route 53 Global Resolver は、インターネット上の端末から、暗号化した DNS の問い合わせを受け取るサービスです。
 試 「社内のドメインのうち、1 つのサブドメインだけを AWS で解決する」→ そのサブドメインに、転送しないシステムルールを作成します。''',
- fig=dict(title='問い合わせの|向きごとにエンドポイント|を作成する', g='''
+ fig=dict(title='問い合わせの向きごとに、|Resolver エンドポイント|を作成する', g='''
  s@0,0.5=server:社内のサーバー／12 台 | d@1,0.5=server:社内の DNS サーバー／corp の名前を管理 | i=r53:インバウンドエンドポイント／社内からの問い合わせ | z=r53:プライベートホストゾーン／aws.minato.example | b=rds:Amazon RDS／注文のデータベース
  . | . | o=r53:アウトバウンドエンドポイント／社内への転送 | l=r53:Resolver ルール／corp.minato.example | a=ecs:Amazon ECS／通販のアプリ
  . | . | . | w=ram:AWS RAM／ルールを共有 | .
@@ -323,7 +324,7 @@ dict(skill='1.3.4',
 し 転送ルールは、AWS RAM で通販アカウントに共有し、通販の VPC に関連付けます。
 ほ VPC の DHCP オプションで、社内の DNS サーバーを指定する方法もあります。社内の DNS サーバーが停止すると、VPC の中の名前も解決できなくなります。
 試 「同じ問い合わせに、2 つの転送ルールが一致する」→ 最も具体的なドメイン名のルールが使われます。'''),
- code=dict(title='|corp.minato.example| の転送ルールを、組織に共有する', sec='Route 53 VPC Resolver ・ CloudFormation', cap='社内のドメインの転送ルールを作成し、AWS RAM で組織に共有する CloudFormation テンプレート', lang='yaml', src='''CorpRule:
+ code=dict(title='社内のドメインの|転送ルール|を、AWS RAM で組織に共有する', sec='YAML ・ AWS CloudFormation', cap='社内のドメインの転送ルールを作成し、AWS RAM で組織に共有する CloudFormation テンプレート', lang='yaml', src='''CorpRule:
   Type: AWS::Route53Resolver::ResolverRule
   Properties:
     RuleType: FORWARD
@@ -379,7 +380,7 @@ dict(skill='1.3.5',
 ほ Amazon VPC CNI は、ハイブリッドノードでは使えません。Pod のネットワークには、Cilium か Calico を使います。
 試 「工場のノードだけに、判定の Pod を配置する」→ ノードにラベルを付け、Pod のノードアフィニティで指定します。
 注 加工会社の VPC は、通販の VPC と IP アドレスの範囲が重複しています。このため、Transit Gateway ではなく、VPC に VPN を直接接続します。'''),
- code=dict(title='工場のサーバーを、|nodeadm| でクラスターに登録する', sec='Amazon EKS Hybrid Nodes ・ nodeadm', cap='工場のサーバーが、東京の配送クラスターに参加するための設定ファイルと、実行するコマンド', lang='yaml', src='''# nodeConfig.yaml
+ code=dict(title='工場のサーバーを、|nodeadm| で EKS クラスターに登録する', sec='YAML ・ Amazon EKS', cap='工場のサーバーが、東京の配送クラスターに参加するための設定ファイルと、実行するコマンド', lang='yaml', src='''# nodeConfig.yaml
 apiVersion: node.eks.aws/v1alpha1
 kind: NodeConfig
 spec:
@@ -396,7 +397,7 @@ spec:
 ほ 社内に認証局（CA）があるときは、IAM Roles Anywhere を使います。X.509 証明書を使って、一時認証情報を取得します。
 試 「すでにあるクラスターに、工場のノードを追加する」→ クラスターのリモートネットワークの設定は、作成した後でも追加できます。
 注 アクティベーションコードがあると、サーバーを登録できます。Git のリポジトリには保存しません。'''),
- table=dict(title='実行場所を、|機器と AWS への接続|で選ぶ', cols=['サービス', '使う機器と場所', '向く場面'], rows=[('EKS Hybrid Nodes', '自社のサーバー', '東京の EKS で管理する。AWS への接続が必要'), ('EKS Anywhere', '自社のサーバー', 'AWS と切断した環境で、Kubernetes を使う'), ('ECS Anywhere', '自社のサーバー', '社内で ECS のタスクを実行。AWS への接続が必要'), ('AWS Outposts', 'AWS の機器を、自社の建物に設置', 'EC2・EBS・RDS を、同じ API で社内に配置'), ('AWS Local Zones', '大都市の近くにある AWS の施設', '近くの利用者に、1 桁ミリ秒で応答')], hi=0, d='''し ECS Anywhere は、AWS への接続が切れても、実行中のタスクを続けます。新しいタスクの起動には、AWS への接続が必要です。
+ table=dict(title='アプリの実行場所を、|機器と AWS への接続|で選ぶ', cols=['サービス', '使う機器と場所', '向く場面'], rows=[('EKS Hybrid Nodes', '自社のサーバー', '東京の EKS で管理する。AWS への接続が必要'), ('EKS Anywhere', '自社のサーバー', 'AWS と切断した環境で、Kubernetes を使う'), ('ECS Anywhere', '自社のサーバー', '社内で ECS のタスクを実行。AWS への接続が必要'), ('AWS Outposts', 'AWS の機器を、自社の建物に設置', 'EC2・EBS・RDS を、同じ API で社内に配置'), ('AWS Local Zones', '大都市の近くにある AWS の施設', '近くの利用者に、1 桁ミリ秒で応答')], hi=0, d='''し ECS Anywhere は、AWS への接続が切れても、実行中のタスクを続けます。新しいタスクの起動には、AWS への接続が必要です。
 し Outposts のラックは、AWS が設置と保守を行います。EKS のノードと EBS を使えるのは、42U のラックです。
 ほ AWS Wavelength は、通信会社の 5G ネットワークの中で、EC2 などを実行するサービスです。
 注 Outposts のサーバー（1U・2U）では、EBS と RDS を使えません。使えるのは、EC2 や ECS などです。'''),

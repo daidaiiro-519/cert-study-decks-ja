@@ -1,41 +1,74 @@
 # -*- coding: utf-8 -*-
 """DOP-C02 分野6 その3（タスク 6.3：セキュリティの監視と監査）の原稿。"""
-D = 'https://docs.aws.amazon.com/'
 META = dict(gl_per=10,
- id='dop-6c', task='6.3', title='監視と監査', part_title='分野6 その3', task_ja='セキュリティの監視と監査の方法を実装する',
- hero=('記録を守り、', '重い順に動く'), hero_sub='AWS CloudTrail・AWS Config・Amazon GuardDuty・AWS Security Hub・Amazon Inspector・Amazon Detective・VPC フローログ',
- intro='守りは、全部の入口とデータに付きました。それでも、破られることはあります。みなと商店グループには、1 日に 3,200 件の検出結果が届き、人が見ているのは 1 日 40 件です。このデッキでは、監査の記録、決まりの証拠、脆弱性、脅威の検知、異常の通知、ログの設定、侵入の分析を扱います。DOP-C02 の最後のデッキです。',
- how_title='監視と監査は、|残す・見つける・追う|',
- how=[('1. 残す', 'blue', 'cloudtrail:だれが|操作 -> s3:消せない|別のアカウント', ['全アカウントの操作を、1 か所に残します。', '管理者でも、消せないようにします。', '決まりに合うかを、毎日調べます。']),
-      ('2. 見つける', 'purple', 'inspector:弱点|脆弱性 -> guardduty:脅威|動き', ['弱い所を、使われる前に見つけます。', 'いつもと違う動きを見つけます。', 'つながった出来事を、1 件にまとめます。']),
-      ('3. 追う', 'green', 'securityhub:並べる|重い順 -> detective:たどる|前と後', ['重い順に、担当へ渡します。', 'いつ、どこから、どこまでを調べます。', '同じ入り方を、もう一度試します。'])],
- how_note='「だれが API を呼んだか」は CloudTrail、「設定が決まりに合うか」は Config と Security Hub CSPM、「ソフトの脆弱性」は Inspector、「怪しい動き」は GuardDuty、「侵入の範囲の調査」は Detective です。',
- goal='気付くまで 19 日から 4 分', back='7 の間違いを直した構成',
- zones=[('残す', 'blue', 1, ['①cloudtrail:組織の証跡|65 アカウント', '⑥logs:通信と DNS|必要な所だけ', '②config:決まりの確認|毎日']),
-        ('見つける', 'purple', 1, ['④guardduty:GuardDuty|脅威と一連の攻撃', '③inspector:Inspector|脆弱性', '⑤securityhub:Security Hub|重い順に']),
-        ('動く', 'green', 1, ['⑤eventbridge:通知|当番とチーム', '⑦detective:Detective|範囲の調査', '②ci-doc:証拠|監査の人へ'])],
- links=['a>d', 'c>f', 'd>g', 'f>i'],
- goal_note='みなと商店グループの監視と監査の完成図です。左から、残す、見つける、動くしくみです。番号は、このあとのケースの番号と同じです。',
- closing=('記録がなければ、', '何も分からない'),
- rules=[('記録は、別のアカウントに置く', '侵入された所の管理者でも、消せないようにする'), ('重さは、つながりで決める', '点数だけでなく、外から届くか、使われているかを見る'), ('知らせには、次の動きを付ける', '読んだ人が、迷わず最初の 1 手を打てるようにする')],
+ id='dop-6c',
+ task='6.3',
+ title='監視と監査',
+ part_title='分野6 その3',
+ task_ja='セキュリティの監視と監査の方法を実装する',
+ hero=('記録を守り、', '重い順に動く'),
+ hero_sub='AWS CloudTrail・AWS Config・AWS Security Hub・Amazon Inspector・Amazon GuardDuty・Amazon Security Lake・Amazon Detective',
+ intro='エンドポイントとデータの保護は、自動になりました。最後は監視と監査です。1 日 3,200 件の検出結果から侵入を早く見つけ、影響の範囲まで調査します。',
+ how_title='監視と監査は、|記録 → 検出 → 調査|の順に設計する',
+ how=[('1. 記録と評価', 'blue', 'cloudtrail:AWS CloudTrail|操作を記録 -> config:AWS Config|設定を評価', ['全アカウントの操作を、1 か所に記録します。', 'ログの削除と改ざんを防ぎます。', '設定が基準に準拠しているかを毎日評価します。']), ('2. 検出と通知', 'purple', 'guardduty:GuardDuty|脅威を検出 -> securityhub:Security Hub|優先順位', ['悪用されやすい脆弱性から修正します。', '関連する検出を、1 件の攻撃にまとめます。', '重大な検出結果だけを、担当者に通知します。']), ('3. 調査', 'green', 'athena:Amazon Athena|ログを検索 -> detective:Amazon Detective|範囲を特定', ['調査の質問から、保存するログを決めます。', '侵入の経路と、影響の範囲を特定します。', '攻撃者が追加した認証情報も削除します。'])],
+ goal='侵入に気付くまでの時間を、19 日から 4 分にした構成',
+ back='7 つの間違いを直した構成',
+ closing=('監査ログを保護し、', '侵入の範囲まで調べる'),
+ rules=[('監査ログは、別のアカウントに保存する', '組織の証跡と Object Lock で、停止と削除を防ぐ'), ('検出結果は、関連付けて優先順位を決める', '外部からの到達性・悪用の有無・攻撃の段階で判断する'), ('侵入の対応は、範囲を特定してから終える', '攻撃者が追加したキーと関数も、調べて削除する')],
  next='DOP-C02 の全 6 分野が終わりました。索引から、苦手なケースに戻って復習してください。',
- terms={'組織の証跡': '組織の全アカウントの操作を、まとめて残す CloudTrail の証跡', 'データイベント': 'S3 のファイルの読み書きなど、データに対する操作の記録', 'ダイジェストファイル': 'ログファイルが変わっていないかを確かめるための、署名つきのファイル', '適合パック': 'Config のルールと修復を、まとめて配る単位', 'CVE': '公開された脆弱性に付く、世界共通の番号', '攻撃シーケンス': '複数の出来事を、一連の攻撃としてまとめた GuardDuty の検出結果', '露出の検出結果': '脆弱性・設定・到達のしやすさを合わせ、危ない所を示す Security Hub の結果', 'ASFF・OCSF': '検出結果を、同じ形で表すための書き方', '抑制ルール': '確かめて問題のない結果を、見えなくするルール', 'SBOM': 'ソフトに含まれる部品の一覧'})
+ terms={'ダイジェストファイル': 'CloudTrail が 1 時間ごとに作成する、ログファイルのハッシュ値を記録して署名したファイル', 'コンフォーマンスパック': 'AWS Config のルールと修復アクションを、1 つのテンプレートにまとめて配布する単位', 'AWS Assurance': 'AWS のリソースから監査の証拠を継続的に集め、SOC 2 などのフレームワークに対応付けるサービス', '露出の検出結果': '脆弱性・設定・到達性を関連付け、攻撃の経路になるリソースを示す Security Hub の検出結果', 'Essentials プラン': 'Security Hub CSPM と Inspector を含み、露出の検出結果を使える Security Hub の有料プラン', '到達性': 'インターネットなどの外部から、リソースのポートまで通信が届くかどうか', 'CVSS': '脆弱性の深刻さを 0〜10 の数値で表す、共通の評価方法（Common Vulnerability Scoring System）', 'EPSS': '脆弱性が今後 30 日以内に悪用される確率を推定した値（Exploit Prediction Scoring System）', '拡張スキャン': 'ECR のイメージを Amazon Inspector でスキャンする設定。OS と言語のパッケージが対象', '外部アクセスアナライザー': '組織やアカウントの外部に許可したリソースを検出する、IAM Access Analyzer の機能', 'S3 Protection': 'S3 のデータイベントを分析し、不審な読み取りや削除を検出する GuardDuty の保護プラン', '拡張脅威検出': '複数のイベントと検出結果を関連付け、攻撃シーケンスとして検出する GuardDuty の機能', 'シグナル': 'GuardDuty が関連付けに使う、API の操作や検出結果などの 1 つ 1 つのイベント', 'MITRE ATT&CK': '攻撃者の戦術と手法を分類した、公開の知識ベース', '抑制ルール': '条件に一致する検出結果を、自動でアーカイブして通知の対象から外すルール', 'ワークフローステータス': '検出結果への対応の状況。NEW・NOTIFIED・SUPPRESSED・RESOLVED の 4 つ', 'カスタムアクション': '選択した検出結果を、担当者の操作で EventBridge に送信する Security Hub CSPM の機能', 'OCSF': 'セキュリティのログと検出結果の項目をそろえる、公開の標準（Open Cybersecurity Schema Framework）', 'Security Lake': 'Amazon Security Lake。セキュリティのログを OCSF に変換し、自社の S3 に集約するサービス', 'クエリログ': 'Route 53 VPC Resolver に届いた、VPC の中からの DNS の問い合わせと応答の記録', 'ログアーカイブアカウント': '全アカウントのログを保存する専用のアカウント。閲覧と変更の権限を限定する', '監査アカウント': 'セキュリティサービスの委任管理者として、全アカウントの検出結果を集めるアカウント', 'セッションの取り消し': '指定の時刻より前に発行された、IAM ロールの一時認証情報をすべて拒否する操作', '封じ込め': '侵入の影響が広がらないように、対象のリソースと認証情報を隔離する段階'},
+ d_how='''章 タスク 6.3 で問われるのは、監査の記録、脆弱性と脅威の検出、異常の通知、ログの設定、ログと検出結果の分析の 5 つです。
+章 共通する考え方は「ログを変更できない場所に保存する」「検出結果を関連付けて、優先順位を決める」です。
+読 左の列から順に検討します。左の記録がないと、右の調査で侵入の経路と範囲を特定できません。''',
+ d_task='''章 組織の証跡と AWS Config で、操作と設定を記録し、監査の証拠を残します。
+章 Inspector と GuardDuty の検出結果を Security Hub に集め、優先順位を決めて通知します。
+章 必要なログを Security Lake に集め、Detective と Athena で侵入を調査します。
+読 ケース 1・2 が記録と評価、ケース 3〜5 が検出と通知、ケース 6・7 がログと調査です。''',
+ goal_g='''
+ p=config:Config コンフォーマンスパック／毎日の評価#2 | . | h=securityhub:AWS Security Hub／優先順位と集約#3,5 | v=eventbridge:EventBridge ルール／重大を選択#5 | .
+ e=ec2:Amazon EC2／本番のサーバー | i=inspector:Amazon Inspector／脆弱性の検出#3 | . | n=sns:Amazon SNS／重大のトピック#5 | u=users:オンコール担当者
+ f=vpcsvc:VPC フローログ／通信の記録#6 | g=guardduty:Amazon GuardDuty／攻撃シーケンス#4 | d=detective:Amazon Detective／範囲の調査#7 | . | .
+ t=cloudtrail:CloudTrail 組織の証跡／操作の記録#1 | b=s3:S3 Object Lock／7 年間の保持#1 | y=ci-cube:Amazon Security Lake／OCSF に変換#6 | . | .
+ [cloud] p e f t h v i n g d b y [acct 65 のアカウント] p e f [acct 監査アカウント] h v i n g d [acct 管理アカウント] t [acct ログアーカイブアカウント] b y
+ p>h; e>i; i>h; g>h; h>v; v>n; n>u; f>g; g>d; t>b; f>y; y>d''',
+ d_goal='''章 操作・設定・通信を全アカウントから記録し、監査アカウントで検出・通知・調査を行います。
+章 監査ログは、ログアーカイブアカウントに分けて保存します。侵入されたアカウントの管理者も、削除できません。
+読 左の列が 65 アカウントのリソースと、管理アカウントの証跡です。中央と右が、監査アカウントのサービスです。
+読 Security Hub に集めた検出結果のうち、重大な物だけがオンコール担当者に届きます。下の段は、ログの保存先です。''',
+ no=('環境', 'サンプル', 'アカウント', 'リージョン', 'テンプレート', 'インサイト', 'アーカイブ', 'バケット', 'サブスクライバー'))
 CASES = [
-dict(skill='6.3.K1 6.3.1 6.3.3', wrong='各アカウントで記録を残す', right='組織で集め、消せなくする',
- need='全アカウントの操作を、管理者でも消せない形で残し、変わっていないと示したい',
- L=[('cloudtrail', '証跡 65 本', '別々'), ('s3', '!同じアカウント', ''), ('ci-warn', '消せる', '')], Lc=['9 アカウントは停止', '変更の証明がない'],
- R=[('orgs', '① 組織の証跡', ''), ('s3', '別のアカウント', ''), ('ci-check', '署名で確認', '')], Rc=['65 の全部を記録', '7 年間消せない'],
- prob='侵入の調査で記録を開いたら、9 アカウントでは止まっており、侵入された所の記録は、管理者の権限で消されていた',
- key='「メンバーが止められない、全アカウントの記録」→ 組織の証跡 ＋ ログ専用アカウントの S3（オブジェクトロック）',
- kw=('ログファイルが、変えられていないことを示したい', 'CloudTrail のログファイルの整合性の検証', 'S3 の GetObject などは、データイベントを有効にしないと残らない'),
- story='守りは、全部に付きました。最後のタスクは、監視と監査です。社外の専門家が、訓練として侵入を試しました。1 日で、試験用のアカウントの管理者になります。そして最初に行ったのは、記録を消すことでした。翌朝の調査で開いた記録は、空でした。',
- fig=dict(title='|止められない・消せない・確かめられる|',
-  groups=[('acct2', '65 アカウント', 0, 0, 1, 2), ('acct', 'ログ専用のアカウント', 2, 0, 3, 2)],
-  nodes=dict(m=('cloudtrail', '管理イベント', '全リージョン', 0, 0), d=('s3', 'データイベント', '大事なバケット', 0, 1), n=('endpoint', 'ネットワーク', '断られた分', 0, 2), t=('orgs', '組織の証跡', '止められない', 1, 1), p=('orgs', 'SCP', '変更を断る', 1, 0), s=('s3', 'ログの置き場', '7 年の保持', 2, 1), k=('kms', '専用のキー', '', 2, 0), g=('ci-file', '署名', '1 時間ごと', 2, 2), l=('logs', '調べる場所', '90 日', 3, 0), v=('ci-check', '毎週の検証', '', 3, 2), r=('ci-list', '読む人は 4 人', '', 3, 1), a=('users', '監査の人', '読むだけ', 4, 1), c=('cloudwatch', '届かなければ通知', '', 4, 2), i=('ci-search', '急な増加', 'Insights', 4, 0)),
-  edges=[('m', 't', None, ''), ('d', 't', 1, ''), ('n', 't', None, ''), ('p', 't', None, ''), ('t', 's', 2, ''), ('k', 's', None, ''), ('s', 'g', 3, ''), ('s', 'r', None, ''), ('g', 'v', 4, ''), ('r', 'a', None, ''), ('v', 'c', 5, ''), ('l', 'i', None, '')],
-  steps=['全アカウント・全リージョンの操作と、大事なバケットの読み書きを残します。', '別のアカウントに送ります。メンバーは、止めることも変えることもできません。', '1 時間ごとに、署名つきのファイルができます。', '毎週検証し、消えたり変わったりしていないかを確かめます。', '記録が届かなくなったら、すぐに知らせます。']),
- code=dict(title='|大事な読み書き|だけを足す', sec='AWS CloudFormation ・ 組織の証跡', cap='全アカウントの管理イベントと、機密のバケットの操作を残すもの', lang='yaml',
-  src='''OrgTrail:
+dict(skill='6.3.K1 6.3.1 6.3.3',
+ t='|組織の証跡と S3 Object Lock|で、監査ログを保護する',
+ wrong='ログを同じアカウントに保存する',
+ right='別のアカウントで削除を防止する',
+ need='全アカウントのログを、管理者も削除できない状態で保存し、改ざんがないことを証明したい',
+ cmp='''
+ . | e=s3:会員のデータ | t-=cloudtrail:アカウントごとの証跡 & o+=cloudtrail:CloudTrail 組織の証跡／データイベント
+ u=client:攻撃者役の端末 | . | b-=s3:同じアカウントのログ & l+=s3:S3 Object Lock／別アカウントに 7 年間
+ [cloud] e t o b l
+ - e>t; t>b; u>b bad 削除
+ + e>o; o>l; u>l x 拒否''',
+ prob='S3 のデータイベントのログを、各アカウントに保存していた。侵入の訓練で管理者の権限を取られ、ログを削除された。9 アカウントは停止中だった',
+ key='「管理者もログを削除できない」→ 組織の証跡と、ログアーカイブアカウントの S3 Object Lock',
+ kw=('ログファイルが改ざんされていないことを証明したい', 'CloudTrail のログファイルの整合性の検証', '署名付きのダイジェストファイルと照合する'),
+ d='''場 エンドポイントとデータの保護は、自動になりました。次に、外部の専門家に依頼して、侵入の訓練を行います。
+場 攻撃者役は、テスト用アカウントの管理者の権限を取得し、最初にデータイベントのログを削除しました。管理イベントは、組織の証跡に残りました。
+し 組織の証跡にデータイベントを追加します。メンバーアカウントは、組織の証跡を停止も変更もできません。
+し Object Lock のコンプライアンスモードでは、保持期間の中は、ルートユーザーもログを削除できません。
+ほ ガバナンスモードは、s3:BypassGovernanceRetention の権限があれば削除できます。
+試 「変更した人を過去 90 日から調べる」だけなら、証跡は不要です。CloudTrail のイベント履歴を使います。
+注 CloudTrail Lake は、2026 年 5 月 31 日に新規の受付を終了しました。新しい設計では、S3 と Athena を使います。''',
+ fig=dict(title='ログを|別のアカウント|に保存し、改ざんの有無を毎日検証する', g='''
+ p=s3:Amazon S3／個人情報のバケット | t=cloudtrail:CloudTrail 組織の証跡／2 種類のイベント | b=s3:S3 Object Lock／7 年間の保持 | k=kms:AWS KMS／ログ用のキー | .
+ e=ec2:Amazon EC2／設定の変更 | . | d=ci-file:ダイジェストファイル／1 時間ごとに署名 | . | .
+ . | c=eventbridge:EventBridge Scheduler／毎日開始 | v=codebuild:AWS CodeBuild／validate-logs | n=sns:Amazon SNS／検証の失敗 | u=users:セキュリティ担当
+ [cloud] p e t k b d n v c [acct 65 のアカウント] p e [acct 管理アカウント] t [acct ログアーカイブアカウント] k b d [acct 監査アカウント] n v c
+ p>t 1; e>t; t>b 2; k>b dash; t>d 3; c>v 4; d>v; v>n 5; n>u''', steps=['組織の証跡が、全アカウントの管理イベントと、個人情報のバケットのデータイベントを記録します。', 'ログアーカイブアカウントの S3 に保存します。Object Lock が、7 年間の削除を防ぎます。', 'CloudTrail が、ログのハッシュ値に署名したダイジェストファイルを、1 時間ごとに保存します。', 'EventBridge Scheduler が毎日 CodeBuild を開始し、ログとダイジェストファイルを照合します。', 'ログの欠落か変更が見つかると、CodeBuild が SNS に発行し、セキュリティ担当に通知します。'], d='''し 検証には、AWS CLI の `cloudtrail validate-logs` を使います。組織の証跡では、`--account-id` でアカウントを 1 つずつ指定します。
+し CodeBuild のロールには、ログの読み取りと、ログ用の KMS キーの復号の権限が必要です。
+ほ CloudTrail Insights は、API の呼び出し数とエラー率の急な変化を検出します。ログの改ざんは検証しません。
+試 「証跡は有効なのに、S3 の GetObject が記録されない」→ データイベントは既定で無効です。証跡に追加します。
+注 Object Lock の既定の保持期間は、設定した後のオブジェクトだけに適用されます。以前のログには、別に設定します。'''),
+ code=dict(title='個人情報のバケットの|データイベント|を、証跡に追加する', sec='CloudFormation ・ AWS CloudTrail', cap='全アカウントの管理イベントと、個人情報のバケットの操作を記録する、組織の証跡の定義', lang='yaml', src='''OrgTrail:
   Type: AWS::CloudTrail::Trail
   Properties:
     TrailName: org-trail
@@ -49,37 +82,56 @@ dict(skill='6.3.K1 6.3.1 6.3.3', wrong='各アカウントで記録を残す', r
       - Name: 管理イベント
         FieldSelectors:
           - { Field: eventCategory, Equals: [ Management ] }
-      - Name: 機密のバケットの読み書き
+      - Name: 個人情報のバケットの操作
         FieldSelectors:
           - { Field: eventCategory, Equals: [ Data ] }
           - { Field: resources.type, Equals: [ "AWS::S3::Object" ] }
           - Field: resources.ARN
-            StartsWith: [ "arn:aws:s3:::minato-pii-" ]''', marks=[(6, 'Organization', 'これから増えるアカウントも、自動で入ります。'), (8, 'Validation', '1 時間ごとに、署名つきのダイジェストを作ります。'), (20, 'minato-pii', '全部のバケットを残すと、費用が大きくなります。大事な物にしぼります。')], note='検証は aws cloudtrail validate-logs --trail-arn … --start-time … で行います。'),
- table=dict(title='CloudTrail のイベントを、|種類|で分ける', cols=['種類', '例', '標準の設定'], rows=[('管理イベント', 'RunInstances・CreateRole', '残る（1 つ目の写しは無料）'), ('データイベント', 'S3 の GetObject・Lambda の Invoke', '残らない。有料'), ('ネットワークアクティビティ', 'エンドポイントを通る呼び出し', '残らない。有料'), ('Insights', '急に増えた呼び出しやエラー', '残らない。有料'), ('CloudTrail Lake', 'SQL で調べる置き場', '2026-05-31 で新規の受付を終了')], hi=1),
- quiz=[('組織の全アカウントの API の操作を残す。メンバーアカウントの管理者が、止めたり消したりできないようにする。運用の手間を最も少なくするには、どうするか。',
-  [('管理アカウントか委任管理者で組織の証跡を作り、ログ専用アカウントの S3 に送る', 'メンバーは見られますが、変えられません。'), ('各アカウントに証跡を作り、同じアカウントの S3 に置く', 'そのアカウントの管理者が、消せます。'), ('CloudTrail のイベント履歴を使う', '90 日で消え、アカウントごとです。'), ('各アカウントの Config を有効にする', '設定の履歴で、呼び出しの全部は残りません。')]),
-  ('「だれが、この S3 のファイルを読んだか」を調べたい。CloudTrail の証跡は有効だが、GetObject の記録がない。どうするか。',
-  [('証跡に、そのバケットの S3 のデータイベントを追加する', 'ファイルの読み書きは、標準では残りません。追加した後の分から残ります。'), ('ログファイルの検証を有効にする', '変わっていないかを確かめる機能です。'), ('証跡を、全リージョンにする', '管理イベントの範囲が、広がるだけです。'), ('S3 のバージョニングを有効にする', '読んだ人は、分かりません。')])]),
+            StartsWith: [ "arn:aws:s3:::minato-pii-" ]''', marks=[(6, 'Organization', '組織に参加した新しいアカウントも、自動で記録の対象になります。'), (8, 'Validation', '1 時間ごとに、ダイジェストファイルを作成します。既定は無効です。'), (20, 'minato-pii', 'この名前で始まるバケットだけを記録し、データイベントの料金を抑えます。')], d='''し 1 つのセレクターの中の条件は、すべて満たす必要があります。複数のセレクターは、どれかに一致すれば記録します。
+し `readOnly` の条件を追加すると、読み取りか書き込みの一方だけを記録できます。
+ほ 基本のイベントセレクターでも、S3・Lambda・DynamoDB のデータイベントを記録できます。操作の名前では選べません。
+注 バケットポリシーで、CloudTrail からの書き込みを許可します。`aws:SourceArn` の条件で、自社の証跡に限定します。'''),
+ table=dict(title='CloudTrail のイベントを、|種類と既定の設定|で整理する', cols=['種類', '記録する操作の例', '既定の設定'], rows=[('管理イベント', 'RunInstances・CreateRole', '記録する（1 つ目の証跡は無料）'), ('データイベント', 'S3 の GetObject・Lambda の Invoke', '記録しない（有料）'), ('ネットワークアクティビティ', 'VPC エンドポイント経由の呼び出し', '記録しない（有料）'), ('Insights', '呼び出し数やエラー率の急な増加', '記録しない（有料）')], hi=1, d='''し イベント履歴は、証跡がなくても、過去 90 日の管理イベントを表示します。データイベントは表示しません。
+ほ S3 のサーバーアクセスログも、オブジェクトへのアクセスを記録します。ただし、すべてのリクエストの記録は保証されません。
+試 「Lambda 関数を呼び出した IAM ロールを調べる」「DynamoDB の項目を読み取った人を調べる」→ どちらもデータイベントです。
+注 同じ管理イベントを 2 つ目の証跡にも記録すると、料金がかかります。組織の証跡に統合し、各アカウントの証跡を削除します。'''),
+ quiz=[('組織の 65 アカウントで、API の操作を 7 年間保存する。メンバーアカウントの管理者にも、記録の停止とログの削除をさせない。ログが改ざんされていないことも証明する。どうするか。', [('組織の証跡で整合性の検証を有効にし、別のアカウントの Object Lock のバケットに保存する', '停止・削除・改ざんのすべてに対応します。新しいアカウントも自動で対象になります。'), ('各アカウントに証跡を作成し、ログ用のバケットで MFA Delete を有効にする', 'アカウントの管理者が、証跡の記録を停止できます。'), ('組織の証跡のログを CloudWatch Logs に送り、保持期間を 7 年に設定する', 'ログの改ざんがないことを、署名で証明する機能がありません。'), ('AWS Config のアグリゲータで、全アカウントの設定の履歴を集約する', 'リソースの設定の履歴です。すべての API の操作は残りません。')], '組織の証跡・別のアカウントの Object Lock・整合性の検証を組み合わせます。'), ('組織の証跡で、全アカウントの操作を記録している。個人情報のファイルを読み取った人を調べたが、S3 の GetObject が 1 件も記録されていない。原因はどれか。', [('証跡で、S3 のデータイベントを有効にしていない', 'データイベントは既定で無効です。有効にした後の操作から記録されます。'), ('証跡で、ログファイルの整合性の検証を有効にしていない', 'ログの改ざんを検証する設定です。記録するイベントの種類は変わりません。'), ('証跡が、1 つのリージョンだけを対象にしている', '全リージョンに変更しても、データイベントは追加されません。'), ('S3 バケットで、バージョニングを有効にしていない', '以前のバージョンを残す設定です。読み取りの記録は残りません。')], 'S3 のオブジェクトの読み書きは、データイベントとして記録します。')]),
 
-dict(skill='6.3.1 6.3.K1', wrong='監査の前に証拠を集める', right='毎日調べ、証拠を貯めておく',
- need='決まりに合っているかを毎日確かめ、監査のときに、すぐ証拠を出したい',
- L=[('users', '6 人で 7 週間', ''), ('ci-doc', '画面の写し', '1,900 枚'), ('ci-warn', 'その日だけ正しい', '')], Lc=['年 1 回だけ確認', '監査の後に違反'],
- R=[('config', '② 毎日の確認', ''), ('securityhub', '基準の点数', ''), ('s3', '証拠を自動で', '')], Rc=['準備 7 週間 → 2 日', '違反は当日に分かる'],
- prob='監査の証拠に、6 人が 7 週間かけて画面の写しを 1,900 枚集めたが、監査の翌月に、暗号化のない DB が 14 個見つかった',
- key='「業界の基準に合うかを、続けて自動で確かめる」→ Security Hub CSPM の基準 ＋ Config の適合パック',
- kw=('AWS の側の監査の報告書（SOC・ISO など）', 'AWS Artifact', 'Audit Manager は、新規の受付を終了（2026-04-30）'),
- story='記録は、だれにも消せなくなりました。次は、監査の季節です。6 人が会議室にこもり、設定の画面を写します。7 週間で 1,900 枚です。監査は合格でした。その翌月、暗号化していない DB が 14 個見つかります。写しが示したのは、撮った日のことだけでした。',
- fig=dict(title='|確認・証拠・報告|を、毎日の仕事にする',
-  groups=[('acct', '監査のアカウント', 1, 0, 3, 2)],
-  nodes=dict(a=('config', '設定の記録', '65 アカウント', 0, 1), p=('config', '適合パック', '自社の 42 の決まり', 1, 0), s=('securityhub', '基準の確認', 'FSBP・CIS・PCI', 1, 1), h=('ci-check', '人の手順', '訓練・見直し', 1, 2), r=('ci-list', '決まりとの対応', '1 対 1', 2, 1), x=('ci-warn', '外れた物', '担当と期限', 2, 0), e=('s3', '証拠の置き場', '日ごと', 2, 2), q=('athena', '期間で集計', '', 3, 1), f=('ci-loop', '自動の修復', '', 3, 0), z=('ci-file', '例外の記録', '理由と期限', 3, 2), u=('users', '監査の人', '読むだけ', 4, 1), t=('artifact', 'AWS の側の証拠', 'Artifact', 4, 0), d=('ci-chat', '毎月の報告', '', 4, 2)),
-  edges=[('a', 'p', None, ''), ('a', 's', 1, ''), ('p', 'x', None, ''), ('s', 'r', 2, ''), ('h', 'e', None, ''), ('x', 'f', 3, ''), ('r', 'e', None, ''), ('r', 'q', 4, ''), ('e', 'z', None, ''), ('q', 'u', 5, ''), ('q', 'd', None, ''), ('t', 'u', None, '')],
-  steps=['全アカウントの設定を、毎日、基準と自社の決まりで調べます。', '調べる項目を、監査の項目と 1 対 1 に対応させます。', '外れた物は、その日に直します。', '結果を日ごとに残します。「1 年間、合っていた」と示せます。', '監査の人は、自分で読みます。AWS の側の証拠は、Artifact から渡します。']),
- code=dict(title='|自社の決まり|を、組織に配る', sec='AWS Config ・ 組織の適合パック', cap='暗号化・公開の禁止・記録の 3 つを調べ、結果を残すもの', lang='yaml',
-  src='''OrgPack:
+dict(skill='6.3.1 6.3.K1',
+ t='|Config と Security Hub CSPM|で、設定を毎日評価する',
+ wrong='監査の前に手作業で証拠を集める',
+ right='毎日評価し、結果を証拠として残す',
+ need='設定が社内の基準に準拠しているかを毎日評価し、監査の証拠をすぐに提出したい',
+ cmp='''
+ . | d=rds:65 アカウントの DB | p+=config:毎日の評価 | e+=eventbridge:評価の結果
+ u=users:監査の担当 | . | b+=s3:1 年分の証拠 | f+=firehose:S3 に配信
+ [cloud] d p e b f
+ - u>d bad 7 週間
+ + d>p; p>e; e>f; f>b; u>b 2 日''',
+ prob='監査の証拠を、6 人が 7 週間かけて手作業で集めた。しかし、監査の翌月に、暗号化していない DB が 14 個見つかった',
+ key='「基準への準拠を継続して評価する」→ Config のコンフォーマンスパックと、Security Hub CSPM の標準',
+ kw=('AWS のデータセンターの管理について、監査人に証拠を提出したい', 'AWS Artifact の SOC レポート', '第三者の監査人が、AWS の側の管理を評価したレポート'),
+ d='''場 監査ログは、だれも削除できなくなりました。次は、年 1 回の監査です。6 人が 7 週間、設定の画面を保存し続けました。
+場 監査には合格しましたが、翌月に、暗号化していない DB が 14 個見つかります。画面が示すのは、保存した日の設定だけでした。
+し コンフォーマンスパックは、Config のルールをまとめて全アカウントに配布します。設定の変更のときか、最長 24 時間ごとに評価します。
+ほ Audit Manager は、証拠を自動で集めるサービスですが、2026 年 4 月 30 日に新規の受付を終了しました。
+ほ 2026 年 12 月に、AWS Assurance の提供が始まりました。証拠を継続的に集め、SOC 2 などのフレームワークに対応付けます。
+試 「CIS や PCI DSS の標準で評価する」→ Security Hub CSPM、「自社のルールで評価する」→ Config のルールです。''',
+ fig=dict(title='65 アカウントの|評価の結果|を集約し、S3 に証拠を残す', g='''
+ p=config:Config コンフォーマンスパック／自社の 42 のルール | h=securityhub:AWS Security Hub CSPM／結果の集約 | e=eventbridge:EventBridge ルール／評価の結果 | n=sns:Amazon SNS／違反の通知 | t=users:担当チーム
+ c=config:AWS Config／設定の記録 | . | f=firehose:Amazon Data Firehose／S3 に配信 | a=athena:Amazon Athena／期間で検索 | u=users:監査の担当
+ s=securityhub:AWS Security Hub CSPM／標準のコントロール | . | b=s3:Amazon S3／1 年分の証拠 | g=gluecatalog:AWS Glue Data Catalog／結果のテーブル | .
+ [cloud] p c s h e n f a b g [acct 65 のアカウント] p c s [acct 監査アカウント] h e n f a [acct ログアーカイブアカウント] b g
+ c>p 1; c>s 2; p>h 3; s>h; h>e; e>n 4; n>t; e>f 5; f>b; b>a 6; g>a dash; a>u''', steps=['AWS Config の設定の記録を、コンフォーマンスパックの 42 のルールで評価します。', 'Security Hub CSPM が、CIS や PCI DSS などの標準のコントロールで評価します。', 'すべての評価の結果を、監査アカウントの Security Hub CSPM に集約します。', 'EventBridge ルールが違反を選び、SNS で担当チームに通知します。その日のうちに修正します。', 'すべての結果を、Data Firehose がログアーカイブアカウントの S3 に保存します。', '監査の担当が、Athena で 1 年分の結果を検索します。準備は 7 週間から 2 日になりました。'], d='''し アーカイブされたコントロールの検出結果は、30 日後に削除されます。1 年分を残すには、S3 への保存が必要です。
+し Security Hub CSPM のコントロールの多くは、AWS Config の記録を使います。全アカウントとリージョンで、記録を有効にします。
+ほ Config アグリゲータでも、評価の結果を 1 つのアカウントに集約して表示できます。標準ごとのスコアは表示しません。
+試 「違反を自動で修正する」→ Config ルールの修復アクションです。Systems Manager Automation のランブックを実行します。
+注 暗号化していない RDS の DB は、後から暗号化を有効にできません。スナップショットを暗号化してコピーし、復元します。'''),
+ code=dict(title='|コンフォーマンスパック|を、組織の全アカウントに配布する', sec='CloudFormation ・ AWS Config', cap='暗号化していない DB と、90 日を超えたアクセスキーを評価する、組織のコンフォーマンスパックの定義', lang='yaml', src='''OrgPack:
   Type: AWS::Config::OrganizationConformancePack
   Properties:
     OrganizationConformancePackName: minato-baseline
-    DeliveryS3Bucket: awsconfigconforms-minato-evidence
+    DeliveryS3Bucket: awsconfigconforms-minato-template
     ExcludedAccounts: [ "999900001111" ]
     ConformancePackInputParameters:
       - { ParameterName: MaxKeyAge, ParameterValue: "90" }
@@ -95,109 +147,167 @@ dict(skill='6.3.1 6.3.K1', wrong='監査の前に証拠を集める', right='毎
           Properties: { ConfigRuleName: keys-rotated,
             InputParameters: { maxAccessKeyAge: !Ref MaxKeyAge },
             Source: { Owner: AWS,
-              SourceIdentifier: ACCESS_KEYS_ROTATED } }''', marks=[(5, 'awsconfigconforms', '組織の適合パックの置き場は、この名前で始めます。'), (6, 'Excluded', '除くアカウントは、理由と期限を別に記録します。'), (15, 'RDS_STORAGE', 'AWS が用意したルールです。監査の項目の番号と、対応の表を作ります。')]),
- table=dict(title='監査に使うものを、|示したいこと|で選ぶ', cols=['示したいこと', '使うもの', '要点'], rows=[('設定が決まりに合う', 'Config ルール・適合パック', '自社の決まりも書ける'), ('業界の基準に合う', 'Security Hub CSPM', 'CIS・PCI DSS・NIST など'), ('だれが、何をしたか', 'CloudTrail', '消せない置き場に'), ('AWS の側の統制', 'AWS Artifact', 'SOC・ISO の報告書'), ('Audit Manager の代わり', 'Config・Security Hub CSPM の結果', '証拠を S3 に貯める')], hi=1),
- quiz=[('組織の全アカウントが、CIS AWS Foundations Benchmark に合っているかを続けて確かめ、点数と、外れたリソースを 1 か所で見たい。どうするか。',
-  [('Security Hub CSPM を組織で有効にし、中央設定で CIS の基準を有効にする', '用意された確認が続けて動き、1 か所に集まります。'), ('AWS Artifact から、CIS の報告書を受け取る', 'AWS の側の報告書で、自分の設定は分かりません。'), ('GuardDuty を有効にする', '脅威を見つけるもので、基準の確認ではありません。'), ('年 1 回、画面を確かめる', '続けて確かめることに、なりません。')]),
-  ('監査の人が「AWS のデータセンターの物理的な管理の証拠」を求めている。どうするか。',
-  [('AWS Artifact から、SOC などの報告書を受け取って渡す', 'AWS の責任の部分は、第三者の報告書で示します。'), ('Config のルールで、データセンターを調べる', '自分のリソースの設定だけが対象です。'), ('データセンターの見学を申し込む', '客の見学は、受け付けていません。'), ('CloudTrail の記録を渡す', 'API の操作で、物理的な管理は示せません。')])]),
+              SourceIdentifier: ACCESS_KEYS_ROTATED } }''', marks=[(5, 'awsconfigconforms', 'テンプレートの保存先です。バケット名は、この文字列で始めます。'), (6, 'Excluded', '評価から除外するアカウントです。理由と期限を別に記録します。'), (15, 'RDS_STORAGE', 'AWS のマネージドルールの名前です。暗号化のない DB を違反と評価します。')], d='''し 作成できるのは、管理アカウントか委任管理者です。メンバーアカウントは、配布されたルールを変更できません。
+し 評価の結果から、準拠の割合を示すスコアが、パックごとに計算されます。
+ほ スタックセットでも Config ルールを配布できます。その場合、パックごとのスコアは表示されません。
+試 「違反の修復も一緒に配布する」→ 修復アクションを、パックのテンプレートに含めます。配布した後のルールには追加できません。
+注 `DeliveryS3Bucket` に保存されるのは、テンプレートだけです。評価の結果は保存されません。'''),
+ table=dict(title='|監査で証明する内容|ごとに、使うサービスを選ぶ', cols=['証明する内容', 'サービス', '証拠になる情報'], rows=[('社内の基準への準拠', 'AWS Config のルール', 'ルールごとの評価の結果'), ('業界の標準への準拠', 'Security Hub CSPM', 'CIS・PCI DSS・NIST のスコア'), ('API の操作の履歴', 'AWS CloudTrail', '実行者・時刻・接続元'), ('テンプレートとの一致', 'CloudFormation のドリフト検出', '手動で変更された設定'), ('AWS の側の管理', 'AWS Artifact', 'SOC・ISO のレポート')], hi=0, d='''し ドリフト検出は、スタックの定義と実際の設定を比較します。Config のマネージドルールを使うと、定期的に評価できます。
+し Security Hub CSPM のスコアは、評価したコントロールのうち、合格した割合です。
+ほ IAM Access Analyzer は、外部に許可したリソースと、使っていない権限を検出します。暗号化などの設定は評価しません。
+試 「AWS にないルールで評価する」→ Config のカスタムルールです。Guard の構文か、Lambda 関数で作成します。
+注 責任共有モデルでは、データセンターは AWS、リソースの設定は利用者の責任です。両方の証拠を分けて提出します。'''),
+ quiz=[('組織の 65 アカウントが、CIS AWS Foundations Benchmark に準拠しているかを継続して評価する。スコアと違反したリソースを 1 つのアカウントで確認したい。運用の負担が最も少ない方法はどれか。', [('Security Hub CSPM を組織で有効にし、中央設定で CIS の標準を有効にする', '用意されたコントロールで評価し、結果を委任管理者のアカウントに集約します。'), ('CIS の項目ごとに Config のカスタムルールを作成し、アグリゲータで集約する', '評価できますが、ルールの作成と更新を自社で続ける必要があります。'), ('Amazon Inspector の CIS スキャンを、全アカウントで有効にする', 'EC2 の OS の設定を評価する機能です。AWS アカウントの設定は対象外です。'), ('AWS Artifact から、CIS に関するレポートをダウンロードする', 'AWS の側の準拠を示すレポートです。自社のリソースは評価しません。')], '業界の標準への準拠は、Security Hub CSPM の標準で継続して評価します。'), ('監査人から、過去 1 年間の評価の結果を求められた。Security Hub CSPM を確認すると、半年前に削除したリソースの検出結果が残っていない。今後、1 年分を残すには、どうするか。', [('EventBridge ルールで検出結果を選び、Data Firehose で S3 に保存する', 'アーカイブされたコントロールの検出結果は、30 日後に削除されます。S3 なら 1 年間残せます。'), ('クロスリージョン集約を設定し、検出結果を 1 つのリージョンに集める', '確認する場所が 1 つになる設定です。保存の期間は延びません。'), ('検出結果のワークフローステータスを、RESOLVED に変更する', '対応の状況を示す項目です。保存の期間は延びません。'), ('コンフォーマンスパックの DeliveryS3Bucket に、S3 バケットを指定する', 'テンプレートの保存先です。評価の結果は保存されません。')], '検出結果を長期間残すには、EventBridge と Data Firehose で S3 に保存します。')]),
 
-dict(skill='6.3.K2 6.3.4', wrong='点数の高い順に全部を直す', right='使われやすい所から直す',
- need='何万件もある脆弱性の中から、本当に危ない所を、先に直したい',
- L=[('inspector', '41,000 件', ''), ('ci-list', '点数の順', ''), ('ci-warn', '外の入口が後', '')], Lc=['月 600 件しか直せない', '社内の試験用が先'],
- R=[('securityhub', '③ つながりで見る', ''), ('ci-check', '外から届く', ''), ('codebuild', '出す前に止める', '')], Rc=['先に直すのは 68 件', '重い物は 2 日で'],
- prob='41,000 件の脆弱性を点数の順に直していたため、点数は中位でも、外から届いて攻撃に使われている 1 件が、5 か月残った',
- key='「外から届き、悪用が知られている脆弱性を先に」→ Inspector のスコア・悪用の情報 ＋ Security Hub の露出',
- kw=('ECR のイメージを、新しい CVE が出るたびに調べ直す', 'Inspector の拡張スキャン（継続）', 'Inspector は、EC2・ECR・Lambda・コードが対象'),
- story='決まりの確認も、毎日の仕事になりました。次は、ソフトの弱い所です。Inspector は、41,000 件を見つけました。担当は、点数の高い順に、月 600 件ずつ直します。上から並んだのは、社内の試験用の台でした。会員の API の 1 件は、中ほどの 9,400 番目にありました。',
- fig=dict(title='|重なる所|が、本当に危ない',
-  groups=[('n', '見つける', 0, 0, 0, 2), ('n', 'つなげて考える', 1, 0, 3, 2)],
-  nodes=dict(i=('inspector', '脆弱性', '41,000', 0, 0), r=('ci-search', '外から届くか', '', 0, 1), m=('macie', '機密に近いか', '', 0, 2), h=('securityhub', '露出の結果', '68 件', 1, 1), e=('ci-warn', '悪用あり', '2 日で', 2, 0), n=('ci-list', '外から届く', '14 日で', 2, 1), o=('ci-list', 'そのほか', '月の更新で', 2, 2), t=('ci-chat', '持ち主の仕事', 'タグで', 3, 1), p=('ssm', 'パッチ', '', 3, 0), g=('ecr', '新しいイメージ', '元を直す', 3, 2), c=('codebuild', '出す前の検査', '重い物は断る', 4, 2), z=('ci-check', '自動で閉じる', '直ったら', 4, 0), s=('ci-file', 'SBOM', '部品の一覧', 4, 1)),
-  edges=[('i', 'h', None, ''), ('r', 'h', 1, ''), ('m', 'h', None, ''), ('h', 'e', None, ''), ('h', 'n', 2, ''), ('h', 'o', None, ''), ('e', 'p', 3, ''), ('n', 't', None, ''), ('o', 'g', None, ''), ('p', 'z', 4, ''), ('t', 's', None, ''), ('g', 'c', 5, '')],
-  steps=['脆弱性・外からの到達・機密との近さを、一緒に見ます。', '重なった物だけが、先に直す 68 件になります。', '悪用が知られている物は、2 日で直します。', '直ると、結果は自動で閉じます。人が閉じる必要はありません。', '次からは、イメージを出す前に断ります。']),
- code=dict(title='|出す前に、重い物を断る|', sec='シェル ・ CodeBuild と Amazon Inspector', cap='ECR のスキャンを待ち、直せる重い脆弱性があれば止めるもの', lang='bash',
-  src='''docker push "$REPO:$TAG"
-DIGEST=$(aws ecr describe-images --repository-name members \\
-  --image-ids imageTag="$TAG" \\
-  --query 'imageDetails[0].imageDigest' --output text)
+dict(skill='6.3.K2 6.3.4',
+ t='|Security Hub の露出の検出結果|で、修正の順番を決める',
+ wrong='CVSS スコアの高い順に修正する',
+ right='到達性と悪用の有無で優先する',
+ need='41,000 件の脆弱性から、実際に攻撃される可能性の高い脆弱性を選び、先に修正したい',
+ cmp='''
+ i=inspector:脆弱性 41,000 件 | h+=securityhub:AWS Security Hub／露出 68 件 | u=users:担当チーム
+ m+=macie:機密データの検出 | t-=ec2:社内のテスト用 & e+=ec2:外部に公開した API | .
+ [cloud] i h m t e
+ - i>u bad スコア順; u>t 先に修正
+ + i>h; m>h; h>u; u>e 先に修正''',
+ prob='41,000 件の脆弱性を、CVSS スコアの順に修正していた。スコアは中程度でも、実際に攻撃に使われている 1 件が、5 か月残っていた',
+ key='「外部から到達でき、悪用されている脆弱性を優先する」→ Security Hub の露出の検出結果',
+ kw=('ECR のイメージを、新しい CVE の公開のたびに再スキャンしたい', 'ECR の拡張スキャン（Amazon Inspector）', '基本スキャンは、プッシュのときか手動で実行する'),
+ d='''場 設定の違反は、当日に修正されるようになりました。次は、ソフトウェアの脆弱性です。通知の対象は「重大」だけで、残りの一覧は 41,000 件あります。
+場 担当者は、スコアの高い順に月 600 件を修正していました。会員の API で攻撃に使われている 1 件は、9,400 番目でした。
+し 露出の検出結果は、脆弱性・設定の違反・外部からの到達性・機密データを、リソースの関係から関連付けます。
+ほ Inspector のスコアは、CVSS スコアを、到達性と悪用の情報で調整した値です。機密データや IAM の権限は考慮しません。
+試 「公開された後で、すぐにパッチを適用できない」→ AWS WAF のルールや SG の制限で、外部からの到達を先に防ぎます。''',
+ fig=dict(title='脆弱性・設定・機密データを関連付け、|68 件|に絞る', g='''
+ e=ec2:Amazon EC2／会員の API など | i=inspector:Amazon Inspector／脆弱性と到達性 | . | p=ssm:Patch Manager／OS のパッチ | .
+ r=ecr:Amazon ECR／コンテナイメージ | c=securityhub:AWS Security Hub CSPM／設定の違反 | h=securityhub:AWS Security Hub／露出の検出結果 | . | u=users:担当チーム
+ s=s3:Amazon S3／会員のデータ | m=macie:Amazon Macie／機密データの検出 | . | x=codepipeline:AWS CodePipeline／イメージの再ビルド | .
+ [cloud] e r s i c m h p x [acct 65 のアカウント] e r s [acct 監査アカウント] i c m h
+ e>i 1; r>i; s>m 2; s>c; i>h 3; c>h; m>h; h>u 4; u>p 5; u>x''', steps=['Inspector が、EC2 と ECR のイメージの脆弱性と、インターネットから到達できるポートを検出します。', 'Macie が機密データのあるバケットを、Security Hub CSPM が設定の違反を検出します。', 'Security Hub がリソースの関係を分析し、68 件の露出の検出結果にまとめます。', '担当チームが、重大度の高い順に対応します。「重大」は 2 日以内に修正します。', 'OS は Patch Manager、ライブラリは再ビルドで修正します。修正後、検出結果は自動で終了します。'], d='''し 露出の重大度は、見つけやすさ、悪用のしやすさ、悪用の可能性（EPSS など）、公開された攻撃コードの有無、影響の大きさで決まります。
+し 露出の検出結果には、Security Hub の Essentials プランが必要です。Security Hub CSPM と Inspector の機能を含みます。
+ほ Security Hub CSPM は、リソースの設定を、コントロールごとに 1 つずつ評価します。複数の問題の組み合わせは分析しません。
+試 「修正しないと決めた脆弱性を、一覧から除く」→ Inspector の抑制ルールです。検出結果は削除されず、非表示になります。
+注 Macie は、Essentials プランで自動では有効になりません。機密データを考慮するには、別に有効にします。'''),
+ code=dict(title='攻撃コードがあり、|外部から到達できる EC2|を検索する', sec='AWS CLI ・ Amazon Inspector', cap='攻撃コードが公開された脆弱性と、インターネットから到達できるポートを一覧にするコマンド', lang='bash', src='''# 1. 攻撃コードが公開され、修正バージョンがある脆弱性を検索する
+aws inspector2 list-findings --filter-criteria '{
+    "findingStatus":[{"comparison":"EQUALS","value":"ACTIVE"}],
+    "resourceType":[{"comparison":"EQUALS","value":"AWS_EC2_INSTANCE"}],
+    "exploitAvailable":[{"comparison":"EQUALS","value":"YES"}],
+    "fixAvailable":[{"comparison":"EQUALS","value":"YES"}],
+    "epssScore":[{"lowerInclusive":0.1}]}' \\
+  --sort-criteria field=EPSS_SCORE,sortOrder=DESC \\
+  --query 'findings[].[resources[0].id,
+    packageVulnerabilityDetails.vulnerabilityId,epss.score]' \\
+  --output table
 
-# スキャンが終わるのを待つ（最長 5 分）
-for i in $(seq 30); do
-  S=$(aws ecr describe-image-scan-findings \\
-    --repository-name members --image-id imageDigest="$DIGEST" \\
-    --query imageScanStatus.status --output text 2>/dev/null)
-  [ "$S" = ACTIVE ] && break; sleep 10
-done
-[ "$S" = ACTIVE ] || { echo "スキャンが終わりません"; exit 1; }
+# 2. インターネットから到達できるポートがある EC2 を検索する
+aws inspector2 list-findings --filter-criteria '{
+    "findingStatus":[{"comparison":"EQUALS","value":"ACTIVE"}],
+    "findingType":[{"comparison":"EQUALS",
+      "value":"NETWORK_REACHABILITY"}]}' \\
+  --query 'findings[].[resources[0].id,
+    networkReachabilityDetails.openPortRange.begin]' \\
+  --output table''', marks=[(5, 'exploitAvailable', '攻撃コードが公開された脆弱性だけを選びます。'), (8, 'EPSS_SCORE', '30 日以内に悪用される確率の推定値です。高い順に表示します。'), (17, 'NETWORK_REACHABILITY', '1 と 2 の両方にあるインスタンスを、最初に修正します。')], d='''し `fixAvailable` が NO の脆弱性には、修正バージョンがありません。通信の制限か、パッケージの削除で対応します。
+し 委任管理者のアカウントで実行すると、メンバーアカウントの検出結果も含みます。
+ほ Security Hub の露出の検出結果は、この 2 つの照合に加えて、IAM の権限と機密データも自動で関連付けます。
+試 「重大な脆弱性のあるイメージを、デプロイの前に止める」→ CodePipeline の Inspector のアクションで、件数のしきい値を設定します。
+注 到達性の検出の対象は、EC2 だけです。コンテナと Lambda 関数は、公開の設定を別に確認します。'''),
+ table=dict(title='脆弱性と設定の問題を、|検出の対象|ごとのサービスで調べる', cols=['検出の対象', 'サービス', '検出する問題'], rows=[('OS とパッケージ', 'Amazon Inspector', '公開された脆弱性（CVE）'), ('自社のコードと IaC', 'Inspector のコードセキュリティ', '危険な実装と依存関係'), ('AWS リソースの設定', 'Security Hub CSPM・Config', '公開や暗号化なしなどの違反'), ('外部との共有と権限', 'IAM Access Analyzer', '外部アクセスと未使用の権限'), ('複数の問題の組み合わせ', 'AWS Security Hub', '攻撃の経路になる露出')], hi=4, d='''し Inspector の対象は、EC2・ECR のイメージ・Lambda 関数・コードリポジトリです。RDS などのマネージドサービスは対象外です。
+ほ GuardDuty は、発生した脅威を検出します。攻撃の前に修正する問題は、この表のサービスで検出します。
+ほ AWS Continuum for penetration testing（旧 AWS Security Agent）は、動作中のアプリに侵入テストを行うサービスです。
+試 「使っているパッケージの一覧（SBOM）を出力する」→ Amazon Inspector です。CycloneDX か SPDX の形式で、S3 に保存します。'''),
+ quiz=[('65 アカウントで Inspector を有効にし、41,000 件の脆弱性が見つかった。修正できる人数は限られる。インターネットから到達でき、機密データに接続できるリソースを、自動で優先したい。どうするか。', [('Security Hub の露出の検出結果を使い、重大度の高い順に修正する', '脆弱性・到達性・機密データを関連付けて、優先順位を示します。'), ('Inspector の検出結果を、CVSS の基本スコアの順に修正する', '到達性を考慮しません。外部から到達できないサーバーが先になることがあります。'), ('Security Hub CSPM のスコアが低いアカウントから修正する', '標準への準拠の割合です。脆弱性の悪用のしやすさは示しません。'), ('Patch Manager で、重大度が「重大」のパッチだけを適用する', '中程度のスコアで悪用されている脆弱性と、アプリのライブラリが残ります。')], '到達性・悪用の有無・機密データを組み合わせて、修正の順番を決めます。'), ('S3 バケット・KMS キー・IAM ロールのうち、組織の外部のアカウントに許可しているリソースを、65 アカウントから継続して検出したい。どうするか。', [('IAM Access Analyzer の外部アクセスアナライザーを、組織の単位で作成する', 'リソースベースのポリシーを分析し、組織の外部に許可したリソースを検出します。'), ('Amazon Inspector を、委任管理者から組織全体で有効にする', 'ソフトウェアの脆弱性と、EC2 のポートの到達性を検出します。ポリシーは分析しません。'), ('Amazon Macie の自動機密データ検出を、組織全体で有効にする', '対象は S3 だけです。KMS キーと IAM ロールの許可は検出しません。'), ('Amazon GuardDuty の S3 Protection を、組織全体で有効にする', '不審なデータの操作を検出します。外部に許可しただけのリソースは対象外です。')], '外部に許可したリソースは、IAM Access Analyzer で検出します。')]),
 
-# 直した版がある、重い脆弱性を数える
-N=$(aws inspector2 list-findings --filter-criteria '{
-  "ecrImageHash":[{"comparison":"EQUALS","value":"'"$DIGEST"'"}],
-  "severity":[{"comparison":"EQUALS","value":"CRITICAL"}],
-  "fixAvailable":[{"comparison":"EQUALS","value":"YES"}]}' \\
-  --query 'length(findings)')
-[ "$N" -eq 0 ] || { echo "重い脆弱性 $N 件"; exit 1; }''', marks=[(11, 'ACTIVE', '拡張スキャンでは、続けて調べている状態が ACTIVE です。'), (13, 'exit 1', '結果がないまま進めません。「0 件」と「まだ」は違います。'), (19, 'fixAvailable', '直した版がある物だけで止めます。ない物は、別の守りで補います。')]),
- table=dict(title='弱い所を見つける道具を、|対象|で選ぶ', cols=['対象', '道具', '見つかるもの'], rows=[('OS とパッケージ', 'Inspector（EC2・ECR・Lambda）', 'CVE・外からの到達'), ('自分のコード', 'Inspector のコードのスキャン', '危ない書き方・部品・IaC'), ('AWS の設定', 'Security Hub CSPM・Config', '公開・暗号化なし'), ('動いている画面', 'AWS Security Agent など', '攻撃を試して分かる弱点'), ('つながり', 'Security Hub の露出', '重なって危ない所')], hi=4),
- quiz=[('ECR に置いたイメージを、置いたときだけでなく、新しい CVE が公開されたときにも調べ直したい。OS だけでなく、言語のパッケージも対象にする。どうするか。',
-  [('ECR の拡張スキャン（Amazon Inspector）を、継続のスキャンで有効にする', '新しい CVE が出ると、自動で調べ直します。'), ('ECR の基本スキャンを、置いたときに行う', '置いたときだけで、OS のパッケージが中心です。'), ('GuardDuty のランタイムモニタリングを有効にする', '動いているときの脅威を見つけるものです。'), ('Macie のジョブを作る', 'S3 の機密データを探すものです。')]),
-  ('Inspector の結果が 41,000 件ある。直せる人は少ない。最初に直すものを選ぶには、どうするか。',
-  [('インターネットから届き、悪用が知られ、機密データに近いものを、Security Hub の露出の結果で選ぶ', '実際に使われやすい所から直せます。'), ('CVSS の点数だけで、上から直す', '届かない台が先になり、危ない所が残ります。'), ('見つかった日の、古い順に直す', '危なさとは、関係しません。'), ('結果を、全部抑制する', '見えなくなるだけで、危なさは残ります。')])]),
-
-dict(skill='6.3.K3 6.3.K2', wrong='1 件ずつの警告を見る', right='一連の攻撃として見つける',
- need='小さな異常をつなげて、進んでいる攻撃を早く見つけたい',
- L=[('guardduty', '低い 4 件', ''), ('ci-list', '別々の一覧', ''), ('ci-warn', '全部「低」で閉じる', '')], Lc=['4 件は同じ攻撃', '気付くまで 19 日'],
- R=[('guardduty', '④ 1 件にまとめる', ''), ('ci-warn', '「重大」', ''), ('sfn', '対応の流れ', '')], Rc=['気付くまで 4 分', '段の順に分かる'],
- prob='見慣れない場所からの操作、一覧の大量の取得、新しい鍵、大量の読み出しを、別々の「低い」警告として閉じ、19 日後に漏えいと分かった',
- key='「複数の兆候を、一連の攻撃として重大で知らせる」→ GuardDuty の拡張脅威検出（攻撃シーケンス）',
- kw=('EC2 の認証情報が、AWS の外で使われた', 'GuardDuty の InstanceCredentialExfiltration', '分析元は、CloudTrail・VPC フローログ・DNS。自分で有効にする必要はない'),
- story='弱い所は、危ない順に直るようになりました。それでも、人の鍵が盗まれることはあります。昨年の漏えいを調べ直すと、GuardDuty は 4 回知らせていました。どれも「低」で、別々の人が、別々の日に閉じています。並べて見れば、1 人の攻撃者の足跡でした。',
- fig=dict(title='|4 つの足跡|を、1 本につなぐ',
-  groups=[('n', '攻撃の進み方', 0, 0, 4, 0), ('n', 'GuardDuty', 1, 1, 3, 2)],
-  nodes=dict(a=('ci-key', '1. 盗んだ鍵', '見慣れない国', 0, 0), b=('ci-search', '2. 調べ回る', '一覧の取得', 1, 0), c=('iam', '3. 居座る', '新しい鍵', 2, 0), d=('s3', '4. 持ち出す', '大量の読み出し', 3, 0), e=('ci-warn', '5. 消す・脅す', '止めたい段', 4, 0), g=('guardduty', '基本の検知', '操作・通信・DNS', 1, 1), x=('guardduty', '攻撃の列', '重大 1 件', 2, 1), p=('ci-tool', '追加の保護', 'S3・EKS・実行時', 1, 2), m=('ci-list', '戦術の名前', 'MITRE ATT&CK', 3, 1), h=('securityhub', '組織で 1 か所', '', 4, 1), r=('sfn', '鍵を止める', '', 4, 2), s=('ci-file', '安全な相手', '一覧で除く', 2, 2), l=('cloudtrail', '記録', '', 0, 1), t=('fis', '毎月の訓練', '試しの結果', 3, 2)),
-  edges=[('a', 'b', None, ''), ('b', 'c', None, ''), ('c', 'd', None, ''), ('d', 'e', None, 'bad'), ('l', 'g', 1, ''), ('p', 'g', None, ''), ('g', 'x', 2, ''), ('x', 'm', 3, ''), ('m', 'h', 4, ''), ('h', 'r', 5, ''), ('s', 'x', None, '')],
-  steps=['操作・通信・DNS の記録を、GuardDuty が続けて分析します。', '同じ人や物に関係する兆候を、1 つの列にまとめます。', '攻撃のどの段まで進んだかが、名前で分かります。', '全アカウントの結果を、1 か所に集めます。', '重大なら、対応の流れをすぐに始めます。持ち出しの前に止めます。']),
- code=dict(title='|組織の全部|で、保護を有効にする', sec='AWS CLI ・ Amazon GuardDuty（委任管理者）', cap='全員に自動で有効にし、訓練用の結果を出すもの', lang='bash',
-  src='''# 1. 今と、これからのアカウントの全部で有効にする
+dict(skill='6.3.K3 6.3.K2',
+ t='|GuardDuty の攻撃シーケンス|で、侵入を早く検出する',
+ wrong='重大度の低い検出を個別に閉じる',
+ right='関連する検出を 1 件にまとめる',
+ need='複数の小さな異常を、1 つの攻撃として早く検出したい',
+ cmp='''
+ k=iam:AWS IAM／漏えいしたキー | g-=guardduty:「低」の検出 4 件 & s+=guardduty:攻撃シーケンス 1 件 | . | u=users:オンコール担当者
+ b=s3:会員のデータ | e+=eventbridge:「重大」を選択 | n+=sns:重大の通知 | .
+ [cloud] k g s e b n
+ - k>g; k>b bad; g>u bad 個別に閉じる
+ + k>s; b>s; s>e; e>n; n>u''',
+ prob='漏えいしたアクセスキーによる侵入で、GuardDuty が検出した「低」の 4 件を、別々の担当者が閉じていた。気付くまで 19 日かかった',
+ key='「複数のイベントを、1 つの攻撃として検出する」→ GuardDuty の拡張脅威検出（攻撃シーケンス）',
+ kw=('EC2 のロールの一時認証情報が、AWS の外部で使われた', 'GuardDuty の基本の脅威検出', '証跡やフローログを設定しなくても検出できる'),
+ d='''場 脆弱性は、優先順位の順に修正されるようになりました。次に、ビルドの環境変数からアクセスキーが漏えいした事故を振り返ります。
+場 GuardDuty は、そのキーによる異常な操作を 4 件検出していました。重大度は「低」で、「高」以上だけを送る通知の対象外でした。
+し 攻撃シーケンスは、24 時間の範囲のイベントと検出結果を関連付けます。重大度は、すべて「重大」です。
+し 当時は S3 Protection が無効で、データの読み取りを分析していませんでした。S3 を含む攻撃シーケンスには、S3 Protection が必要です。
+ほ Amazon Detective は、検出の後に、原因と範囲を調査するサービスです。新しい攻撃の検出には使いません。
+試 「拡張脅威検出を有効にする」→ 操作は不要です。GuardDuty を有効にすると、追加料金なしで動作します。''',
+ fig=dict(title='攻撃を|1 件の「重大」|にまとめ、キーを自動で無効にする', g='''
+ k=iam:AWS IAM／漏えいしたキー | . | x=sfn:AWS Step Functions／キーの無効化 | . | .
+ t=cloudtrail:AWS CloudTrail／管理イベント | g=guardduty:Amazon GuardDuty／攻撃シーケンス | e=eventbridge:EventBridge ルール／「重大」を選択 | n=sns:Amazon SNS／重大のトピック | u=users:オンコール担当者
+ s=s3:Amazon S3／データイベント | . | . | . | .
+ [cloud] k t s x g e n [acct 65 のアカウント] k t s [acct 監査アカウント] x g e n
+ t>g 1; s>g 2; g>e 3; e>n 4; n>u; e>x 5; x>k''', steps=['GuardDuty が、管理イベント・VPC フローログ・DNS のログを、自動で取得して分析します。', 'S3 Protection を全アカウントで有効にし、S3 オブジェクトの読み取りも分析します。', '関連するイベントを 1 件の攻撃シーケンスにまとめ、EventBridge に送信します。', 'SNS が、オンコール担当者に SMS を送ります。訓練では、4 分で通知が届きました。', 'Step Functions が、対象アカウントのロールを引き受け、漏えいしたキーを無効にします。'], d='''し 関連付けの対象には、単独では脅威と判断しない弱いシグナルも含みます。結果には、MITRE ATT&CK の戦術の名前と時系列が付きます。
+し 検出結果の更新を EventBridge に送る間隔は、既定で 6 時間です。15 分か 1 時間に変更できます。
+試 「コンテナの中の不審なプロセスを検出する」→ GuardDuty の Runtime Monitoring です。
+注 抑制ルールで自動的にアーカイブした検出結果は、攻撃シーケンスの関連付けに使われません。ルールの条件を広くしすぎないようにします。
+注 キーを無効にしても、そのキーで引き受けたロールの一時認証情報は、有効期限まで使えます。ロールのセッションも取り消します。'''),
+ code=dict(title='|S3 Protection|を、組織の全アカウントで有効にする', sec='AWS CLI ・ Amazon GuardDuty', cap='監査アカウントで、保護プランの自動有効化と、サンプルの検出結果の作成を行うコマンド', lang='bash', src='''# 1. 既存と新規の全アカウントで、保護プランを有効にする
 aws guardduty update-organization-configuration \\
-  --detector-id "$DET" --auto-enable-organization-members ALL \\
+  --detector-id "$DETECTOR" \\
+  --auto-enable-organization-members ALL \\
   --features '[
     {"Name":"S3_DATA_EVENTS","AutoEnable":"ALL"},
     {"Name":"EKS_AUDIT_LOGS","AutoEnable":"ALL"},
-    {"Name":"RUNTIME_MONITORING","AutoEnable":"ALL"},
-    {"Name":"EBS_MALWARE_PROTECTION","AutoEnable":"ALL"}]'
+    {"Name":"RUNTIME_MONITORING","AutoEnable":"ALL"}]'
 
-# 2. 重い順に、新しい結果を見る
-aws guardduty list-findings --detector-id "$DET" \\
+# 2. 重大度が「高」以上の検出結果を、重大度の順に表示する
+aws guardduty list-findings --detector-id "$DETECTOR" \\
   --finding-criteria '{"Criterion":{
-    "severity":{"Gte":7},
-    "service.archived":{"Eq":["false"]}}}' \\
+    "severity":{"GreaterThanOrEqual":7},
+    "service.archived":{"Equals":["false"]}}}' \\
   --sort-criteria AttributeName=severity,OrderBy=DESC
 
-# 3. 訓練：見本の結果を出し、知らせが届くか試す
-aws guardduty create-sample-findings --detector-id "$DET" \\
-  --finding-types \\
-  "UnauthorizedAccess:IAMUser/InstanceCredentialExfiltration.OutsideAWS"''', marks=[(3, 'ALL', '新しいアカウントだけの NEW もあります。今ある所も含めるなら ALL です。'), (13, '7', '7 以上が「高」、9 以上が「重大」です。'), (18, 'sample', '結果から通知、対応までが動くかを、毎月試します。')], note='実行時の監視は、エージェントの自動の管理も別に有効にします。'),
- table=dict(title='よくある脅威と、|見え方|', cols=['脅威', '見え方', '最初の守り'], rows=[('盗まれた認証情報', '見慣れない場所・外での利用', '一時的な認証情報・MFA'), ('権限の昇格', '新しい鍵・ポリシーの変更', '許可の境界・SCP'), ('データの持ち出し', '大量の読み出し・共有の変更', 'RCP・エンドポイント'), ('暗号の採掘', '大きな台の急な起動・採掘の相手', '上限・使わないリージョンの禁止'), ('身代金の要求', '削除・キーの変更・上書き', '別アカウントの消せない写し')], hi=0),
- quiz=[('GuardDuty が「UnauthorizedAccess:IAMUser/InstanceCredentialExfiltration.OutsideAWS」を出した。何が起きているか。最初に行うことはどれか。',
-  [('EC2 のロールの認証情報が、AWS の外で使われている。ロールの今のセッションを無効にし、その台を隔離する', '盗まれた認証情報を、すぐに使えなくします。'), ('EC2 の CPU が高い。台を大きくする', 'この結果は、性能の話ではありません。'), ('IAM ユーザーのパスワードの期限が切れた。パスワードを変える', '使われたのは、ロールの一時的な認証情報です。'), ('GuardDuty の間違いとして、抑制する', '確かめる前に、見えなくしてはいけません。')]),
-  ('GuardDuty を有効にしたい。VPC フローログと DNS のログは、まだ設定していない。先に必要なことはどれか。',
-  [('何も要らない。GuardDuty は、独立した流れで基本のデータを分析する', '自分でログを有効にする必要も、保存の費用もありません。'), ('全 VPC で、フローログを S3 に出す', '自分で調べるためには役立ちますが、GuardDuty の条件ではありません。'), ('全台に、CloudWatch エージェントを入れる', '基本の検知には、使いません。'), ('CloudTrail Lake を作る', '条件ではなく、新規の受付も終わっています。')])]),
+# 3. サンプルの検出結果を作成し、通知が届くかを確認する
+aws guardduty create-sample-findings \\
+  --detector-id "$DETECTOR" \\
+  --finding-types "AttackSequence:S3/CompromisedData"''', marks=[(6, 'S3_DATA_EVENTS', 'S3 Protection の機能の名前です。証跡のデータイベントの設定は不要です。'), (13, '7', '7.0 以上が「高」、9.0 以上が「重大」です。'), (18, 'sample', '検出から通知までの動作を、毎月の訓練で確認します。')], d='''し Runtime Monitoring には、セキュリティエージェントが必要です。エージェントの自動管理は、`AdditionalConfiguration` で別に有効にします。
+し 保護プランは、リージョンごとに設定します。DR 用の大阪リージョンでも、同じコマンドを実行します。
+ほ 証跡のデータイベントは、自社の調査のための記録です。GuardDuty は、別に取得したイベントを分析し、ログは保存しません。
+注 サンプルの検出結果も、EventBridge に送信されます。Step Functions の最初のステップでサンプルかどうかを確認します。'''),
+ table=dict(title='クラウドの|一般的な脅威|ごとに、検出と対策を決める', cols=['脅威', '検出するサービス', '対策'], rows=[('漏えいしたアクセスキー', 'GuardDuty（異常な API の操作）', 'IAM ロールの一時認証情報に変更'), ('公開された S3 バケット', 'IAM Access Analyzer・Config', 'ブロックパブリックアクセス'), ('暗号化しない Web の通信', 'Security Hub CSPM・Config', 'HTTPS へのリダイレクト'), ('暗号資産のマイニング', 'GuardDuty（不審な通信先）', 'SCP でリージョンを制限'), ('データの削除と脅迫', 'GuardDuty（S3 の異常な操作）', '論理エアギャップボールト')], hi=0, d='''し S3 の新しいオブジェクトは、2023 年 1 月から、既定で SSE-S3 により暗号化されます。基準で KMS キーを求める場合は、Config で評価します。
+ほ GuardDuty は、公開されたバケットへの設定の変更を検出します。すでに公開されているバケットの一覧は、IAM Access Analyzer で確認します。
+試 「アクセスキーが公開のリポジトリに見つかった」→ キーを無効にし、CloudTrail で使用の履歴を調べ、認証情報を交換します。
+注 キーを先に削除すると、無効にしたときの影響を確認できず、元に戻せません。無効にしてから削除します。'''),
+ quiz=[('認証情報の侵害から S3 のデータの持ち出しまでを、1 件の「重大」の検出結果として受け取りたい。65 アカウントで GuardDuty を有効にしているが、保護プランは使っていない。運用の負担が最も少ない方法はどれか。', [('GuardDuty の S3 Protection を、組織の全アカウントで有効にする', '拡張脅威検出は自動で動作します。S3 を含む攻撃シーケンスには、S3 Protection が必要です。'), ('検出結果を EventBridge で Lambda 関数に送り、同じ IAM ユーザーの検出をまとめる', '関連付けの処理を、自社で開発して運用する必要があります。'), ('Amazon Macie の自動機密データ検出を、全アカウントで有効にする', '機密データの場所を検出します。攻撃者の操作は検出しません。'), ('Amazon Detective を、全アカウントで有効にする', '検出の後の調査に使います。攻撃を「重大」として通知する機能ではありません。')], 'S3 を含む攻撃シーケンスを検出するには、S3 Protection を有効にします。'), ('GuardDuty が、UnauthorizedAccess:IAMUser/InstanceCredentialExfiltration.OutsideAWS を検出した。被害を止めるために、最初に行うことはどれか。', [('EC2 のロールのアクティブなセッションを取り消し、インスタンスを隔離する', 'EC2 のロールの一時認証情報が、AWS の外部で使われています。取り消すと拒否されます。'), ('検出結果にある IAM ユーザーのアクセスキーを無効にする', '名前に IAMUser とありますが、使われたのは EC2 のロールの一時認証情報です。'), ('インスタンスを終了し、新しいインスタンスに入れ替える', '盗まれた一時認証情報は、有効期限まで外部で使えます。'), ('セキュリティグループで、インスタンスの送信を拒否する', '外部からの API の呼び出しは、このインスタンスを経由しません。')], '盗まれた一時認証情報は、ロールのセッションの取り消しで無効にします。')]),
 
-dict(skill='6.3.2', wrong='全部を同じ所に知らせる', right='重さと担当で分けて届ける',
- need='異常な出来事を、担当に、次の動きと一緒に、すぐ届けたい',
- L=[('ci-chat', '1 日 3,200 件', ''), ('users', '読むのは 40 件', ''), ('ci-warn', '!重大も埋もれる', '')], Lc=['1 つのチャンネル', '同じ物が何度も'],
- R=[('securityhub', '⑤ 重さを直す', ''), ('eventbridge', '担当へ', ''), ('ci-doc', '最初の 1 手', '')], Rc=['人へは 1 日 11 件', '重大は 4 分で開始'],
- prob='全部の検出結果を 1 つのチャンネルに流したため、1 日 3,200 件に埋もれ、重大な 1 件に気付いたのは、3 日後だった',
- key='「重大な検出結果だけを、担当者に、すぐ」→ Security Hub の自動化ルール ＋ EventBridge ＋ SNS',
- kw=('ルートユーザーのサインインを、すぐ知らせる', 'EventBridge でサインインのイベントを受けて SNS へ', '試験用のアカウントの結果は、自動化ルールで重さを下げる'),
- story='GuardDuty は、攻撃を 1 件にまとめてくれます。その 1 件は、どこに届くのでしょう。答えは「セキュリティ」というチャンネルでした。1 日に 3,200 件が流れています。担当の 2 人が読めるのは 40 件です。重大な 1 件は、朝の 9 時の 218 番目にありました。',
- fig=dict(title='|直して、まとめて、分ける|',
-  groups=[('acct', 'セキュリティのアカウント', 1, 0, 3, 2)],
-  nodes=dict(a=('guardduty', '検出の結果', '1 日 3,200', 0, 1), b=('cloudtrail', '大事な操作', 'ルートなど', 0, 2), s=('securityhub', 'Security Hub', '1 か所', 1, 1), r1=('ci-tool', '重さを直す', '本番は上げる', 2, 0), r2=('ci-split', 'まとめる', '同じ物は 1 つ', 2, 1), r3=('ci-check', '閉じる', '確認ずみ', 2, 2), e=('eventbridge', '分ける', '重さと担当', 3, 1), i=('ci-list', '持ち主の情報', 'タグから', 3, 0), p=('sns', '重大', '電話', 4, 0), t=('ci-chat', '高', 'チームの仕事に', 4, 1), w=('ci-file', '中・低', '週の一覧', 4, 2), m=('cloudwatch', '開始までの時間', '測る', 3, 2), g=('ci-doc', '対応の手順', '', 1, 0)),
-  edges=[('a', 's', None, ''), ('b', 's', None, ''), ('g', 'r1', None, ''), ('s', 'r1', None, ''), ('s', 'r2', 1, ''), ('s', 'r3', None, ''), ('r1', 'i', 2, ''), ('r2', 'e', 3, ''), ('e', 'p', None, ''), ('e', 't', 4, ''), ('e', 'w', None, ''), ('e', 'm', 5, '')],
-  steps=['全部の結果を、1 か所に集めます。', '本番と機密のアカウントは重く、試験用は軽くします。持ち主の情報も足します。', '同じ物の結果は、1 つにまとめます。', '重大は電話、高はチームの仕事、残りは週の一覧にします。', '知らせてから動き始めるまでの時間を、毎週測ります。']),
- code=dict(title='|担当と、最初の 1 手|を付けて送る', sec='AWS CloudFormation ・ EventBridge', cap='本番の重大な結果だけを、読みやすい文で当番に送るもの', lang='yaml',
-  src='''Critical:
+dict(skill='6.3.2',
+ t='|自動化ルールと EventBridge|で、重大な検出だけを通知する',
+ wrong='全件を 1 つのチャンネルに送る',
+ right='重大度と担当ごとに通知を分ける',
+ need='重大な検出結果を、最初の対応と一緒に、担当者へすぐに通知したい',
+ cmp='''
+ h=securityhub:AWS Security Hub CSPM／1 日 3,200 件 | e-=eventbridge:全件を送信 & r+=eventbridge:重大度で分類 | n-=sns:1 つのトピック & m+=sns:重大のトピック | u=users:セキュリティ担当
+ a+=tag:自動化ルール | . | t+=sns:チームのトピック | w+=users:担当チーム
+ [cloud] h e r n m a t
+ - h>e; e>n; n>u bad 40 件だけ
+ + a>h; h>r; r>m; r>t; m>u; t>w''',
+ prob='1 日 3,200 件の検出結果を、1 つのチャンネルに送っていた。重大な 1 件が埋もれ、3 日間だれも気付かなかった',
+ key='「重大な検出結果だけを、担当者に通知する」→ Security Hub CSPM の自動化ルールと、EventBridge・SNS',
+ kw=('ルートユーザーのサインインを、すぐに通知したい', 'CloudTrail 経由の EventBridge ルールと SNS', 'サインインのイベントは、バージニア北部に届くことがある'),
+ d='''場 GuardDuty は、攻撃を 1 件にまとめるようになりました。しかし、Inspector・Macie・Config の結果も含めた 3,200 件が、1 つのチャンネルに届きます。
+場 担当者が確認できるのは、1 日 40 件です。DB のスナップショットが公開されたという検出結果に、3 日間気付きませんでした。
+し 自動化ルールは、アカウント ID などの条件に一致した検出結果の、重大度やワークフローステータスを自動で変更します。
+し ルールは 100 個まで作成でき、番号の小さい順に適用されます。EventBridge のルールより先に動作します。
+ほ GuardDuty の抑制ルールの対象は、GuardDuty の検出結果だけです。
+試 「検出結果から、Jira のチケットを自動で作成する」→ AWS Security Hub の自動化ルールです。Jira と ServiceNow に送信できます。''',
+ fig=dict(title='通知を|重大度と担当チーム|で分け、1 日 11 件に減らす', g='''
+ g=guardduty:Amazon GuardDuty／脅威 | r=tag:自動化ルール／重大度の変更と抑制 | c=eventbridge:EventBridge ルール／重大 | p=sns:Amazon SNS／重大のトピック | o=users:オンコール担当者
+ i=inspector:Amazon Inspector／脆弱性 | h=securityhub:AWS Security Hub CSPM／検出結果の集約 | w=tag:インサイト／「中」と「低」を集計 | . | .
+ m=macie:Amazon Macie／機密データ | . | e=eventbridge:EventBridge ルール／高 | q=sns:Amazon SNS／チームのトピック | t=users:担当チーム
+ [cloud] g i m r h c w e p q [acct 監査アカウント] g i m r h c w e p q
+ g>h 1; i>h; m>h; r>h 2; h>c 3; c>p; p>o; h>e 4; e>q; q>t; h>w 5''', steps=['GuardDuty・Inspector・Macie の検出結果を、監査アカウントの Security Hub CSPM に集約します。', '自動化ルールが、本番の重大度を上げ、テスト用を下げ、確認済みの検出結果を抑制します。', 'EventBridge ルールが「重大」を選び、SNS がオンコール担当者に SMS を送ります。', '「高」の検出結果は、アカウント ID で担当チームを判定し、チームのトピックに送ります。', '「中」と「低」は通知しません。毎週、インサイトで件数の多いリソースから確認します。'], d='''し コントロールの重大度は、リソースの重要性を考慮しません。本番かテスト用かは、自動化ルールで反映します。
+し 重大度は、CRITICAL・HIGH・MEDIUM・LOW・INFORMATIONAL の 5 つです。
+ほ EventBridge だけでも通知先は分けられます。ただし、Security Hub CSPM の一覧に表示される重大度は変わりません。
+試 「担当者が選んだ検出結果だけを、対応のワークフローに送る」→ カスタムアクションと EventBridge ルールです。
+注 カスタマーマネージドキーで暗号化した SNS トピックでは、キーポリシーで EventBridge に使用を許可します。許可がないと、通知は届きません。'''),
+ code=dict(title='重大な検出結果に、|最初の対応|を付けて通知する', sec='CloudFormation ・ Amazon EventBridge', cap='重大で未対応の検出結果を選び、読みやすい文に変換して SNS に送る、EventBridge ルールの定義', lang='yaml', src='''Critical:
   Type: AWS::Events::Rule
   Properties:
     EventPattern:
@@ -217,91 +327,151 @@ dict(skill='6.3.2', wrong='全部を同じ所に知らせる', right='重さと�
             r: "$.detail.findings[0].Resources[0].Id" }
           InputTemplate: |
             "重大：<t>（アカウント <a>、対象 <r>）"
-            "最初の 1 手：手順書 SEC-01 を開き、対象を隔離する"''', marks=[(10, 'NEW', '担当が見始めたら NOTIFIED に変えます。同じ知らせは、もう来ません。'), (16, 'InputPaths', '長い JSON ではなく、要る所だけを取り出します。'), (21, '最初の 1 手', '夜中に起きた人が、読んですぐ動ける文にします。')], note='新しい Security Hub（OCSF の形）の detail-type は「Findings Imported V2」で、項目の名前も違います。'),
- table=dict(title='異常な出来事の、|知らせ方|を決める', cols=['出来事', 'しくみ', '届け先'], rows=[('ルートユーザーの利用', 'EventBridge（サインイン）', '電話'), ('重大な検出結果', 'Security Hub → EventBridge', '電話と、対応の流れ'), ('断られた操作の急な増加', 'CloudTrail のログ → メトリクスフィルター', 'チームの仕事'), ('費用の急な増加', 'Cost Anomaly Detection', '持ち主'), ('決まりの違反', 'Config → EventBridge', '自動の修復・週の一覧')], hi=1),
- quiz=[('Security Hub CSPM に集まる結果のうち、試験用のアカウントの結果は重さを「情報」に下げ、本番の決済のアカウントは「重大」に上げたい。コードは書かずに、届いたときに自動で行う。どうするか。',
-  [('Security Hub CSPM の自動化ルールで、アカウントの条件と、変える重さを決める', '届いた結果の項目を、自動で書き換えられます。'), ('結果を、毎朝手で直す', '自動では、ありません。'), ('試験用のアカウントで、GuardDuty を止める', '踏み台にされても、気付けなくなります。'), ('EventBridge のルールを、アカウントの数だけ作る', '重さそのものは変わらず、管理も増えます。')]),
-  ('組織のどのアカウントでも、ルートユーザーがサインインしたら、5 分以内に当番に知らせたい。どうするか。',
-  [('各アカウントの us-east-1 の EventBridge で、ルートのサインインのイベントを受け、中央のバスから SNS に送る', 'グローバルのサインインは us-east-1 に届きます。StackSets で配れます。'), ('認証情報レポートを、毎月作る', '最大 1 か月、気付けません。'), ('Config のルールで、ルートの MFA を調べる', '設定の確認で、サインインは分かりません。'), ('Trusted Advisor を毎週見る', '使ったことを、すぐには知らせません。')])]),
+            "最初の対応：ランブック SEC-01 で、対象を隔離する"''', marks=[(10, 'NEW', '未対応の検出結果だけを選びます。対応を始めたら NOTIFIED に変更します。'), (16, 'InputPaths', '検出結果の JSON から、題・アカウント・リソースを取り出します。'), (21, '最初の対応', '担当者が、通知を読んで最初の作業を始められます。')], d='''し Security Hub CSPM は、検出結果の作成と更新のたびに、`Security Hub Findings - Imported` のイベントを送信します。
+し SNS のトピックポリシーで、`events.amazonaws.com` からの `sns:Publish` を許可します。
+ほ AWS Security Hub のイベントは `Findings Imported V2` で、形式は OCSF です。項目の名前が違うので、イベントパターンも変わります。
+試 「ルールは一致しているのに、通知が届かない」→ `FailedInvocations` のメトリクスと、トピックポリシーを確認します。'''),
+ table=dict(title='|異常なイベント|ごとに、検知と通知の方法を決める', cols=['イベント', '検知の方法', '通知と対応'], rows=[('重大な検出結果', 'Security Hub CSPM と EventBridge', 'SNS の SMS'), ('ルートユーザーのサインイン', 'CloudTrail 経由の EventBridge', 'SNS の SMS'), ('拒否された API の急な増加', 'メトリクスフィルター', 'CloudWatch アラームと SNS'), ('コストの急な増加', 'Cost Anomaly Detection', 'SNS かメール'), ('設定の違反', 'Config ルールと EventBridge', '自動修復と、チームへの通知')], hi=0, d='''し メトリクスフィルターは、CloudWatch Logs に送った証跡のログから、`AccessDenied` などのエラーを数えます。
+し 件数のしきい値を決められない場合は、CloudWatch の異常検出を使います。過去の値から、通常の範囲を計算します。
+ほ CloudTrail Insights も、API の呼び出し数とエラー率の異常を検出します。アプリのログは対象外です。
+試 「5 分間に 3 回のサインインの失敗を通知する」→ メトリクスフィルターとアラームです。EventBridge ルールは、イベントを 1 件ずつ判定します。'''),
+ quiz=[('65 アカウントの検出結果を、Security Hub CSPM に集約している。テスト用アカウントは重大度を下げ、決済の本番アカウントは上げたい。コードを書かずに、自動で変更するには、どうするか。', [('Security Hub CSPM の自動化ルールで、アカウント ID の条件と重大度を設定する', '検出結果の作成と更新のときに、重大度などの項目を自動で変更します。'), ('EventBridge の入力トランスフォーマーで、通知の重大度を書き換える', '通知の文だけが変わります。Security Hub CSPM の検出結果は変わりません。'), ('GuardDuty の抑制ルールで、テスト用アカウントの検出結果をアーカイブする', '対象は GuardDuty の検出結果だけです。本番の重大度も上げられません。'), ('カスタムアクションを作成し、EventBridge から Lambda 関数を呼び出す', '担当者の操作と、関数のコードが必要です。')], '検出結果の重大度は、Security Hub CSPM の自動化ルールで変更します。'), ('EventBridge ルールが、Security Hub CSPM の「重大」の検出結果を SNS に送る。対応中の同じ検出結果が、更新のたびに何度も通知される。未対応の検出結果だけを通知するには、どうするか。', [('ワークフローステータスが NEW の検出結果だけを選び、対応を始めたら NOTIFIED に変更する', '対応中の検出結果の更新は、ルールの条件に一致しなくなります。'), ('SNS のサブスクリプションフィルターポリシーで、「重大」だけを選ぶ', '重大度は、すでにルールで選んでいます。更新のたびの通知は減りません。'), ('EventBridge ルールのターゲットで、再試行の回数を 0 回に設定する', '送信に失敗したときの設定です。更新は、別のイベントとして届きます。'), ('RecordState が ACTIVE の検出結果だけを選ぶ', '対応中の検出結果も ACTIVE なので、更新のたびに通知されます。')], '未対応かどうかは、ワークフローステータスで判定します。')]),
 
-dict(skill='6.3.3 6.3.K1', wrong='全部のログを全部残す', right='問いから、残すログを決める',
- need='調べるときに必要なログがあり、費用は増えすぎないようにしたい',
- L=[('logs', '全部を残す', '月 410 万円'), ('ci-search', '探せない', ''), ('ci-warn', 'DNS は記録なし', '')], Lc=['要る物がない', '要らない物が 8 割'],
- R=[('ci-list', '⑥ 問いの一覧', ''), ('firehose', '形をそろえる', ''), ('s3', '期間を分ける', '')], Rc=['月 96 万円', '6 つの問いに答えられる'],
- prob='VPC フローログを全部 2 年残して月 410 万円かかる一方、DNS のログは取っておらず、持ち出し先の名前が分からなかった',
- key='「怪しい台が、どのドメインに問い合わせたか」→ Route 53 Resolver のクエリログ（フローログには名前がない）',
- kw=('通信の中身（パケット）まで調べたい', 'VPC トラフィックミラーリング', 'フローログは、相手・ポート・許可か拒否だけ'),
- story='知らせは、重い順に届くようになりました。では、調べるための材料は、そろっているでしょうか。訓練で「この台は、どこにデータを送ったか」と聞かれます。フローログは 2 年分ありました。分かったのは IP アドレスだけです。名前の記録は、どこにもありませんでした。',
- fig=dict(title='|6 つの問い|から、ログを選ぶ',
-  groups=[('n', '問いとログ', 0, 0, 1, 2), ('acct', 'ログ専用のアカウント', 2, 0, 3, 2)],
-  nodes=dict(q1=('ci-search', 'どこと話したか', '', 0, 0), q2=('ci-search', '名前は何か', '', 0, 1), q3=('ci-search', 'だれが頼んだか', '', 0, 2), l1=('vpcsvc', 'フローログ', '断った分は全部', 1, 0), l2=('r53', 'DNS のログ', '', 1, 1), l3=('alb', '入口のログ', 'ALB・WAF・EKS', 1, 2), f=('firehose', '形をそろえる', 'OCSF', 2, 1), n=('config', '取り忘れの確認', '', 2, 0), c=('s3', '列の形で置く', '日付で分ける', 3, 1), h=('logs', '30 日はすぐ', '', 3, 0), g=('glacier', '1 年の後', '安い置き場', 3, 2), a=('athena', 'SQL で調べる', '', 4, 1), d=('opensearch', '画面で探す', '', 4, 0), o=('ci-loop', '7 年で消す', '', 4, 2)),
-  edges=[('q1', 'l1', None, ''), ('q2', 'l2', 1, ''), ('q3', 'l3', None, ''), ('l1', 'f', None, ''), ('l2', 'f', 2, ''), ('l3', 'f', None, ''), ('f', 'c', 3, ''), ('c', 'h', None, ''), ('c', 'g', None, ''), ('c', 'a', 4, ''), ('g', 'o', 5, ''), ('h', 'd', None, '')],
-  steps=['調べるときの問いを、先に 6 つ書き、答えられるログを選びます。', '別々の形のログを、同じ形にそろえます。', '列の形にして日付で分けると、大きさも、調べる費用も減ります。', '30 日はすぐ探せる所に、その後は SQL で調べる所に置きます。', '期間が過ぎたら、安い置き場に移し、最後は消します。']),
- code=dict(title='|必要な項目|を、列の形で残す', sec='AWS CloudFormation ・ VPC と Route 53', cap='断った通信の項目を選んで残し、DNS も記録するもの', lang='yaml',
-  src='''Flow:
-  Type: AWS::EC2::FlowLog
+dict(skill='6.3.3 6.3.K1',
+ t='|VPC Resolver のクエリログ|で、通信先の名前を記録する',
+ wrong='フローログだけを 2 年間保存する',
+ right='調査の質問から、ログを選ぶ',
+ need='侵入の調査に必要なログを残し、ログのコストも減らしたい',
+ cmp='''
+ f=vpcsvc:VPC フローログ | s-=s3:すべてを 2 年間保存 & y+=ci-cube:Amazon Security Lake／OCSF に変換 | a=athena:Amazon Athena／調査のクエリ
+ d+=r53:Route 53 VPC Resolver／クエリログ | . | .
+ - f>s 月 410 万円; s>a bad IP だけ
+ + f>y 本番だけ; d>y; y>a 名前も検索''',
+ prob='すべての VPC フローログを S3 に 2 年間保存し、月 410 万円かかっていた。DNS のクエリログはなく、送信先のドメイン名が分からなかった',
+ key='「EC2 が、どのドメイン名を問い合わせたかを調べる」→ Route 53 VPC Resolver のクエリログ',
+ kw=('通信の中身（パケット）まで調査したい', 'VPC トラフィックミラーリング', 'フローログに残るのは、IP アドレス・ポート・通信量など'),
+ d='''場 重大な検出結果は、担当者に届くようになりました。次の訓練で、「この EC2 は、どこにデータを送信したか」を調べます。
+場 フローログは 2 年分ありますが、分かるのは IP アドレスだけです。許可した通信も含む DNS のクエリログは、ありませんでした。
+し クエリログには、問い合わせたドメイン名・応答・送信元のインスタンス ID が残ります。
+し 調査の質問を先に書き出し、回答に必要なログを選びます。フローログは本番だけを対象にし、月 96 万円になりました。
+ほ Network Firewall のアラートログには、拒否かアラートのルールに一致した通信だけが残ります。
+試 「自社の公開ドメインへの問い合わせを記録する」→ Route 53 のパブリックホストゾーンのクエリログです。VPC からの問い合わせは対象外です。''',
+ fig=dict(title='ログを |OCSF と Parquet| に変換し、1 つのクエリで調べる', g='''
+ f=vpcsvc:VPC フローログ／本番のアカウント | . | b=s3:Amazon S3／1 年間の保存 | . | .
+ d=r53:Route 53 VPC Resolver／DNS のクエリログ | y=ci-cube:Amazon Security Lake／ログの収集と変換 | . | a=athena:Amazon Athena／SQL で検索 | u=users:セキュリティ担当
+ k=eks:Amazon EKS／監査ログ | . | g=gluecatalog:AWS Glue Data Catalog／ログのテーブル | . | .
+ [cloud] f d k y b g a [acct 65 のアカウント] f d k [acct ログアーカイブアカウント] y b g [acct 監査アカウント] a
+ f>y 1; d>y 2; k>y; y>b 3; y>g; b>a 4; g>a; a>u 5''', steps=['Security Lake が、本番のアカウントの VPC フローログを直接収集します。', 'DNS のクエリログと EKS の監査ログは、全アカウントから収集します。', 'Security Lake がログを OCSF の形式に変換し、Parquet で S3 に保存して、テーブルを更新します。', '監査アカウントの Athena が、共有されたテーブルを使い、指定した日付のログだけを読み取ります。', '担当者が、EC2 の問い合わせたドメイン名と通信量を、1 つのクエリで調べます。'], d='''し Security Lake は、フローログやクエリログを独自に収集します。VPC でフローログを設定する必要はありません。
+し 監査アカウントを、クエリアクセスのサブスクライバーに登録します。AWS Lake Formation が、テーブルを共有します。
+ほ フローログを S3 に直接出力する方法でも、Parquet を選べます。OCSF への変換は、自社で行います。
+試 「NAT ゲートウェイを通る通信の、元の送信元を調べる」→ フローログのカスタム形式に、`pkt-srcaddr` を追加します。
+注 VPC Resolver がキャッシュから応答した問い合わせは、クエリログに残りません。
+注 以前のフローログの出力の設定は、削除します。残すと、両方の収集に料金がかかります。'''),
+ code=dict(title='アカウントとログの種類を選び、|Security Lake| で収集する', sec='CloudFormation ・ Amazon Security Lake', cap='フローログは本番だけ、DNS のクエリログは全アカウントから収集する、Security Lake の定義', lang='yaml', src='''Lake:
+  Type: AWS::SecurityLake::DataLake
   Properties:
-    ResourceType: VPC
-    ResourceId: !Ref Vpc
-    TrafficType: ALL
-    MaxAggregationInterval: 600
-    LogDestinationType: s3
-    LogDestination: arn:aws:s3:::minato-net-logs/flow/
-    LogFormat: "${start} ${srcaddr} ${dstaddr} ${pkt-srcaddr}
-      ${pkt-dstaddr} ${dstport} ${protocol} ${bytes} ${action}
-      ${flow-direction} ${instance-id} ${traffic-path}"
-    DestinationOptions: { FileFormat: parquet,
-      HiveCompatiblePartitions: true, PerHourPartition: false }
-Dns:
-  Type: AWS::Route53Resolver::ResolverQueryLoggingConfig
-  Properties: { DestinationArn: "arn:aws:s3:::minato-net-logs" }
-DnsVpc:
-  Type: AWS::Route53Resolver::ResolverQueryLoggingConfigAssociation
-  Properties: { ResourceId: !Ref Vpc,
-    ResolverQueryLogConfigId: !Ref Dns }''', marks=[(10, 'pkt-srcaddr', 'NAT やロードバランサーを通っても、元の相手が分かる項目です。'), (13, 'parquet', '列の形です。文字の形より小さく、調べる量も減ります。'), (16, 'QueryLogging', '台ごとに、問い合わせた名前と答えが残ります。')], note='LogFormat は、見やすいように改行しています（実際は 1 行で書きます）。'),
- table=dict(title='調べたいことと、|要るログ|', cols=['問い', 'ログ', '分からないこと'], rows=[('どの IP と、どれだけ話したか', 'VPC フローログ', '相手の名前・中身'), ('どの名前に問い合わせたか', 'Resolver のクエリログ', '実際につないだか'), ('だれが、どの画面を頼んだか', 'ALB・CloudFront・WAF のログ', '社内の動き'), ('Kubernetes で、だれが何をしたか', 'EKS の監査ログ', 'コンテナの中の動き'), ('台の中で、何が動いたか', 'GuardDuty の実行時の監視', '過去の全部の記録')], hi=1),
- quiz=[('VPC の中の台が、どのドメイン名に問い合わせたかを、後から台ごとに調べたい。どのログを有効にするか。',
-  [('Route 53 Resolver のクエリログ', '問い合わせた名前と、元のインスタンスが残ります。'), ('VPC フローログ', 'IP アドレスとポートだけで、名前は出ません。'), ('Route 53 のパブリックホストゾーンのクエリログ', '自分のドメインに、外から来た問い合わせの記録です。'), ('CloudTrail のデータイベント', 'AWS の API の記録で、名前解決は出ません。')]),
-  ('複数のアカウントの VPC フローログを S3 に集め、Athena で調べている。費用と時間を減らしたい。どうするか。',
-  [('Parquet の形にし、日付のパーティションを付けて、必要な列と日だけを調べる', '読む量が減り、費用と時間も減ります。'), ('文字の形のまま、1 つのフォルダーにまとめる', '毎回、全部を読みます。'), ('Athena のワークグループを増やす', '読む量は、変わりません。'), ('フローログを、1 分ごとの集計にする', '件数が増え、費用も増えます。')])]),
+    MetaStoreManagerRoleArn: !GetAtt MetaStoreRole.Arn
+    LifecycleConfiguration: { Expiration: { Days: 365 },
+      Transitions: [ { Days: 30, StorageClass: GLACIER_IR } ] }
+FlowLogs:
+  Type: AWS::SecurityLake::AwsLogSource
+  Properties:
+    DataLakeArn: !GetAtt Lake.Arn
+    SourceName: VPC_FLOW
+    SourceVersion: "2.0"
+    Accounts: !Ref ProductionAccounts
+DnsLogs:
+  Type: AWS::SecurityLake::AwsLogSource
+  DependsOn: FlowLogs
+  Properties:
+    DataLakeArn: !GetAtt Lake.Arn
+    SourceName: ROUTE53
+    SourceVersion: "2.0"
+    Accounts: !Ref AllAccounts''', marks=[(6, 'GLACIER_IR', '30 日後に移行します。Athena でそのまま検索できるストレージクラスです。'), (13, 'Production', '本番のアカウントだけを指定し、フローログの量を減らします。'), (19, 'ROUTE53', 'VPC Resolver のクエリログです。問い合わせたドメイン名が残ります。')], d='''し `MetaStoreManagerRoleArn` は、新しいログのパーティションを Glue Data Catalog に追加するためのロールです。
+し ログの種類には、CloudTrail・EKS の監査ログ・AWS WAF・Security Hub CSPM の検出結果も指定できます。
+ほ CloudTrail の管理イベントを収集するには、読み取りと書き込みの管理イベントを記録する、組織の証跡が必要です。
+試 「他社の製品や、自社のアプリのログも一緒に検索する」→ OCSF に変換し、カスタムソースとして追加します。
+注 S3 Glacier Flexible Retrieval と Deep Archive に移行したログは、復元するまで Athena で検索できません。'''),
+ table=dict(title='|調査の質問|ごとに、有効にするログを選ぶ', cols=['調査の質問', '必要なログ', '記録されない情報'], rows=[('通信した IP アドレスと通信量', 'VPC フローログ', 'ドメイン名と通信の中身'), ('問い合わせたドメイン名', 'VPC Resolver のクエリログ', '実際の通信の量'), ('届いたリクエストの URL', 'ALB・CloudFront・WAF のログ', 'VPC の中の通信'), ('Kubernetes の API の操作', 'EKS の監査ログ', 'コンテナの中のプロセス'), ('アプリの処理とエラー', 'CloudWatch Logs のアプリのログ', 'AWS の API の操作')], hi=1, d='''し フローログの集約間隔は、1 分か 10 分です。Nitro のインスタンスでは、設定にかかわらず 1 分以内です。
+し EKS の監査ログは、既定では CloudWatch Logs に出力されません。クラスターごとに `audit` を有効にします。
+ほ フローログの保存先は、CloudWatch Logs・S3・Data Firehose です。短期間の検索は CloudWatch Logs、長期間の保存は S3 が向きます。
+試 「フローログに記録されない通信はどれか」→ Amazon の DNS サーバー、インスタンスメタデータ、DHCP への通信です。
+注 アプリのログに、個人情報を出力しません。CloudWatch Logs のデータ保護ポリシーでも、マスクできます。'''),
+ quiz=[('VPC の EC2 が、どのドメイン名を問い合わせたかを、後からインスタンスごとに調べたい。拒否した通信だけでなく、許可した通信も対象にする。どのログを有効にするか。', [('Route 53 VPC Resolver のクエリログ', '問い合わせたドメイン名・応答・送信元のインスタンス ID が残ります。'), ('VPC フローログ', 'IP アドレス・ポート・通信量は残りますが、ドメイン名は残りません。'), ('Route 53 のパブリックホストゾーンのクエリログ', 'インターネットから、自社のドメインへの問い合わせの記録です。'), ('AWS Network Firewall のアラートログ', '拒否かアラートのルールに一致した通信だけが残ります。')], 'VPC の中からの DNS の問い合わせは、VPC Resolver のクエリログに残します。'), ('65 アカウントの VPC フローログを、テキスト形式で S3 に保存し、Athena で毎日検索している。スキャンの料金と検索の時間を減らしたい。どうするか。', [('Parquet で出力し、日付のパーティションをクエリの条件に指定する', '必要な列と日付だけを読み取るので、スキャンする量が減ります。'), ('Athena のワークグループで、クエリごとのスキャン量の上限を設定する', '上限を超えたクエリを停止する機能です。検索の結果が得られなくなります。'), ('フローログの最大集約間隔を、10 分から 1 分に変更する', '記録の件数が増え、スキャンする量も増えます。'), ('S3 ライフサイクルで、ログを S3 Glacier Flexible Retrieval に移行する', '保存の料金は減りますが、復元するまで Athena で検索できません。')], 'Athena の料金は、Parquet とパーティションで、スキャン量を減らして抑えます。')]),
 
-dict(skill='6.3.4 6.3.K3', wrong='最初の 1 台だけを直す', right='入口から範囲までをたどる',
- need='侵入がどこから始まり、どこまで広がったかを調べ、全部を取り除きたい',
- L=[('ec2', '1 台を作り直す', ''), ('ci-check', '「対応ずみ」', ''), ('ci-warn', '9 日後にまた', '')], Lc=['新しい鍵が残る', '入口も同じ'],
- R=[('detective', '⑦ つながり', ''), ('athena', '時刻の順', ''), ('ci-check', '全部を取り除く', '')], Rc=['範囲を 3 時間で確定', '再侵入 0 回'],
- prob='怪しい 1 台を作り直して終わりにしたが、攻撃者が作った鍵と関数が残っていて、9 日後に、また入られた',
- key='「検出結果から、関係する人・IP・リソースと、過去の動きをたどる」→ Amazon Detective',
- kw=('S3 にある長い期間の CloudTrail を、SQL で調べる', 'Athena（パーティション射影の表）', '直した後は、最初の入口をふさいだかを必ず確かめる'),
- story='材料も、そろいました。最後のケースです。以前の侵入で、担当は怪しい 1 台を作り直し、「対応ずみ」にしました。9 日後、同じ攻撃者が戻ってきます。前の晩に作っておいた、別の鍵と、小さな関数を使って。直したのは、いちばん目立つ所だけだったのです。',
- fig=dict(title='|前へ・後へ・横へ|とたどる',
-  groups=[('n', '前へ（入口）', 0, 0, 1, 2), ('n', '後へ・横へ（範囲）', 3, 0, 4, 2)],
-  nodes=dict(f=('guardduty', '見つけた時刻', '12/14 02:10', 2, 1), a=('ec2', '踏み台の台', '', 1, 1), b=('ci-warn', '古い部品の弱点', '最初の入口', 0, 1), i=('inspector', '同じ弱点の台', '3 台', 0, 2), l=('alb', '入口のログ', '12/13 23:40', 0, 0), r=('role', '台のロール', '', 1, 0), d=('detective', 'つながりの図', '', 2, 0), k=('ci-key', '新しい鍵', '12/14 02:31', 3, 0), fn=('lambda', '小さな関数', '毎晩動く', 3, 1), s=('s3', '読まれたファイル', '1,204 件', 3, 2), ac=('orgs', '別のアカウント', '2 つ', 4, 0), x=('ci-check', '全部を取り除く', '', 4, 1), n=('ci-doc', '知らせる相手', '法務と', 4, 2), t=('athena', '時刻の順の表', '', 2, 2)),
-  edges=[('f', 'a', 1, ''), ('a', 'b', None, ''), ('b', 'i', None, ''), ('b', 'l', None, ''), ('a', 'r', None, ''), ('f', 'd', None, ''), ('f', 't', 2, ''), ('d', 'k', 3, ''), ('f', 'fn', None, ''), ('t', 's', None, ''), ('k', 'ac', None, ''), ('fn', 'x', 4, ''), ('s', 'n', 5, '')],
-  steps=['見つけた時刻から前へたどり、最初の入口を見つけます。古い部品の弱点でした。', '時刻の順の表を作ります。全部の記録を、同じ時刻の形にします。', '後へ、横へたどります。作られた鍵、関数、入られたアカウントを数えます。', '全部を同時に取り除きます。1 つ残すと、また入られます。', '読まれたファイルを特定し、法務と一緒に、知らせる相手を決めます。']),
- code=dict(title='|1 人の足跡|を、時刻の順に出す', sec='SQL ・ Amazon Athena と CloudTrail', cap='盗まれたロールの全部の操作と、その後に作られた物を出すもの', lang='sql',
-  src='''-- 1. 盗まれたロールが、何をしたか
+dict(skill='6.3.4 6.3.K3',
+ t='|Amazon Detective|で、侵入の経路と影響の範囲を特定する',
+ wrong='検出された EC2 だけを作り直す',
+ right='経路と範囲を特定して排除する',
+ need='侵入の経路と影響の範囲を調べ、攻撃者が残した認証情報もすべて排除したい',
+ cmp='''
+ a=client:攻撃者の端末 | e=ec2:侵入された EC2 | l=lambda:追加された関数
+ . | k=iam:AWS IAM／追加されたキー | d+=detective:Amazon Detective／範囲の特定
+ [cloud] e l k d
+ - a>e x 作り直し; a>k bad 9 日後; k>l bad
+ + a>e x; a>k x 削除; d>k; d>l''',
+ prob='侵入された EC2 を 1 台だけ作り直し、対応を終えた。攻撃者が追加したアクセスキーと Lambda 関数が残り、9 日後に再び侵入された',
+ key='「検出結果から、関係するロール・IP アドレス・過去の動作を調査する」→ Amazon Detective',
+ kw=('3 年前からの CloudTrail のログを、SQL で検索したい', 'S3 の組織の証跡と、Amazon Athena', 'Detective が保持するデータは、最長 1 年分'),
+ d='''場 調査に必要なログもそろいました。その後、会員の API の EC2 に侵入されましたが、4 分で検出できました。
+場 担当者は、その 1 台を作り直して対応を終えました。しかし 9 日後、同じ攻撃者が、前に追加したアクセスキーで再び侵入しました。
+し Detective は、CloudTrail・VPC フローログ・GuardDuty の検出結果などを自動で関連付け、最長 1 年分の動作をグラフで表示します。
+し 検出の時刻から過去に戻って経路を、その後の操作から範囲を調べます。2 回目の侵入では、3 時間で範囲を確定しました。
+ほ GuardDuty は脅威の検出、Security Hub は優先順位の決定、Detective は検出の後の調査に使います。
+試 「IAM ロールが侵害されたかを、自動で分析する」→ Detective の調査（Investigations）です。侵害の兆候を一覧にします。''',
+ fig=dict(title='侵入の|経路と範囲|を特定してから、一度に排除する', g='''
+ . | g=guardduty:Amazon GuardDuty／重大の検出結果 | . | e=ec2:Amazon EC2／侵入された 1 台 | .
+ u=users:セキュリティ担当 | d=detective:Amazon Detective／関係と動作 | . | r=role:IAM ロール／会員の API 用 | k=iam:AWS IAM／追加されたキー
+ . | a=athena:Amazon Athena／時系列の表 | x=sfn:AWS Step Functions／一度に排除 | . | l=lambda:AWS Lambda／追加された関数
+ [cloud] g d a x e k r l [acct 監査アカウント] g d a x [acct 本番アカウント] e k r l
+ u>d; g>d 1; d>r 2; e>r 3 bad; r>k bad; r>l bad; u>a 4; x>l 5''', steps=['GuardDuty の検出結果を Detective で開き、関係する EC2・ロール・IP アドレスを表示します。', 'ロールの過去の動作から侵入の時刻を、Inspector の検出結果から悪用された脆弱性を特定します。', '攻撃者は、EC2 から盗んだロールの一時認証情報で、アクセスキーと Lambda 関数を追加していました。', 'Athena で組織の証跡を検索し、全アカウントの操作を時系列の表にまとめます。', 'Step Functions が、ロールのセッションを取り消し、追加されたキーと関数を一度に削除します。'], d='''し ロールのセッションを取り消すと、`AWSRevokeOlderSessions` のポリシーが付きます。取り消しより前に発行された一時認証情報だけを拒否します。
+し 会員の API の正規の EC2 は、新しい一時認証情報を取得すると、処理を再開できます。
+ほ Athena の検索には、SQL と調べる条件が必要です。Detective は、検出結果を選ぶと、関係するリソースを表示します。
+試 「侵入された EC2 を、証拠として残す」→ Auto Scaling グループから切り離し、隔離用の SG に変更して、スナップショットを作成します。
+注 脆弱性を修正しないと、同じ経路で再び侵入されます。同じ脆弱性のある EC2 も、Inspector で調べて修正します。'''),
+ code=dict(title='盗まれたロールの操作を、|時系列|で検索する', sec='SQL ・ Amazon Athena', cap='盗まれた一時認証情報による操作と、その後に追加されたリソースを検索するクエリ', lang='sql', src='''-- 1. 盗まれた一時認証情報による操作を、時刻の順に表示する
 SELECT eventtime, recipientaccountid, eventname,
        sourceipaddress, errorcode
-FROM org_trail
-WHERE day BETWEEN '2026/12/13' AND '2026/12/22'
-  AND useridentity.sessioncontext.sessionissuer.arn
-      = 'arn:aws:iam::111122223333:role/web-app'
-  AND sourceipaddress NOT LIKE '10.%'
-ORDER BY eventtime;
+FROM   security.cloudtrail_org
+WHERE  day BETWEEN '2026/12/13' AND '2026/12/22'
+  AND  useridentity.sessioncontext.sessionissuer.arn
+       = 'arn:aws:iam::111122223333:role/member-api'
+  AND  sourceipaddress NOT LIKE '10.%'
+ORDER  BY eventtime;
 
--- 2. 居座るために作られた物がないか（全アカウント）
+-- 2. 同じ IP アドレスから追加・変更されたリソースを検索する
 SELECT eventtime, recipientaccountid, eventname,
-       useridentity.arn, requestparameters
-FROM org_trail
-WHERE day BETWEEN '2026/12/13' AND '2026/12/22'
-  AND errorcode IS NULL
-  AND sourceipaddress IN ('198.51.100.7', '203.0.113.24')
-  AND regexp_like(eventname, '^(Create|Put|Attach|Update|Add)')
-ORDER BY eventtime;''', marks=[(5, 'day', '日付のパーティションです。必ず付けます。なければ、7 年分を全部読みます。'), (6, 'sessionissuer', 'セッションの名前は毎回変わります。元のロールで探します。'), (17, 'sourceip', '同じ IP から、別の鍵で行った操作も見つかります。')]),
- table=dict(title='調べる道具を、|問い|で選ぶ', cols=['問い', '道具', '得意なこと'], rows=[('この結果に、関係する物は', 'Detective', '最長 1 年の動きと、つながりの図'), ('この人は、全部で何をしたか', 'Athena ＋ CloudTrail', '長い期間を SQL で'), ('今、何が起きているか', 'CloudWatch Logs Insights・Live Tail', '新しいログを速く'), ('設定が、いつ変わったか', 'Config の履歴', '前と後の値'), ('全部のログを、同じ形で', 'Security Lake・CloudWatch の一元化', 'OCSF にそろえる')], hi=0),
- quiz=[('GuardDuty の検出結果について、関係する IAM ロール、IP アドレス、EC2 の過去の動きを、つながりの図で調べたい。ログの表を自分で作る時間はない。どうするか。',
-  [('Amazon Detective で、検出結果から関係するものをたどる', 'ログから自動で作られた図と、いつもの動きとの違いを見られます。'), ('Inspector の結果を見る', '脆弱性の一覧で、過去の動きは出ません。'), ('Macie のジョブを動かす', '機密データの場所を探すものです。'), ('Trusted Advisor の確認を更新する', '改善の候補で、調査には使えません。')]),
-  ('侵入された EC2 のロールの、今使われている一時的な認証情報を、すぐに使えなくしたい。ロールは、ほかの正しい台も使っている。どうするか。',
-  [('ロールの「アクティブなセッションを取り消す」で、今より前に出した認証情報を拒否し、正しい台には新しく受け取らせる', '前のセッションだけを断る文（aws:TokenIssueTime）が付きます。'), ('EC2 を停止するだけにする', '盗まれた認証情報は、期限まで外で使えます。'), ('アクセスキーを削除する', 'ロールの一時的な認証情報は、キーの一覧にありません。'), ('ロールの名前を変える', 'ロールの名前は変えられず、認証情報も止まりません。')])])]
-SERVICES = [('cloudtrail', 'AWS CloudTrail', '組織の全部の操作を残す'), ('config', 'AWS Config', '決まりに合うかを、毎日調べる'), ('securityhub', 'AWS Security Hub', '結果を集め、重い順に並べる'), ('inspector', 'Amazon Inspector', 'ソフトの脆弱性'), ('guardduty', 'Amazon GuardDuty', '怪しい動きと、一連の攻撃'), ('detective', 'Amazon Detective', '侵入の範囲をたどる'), ('athena', 'Amazon Athena', '長い期間の記録を SQL で'), ('artifact', 'AWS Artifact', 'AWS の側の監査の報告書')]
-SOURCES = [D + x for x in ('awscloudtrail/latest/userguide/creating-trail-organization.html|CloudTrail：組織の証跡', 'awscloudtrail/latest/userguide/cloudtrail-log-file-validation-intro.html|CloudTrail：ログファイルの検証', 'awscloudtrail/latest/userguide/cloudtrail-lake-service-availability-change.html|CloudTrail Lake：提供の変更', 'config/latest/developerguide/conformance-pack-organization-apis.html|AWS Config：組織の適合パック', 'inspector/latest/user/scanning-ecr.html|Inspector：ECR のスキャン', 'guardduty/latest/ug/guardduty-extended-threat-detection.html|GuardDuty：拡張脅威検出', 'securityhub/latest/userguide/automation-rules.html|Security Hub CSPM：自動化ルール', 'securityhub/latest/userguide/securityhub-v2-cwe-event-rules.html|Security Hub：EventBridge のルール', 'Route53/latest/DeveloperGuide/resolver-query-logs.html|Route 53 Resolver：クエリログ', 'detective/latest/userguide/what-is-detective.html|Amazon Detective')]
+       useridentity.arn AS who, requestparameters
+FROM   security.cloudtrail_org
+WHERE  day BETWEEN '2026/12/13' AND '2026/12/22'
+  AND  errorcode IS NULL
+  AND  sourceipaddress IN ('198.51.100.7', '203.0.113.24')
+  AND  regexp_like(eventname, '^(Create|Put|Attach|Update|Add)')
+ORDER  BY eventtime;''', marks=[(5, 'day', 'パーティションの列です。指定しないと、保存したログをすべて読み取ります。'), (6, 'sessionissuer', 'セッション名は毎回変わるので、元の IAM ロールの ARN で検索します。'), (17, 'sourceip', '1 で見つけた IP アドレスを指定し、別の認証情報による操作も調べます。')], d='''し 1 つ目のクエリは、VPC エンドポイント経由の正規の呼び出しを除くために、社内の IP アドレスを対象から外します。
+し 新しい IP アドレスが見つかったら、2 つ目の条件に追加し、見つからなくなるまで繰り返します。
+ほ 直近の操作なら、CloudWatch Logs Insights でも検索できます。対象は、ロググループの保持期間の中のログです。
+試 「AssumeRole で移動した先の操作を追跡する」→ AssumeRole の応答にあるアクセスキー ID で、次の操作を検索します。
+注 S3 の `GetObject` は、データイベントを記録している場合だけ検索できます。読み取られたファイルの特定に必要です。'''),
+ table=dict(title='侵入への対応を、|検出から復旧まで|の段階で整理する', cols=['段階', '作業', '使うサービス'], rows=[('検出', '攻撃シーケンスを受信', 'GuardDuty・EventBridge'), ('封じ込め', 'EC2 とセッションの隔離', 'IAM・セキュリティグループ'), ('調査', '経路と範囲の特定', 'Detective・Athena'), ('排除', '追加されたキーと関数の削除', 'IAM・Lambda・Inspector'), ('復旧', '修正済みの AMI で入れ替え', 'EC2 Auto Scaling')], hi=2, d='''し 封じ込めは、調査が終わる前に行います。証拠を残すため、EC2 は終了せずに隔離します。
+し 排除は、範囲を確定してから一度に行います。一部だけを削除すると、残った認証情報で再び侵入されます。
+ほ AWS Security Incident Response は、検出結果のトリアージと、AWS の専門チームの支援を提供するサービスです。
+試 「SG を変更しても、攻撃者の接続が切れない」→ 追跡中の既存の接続は残ります。ネットワーク ACL でも通信を拒否します。
+注 復旧の後も、追加されたキーと同じ名前や IP アドレスによる操作を、一定の期間は監視します。'''),
+ quiz=[('GuardDuty の検出結果ごとに、関係する IAM ロール・IP アドレス・EC2 の過去の動作を、グラフで調査できるようにしたい。ログの収集や結合の処理は作りたくない。どうするか。', [('Amazon Detective を組織で有効にし、検出結果に関係するリソースの動作を表示する', 'ログと検出結果を自動で関連付け、最長 1 年分の動作を表示します。'), ('CloudTrail のログを OpenSearch Service に送り、ダッシュボードを作成する', 'ログの収集と結合の処理を、自社で作成する必要があります。'), ('AWS Config の高度なクエリで、リソースの関係を検索する', '設定の情報だけです。API の操作と通信の履歴は含みません。'), ('Security Hub CSPM のインサイトで、検出結果をリソースごとに集計する', '検出結果の件数の集計です。検出の前後の動作は分かりません。')], '検出結果の原因と範囲の調査には、Amazon Detective を使います。'), ('侵入された EC2 を作り直し、EC2 のロールのアクティブなセッションも取り消した。9 日後、同じ攻撃者の IP アドレスから、IAM ユーザーによる API の呼び出しが見つかった。原因はどれか。', [('攻撃者が侵入中に作成した、IAM ユーザーのアクセスキーが残っている', '長期の認証情報は、ロールのセッションを取り消しても無効になりません。'), ('取り消しの前に発行された、ロールの一時認証情報が使われている', '取り消しで付いたポリシーが拒否します。IAM ユーザーの操作にもなりません。'), ('作り直した EC2 で、IMDSv1 を許可している', '取得されるのは、ロールの一時認証情報です。IAM ユーザーの認証情報ではありません。'), ('GuardDuty の以前の検出結果を、アーカイブしていない', '検出結果の表示の状態です。認証情報の有効と無効には影響しません。')], '侵入の対応では、攻撃者が追加した長期の認証情報も調べて削除します。')])]
+SERVICES = [('cloudtrail', 'AWS CloudTrail', '全アカウントの API の操作を記録する'),
+ ('config', 'AWS Config', '設定が基準に準拠しているかを評価する'),
+ ('securityhub', 'AWS Security Hub CSPM', '標準で設定をチェックし、検出結果を集約する'),
+ ('securityhub', 'AWS Security Hub', '検出結果を関連付けて、優先順位を示す'),
+ ('inspector', 'Amazon Inspector', 'ソフトウェアの脆弱性を検出する'),
+ ('guardduty', 'Amazon GuardDuty', '脅威と一連の攻撃を検出する'),
+ ('detective', 'Amazon Detective', '侵入の経路と影響の範囲を調査する'),
+ ('athena', 'Amazon Athena', 'S3 に保存したログを SQL で検索する')]
+SOURCES = ['https://docs.aws.amazon.com/awscloudtrail/latest/userguide/creating-trail-organization.html|CloudTrail：組織の証跡',
+ 'https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-lake-service-availability-change.html|CloudTrail Lake：提供の変更',
+ 'https://docs.aws.amazon.com/securityhub/latest/userguide/controls-findings-create-update.html|Security Hub CSPM：コントロールの検出結果',
+ 'https://aws.amazon.com/blogs/security/how-to-prioritize-security-risks-using-aws-security-hub-exposure-findings/|Security Hub：露出の検出結果による優先順位',
+ 'https://docs.aws.amazon.com/guardduty/latest/ug/guardduty-extended-threat-detection.html|GuardDuty：拡張脅威検出',
+ 'https://aws.amazon.com/blogs/security/streamline-security-response-at-scale-with-aws-security-hub-automation/|Security Hub：自動化ルールと EventBridge',
+ 'https://docs.aws.amazon.com/security-lake/latest/userguide/internal-sources.html|Security Lake：AWS のサービスからの収集',
+ 'https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resolver-query-logs.html|Route 53 VPC Resolver：クエリログ',
+ 'https://docs.aws.amazon.com/detective/latest/userguide/what-is-detective.html|Amazon Detective：概要']

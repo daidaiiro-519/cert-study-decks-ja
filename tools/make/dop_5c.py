@@ -16,7 +16,7 @@ META = dict(gl_per=10,
  closing=('最初の失敗を読み、', '根本原因を直す'),
  rules=[('最初に失敗したイベントを読む', '後に続く失敗の多くは、最初の失敗の結果'), ('再実行の前に、失敗の記録を保存する', '停止した ECS タスクの情報は、約 1 時間で消える'), ('原因を直した後に、再発を防ぐ検査を足す', 'テンプレートとパイプラインで、自動で検査する')],
  next='次は「分野6 その1・ID とアクセス管理」（タスク 6.1）',
- terms={'canary': 'CloudWatch Synthetics で、利用者と同じ操作を定期的に実行し、画面や API を確認するスクリプト', 'HAR': 'ブラウザの通信ごとの URL・応答・時間を記録したファイル（HTTP Archive）', '根本原因分析': '「なぜ」をくり返して、障害を起こした最初の原因を見つける分析', 'Five Whys': '「なぜ」を 5 回くり返して、根本原因を見つける分析の方法', 'インシデントレポート': 'CloudWatch investigations の調査から、時系列・影響・原因・再発防止の作業をまとめる報告書', '仮説': 'CloudWatch investigations が示す、原因の候補。担当者が採用するかを決める', '調査グループ': 'CloudWatch investigations の調査に使うロール・保持期間・暗号化をまとめた設定', 'OpsCenter': 'Systems Manager の機能。運用の問題を OpsItem として記録し、担当者と状態を管理する', '指数バックオフ': '再試行のたびに、待ち時間を約 2 倍に広げる方法', 'ジッター': '再試行の待ち時間をランダムにずらし、同じ時刻への集中を防ぐ方法', 'アーティファクト': 'ステージの間で渡すファイル。CodePipeline は S3 バケットに保存する', 'リビジョン': 'CodeDeploy が配布する、アプリのファイルと AppSpec ファイルをまとめたもの', 'ApplicationStop': 'CodeDeploy で、動いているアプリを停止するイベント。前回成功したリビジョンのスクリプトを使う', 'grant': 'KMS キーの使用を、特定のロールやサービスに許可する設定', 'UPDATE_ROLLBACK_FAILED': 'スタックの更新に失敗し、元に戻す処理にも失敗した状態', '137': 'コンテナが SIGKILL で強制終了されたことを示す終了コード。多くはメモリ不足で起きる', 'タスク実行ロール': 'ECS がイメージの取得、シークレットの取得、ログの送信に使う IAM ロール', 'CrashLoopBackOff': 'Pod のコンテナが起動直後の終了をくり返し、再起動まで待っている状態', 'Pending': 'Pod の配置先のノードが決まらないか、起動の準備が終わっていない状態', 'サーキットブレーカー': '失敗が続く呼び出し先への通信を一時的に止め、呼び出し元を守る仕組み'},
+ terms={'バックグラウンド': 'シェルから切り離して実行し、スクリプトが終了した後も処理を続ける実行方法', 'ライフサイクルイベント': 'CodeDeploy のデプロイで、順番に実行される処理の単位（ApplicationStop・Install など）', 'canary': 'CloudWatch Synthetics で、利用者と同じ操作を定期的に実行し、画面や API を確認するスクリプト', 'HAR': 'ブラウザの通信ごとの URL・応答・時間を記録したファイル（HTTP Archive）', '根本原因分析': '「なぜ」をくり返して、障害を起こした最初の原因を見つける分析', 'Five Whys': '「なぜ」を 5 回くり返して、根本原因を見つける分析の方法', 'インシデントレポート': 'CloudWatch investigations の調査から、時系列・影響・原因・再発防止の作業をまとめる報告書', '仮説': 'CloudWatch investigations が示す、原因の候補。担当者が採用するかを決める', '調査グループ': 'CloudWatch investigations の調査に使うロール・保持期間・暗号化をまとめた設定', 'OpsCenter': 'Systems Manager の機能。運用の問題を OpsItem として記録し、担当者と状態を管理する', '指数バックオフ': '再試行のたびに、待ち時間を約 2 倍に広げる方法', 'ジッター': '再試行の待ち時間をランダムにずらし、同じ時刻への集中を防ぐ方法', 'アーティファクト': 'ステージの間で渡すファイル。CodePipeline は S3 バケットに保存する', 'リビジョン': 'CodeDeploy が配布する、アプリのファイルと AppSpec ファイルをまとめたもの', 'ApplicationStop': 'CodeDeploy で、動いているアプリを停止するイベント。前回成功したリビジョンのスクリプトを使う', 'grant': 'KMS キーの使用を、特定のロールやサービスに許可する設定', 'UPDATE_ROLLBACK_FAILED': 'スタックの更新に失敗し、元に戻す処理にも失敗した状態', '137': 'コンテナが SIGKILL で強制終了されたことを示す終了コード。多くはメモリ不足で起きる', 'タスク実行ロール': 'ECS がイメージの取得、シークレットの取得、ログの送信に使う IAM ロール', 'CrashLoopBackOff': 'Pod のコンテナが起動直後の終了をくり返し、再起動まで待っている状態', 'Pending': 'Pod の配置先のノードが決まらないか、起動の準備が終わっていない状態', 'サーキットブレーカー': '失敗が続く呼び出し先への通信を一時的に止め、呼び出し元を守る仕組み'},
  d_how='''章 タスク 5.3 で問われるのは、失敗したデプロイの分析と、失敗したプロセス（Auto Scaling・ECS・EKS）の分析です。
 章 どのサービスでも、失敗の理由は、そのサービスのイベントに記録されます。どの画面と API で読むかを、サービスごとに覚えます。
 読 左の列から順に進めます。範囲を絞る前にログを読み始めると、関係のないサービスを調べて時間がかかります。''',
@@ -43,11 +43,10 @@ dict(skill='5.3.K2 5.3.K1 5.3.1',
  right='canary・Health・変更履歴を確認する',
  need='「画面が開かない」という連絡から数分で、原因の範囲を絞り込みたい',
  cmp='''
- u=users:店舗の担当者 | f=cloudfront:会計の画面 | s=s3:画面のファイル
- o=users:オンコール担当者 | . | p=codepipeline:直前のデプロイ
- . | c+=synthetics:画面の canary | h+=health:影響するイベント
+ u=users:店舗の担当者 | f=cloudfront:会計の画面 | s=s3:画面のファイル | p=codepipeline:直前のデプロイ
+ o=users:オンコール担当者 | c+=synthetics:画面の canary | . | h+=health:AWS Health／AWS の障害
  - u>f bad 404; f>s; p>s; o>f 正常に表示
- + u>f bad 404; f>s; p>s; o>p 14:02; o>c 画面と HAR; o>h''',
+ + u>f bad 404; f>s; p>s; c>f; o>c; o>h; o>p''',
  prob='社内の PC では正常に表示されたため様子を見たが、52 分後に、直前のデプロイが原因と分かった',
  key='「デプロイの後、利用者の操作が失敗する」→ Synthetics の canary が保存したスクリーンショット・HAR・ログ',
  kw=('自社のリソースが、AWS の障害の影響を受けているか確認したい', 'AWS Health の、アカウントのイベント', '公開の「サービスの状態」では、自社への影響は分からない'),
@@ -59,13 +58,13 @@ dict(skill='5.3.K2 5.3.K1 5.3.1',
  fig=dict(title='|canary・Health・デプロイの履歴|から、原因の範囲を絞り込む', g='''
  u=users:店舗の担当者 | f=cloudfront:Amazon CloudFront／古い index.html | s=s3:Amazon S3／会計の画面のファイル | p=codepipeline:AWS CodePipeline／14:02 のデプロイ | .
  . | c=synthetics:CloudWatch Synthetics／5 分ごとの canary | w=cloudwatch:CloudWatch アラーム／成功率 | n=sns:Amazon SNS／通知 | o=users:オンコール担当者
- . | e=s3:Amazon S3／画面・HAR・ログ | . | h=health:AWS Health／影響するイベント | .
- u>f; f>s; p>s; c>f 1; c>w; w>n 2; n>o; c>e; o>e 3; o>h 4; o>p 5''', steps=['canary が、5 分ごとに会計の画面を開いて操作します。失敗すると、画面・HAR・ログを S3 に保存します。', '成功率が下がると、CloudWatch アラームが、SNS でオンコール担当者に通知します。', '担当者が HAR を開き、デプロイで削除された JavaScript のファイルが 404 になっていると確認します。', 'AWS Health で、自社に影響する AWS の障害がないことを確認します。', '失敗の始まりと 14:02 のデプロイの時刻が一致するので、前の実行にロールバックします。'], d='''し canary の結果は、CloudWatchSynthetics の名前空間に SuccessPercent などのメトリクスで記録され、アラームに使えます。
+ . | e=s3:Amazon S3／スクリーンショットと HAR | . | h=health:AWS Health／影響するイベント | .
+ u>f; f>s; p>s; c>f 1; c>w; w>n 2; n>o; c>e; o>e 3; o>h 4; o>p 5''', steps=['canary が、5 分ごとに会計の画面を操作します。失敗すると、スクリーンショットと HAR を S3 に保存します。', '成功率が下がると、CloudWatch アラームが、SNS でオンコール担当者に通知します。', '担当者が HAR を開き、デプロイで削除された JavaScript のファイルが 404 になっていると確認します。', 'AWS Health で、自社に影響する AWS の障害がないことを確認します。', '失敗の始まりと 14:02 のデプロイの時刻が一致するので、前の実行にロールバックします。'], d='''し canary の結果は、CloudWatchSynthetics の名前空間に SuccessPercent などのメトリクスで記録され、アラームに使えます。
 し V2 のパイプラインでは、ステージを、前に成功した実行にロールバックできます。原因の詳しい調査は、復旧の後に行います。
 ほ X-Ray のトレースは、サーバー側の処理の時間と失敗を示します。画面のファイルの 404 は、HAR か CloudFront のログで見つけます。
 試 「デプロイの直後に失敗を検知し、自動で戻す」→ デプロイの後に canary を実行し、アラームでロールバックします。
 注 古い index.html のキャッシュが残っている間に、前の JavaScript のファイルを削除すると、404 になります。'''),
- code=dict(title='|canary の失敗の証拠|と、AWS Health のイベントを取得する', sec='AWS CLI ・ 範囲の絞り込み', cap='失敗した実行の理由・AWS の障害・直前のデプロイを表示するコマンド', lang='bash', src='''# 1. 失敗した実行と、その理由
+ code=dict(title='|canary の失敗の証拠|と、AWS Health のイベントを取得する', sec='AWS CLI ・ Synthetics と Health', cap='失敗した実行の理由・AWS の障害・直前のデプロイを表示するコマンド', lang='bash', src='''# 1. 失敗した実行と、その理由
 aws synthetics get-canary-runs --name accounting-web \\
   --max-results 5 \\
   --query 'CanaryRuns[?Status.State==`FAILED`].{
@@ -115,7 +114,7 @@ dict(skill='5.3.K3 5.3.K1 5.3.K2',
  . | t=ssm:OpsCenter／担当者と期限 | l=logs:Amazon CloudWatch Logs／接続のエラー | x=xray:AWS X-Ray／DB の待ち 9 秒 | .
  g=git:Git リポジトリ／共通テンプレート | p=codepipeline:AWS CodePipeline／設定の検査 | . | . | .
  [cloud] f d w i x l p t
- f>d bad; d>w dash; w>i 1; x>i dash; l>i dash; i>o 2; o>t 3; t>g 4; g>p; p>f 5''', steps=['接続数のアラームが調査を始めます。investigations が、同じ時刻のトレースとログから原因の候補を示します。', '担当者が候補を採用し、インシデントレポートを作ります。なぜを 5 回くり返し、共通テンプレートに着きます。', '修正の作業を OpsItem に登録し、担当者と期限を決めます。', '開発チームが、再試行を指数バックオフとジッターに変え、RDS Proxy 経由の接続にします。', 'パイプラインが、固定間隔の再試行を検査で拒否し、直した設定を全関数にデプロイします。'], d='''し インシデントレポートを作るには、採用した仮説が 1 つ以上必要です。なぜの分析は、レポートの「Guide Me」から対話で進めます。
+ f>d bad; d>w dash; w>i 1; x>i dash; l>i dash; i>o 2; o>t 3; t>g 4; g>p; p>f 5''', steps=['接続数のアラームが調査を始めます。investigations が、同じ時刻のトレースとログから原因の候補を示します。', '担当者が候補を採用し、インシデントレポートを作ります。なぜを 5 回くり返し、テンプレートが原因と特定します。', '修正の作業を OpsItem に登録し、担当者と期限を決めます。', '開発チームが、再試行を指数バックオフとジッターに変え、RDS Proxy 経由の接続にします。', 'パイプラインが、固定間隔の再試行を検査で拒否し、直した設定を全関数にデプロイします。'], d='''し インシデントレポートを作るには、採用した仮説が 1 つ以上必要です。なぜの分析は、レポートの「Guide Me」から対話で進めます。
 し CloudWatch アラームのアクションには、OpsItem の作成も指定できます。アラームごとに、問題が自動で登録されます。
 ほ Systems Manager Incident Manager は、新規の受付が終了しています。既存の利用者は使い続けられますが、機能は追加されません。
 注 調査を終了すると、レポートの事実を編集できません。外部の会社の障害など、AWS にない情報は、終了の前に追加します。'''),
@@ -173,7 +172,7 @@ dict(skill='5.3.1',
 し CloudFormation にサービスロールを使うときは、倉庫のロールに、そのロールを渡す iam:PassRole も必要です。
 ほ ビルドが失敗したときは、CodeBuild のフェーズの詳細で、失敗したコマンドと終了コードを確認します。
 注 パイプラインの暗号化キーは、キーの ARN で指定します。エイリアスは、作成したアカウントの中だけで有効です。'''),
- code=dict(title='|失敗したアクションと、拒否された操作|を表示する', sec='AWS CLI ・ AWS CodePipeline', cap='アクションのエラーと KMS の拒否を表示し、ビルドのコンテナに接続するコマンド', lang='bash', src='''# 1. 失敗したアクションと、エラーの全文
+ code=dict(title='CodePipeline の|失敗したアクションと、拒否された操作|を表示する', sec='AWS CLI ・ AWS CodePipeline', cap='アクションのエラーと KMS の拒否を表示し、ビルドのコンテナに接続するコマンド', lang='bash', src='''# 1. 失敗したアクションと、エラーの全文
 aws codepipeline list-action-executions \\
   --pipeline-name warehouse --max-results 20 \\
   --query 'actionExecutionDetails[?status==`Failed`].{
@@ -193,6 +192,7 @@ aws codebuild start-build --project-name warehouse \\
 aws codebuild batch-get-builds --ids "$NEW_BUILD_ID" \\
   --query 'builds[0].debugSession.sessionTarget' ''', marks=[(6, 'Summary', 'デプロイ先のサービスが返したエラーの文です。失敗の理由が書かれています。'), (11, 'AccessDenied', '拒否されたロールと、対象のキーの ARN が分かります。'), (15, 'breakpoint', 'ここで一時停止します。調査の後は、codebuild-resume で再開します。')], d='''し Session Manager で接続するには、CodeBuild のサービスロールに ssmmessages の 4 つのアクションの許可が必要です。
 し CodePipeline のアクションの実行の履歴は、最長 12 か月保持されます。
+し 別のアカウントのキーを使う操作は、呼び出し元とキーの所有者の、両方のアカウントの CloudTrail に記録されます。
 ほ `lookup-events` で検索できるのは、1 つのリージョンの過去 90 日の管理イベントです。それより前は、証跡のログを Athena で検索します。
 注 ブレークポイントで停止している間も、ビルドの料金がかかります。Windows の環境では、この機能を使えません。'''),
  table=dict(title='|パイプラインのエラー|から、原因と直す設定を見つける', cols=['エラー・見え方', 'よくある原因', '直す設定'], rows=[('Access Denied（別のアカウント）', 'S3・KMS・ロールの許可の不足', 'バケット・キー・信頼のポリシー'), ('Docker デーモンに接続できない', '特権モードが無効', 'CodeBuild の環境の特権モード'), ('依存パッケージの取得でタイムアウト', 'VPC からインターネットへの経路がない', 'プライベートサブネットと NAT'), ('ソースのステージが始まらない', '接続の状態が「保留中」', 'CodeConnections の接続の承認'), ('YAML_FILE_ERROR', 'buildspec の書式か場所の誤り', 'ファイル名・場所・インデント')], hi=0, d='''し CodeConnections の接続は、CLI や CloudFormation で作ると「保留中」になります。コンソールで承認すると、使えるようになります。
@@ -251,7 +251,7 @@ aws deploy create-deployment --application-name store-app \\
 し この設定は、BeforeBlockTraffic と AfterBlockTraffic の失敗も無視します。どちらも、前のリビジョンのスクリプトを使うイベントです。
 ほ `--file-exists-behavior` は、Install でのファイルの重複の扱いを決める設定です。スクリプトの失敗には効きません。
 注 Auto Scaling グループのインスタンスは、失敗すると終了されることがあります。ログは CloudWatch Logs に送っておきます。'''),
- table=dict(title='|失敗したイベント|から、原因と対処を見つける', cols=['イベントの結果', 'よくある原因', '対処'], rows=[('すべてのイベントが Skipped', 'エージェントの停止・権限・通信', 'エージェントと IAM の権限'), ('ApplicationStop が失敗', '前のリビジョンのスクリプト', '失敗を無視してデプロイ'), ('Install で「already exists」', '手作業で置いたファイル', 'file-exists-behavior の指定'), ('ApplicationStart がタイムアウト', 'スクリプトが終了しない', 'アプリをバックグラウンドで起動'), ('AllowTraffic が失敗', 'ヘルスチェックに不合格', 'ターゲットグループの設定')], hi=1, d='''し イベントのタイムアウトは、AppSpec ファイルの `timeout` で決めます。1 つのイベントの上限は 1 時間です。
+ table=dict(title='CodeDeploy の|失敗したイベント|から、原因と対処を見つける', cols=['イベントの結果', 'よくある原因', '対処'], rows=[('すべてのイベントが Skipped', 'エージェントの停止・権限・通信', 'エージェントと IAM の権限'), ('ApplicationStop が失敗', '前のリビジョンのスクリプト', '失敗を無視してデプロイ'), ('Install で「already exists」', '手作業で置いたファイル', 'file-exists-behavior の指定'), ('ApplicationStart がタイムアウト', 'スクリプトが終了しない', 'アプリをバックグラウンドで起動'), ('AllowTraffic が失敗', 'ヘルスチェックに不合格', 'ターゲットグループの設定')], hi=1, d='''し イベントのタイムアウトは、AppSpec ファイルの `timeout` で決めます。1 つのイベントの上限は 1 時間です。
 し AllowTraffic にはスクリプトがなく、ログにエラーが出ません。ELB のターゲットの状態と、異常の理由を確認します。
 ほ OVERWRITE はリビジョンのファイルで上書きし、RETAIN はサーバーのファイルを残します。
 注 アプリを起動するスクリプトは、出力をファイルに向けて、すぐに終了させます。終了しないと、CodeDeploy が完了を待ち続けます。'''),
@@ -260,7 +260,7 @@ aws deploy create-deployment --application-name store-app \\
 dict(skill='5.3.1 5.3.K3',
  t='|スタックイベント|で、CloudFormation の失敗を調べる',
  wrong='一覧の上から順にエラーを直す',
- right='最初の失敗を直し、続行する',
+ right='最初の失敗を調べ、ロールバックを続行',
  need='更新が失敗した理由を見つけ、停止したスタックを安全に操作できる状態に戻したい',
  cmp='''
  u=users:基盤チーム | c=cfn:配送のスタック | q=sqs:削除されたキュー
@@ -275,7 +275,7 @@ dict(skill='5.3.1 5.3.K3',
 し 失敗すると、CloudFormation は処理中のリソースを取り消し、前の状態へのロールバックを自動で始めます。
 ほ CREATE_FAILED のリソースを残して調べたいときは、ロールバックを無効にして実行します（disable-rollback）。
 試 「ROLLBACK_COMPLETE のスタックを更新できない」→ 最初の作成に失敗した状態です。スタックを削除して、作り直します。''',
- fig=dict(title='最初の FAILED を直し、|ロールバックを続行|する', g='''
+ fig=dict(title='最初の FAILED を調べ、スタックの|ロールバックを続行|する', g='''
  u=users:基盤チーム | c=cfn:AWS CloudFormation／配送のスタック | r=role:IAM ロール／スタックのサービスロール! | p=rdsproxy:Amazon RDS Proxy／作成に失敗
  . | e=ci-list:スタックイベント／FAILED だけを表示 | . | .
  . | . | . | q=sqs:Amazon SQS／手作業で削除!
@@ -284,7 +284,7 @@ dict(skill='5.3.1 5.3.K3',
 ほ ドリフト検出は、手作業の変更を見つける機能です。更新の前に実行すると、削除されたリソースに気付けます。
 試 「変更セットの作成で失敗する」→ プロパティの誤りや、既存のリソースとの名前の重複を、デプロイの前に検証した結果です。
 注 RDS Proxy の作成には、プロキシがシークレットを読むロールを渡す、iam:PassRole の許可も必要です。'''),
- code=dict(title='|失敗のイベントだけ|を表示し、ロールバックを続行する', sec='AWS CLI ・ AWS CloudFormation', cap='最初の失敗の理由を表示し、停止したロールバックを続行するコマンド', lang='bash', src='''# 1. 失敗のイベントだけを表示する
+ code=dict(title='スタックの|失敗のイベントだけ|を表示し、ロールバックを続行する', sec='AWS CLI ・ AWS CloudFormation', cap='最初の失敗の理由を表示し、停止したロールバックを続行するコマンド', lang='bash', src='''# 1. 失敗のイベントだけを表示する
 aws cloudformation describe-events --stack-name delivery \\
   --filters FailedEvents=true \\
   --query 'OperationEvents[].[Timestamp, LogicalResourceId,
@@ -301,7 +301,7 @@ aws cloudformation continue-update-rollback \\
 # 4. 検証環境では、失敗した時点で停止して調べる
 aws cloudformation deploy --stack-name delivery-dev \\
   --template-file delivery.yaml --disable-rollback \\
-  --capabilities CAPABILITY_IAM''', marks=[(3, 'FailedEvents', '進行中のイベントを除き、失敗のイベントだけを返します。'), (8, 'continue', '原因が残っていると、また失敗します。先に直してから実行します。'), (13, 'OldQueue', 'スキップしたリソースは、実際の状態とテンプレートが一致しなくなります。')], d='''し CloudFormation のコンソールは、失敗の原因と考えられるイベントに「根本原因を検出」のラベルを付けます。
+  --capabilities CAPABILITY_IAM''', marks=[(3, 'FailedEvents', '進行中のイベントを除き、失敗のイベントだけを返します。'), (8, 'continue', '原因が残っていると、また失敗します。先に直してから実行します。'), (13, 'OldQueue', 'スキップしたリソースは、実際の状態とテンプレートが一致しなくなります。')], d='''し コンソールのスタックイベントで「根本原因を検出」を選ぶと、失敗の原因と考えられるイベントが示されます。
 し スキップしたリソースは UPDATE_COMPLETE として扱われます。次の更新の前に、テンプレートか実際の設定を直して一致させます。
 ほ ネストされたスタックの失敗では、親のスタックに対してロールバックの続行を実行します。
 注 本番で `--disable-rollback` を使うと、失敗した途中の状態が残ります。調査のための検証環境で使います。'''),
@@ -335,12 +335,12 @@ dict(skill='5.3.2 5.3.K1',
  . | n=sns:Amazon SNS／通知 | b=eventbridge:Amazon EventBridge／起動の失敗 | r=role:IAM ロール／サービスにリンクされたロール
  . | . | m=imagebuilder:EC2 Image Builder／暗号化した AMI | k=kms:AWS KMS／AMI のキー
  [acct さざなみ雑貨のアカウント] w g e n b r [acct ツールアカウント] m k
- w>g 1; m>k 2; g>e 3 bad; g>r; r>k 4; g>b 5; b>n; n>o''', steps=['アラームでスケーリングポリシーが動き、希望する容量が 26 台から 30 台に増えます。', '起動テンプレートの AMI は、ツールアカウントの KMS キーで暗号化されています。', 'EBS ボリュームを復号できず、EC2 が起動直後に終了します。理由はアクティビティに記録されます。', 'キーポリシーでアカウントを許可し、サービスにリンクされたロールへの grant を作成します。', '起動の失敗のイベントを EventBridge で受け取り、SNS で担当者に通知します。'], d='''し サービスにリンクされたロールのポリシーは変更できません。別のアカウントのキーの許可は、grant で追加します。
+ w>g 1; m>k 2; g>e 3 bad; g>r dash; r>k 4; g>b 5; b>n; n>o''', steps=['アラームでスケーリングポリシーが動き、希望する容量が 26 台から 30 台に増えます。', '起動テンプレートの AMI は、ツールアカウントの KMS キーで暗号化されています。', 'EBS ボリュームを復号できず、EC2 が起動直後に終了します。理由はアクティビティに記録されます。', 'キーポリシーでアカウントを許可し、サービスにリンクされたロールへの grant を作成します。', '起動の失敗のイベントを EventBridge で受け取り、SNS で担当者に通知します。'], d='''し サービスにリンクされたロールのポリシーは変更できません。別のアカウントのキーの許可は、grant で追加します。
 し 確認する順番は、アラームの状態 → 希望する容量 → スケーリングアクティビティ → ヘルスチェックです。
 ほ インスタンスプロファイルのロールは、起動した後のアプリが使います。起動するときの復号には使われません。
 試 「同じアカウントのカスタマーマネージドキー」なら、grant でなく、キーポリシーでこのロールを直接許可できます。
 注 新しい AMI に変えた日に、1 台起動するテストを行います。セールの日に初めて失敗することを防げます。'''),
- code=dict(title='|起動の失敗の理由|を表示し、KMS の grant を作成する', sec='AWS CLI ・ EC2 Auto Scaling', cap='起動の失敗の理由を一覧にし、サービスにリンクされたロールにキーの使用を許可するコマンド', lang='bash', src='''# 1. 失敗した起動の理由
+ code=dict(title='EC2 の|起動の失敗の理由|を表示し、KMS の grant を作成する', sec='AWS CLI ・ EC2 Auto Scaling', cap='起動の失敗の理由を一覧にし、サービスにリンクされたロールにキーの使用を許可するコマンド', lang='bash', src='''# 1. 失敗した起動の理由
 aws autoscaling describe-scaling-activities \\
   --auto-scaling-group-name sazanami-web --max-items 100 \\
   --query 'Activities[?StatusCode==`Failed`||StatusCode==`Cancelled`]
@@ -386,15 +386,15 @@ dict(skill='5.3.2 5.3.K1',
 し ECS のコンソールと API に停止したタスクが表示されるのは、約 1 時間です。消えると、停止理由も終了コードも確認できません。
 ほ アプリのログには、強制終了の理由が残りません。停止理由は、ECS のイベントで確認します。
 試 「タスクが起動と停止をくり返す」→ 停止コードと終了コードを確認します。必要なタスク数の変更では直りません。''',
- fig=dict(title='|停止のイベント|を保存し、終了コードから原因を特定する', g='''
+ fig=dict(title='ECS の|停止のイベント|を保存し、終了コードから原因を特定する', g='''
  e=ecs:Amazon ECS／在庫の引き当て! | b=eventbridge:EventBridge ルール／STOPPED のタスク | l=logs:Amazon CloudWatch Logs／停止理由を 90 日保存 | q=cloudwatch:CloudWatch Logs Insights／終了コードごとの件数 | o=users:在庫の開発チーム
  . | c=cloudwatch:Container Insights／メモリの使用率 | a=cloudwatch:CloudWatch アラーム／停止の回数 | n=sns:Amazon SNS／通知 | .
  e>b 1; b>l 2; q>l; o>q 3; e>c 4 dash; l>a; a>n 5; n>o''', steps=['タスクが停止すると、ECS が、停止理由と終了コードを含むイベントを EventBridge に送ります。', 'ルールが、STOPPED のイベントだけを CloudWatch Logs に送り、90 日間保存します。', '開発チームが、Logs Insights で終了コードごとに数えます。42 回とも 137 でした。', 'Container Insights で、使用量が上限の 512 MB に達していると確認し、タスク定義の上限を 1,024 MB にします。', '停止が続くとアラームが発生し、SNS で開発チームに通知します。'], d='''し ECS のコンソールの「イベントキャプチャ」を有効にすると、EventBridge ルールとロググループが自動で作成されます。
 し 終了コードは、0 が正常、1 がアプリのエラー、137 が SIGKILL、143 が SIGTERM での終了です。
 ほ 停止の処理が stopTimeout（既定 30 秒）を超えたときも、SIGKILL で 137 になります。停止理由の文で、メモリ不足と見分けます。
 試 「メモリの使用量が、時間とともに増え続ける」→ メモリリークです。上限を増やしても、停止までの時間が延びるだけです。
-注 ログには、CloudWatch Logs への書き込みを EventBridge に許可するリソースポリシーが必要です。'''),
- code=dict(title='|停止理由と、前のコンテナのログ|を表示する', sec='AWS CLI と kubectl ・ ECS と EKS', cap='ECS のタスクの停止理由と、EKS の Pod のイベントとログを表示するコマンド', lang='bash', src='''# ECS：停止したタスクの理由（停止から約 1 時間以内）
+注 EventBridge からログを書き込むには、それを許可する CloudWatch Logs のリソースポリシーが必要です。'''),
+ code=dict(title='ECS の|停止理由|と、EKS の|前のコンテナのログ|を表示する', sec='AWS CLI と kubectl ・ ECS と EKS', cap='ECS のタスクの停止理由と、EKS の Pod のイベントとログを表示するコマンド', lang='bash', src='''# ECS：停止したタスクの理由（停止から約 1 時間以内）
 T=$(aws ecs list-tasks --cluster prod --service-name stock \\
   --desired-status STOPPED --query 'taskArns' --output text)
 aws ecs describe-tasks --cluster prod --tasks $T \\

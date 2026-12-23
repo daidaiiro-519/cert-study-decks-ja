@@ -66,7 +66,7 @@ dict(skill='2.2.1',
 ほ S3 のバケットポリシーでも読み取りを制限できますが、S3 の管理者はバケットポリシーを変更できます。KMS キーの権限は、S3 の権限とは別に管理できます。
 試 「AWS のサービスに、キーの使用を一時的に許可する」→ キーポリシーの変更ではなく、グラント（`CreateGrant`）を使います。
 注 `kms:PutKeyPolicy` を持つ管理者は、自分に復号を許可できます。キーポリシーの変更を EventBridge で検出し、SNS で通知します。'''),
- code=dict(title='会員アプリだけに復号を許可する、|KMS キー|を定義する', sec='AWS KMS ・ CloudFormation', cap='180 日ごとに自動で更新し、S3 を経由した復号だけを許可する KMS キーの CloudFormation テンプレート', lang='yaml', src='''MemberKey:
+ code=dict(title='会員アプリだけに復号を許可する、|KMS キー|を定義する', sec='CloudFormation ・ AWS KMS', cap='180 日ごとに自動で更新し、S3 を経由した復号だけを許可する KMS キーの CloudFormation テンプレート', lang='yaml', src='''MemberKey:
   Type: AWS::KMS::Key
   Properties:
     EnableKeyRotation: true
@@ -126,7 +126,7 @@ dict(skill='2.2.1',
 ほ AWS Encryption SDK では、データキーを、2 つのリージョンの別々の KMS キーで暗号化する方法もあります。リージョンごとに、キーマテリアルを分けられます。
 試 「東京リージョンの障害中に、大阪で新しいデータを暗号化する」→ レプリカキーで `GenerateDataKey` を実行できます。プライマリキーの変更は不要です。
 注 KMS の料金とクォータは、プライマリキーとレプリカキーのそれぞれに適用されます。'''),
- code=dict(title='大阪リージョンに、|レプリカキー|を作成する', sec='AWS KMS ・ CloudFormation（大阪）', cap='東京のプライマリキーから、大阪リージョンにレプリカキーを作成する CloudFormation テンプレート', lang='yaml', src='''CardKeyOsaka:
+ code=dict(title='大阪リージョンに、|レプリカキー|を作成する', sec='CloudFormation ・ AWS KMS', cap='東京のプライマリキーから、大阪リージョンにレプリカキーを作成する CloudFormation テンプレート', lang='yaml', src='''CardKeyOsaka:
   Type: AWS::KMS::ReplicaKey
   Properties:
     PrimaryKeyArn: !Ref TokyoKeyArn   # ...:key/mrk-1a2b
@@ -178,7 +178,7 @@ dict(skill='2.2.2',
 し 期限のイベントは、既定で 45 日前に始まります。`PutAccountConfiguration` の `DaysBeforeExpiry` で変更できます。
 ほ AWS Config の `acm-certificate-expiration-check` は、期限の近い証明書を非準拠として検出します。複数アカウントの結果は、Config アグリゲータで集計します。
 試 「CloudFront が 502 エラーを返す。オリジンの EC2 は自己署名の証明書を使う」→ オリジンにも、信頼された認証局の証明書が必要です。'''),
- code=dict(title='ACM の証明書と、|TLS 1.3 のリスナー|を作成する', sec='AWS Certificate Manager・ELB ・ CloudFormation', cap='DNS で検証する証明書と、その証明書を使う HTTPS のリスナーを作成する CloudFormation テンプレート', lang='yaml', src='''ShopCert:
+ code=dict(title='ACM の証明書と、|TLS 1.3 のリスナー|を作成する', sec='CloudFormation ・ ACM と ELB', cap='DNS で検証する証明書と、その証明書を使う HTTPS のリスナーを作成する CloudFormation テンプレート', lang='yaml', src='''ShopCert:
   Type: AWS::CertificateManager::Certificate
   Properties:
     DomainName: shop.example.com
@@ -204,7 +204,7 @@ HttpsListener:
 ほ IAM のサーバー証明書は、ACM が使えないリージョンで HTTPS のリスナーを使うときの方法です。
 試 「1 枚の証明書で、複数のサブドメインを保護する」→ ワイルドカード証明書です。`*.example.com` は、`a.b.example.com` には使えません。
 注 ACM が ALB や CloudFront に配布する証明書は、AWS のサービスだけで使えます。プライベートキーは取り出せません。'''),
- quiz=[('外部の認証局で購入した証明書を ACM にインポートし、ALB で使っている。期限切れによる停止を、最小の運用の負担で防ぎたい。認証局の指定はない。どうするか。', [('ACM のパブリック証明書を DNS 検証で発行し、ALB のリスナーの証明書を置き換える', 'CNAME レコードが残っている間、ACM が期限の前に自動で更新します。'), ('インポートした証明書で、ACM の自動更新を有効にする', 'インポートした証明書は、自動更新の対象外です。'), ('EventBridge で期限のイベントを検出し、Lambda 関数で新しい証明書をインポートする', '期限切れは防げますが、証明書の購入と関数の運用が残ります。'), ('ACM のパブリック証明書を、メール検証で発行する', '更新のたびに、ドメインの管理者がメールで承認する必要があります。')], '公開サイトの証明書は、ACM のパブリック証明書と DNS 検証で自動更新します。'), ('CloudFront ディストリビューションに、独自のドメイン名を設定する。東京リージョンの ACM で証明書を発行したが、CloudFront の設定で選択できない。原因はどれか。', [('証明書が、バージニア北部リージョンの ACM にない', 'CloudFront に関連付けられるのは、バージニア北部（us-east-1）の ACM の証明書だけです。'), ('証明書を、エクスポート可能な証明書として発行していない', 'エクスポートは、EC2 などのサーバーで使うための設定です。CloudFront では不要です。'), ('同じ証明書を、オリジンの ALB に関連付けていない', 'オリジンの証明書は、CloudFront とオリジンの間の通信に使います。別の証明書で構いません。'), ('証明書を、メール検証ではなく DNS 検証で発行している', 'どちらの方法で検証した証明書も、CloudFront で使えます。')], 'CloudFront の証明書は、us-east-1 の ACM で発行します。')]),
+ quiz=[('外部の認証局で購入した証明書を ACM にインポートし、ALB で使っている。期限切れによる停止を、最小の運用の負担で防ぎたい。認証局の指定はない。どうするか。', [('ACM のパブリック証明書を DNS 検証で発行し、ALB のリスナーの証明書を置き換える', 'CNAME レコードが残っている間、ACM が期限の前に自動で更新します。'), ('インポートした証明書で、ACM の自動更新を有効にする', 'インポートした証明書は、自動更新の対象外です。'), ('EventBridge で期限のイベントを検出し、Lambda 関数で新しい証明書をインポートする', '期限切れは防げますが、証明書の購入と関数の運用が残ります。'), ('ACM のパブリック証明書を、メール検証で発行する', '更新のたびに、ドメインの管理者がメールで承認する必要があります。')], '公開サイトの証明書は、ACM のパブリック証明書と DNS 検証で自動更新します。'), ('CloudFront ディストリビューションに、独自のドメイン名を設定する。東京リージョンの ACM で証明書を発行したが、CloudFront の設定で選択できない。原因はどれか。', [('証明書が、バージニア北部リージョンの ACM にない', 'CloudFront に関連付けられるのは、バージニア北部（us-east-1）の ACM の証明書だけです。'), ('証明書を、エクスポート可能な証明書として発行していない', 'エクスポートは、EC2 などのサーバーで使うための設定です。CloudFront では不要です。'), ('同じ証明書を、オリジンの ALB に関連付けていない', 'オリジンの証明書は、CloudFront とオリジンの間の通信に使います。別の証明書で構いません。'), ('ディストリビューションに、代替ドメイン名を追加していない', '代替ドメイン名を先に追加しても、選択できる証明書は変わりません。証明書のリージョンで決まります。')], 'CloudFront の証明書は、us-east-1 の ACM で発行します。')]),
 
 dict(skill='2.2.2',
  t='|AWS Private CA と相互 TLS|で、社内のサービスを認証する',
@@ -225,18 +225,18 @@ dict(skill='2.2.2',
 し ALB は、検証した証明書のサブジェクトなどを、`X-Amzn-Mtls-Clientcert-Subject` などの HTTP ヘッダーでアプリに渡します。
 ほ ACM のパブリック証明書は、所有を検証した公開のドメイン名に発行します。社内だけで使うドメイン名には、AWS Private CA を使います。
 試 「オンプレミスの認証局が発行した証明書を、接続元の認証に使い続ける」→ その CA 証明書を、ALB のトラストストアに登録します。
-注 AWS Private CA のモードは、作成した後に変更できません。汎用モードと、有効期間が最長 7 日の短期証明書モードがあります。''',
+注 AWS Private CA には、汎用モードと、有効期間が最長 7 日の短期証明書モードがあります。短期証明書モードの CA は、ACM での発行に使えません。''',
  fig=dict(title='ALB の|相互 TLS|で、注文サービスの証明書を検証する', g='''
- r=acm:AWS Private CA／ルート CA | s=acm:AWS Private CA／下位 CA | . | t=ci-doc:トラストストア／CA 証明書と CRL | .
- . | m=ram:AWS RAM／組織に共有 | o=ecs:Amazon ECS／注文サービス | b=alb:Application Load Balancer／相互 TLS | p=ecs:Amazon ECS／決済の API
- . | . | . | l=s3:Amazon S3／接続ログ | .
+ . | . | . | t=ci-doc:トラストストア／CA 証明書と CRL | .
+ r=acm:AWS Private CA／ルート CA | s=acm:AWS Private CA／下位 CA | o=ecs:Amazon ECS／注文サービス | b=alb:Application Load Balancer／相互 TLS | p=ecs:Amazon ECS／決済の API
+ . | m=ram:AWS RAM／下位 CA を組織に共有 | . | l=s3:Amazon S3／接続ログ | .
  [acct 監査アカウント] r s m [acct 通販アカウント] o [acct 決済アカウント] t b p l
- r>s 1 署名; s>m 2; m>o 3; o>b 4; t>b 5; b>p; b>l 6''', steps=['ルート CA が、下位 CA の証明書に署名します。ルート CA は、この署名だけに使います。', '監査アカウントの下位 CA を、AWS RAM で組織のアカウントに共有します。', '共有した下位 CA が、注文サービスに有効期間 7 日の証明書を発行します。', '注文サービスと ALB が、互いに証明書を提示して TLS で接続します。', 'ALB が、トラストストアの CA 証明書と CRL を使い、注文サービスの証明書を検証します。', 'ALB が、接続元の証明書と検証の結果を、接続ログとして S3 に保存します。'], d='''し AWS Private CA は、CA のプライベートキーを、FIPS 140-2 レベル 3 以上の認定を受けた HSM に保管します。
-し ALB のサーバー証明書は、共有した下位 CA の ARN を指定し、ACM で発行します。発行した証明書は、ACM が自動で更新します。
+ r>s 1 署名; s>m 2; s>o 3 発行; o>b 4; t>b 5; b>p; b>l 6''', steps=['ルート CA が、下位 CA の証明書に署名します。ルート CA は、この署名だけに使います。', '監査アカウントの下位 CA を、AWS RAM で組織のアカウントに共有します。', '下位 CA が、通販アカウントからのリクエストを受け、注文サービスに有効期間 7 日の証明書を発行します。', '注文サービスと ALB が、互いに証明書を提示して TLS で接続します。', 'ALB が、トラストストアの CA 証明書と CRL を使い、注文サービスの証明書を検証します。', 'ALB が、接続元の証明書と検証の結果を、接続ログとして S3 に保存します。'], d='''し AWS Private CA は、CA のプライベートキーを、FIPS 140-2 レベル 3 以上の認定を受けた HSM に保管します。
+し 下位 CA は汎用モードで作ります。ALB のサーバー証明書は、共有した下位 CA の ARN を指定して ACM で発行し、ACM が自動で更新します。
 ほ オンプレミスにルート CA がある会社では、下位 CA だけを AWS Private CA に作り、オンプレミスのルート CA で署名できます。
 試 「発行した証明書の一覧を監査に提出する」→ AWS Private CA の監査レポートです。CSV か JSON のファイルを、S3 に出力します。
 注 AWS Private CA の CRL は、既定では作成されません。CA の失効の設定で有効にし、CRL を保存する S3 バケットを指定します。'''),
- code=dict(title='ALB のリスナーで、|接続元の証明書を検証|する', sec='Elastic Load Balancing ・ CloudFormation', cap='信頼する認証局が発行した証明書の接続だけを受け付ける、ALB のリスナーの CloudFormation テンプレート', lang='yaml', src='''Trust:
+ code=dict(title='ALB のリスナーで、|接続元の証明書を検証|する', sec='CloudFormation ・ Elastic Load Balancing', cap='信頼する認証局が発行した証明書の接続だけを受け付ける、ALB のリスナーの CloudFormation テンプレート', lang='yaml', src='''Trust:
   Type: AWS::ElasticLoadBalancingV2::TrustStore
   Properties:
     Name: minato-internal
@@ -257,7 +257,7 @@ PayListener:
 し S3 の CA 証明書のファイルを置き換えても、トラストストアには反映されません。`ModifyTrustStore` で読み込み直します。
 ほ NLB の TLS リスナーも、`verify` に対応しています。HTTP 以外のプロトコルで相互 TLS を使うときに選びます。
 注 `IgnoreClientCertificateExpiry` を有効にすると、期限切れの証明書も受け付けます。短い有効期間の証明書を使う構成では、有効にしません。'''),
- table=dict(title='社内と加盟店の通信の認証を、|接続元の実行環境|で選ぶ', cols=['接続元', '選ぶ機能', '認証に使う情報'], rows=[('ALB を経由するサービス', 'ALB の相互 TLS', '接続元とサーバーの証明書'), ('同じ名前空間の ECS サービス', 'ECS Service Connect の TLS', 'サーバーの証明書'), ('EKS の Pod', 'cert-manager と AWS Private CA', 'Pod に配布した証明書'), ('別の VPC やアカウントのサービス', 'VPC Lattice の認証ポリシー', 'IAM ロールの署名'), ('インターネットの加盟店の端末', 'API Gateway か CloudFront の相互 TLS', '端末とサーバーの証明書')], hi=0, d='''し ECS Service Connect の TLS では、AWS Private CA の ARN・KMS キー・IAM ロールを指定します。証明書の発行と更新は、ECS が行います。
+ table=dict(title='社内と加盟店の通信の認証方法を、|接続元の環境|で選ぶ', cols=['接続元', '選ぶ機能', '認証に使う情報'], rows=[('ALB を経由するサービス', 'ALB の相互 TLS', '接続元とサーバーの証明書'), ('同じ名前空間の ECS サービス', 'ECS Service Connect の TLS', 'サーバーの証明書'), ('EKS の Pod', 'cert-manager と AWS Private CA', 'Pod に配布した証明書'), ('別の VPC やアカウントのサービス', 'VPC Lattice の認証ポリシー', 'IAM ロールの署名'), ('インターネットの加盟店の端末', 'API Gateway か CloudFront の相互 TLS', '端末とサーバーの証明書')], hi=0, d='''し ECS Service Connect の TLS では、AWS Private CA の ARN・KMS キー・IAM ロールを指定します。証明書の発行と更新は、ECS が行います。
 し cert-manager は、Kubernetes の証明書を管理するオープンソースのツールです。AWS Private CA 用のプラグインを追加します。
 ほ VPC Lattice の認証ポリシーは、リクエストの IAM の署名で接続元を認証します。証明書を配布する作業がありません。
 試 「アプリのコードを変更せずに、ECS のサービスの間の通信を暗号化する」→ ECS Service Connect の TLS です。
@@ -293,7 +293,7 @@ dict(skill='2.2.3',
 ほ 決済アプリが PKCS #11 を使わず、AWS のサービスとの連携が必要な場合は、CloudHSM をキーの保管場所にした KMS キーを使えます。
 試 「EC2 の Oracle Database の TDE のマスターキーを、専用の HSM に保管する」→ CloudHSM です。
 注 HSM の 1 台が故障したときに、残りの台数で処理できる性能を確保します。管理者も複数にし、1 人のパスワードの紛失に備えます。'''),
- code=dict(title='3 つの AZ に、|CloudHSM の HSM|を追加する', sec='AWS CloudHSM ・ AWS CLI', cap='CloudHSM のクラスターを作成して初期化し、3 つの AZ に HSM を 1\xa0台ずつ追加する AWS CLI のコマンド', lang='bash', src='''# クラスターを作成する。サブネットは AZ ごとに 1 つ
+ code=dict(title='3 つの AZ に、|CloudHSM の HSM|を追加する', sec='AWS CLI ・ AWS CloudHSM', cap='CloudHSM のクラスターを作成して初期化し、3 つの AZ に HSM を 1\xa0台ずつ追加する AWS CLI のコマンド', lang='bash', src='''# クラスターを作成する。サブネットは AZ ごとに 1 つ
 CLUSTER_ID=$(aws cloudhsmv2 create-cluster \\
   --hsm-type hsm2m.medium --mode FIPS \\
   --backup-retention-policy Type=DAYS,Value=90 \\
@@ -318,7 +318,7 @@ done''', marks=[(3, 'FIPS', 'FIPS で承認された方式だけを使うモー�
 し 外部キーストアでは、KMS が、AWS の外の外部キーストアプロキシにリクエストを送信します。プロキシが停止すると、S3 のデータも復号できません。
 ほ Payment Cryptography は、カード業界の TR-31 の形式で、決済の相手とキーを交換できます。汎用の暗号化には、KMS を使います。
 試 「AWS がアクセスできない HSM で、JCE を使う Java のアプリを動かす」→ CloudHSM です。KMS は JCE のプロバイダーではありません。'''),
- quiz=[('S3 と EBS のデータを暗号化する。規制により、キーは AWS の中の自社専用の HSM に保管する。S3 と EBS の暗号化の機能は、そのまま使いたい。どうするか。', [('KMS の CloudHSM キーストアを作り、その KMS キーで S3 と EBS を暗号化する', 'キーは自社の CloudHSM に保管され、S3 と EBS は KMS キーとして使えます。'), ('KMS のカスタマーマネージドキーを、標準のキーストアに作る', 'KMS の標準のキーストアの HSM は、ほかの AWS のお客様と共有します。'), ('アプリから CloudHSM の PKCS #11 を呼び出し、S3 と EBS のデータを暗号化する', 'S3 と EBS の暗号化の機能は、CloudHSM を直接使えません。アプリの変更が必要です。'), ('KMS の外部キーストア（XKS）を作り、社内のデータセンターの HSM に接続する', 'キーを AWS の外に置く機能です。AWS の中の HSM という条件に合いません。')], '専用の HSM と AWS のサービスとの連携の両方が必要なら、CloudHSM キーストアを使います。'), ('CloudHSM のクラスターを、HSM 1 台で運用している。アベイラビリティーゾーンの障害のときも、署名の処理を続けたい。どうするか。', [('別の AZ のサブネットに、HSM を 1\xa0台以上追加する', 'クラスターの HSM はキーを同期し、Client SDK が使用できる HSM に接続します。'), ('同じ AZ のサブネットに、HSM をもう 1\xa0台追加する', 'HSM の故障には対応できますが、AZ の障害では 2 台とも使えません。'), ('毎日のバックアップを、別のリージョンにコピーする', '障害の後に復元はできますが、クラスターを作成する間は署名が止まります。'), ('HSM のタイプを、hsm1.medium から hsm2m.medium に変更する', 'HSM の性能と機能の変更です。1 台のままでは、AZ の障害で止まります。')], 'CloudHSM の本番環境では、2 つ以上の AZ に HSM を配置します。')]),
+ quiz=[('S3 と EBS のデータを暗号化する。規制により、キーは AWS の中の自社専用の HSM に保管する。S3 と EBS の暗号化の機能は、そのまま使いたい。どうするか。', [('KMS の CloudHSM キーストアを作り、その KMS キーで S3 と EBS を暗号化する', 'キーは自社の CloudHSM に保管され、S3 と EBS は KMS キーとして使えます。'), ('KMS のカスタマーマネージドキーを、標準のキーストアに作る', 'KMS の標準のキーストアの HSM は、ほかの AWS のお客様と共有します。'), ('アプリから CloudHSM の PKCS #11 を呼び出し、S3 と EBS のデータを暗号化する', 'S3 と EBS の暗号化の機能は、CloudHSM を直接使えません。アプリの変更が必要です。'), ('KMS の外部キーストア（XKS）を作り、社内のデータセンターの HSM に接続する', 'キーを AWS の外に置く機能です。AWS の中の HSM という条件に合いません。')], '専用の HSM と AWS のサービスとの連携の両方が必要なら、CloudHSM キーストアを使います。'), ('CloudHSM のクラスターを、HSM 1 台で運用している。アベイラビリティーゾーンの障害のときも、署名の処理を続けたい。どうするか。', [('別の AZ のサブネットに、HSM を 1\xa0台以上追加する', 'クラスターの HSM はキーを同期し、Client SDK が使用できる HSM に接続します。'), ('同じ AZ のサブネットに、HSM をもう 1\xa0台追加する', 'HSM の故障には対応できますが、AZ の障害では 2 台とも使えません。'), ('毎日のバックアップを、別のリージョンにコピーする', '障害の後に復元はできますが、クラスターを作成する間は署名が止まります。'), ('Client SDK の設定で、HSM に接続を再試行する回数を増やす', '再試行しても、接続先は 1 台だけです。AZ が復旧するまで署名できません。')], 'CloudHSM の本番環境では、2 つ以上の AZ に HSM を配置します。')]),
 
 dict(skill='2.2.4',
  t='|ML-KEM の鍵交換|で、健康相談の通信を将来の解読から保護する',
@@ -330,7 +330,7 @@ dict(skill='2.2.4',
  x=ci-warn:攻撃者／暗号文を収集 | y=ci-doc:相談の内容／量子コンピューターで解読 | .
  [cloud] b c e
  - u>b; b>e; u>x dash; x>y bad 解読
- + u>c; c>e; u>x dash; x>y x''',
+ + u>c; c>e; u>x dash; x>y x 解読できない''',
  prob='公開前の試験で、健康相談の接続の鍵交換が、すべて楕円曲線だけだと分かった。20 年以内に、量子コンピューターで解読される恐れがある',
  key='「暗号文を今収集し、将来に解読する攻撃（harvest now, decrypt later）」→ ML-KEM を併用する TLS 1.3 の鍵交換',
  kw=('RSA のパブリックキーでの暗号化を、ポスト量子暗号に移行したい', 'KMS の ML-KEM キー', '共有シークレットを作り、データは AES で暗号化する'),
@@ -350,7 +350,7 @@ dict(skill='2.2.4',
 ほ API Gateway と Transfer Family でも、ポスト量子の TLS ポリシーを選べます。公開するエンドポイントごとに設定します。
 試 「全アカウントのロードバランサーに、指定した TLS ポリシーを使わせる」→ SCP で、条件キー `elasticloadbalancing:SecurityPolicy` を使います。
 注 ML-KEM の鍵交換では、最初のメッセージが約 1 KB 大きくなります。古いファイアウォールなどが接続を切断しないかを、試験で確認します。'''),
- code=dict(title='ALB のリスナーを、|ポスト量子の TLS ポリシー|に変更する', sec='Elastic Load Balancing ・ AWS CLI', cap='ALB の TLS ポリシーと接続ログを設定し、OpenSSL で鍵交換の方式を確認するコマンド', lang='bash', src='''aws elbv2 modify-listener \\
+ code=dict(title='ALB のリスナーを、|ポスト量子の TLS ポリシー|に変更する', sec='AWS CLI ・ Elastic Load Balancing', cap='ALB の TLS ポリシーと接続ログを設定し、OpenSSL で鍵交換の方式を確認するコマンド', lang='bash', src='''aws elbv2 modify-listener \\
   --listener-arn "$LISTENER_ARN" \\
   --ssl-policy ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09
 
@@ -370,7 +370,7 @@ openssl s_client -connect soudan.example.com:443 \\
 し Site-to-Site VPN では、フェーズ 1 とフェーズ 2 に ML-KEM の追加の鍵交換を設定します。カスタマーゲートウェイの機器の対応も必要です。
 ほ AWS Private CA は、ML-DSA の CA と証明書に対応しています。社内だけの相互 TLS や IAM Roles Anywhere は、公開サイトより先に移行できます。
 試 「どのシステムが量子コンピューターで解読される方式を使うかを調べる」→ 暗号の使用箇所の一覧（インベントリ）を、移行の前に作成します。'''),
- quiz=[('研究機関が、30 年間の秘密が条件のデータを、インターネット経由で AWS に送信している。暗号文を今収集し、将来に解読する攻撃に備えたい。最初に行うことはどれか。', [('クライアントとサーバーの両方で、ML-KEM を併用する TLS 1.3 の鍵交換を有効にする', '通信の鍵を量子コンピューターで求められなくなり、収集された暗号文も解読されません。'), ('サーバー証明書を、ML-DSA で署名した証明書に変更する', '証明書の署名は、接続先の証明に使います。収集された暗号文の解読は防げません。'), ('サーバー証明書の RSA のキーを、2048 ビットから 4096 ビットに変更する', 'RSA は、キーを長くしても、量子コンピューターへの対策になりません。'), ('S3 の暗号化を、SSE-S3 からカスタマーマネージドキーの SSE-KMS に変更する', '保管時の暗号化の変更です。通信の鍵交換には影響しません。')], '長期間の秘密が必要な通信は、ML-KEM を併用する鍵交換に、最初に移行します。'), ('ALB の TLS ポリシーを、TLS 1.2 も受け付けるポスト量子のポリシーに変更した。TLS 1.2 だけに対応する古い端末の接続は、どうなるか。', [('楕円曲線の鍵交換で、これまでと同じように接続できる', 'ポスト量子のポリシーは、ML-KEM に対応していない相手とは、従来の方式で接続します。'), ('TLS ハンドシェイクで拒否され、接続できなくなる', 'TLS 1.3 だけのポリシーを選んだときの動作です。このポリシーは TLS 1.2 も受け付けます。'), ('TLS 1.2 のまま、ML-KEM を併用する鍵交換で接続する', 'ML-KEM を併用する鍵交換は、TLS 1.3 の接続だけで使われます。'), ('証明書の署名を検証できず、エラーになる', 'ポリシーを変更しても、証明書は変わりません。検証の結果も同じです。')], 'ポスト量子の TLS ポリシーは、未対応の端末の接続を続けながら移行できます。')]),
+ quiz=[('研究機関が、30 年間の秘密が条件のデータを、インターネット経由で AWS に送信している。暗号文を今収集し、将来に解読する攻撃に備えたい。最初に行うことはどれか。', [('クライアントとサーバーの両方で、ML-KEM を併用する TLS 1.3 の鍵交換を有効にする', '通信の鍵を量子コンピューターで求められなくなり、収集された暗号文も解読されません。'), ('サーバー証明書を、ML-DSA で署名した証明書に変更する', '証明書の署名は、接続先の証明に使います。収集された暗号文の解読は防げません。'), ('サーバー証明書の RSA のキーを、2048 ビットから 4096 ビットに変更する', 'RSA は、キーを長くしても、量子コンピューターへの対策になりません。'), ('S3 の暗号化を、SSE-S3 からカスタマーマネージドキーの SSE-KMS に変更する', '保管時の暗号化の変更です。通信の鍵交換には影響しません。')], '長期間の秘密が必要な通信は、ML-KEM を併用する鍵交換に、最初に移行します。'), ('ALB の TLS ポリシーを ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09 に変更した。接続ログを集計すると、一部の端末は、楕円曲線だけの鍵交換で接続を続けていた。原因はどれか。', [('端末の TLS ライブラリが、ML-KEM を併用する TLS 1.3 の鍵交換に対応していない', 'ML-KEM の併用には、端末と ALB の両方の対応が必要です。未対応の端末は、従来の方式で接続します。'), ('ALB のサーバー証明書を、ML-DSA で署名した証明書に変更していない', '証明書の署名は、鍵交換の方式に影響しません。今の証明書のまま、ML-KEM を併用できます。'), ('ターゲットグループのプロトコルを、HTTPS に変更していない', 'ALB とターゲットの間の設定です。端末と ALB の間の鍵交換には影響しません。'), ('リスナーの相互 TLS を、verify モードに設定していない', '接続元の証明書を検証する設定です。鍵交換の方式は変わりません。')], 'ML-KEM の鍵交換には、接続元とサーバーの両方の対応が必要です。')]),
 
 dict(skill='2.2.4',
  t='|KMS の ML-DSA のキー|で、店舗の機器のプログラムに署名する',
@@ -401,7 +401,7 @@ dict(skill='2.2.4',
 ほ HMAC のキーは、署名と検証に同じキーを使います。機器からキーが漏えいすると偽造できるため、配布するプログラムには非対称キーを使います。
 試 「署名の処理を、責任者の承認の後だけに実行する」→ CodePipeline の手動承認です。通知には、SNS のトピックを指定します。
 注 ML-DSA-65 の署名は 3,309 バイトで、RSA 2048 の 256 バイトより大きくなります。機器のメモリと起動の時間を、試験で確認します。'''),
- code=dict(title='マニフェストに、|ML-DSA のキー|で署名する', sec='AWS KMS ・ AWS CLI', cap='署名用の KMS キーを作成してマニフェストに署名し、機器に書き込むパブリックキーを取得するコマンド', lang='bash', src='''KEY=$(aws kms create-key --key-spec ML_DSA_65 \\
+ code=dict(title='マニフェストに、|ML-DSA のキー|で署名する', sec='AWS CLI ・ AWS KMS', cap='署名用の KMS キーを作成してマニフェストに署名し、機器に書き込むパブリックキーを取得するコマンド', lang='bash', src='''KEY=$(aws kms create-key --key-spec ML_DSA_65 \\
   --key-usage SIGN_VERIFY \\
   --query KeyMetadata.KeyId --output text)
 

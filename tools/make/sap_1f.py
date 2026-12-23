@@ -15,7 +15,7 @@ META = dict(id='sap-1f',
  closing=('用途ごとに保存先を選び、', 'コピーせずに許可で共有する'),
  rules=[('1 件ずつの処理か集計かで、DB を選ぶ', '1 件ずつは Aurora・DynamoDB、集計は Redshift'), ('書き込むリージョンの数で、複製を選ぶ', '1 つは Global Database、複数はグローバルテーブル'), ('データはコピーせず、許可で共有する', '自社は Lake Formation、他社は Clean Rooms')],
  next='次は「分野2 その1・ID と権限の設計」（タスク 2.1）',
- terms={'ステージ': 'API Gateway で、本番や開発などの環境ごとに API を公開する単位', 'スナップショット': 'ある時点のデータの状態を保存したもの。Iceberg は更新のたびに、Aurora はバックアップとして作成する', 'コンパクション': '多数の小さいファイルを、少数の大きいファイルに統合し、検索を速くする処理', 'MERGE': '条件に一致する行の更新・削除と、一致しない行の追加を、1 つの文で行う SQL', 'テーブルバケット': 'S3 Tables の表を保存する、専用のバケット', '汎用バケット': 'あらゆる種類のオブジェクトを保存する、通常の S3 のバケット', '論理レプリケーション': 'PostgreSQL で、変更を行の単位で取り出し、ほかのデータベースに送る仕組み', 'トピック': 'Kafka で、イベントを種類ごとに保存し、複数のアプリが読み取る単位', 'ウィンドウ': 'ストリームのイベントを、時間の範囲で区切って集計する単位', 'スライディングウィンドウ': '一定の間隔でずらし、重なりのある時間の範囲で集計するウィンドウ', 'タンブリングウィンドウ': '重ならない、一定の長さの時間の範囲で集計するウィンドウ', 'ウォーターマーク': 'ストリームの集計で、遅れて届くイベントをいつまで待つかを決める仕組み', 'ゼロ ETL 統合': '取り込みのパイプラインを作らずに、データベースの変更を Redshift などに反映する機能', '名前空間': 'Redshift で、データベース・表・権限をまとめた単位', 'プライマリ': 'Aurora Global Database で、書き込みを受け付けるリージョンのクラスター', 'セカンダリ': 'Aurora Global Database で、複製を受け取り、読み取りに使うリージョンのクラスター', 'リーダー': '読み取りだけを受け付ける、Aurora の DB インスタンス', 'グローバルライターエンドポイント': '常に現在のプライマリのライターに接続する、Aurora Global Database のエンドポイント', 'スイッチオーバー': '両方のリージョンが正常なときに、データを失わずに役割を入れ替える操作', '書き込み転送': 'セカンダリに送られた書き込みを、プライマリに転送する、Aurora Global Database の機能', 'ヘッドレス': 'DB インスタンスを置かず、ストレージだけを複製するセカンダリの構成', 'binlog': 'MySQL が、データの変更を記録するログ。レプリケーションに使う', 'MREC': 'マルチリージョンの結果整合性。グローバルテーブルの既定で、変更を非同期に複製する', 'MRSC': 'マルチリージョンの強い整合性。別のリージョンへの保存を待ってから、書き込みを完了する', 'ウィットネス': 'MRSC で、変更の記録だけを保存する 3 つ目のリージョン。アプリは読み書きできない', '条件付き書き込み': '指定した条件を満たすときだけ、項目を書き込む DynamoDB の機能', 'レイテンシールーティング': '利用者からのレイテンシーが最も低いリージョンのレコードを返す、Route 53 のルーティング', 'Global Datastore': 'ElastiCache のデータを、別のリージョンに非同期で複製する機能', 'HPC': 'ハイパフォーマンスコンピューティング。多数の計算ノードで、大規模な計算を並列に行うこと', 'スクラッチ': 'データを複製しない、短い期間の処理のための、FSx for Lustre のデプロイタイプ', 'パーシステント': 'データを AZ の中で複製する、長い期間の利用のための、FSx for Lustre のデプロイタイプ', 'マルチアタッチ': '1 つの EBS ボリュームを、同じ AZ の複数の EC2 インスタンスに接続する機能', 'エポック': 'モデルの学習で、すべてのデータを 1 回ずつ使い終える単位', 'リソースリンク': '別のアカウントから共有された表を、自分の Data Catalog から参照するためのリソース', 'LF タグ': 'Lake Formation で、表や列に付け、その値で許可の対象を決めるタグ', 'コラボレーション': 'Clean Rooms で、複数の会社が表を関連付け、許可した分析だけを実行する環境', '分析ルール': 'Clean Rooms で、表に対して実行できる分析と、結果の条件を決める設定', 'PartiQL': 'SQL と互換の書き方で、入れ子のデータも検索できるクエリ言語', 'データレイク': 'さまざまな形式のデータを S3 などに集めて保存し、複数のエンジンで分析する基盤', 'Spark': 'Apache Spark。大量のデータを、多数のノードで並列に処理する、オープンソースのフレームワーク'},
+ terms={'エンジン': '表のデータを検索・加工する処理のソフトウェア。Athena・Redshift・Spark など', 'メタデータ': '表の列の定義や、データのファイルの一覧など、データについての情報', 'ステージ': 'API Gateway で、本番や開発などの環境ごとに API を公開する単位', 'スナップショット': 'ある時点のデータの状態を保存したもの。Iceberg は更新のたびに、Aurora はバックアップとして作成する', 'コンパクション': '多数の小さいファイルを、少数の大きいファイルに統合し、検索を速くする処理', 'MERGE': '条件に一致する行の更新・削除と、一致しない行の追加を、1 つの文で行う SQL', 'テーブルバケット': 'S3 Tables の表を保存する、専用のバケット', '汎用バケット': 'あらゆる種類のオブジェクトを保存する、通常の S3 のバケット', '論理レプリケーション': 'PostgreSQL で、変更を行の単位で取り出し、ほかのデータベースに送る仕組み', 'トピック': 'Kafka で、イベントを種類ごとに保存し、複数のアプリが読み取る単位', 'ウィンドウ': 'ストリームのイベントを、時間の範囲で区切って集計する単位', 'スライディングウィンドウ': '一定の間隔でずらし、重なりのある時間の範囲で集計するウィンドウ', 'タンブリングウィンドウ': '重ならない、一定の長さの時間の範囲で集計するウィンドウ', 'ウォーターマーク': 'ストリームの集計で、遅れて届くイベントをいつまで待つかを決める仕組み', 'ゼロ ETL 統合': '取り込みのパイプラインを作らずに、データベースの変更を Redshift などに反映する機能', '名前空間': 'Redshift で、データベース・表・権限をまとめた単位', 'プライマリ': 'Aurora Global Database で、書き込みを受け付けるリージョンのクラスター', 'セカンダリ': 'Aurora Global Database で、複製を受け取り、読み取りに使うリージョンのクラスター', 'リーダー': '読み取りだけを受け付ける、Aurora の DB インスタンス', 'グローバルライターエンドポイント': '常に現在のプライマリのライターに接続する、Aurora Global Database のエンドポイント', 'スイッチオーバー': '両方のリージョンが正常なときに、データを失わずに役割を入れ替える操作', '書き込み転送': 'セカンダリに送られた書き込みを、プライマリに転送する、Aurora Global Database の機能', 'ヘッドレス': 'DB インスタンスを置かず、ストレージだけを複製するセカンダリの構成', 'binlog': 'MySQL が、データの変更を記録するログ。レプリケーションに使う', 'MREC': 'マルチリージョンの結果整合性。グローバルテーブルの既定で、変更を非同期に複製する', 'MRSC': 'マルチリージョンの強い整合性。別のリージョンへの保存を待ってから、書き込みを完了する', 'ウィットネス': 'MRSC で、変更の記録だけを保存する 3 つ目のリージョン。アプリは読み書きできない', '条件付き書き込み': '指定した条件を満たすときだけ、項目を書き込む DynamoDB の機能', 'レイテンシールーティング': '利用者からのレイテンシーが最も低いリージョンのレコードを返す、Route 53 のルーティング', 'Global Datastore': 'ElastiCache のデータを、別のリージョンに非同期で複製する機能', 'HPC': 'ハイパフォーマンスコンピューティング。多数の計算ノードで、大規模な計算を並列に行うこと', 'スクラッチ': 'データを複製しない、短い期間の処理のための、FSx for Lustre のデプロイタイプ', 'パーシステント': 'データを AZ の中で複製する、長い期間の利用のための、FSx for Lustre のデプロイタイプ', 'マルチアタッチ': '1 つの EBS ボリュームを、同じ AZ の複数の EC2 インスタンスに接続する機能', 'エポック': 'モデルの学習で、すべてのデータを 1 回ずつ使い終える単位', 'リソースリンク': '別のアカウントから共有された表を、自分の Data Catalog から参照するためのリソース', 'LF タグ': 'Lake Formation で、表や列に付け、その値で許可の対象を決めるタグ', 'コラボレーション': 'Clean Rooms で、複数の会社が表を関連付け、許可した分析だけを実行する環境', '分析ルール': 'Clean Rooms で、表に対して実行できる分析と、結果の条件を決める設定', 'PartiQL': 'SQL と互換の書き方で、入れ子のデータも検索できるクエリ言語', 'データレイク': 'さまざまな形式のデータを S3 などに集めて保存し、複数のエンジンで分析する基盤', 'Spark': 'Apache Spark。大量のデータを、多数のノードで並列に処理する、オープンソースのフレームワーク'},
  d_how='''章 タスク 1.5 で問われるのは、データレイク、リアルタイムとバッチの分析、データベース、ストレージ、キャッシュ、データの共有です。
 章 問題文から、アクセスパターン・一貫性・遅延の 3 つを読み取ると、選択肢を絞れます。
 読 左の列をケース 1・2、中央の列をケース 3〜7、右の列をケース 8 で扱います。''',
@@ -35,7 +35,7 @@ META = dict(id='sap-1f',
 読 上の段の左が、大阪リージョンです。カートは東京と大阪の両方で書き込み、注文は東京だけで書き込みます。
 読 右の 2 列が、分析と共有です。上から、画像の学習、他社との共有、売上の集計、不正の判定です。図では、Firehose と Glue のジョブを省略しています。''',
  gl_per=10,
- no=('統合', 'タグ', 'プライマリノード', '拡張', 'イベント', 'コピー'))
+ no=('キュー', 'ゲートウェイ', '統合', 'タグ', 'プライマリノード', '拡張', 'イベント', 'コピー'))
 CASES = [
 dict(skill='1.5.1',
  t='|S3 Tables の Iceberg の表|で、売上を行単位で更新する',
@@ -55,7 +55,7 @@ dict(skill='1.5.1',
 し Iceberg は、更新のたびに新しいスナップショットを作り、確定した後に参照先を切り替えます。集計は、確定した値だけを読みます。
 ほ Parquet のファイルを S3 に置くだけの構成は、追加だけのログに向きます。行の更新には、ファイルの書き直しが必要です。
 試 「誤った更新の前の状態に、表を戻す」→ Iceberg のスナップショットを指定して、ロールバックします。''',
- fig=dict(title='変更した行だけを |MERGE| で反映し、3 つのエンジンで使う', g='''
+ fig=dict(title='変更だけを |S3 Tables| に反映し、3 つのエンジンで使う', g='''
  r=rds:Amazon RDS／注文と返品 | d=dms:AWS DMS／変更の取り出し | c=s3:Amazon S3／変更の記録 | . | a=athena:Amazon Athena／調査の SQL
  . | . | g=glue:AWS Glue／MERGE のジョブ | t=s3:Amazon S3 Tables／売上の表 | q=redshift:Amazon Redshift／経営の集計
  . | . | . | k=gluecatalog:AWS Glue Data Catalog／表の定義 | e=emr:Amazon EMR／大量の加工
@@ -65,7 +65,7 @@ dict(skill='1.5.1',
 ほ Amazon Data Firehose は、ストリームのデータを、コードを書かずに Iceberg の表へ配信します。DMS は、データベースの変更を取り出します。
 試 「S3 の表を、Spark と SQL の両方のエンジンで同時に更新する」→ トランザクションを使える Iceberg の表です。
 注 同じ行の変更が 2 件残っていると、MERGE はエラーになります。先に、最新の 1 件に絞ります。'''),
- code=dict(title='|MERGE| で、返品のあった行だけを更新する', sec='Spark SQL ・ Apache Iceberg', cap='変更の記録を売上の表に反映し、過去の時点の売上も集計する SQL', lang='sql', src='''MERGE INTO sales.orders AS t
+ code=dict(title='|Iceberg の MERGE| で、返品のあった行だけを更新する', sec='Spark SQL ・ Apache Iceberg', cap='変更の記録を売上の表に反映し、過去の時点の売上も集計する SQL', lang='sql', src='''MERGE INTO sales.orders AS t
 USING staging.changes AS c
   ON t.order_id = c.order_id AND t.sku = c.sku
 WHEN MATCHED AND c.op = 'D' THEN DELETE
@@ -102,7 +102,7 @@ dict(skill='1.5.2',
 し 注文のイベントを MSK に保存し、Flink がカードごとに 1 分間の件数を数えます。10 件を超えると、出荷を保留します。
 ほ 1 件ずつの条件で振り分けるだけなら、EventBridge のルールで足ります。一定の時間の件数や合計を使う判定には、Flink が必要です。
 試 「届いた順番のまま、1 週間後にもう一度読み取る」→ イベントを残す MSK か Kinesis Data Streams です。SQS は、処理した後に削除します。''',
- fig=dict(title='同じイベントを、|数秒での判定と 5 年分の保存|に使う', g='''
+ fig=dict(title='|MSK の注文のイベント|を、判定と 5 年分の保存に使う', g='''
  . | o=ecs:Amazon ECS／注文サービス | x=ecs:Amazon ECS／配送サービス | . | .
  f=flink:Amazon Managed Service for Apache Flink／1 分間の件数 | k=msk:Amazon MSK／注文と不正の疑い | l=lambda:AWS Lambda／不正への対応 | n=sns:Amazon SNS／メールの配信 | u=users:不正対策の担当者
  . | h=firehose:Amazon Data Firehose／Iceberg で保存 | s=s3:Amazon S3 Tables／注文のイベント | e=emr:Amazon EMR Serverless／夜間の加工 | .
@@ -112,7 +112,7 @@ dict(skill='1.5.2',
 ほ 追加だけの Iceberg の表なら、MSK の Express ブローカーから、ストリーミングテーブルに直接配信することもできます。
 試 「加工会社の Kafka のアプリを、コードを変えずに AWS へ移す」→ Kinesis Data Streams でなく、MSK です。
 注 Flink の処理が障害で止まっても、チェックポイントから再開できます。同じ判定が 2 回出力されても問題がないように、べき等に処理します。'''),
- code=dict(title='|1 分間の注文の件数|を、カードごとに数える', sec='Flink SQL ・ Apache Flink', cap='1 分間の注文が 10 件を超えたカードを、不正の疑いのトピックに出力する SQL', lang='sql', src='''INSERT INTO suspicious_orders
+ code=dict(title='|Flink SQL| で、1 分間の注文をカードごとに数える', sec='Flink SQL ・ Apache Flink', cap='1 分間の注文が 10 件を超えたカードを、不正の疑いのトピックに出力する SQL', lang='sql', src='''INSERT INTO suspicious_orders
 SELECT card_hash,
        window_start,
        COUNT(*) AS orders
@@ -144,7 +144,7 @@ dict(skill='1.5.3',
  key='「結合とトランザクション」→ Aurora。「キーで大量に読み書き」→ DynamoDB。「大量のデータの集計」→ Redshift',
  kw=('人と商品のつながりを何度もたどり、関連する商品を探したい', 'Amazon Neptune', '関係をたどる検索に向くグラフデータベース'),
  d='''場 不正な注文は、出荷の前に止まるようになりました。一方、注文・会員・商品・閲覧の履歴・集計は、まだ 1 つの RDS for PostgreSQL を使っています。
-場 月末に経理が集計を始めると、商品ページの表示に 8 秒かかり、注文の件数が半分に減りました。
+場 月末に経理が集計を始めると、商品ページの表示に 8 秒かかり、注文を確定する処理もタイムアウトしました。
 し Aurora と DynamoDB は、1 件ずつの読み書きに向きます。Redshift は列単位で保存するので、一部の列だけを読む集計に向きます。
 ほ RDS のリードレプリカでも、集計の負荷を分けられます。ただし行単位で保存するため、大量のデータの集計は Redshift より遅くなります。
 試 「アプリの SQL を変えずに、読み取りだけを増やす」→ データベースを分けずに、リードレプリカを追加します。''',
@@ -174,7 +174,7 @@ dict(skill='1.5.3',
 ほ MongoDB と互換の API が条件なら Amazon DocumentDB、Cassandra と互換なら Amazon Keyspaces です。
 試 「使わない時間が長い、PostgreSQL の検証環境」→ Aurora serverless です。使わない間は、0 ACU まで減らせます。
 注 DynamoDB は、後から検索の条件が増えると、グローバルセカンダリインデックスの追加が必要です。始めに、アクセスパターンを一覧にします。'''),
- quiz=[('ゲームの順位と持ち物を保存する。プレイヤー ID で読み書きし、発売日には毎秒 100 万件のリクエストが見込まれる。表の結合は不要で、応答は 10 ミリ秒未満とする。運用の負担が最も少ないデータベースはどれか。', [('Amazon DynamoDB のオンデマンドモード', 'キーでの読み書きを大きな規模でもミリ秒で処理し、サーバーの管理も要りません。'), ('Amazon Aurora PostgreSQL と、15 台の Aurora レプリカ', '読み取りは分散できますが、書き込みは 1 台のライターに集中します。'), ('Amazon ElastiCache for Valkey のクラスターモード', '応答は速くなりますが、障害で直前の書き込みを失うことがあります。主な保存先には向きません。'), ('Amazon Redshift Serverless', '集計のためのデータウェアハウスです。1 件ずつの大量の読み書きには向きません。')], 'キーでの大量の読み書きと、結合なし・ミリ秒の応答は、DynamoDB の条件です。'), ('Aurora PostgreSQL の注文データを、数分以内の遅れで Redshift に反映して集計したい。取り込みのパイプラインは、開発も運用もしたくない。本番の注文の処理にも、影響を与えたくない。どうするか。', [('Aurora と Redshift のゼロ ETL 統合を作成する', '変更が継続して反映されます。取り込みのジョブの開発と運用は要りません。'), ('Redshift のフェデレーテッドクエリで、Aurora の表を直接検索する', 'パイプラインは要りませんが、集計のたびに、本番の Aurora に負荷がかかります。'), ('Aurora のスナップショットを毎晩 S3 にエクスポートし、COPY で読み込む', '遅れが最大で 1 日になり、読み込みのジョブの運用も必要です。'), ('AWS Glue のジョブを 1 分ごとに実行し、更新された行を読み込む', 'ジョブの開発と運用が必要です。本番のデータベースにも、検索の負荷がかかります。')], '開発なしで、Aurora の変更を Redshift に反映するのは、ゼロ ETL 統合です。')]),
+ quiz=[('ゲームのプレイヤーの持ち物を、プレイヤー ID で読み書きする。発売日には毎秒 100 万件のリクエストが見込まれる。表の結合は不要で、応答は 10 ミリ秒未満とし、障害でもデータを失わない。運用の負担が最も少ないデータベースはどれか。', [('Amazon DynamoDB のオンデマンドモード', 'キーでの読み書きを大きな規模でもミリ秒で処理し、サーバーの管理も要りません。'), ('Amazon Aurora PostgreSQL と、15 台の Aurora レプリカ', '読み取りは分散できますが、書き込みは 1 台のライターに集中します。'), ('Amazon ElastiCache for Valkey のクラスターモード', '応答は速くなりますが、障害で直前の書き込みを失うことがあります。主な保存先には向きません。'), ('Amazon Redshift Serverless', '集計のためのデータウェアハウスです。1 件ずつの大量の読み書きには向きません。')], 'キーでの大量の読み書きと、結合なし・ミリ秒の応答は、DynamoDB の条件です。'), ('Aurora PostgreSQL の注文データを、数分以内の遅れで Redshift に反映して集計したい。取り込みのパイプラインは、開発も運用もしたくない。本番の注文の処理にも、影響を与えたくない。どうするか。', [('Aurora と Redshift のゼロ ETL 統合を作成する', '変更が継続して反映されます。取り込みのジョブの開発と運用は要りません。'), ('Redshift のフェデレーテッドクエリで、Aurora の表を直接検索する', 'パイプラインは要りませんが、集計のたびに、本番の Aurora に負荷がかかります。'), ('Aurora のスナップショットを毎晩 S3 にエクスポートし、COPY で読み込む', '遅れが最大で 1 日になり、読み込みのジョブの運用も必要です。'), ('AWS Glue のジョブを 1 分ごとに実行し、更新された行を読み込む', 'ジョブの開発と運用が必要です。本番のデータベースにも、検索の負荷がかかります。')], '開発なしで、Aurora の変更を Redshift に反映するのは、ゼロ ETL 統合です。')]),
 
 dict(skill='1.5.4',
  t='|Aurora Global Database|で、注文を大阪に複製する',
@@ -195,7 +195,7 @@ dict(skill='1.5.4',
 し 複製は、ストレージの層にある専用のインフラストラクチャで行います。東京のライターの性能には、ほとんど影響しません。
 ほ RDS for PostgreSQL では、クロスリージョンのリードレプリカを使います。遅れが負荷で変わり、昇格した後は複製を作り直します。
 試 「マルチリージョンの SQL で、RPO を 0 にする」→ 非同期の Global Database でなく、Aurora DSQL です。''',
- fig=dict(title='注文を大阪に|通常 1 秒未満の遅れ|で複製し、切り替えに備える', g='''
+ fig=dict(title='|Global Database| で、注文を通常 1 秒未満の遅れで複製する', g='''
  . | . | w=aurora:Aurora Global Database／プライマリ | . | o=ecs:Amazon ECS／注文サービス
  . | . | . | e=tag:グローバルライターエンドポイント | .
  u=servers:大阪の倉庫 | x=ecs:Amazon ECS／入出荷の画面 | s=aurora:Aurora Global Database／セカンダリ | . | .
@@ -205,7 +205,7 @@ dict(skill='1.5.4',
 ほ Aurora serverless をセカンダリに使うと、ふだんは小さい容量で待機し、切り替えた後に自動で拡張します。
 試 「セカンダリの遅れを監視する」→ CloudWatch の `AuroraGlobalDBReplicationLag` です。
 注 東京の障害を検出しても、自動では切り替わりません。担当者か自動化した手順が、フェイルオーバーの API を呼び出します。'''),
- code=dict(title='|計画した切り替えと障害|で、実行するコマンドを分ける', sec='AWS CLI ・ Amazon Aurora', cap='訓練のときと東京の障害のときに、書き込みを大阪に切り替えるコマンド', lang='bash', src='''# 訓練・保守：大阪が同期した後に切り替える（データの損失なし）
+ code=dict(title='|スイッチオーバーとフェイルオーバー|を、訓練と障害で使い分ける', sec='AWS CLI ・ Amazon Aurora', cap='訓練のときと東京の障害のときに、書き込みを大阪に切り替えるコマンド', lang='bash', src='''# 訓練・保守：大阪が同期した後に切り替える（データの損失なし）
 aws rds switchover-global-cluster \\
   --global-cluster-identifier minato-orders \\
   --target-db-cluster-identifier "$OSAKA_CLUSTER_ARN"
@@ -243,7 +243,7 @@ dict(skill='1.5.4',
 し 既存の表に大阪のレプリカを追加すると、グローバルテーブルになります。既定の整合性は、結果整合性（MREC）です。
 ほ Aurora Global Database で書き込めるのは、プライマリの 1 つのリージョンだけです。障害のときは、切り替えの操作が必要です。
 試 「2 つのリージョンで、セッションの情報を読み書きする」→ グローバルテーブルです。ElastiCache の Global Datastore は、セカンダリが読み取り専用です。''',
- fig=dict(title='近いリージョンで書き込み、|変更を相互に複製|する', g='''
+ fig=dict(title='|グローバルテーブル|で、カートの変更を相互に複製する', g='''
  . | h=r53:Route 53 ヘルスチェック／リージョンの監視 | b=alb:Application Load Balancer／東京 | a=ecs:Amazon ECS／カートサービス | t=dynamodb:Amazon DynamoDB／レプリカ
  u=users:お客様 | r=r53:Amazon Route 53／レイテンシールーティング | . | . | .
  . | . | c=alb:Application Load Balancer／大阪 | d=ecs:Amazon ECS／カートサービス | e=dynamodb:Amazon DynamoDB／レプリカ
@@ -253,7 +253,7 @@ dict(skill='1.5.4',
 ほ Global Accelerator を使うと、DNS のキャッシュの影響を受けずに、正常なリージョンに切り替えられます。
 試 「誤って削除した項目を元に戻す」→ 削除も複製されるので、ポイントインタイムリカバリで復元します。
 注 片方の障害では、残ったリージョンに全部のリクエストが集まります。テーブルの上限と ECS の最大タスク数は、2 リージョン分で設定します。'''),
- code=dict(title='|整合性のモード|を指定し、東京と大阪に表を作る', sec='CloudFormation ・ Amazon DynamoDB', cap='東京と大阪にレプリカを持つ、カートのグローバルテーブルの定義', lang='yaml', src='''CartTable:
+ code=dict(title='|グローバルテーブル|を、東京と大阪のレプリカで作成する', sec='CloudFormation ・ Amazon DynamoDB', cap='東京と大阪にレプリカを持つ、カートのグローバルテーブルの定義', lang='yaml', src='''CartTable:
   Type: AWS::DynamoDB::GlobalTable
   Properties:
     TableName: cart
@@ -273,7 +273,7 @@ dict(skill='1.5.4',
       - Region: ap-northeast-3''', marks=[(6, 'EVENTUAL', '結果整合性（MREC）です。STRONG にすると、MRSC になります。'), (12, 'sku', '商品ごとに 1 項目にし、同時の更新の競合を減らします。'), (17, 'PointInTimeRecoveryEnabled', '誤った削除も複製されます。復元できるように、有効にします。')], d='''し このスタックは、1 つのリージョンだけに作成します。ほかのリージョンのレプリカも、同じスタックで管理します。
 し `MultiRegionConsistency` を省略すると、MREC になります。MRSC にできるのは、データのない表だけです。
 ほ `AWS::DynamoDB::Table` は、1 つのリージョンの表を作るリソースです。レプリカは指定できません。
-注 既存の表を移すときは、テンプレートの型を書き換えません。表が作り直されるおそれがあるので、リソースのインポートを使います。'''),
+注 既存の表を移すときは、テンプレートの型を書き換えません。表が削除されるおそれがあるので、リソースのインポートを使います。'''),
  table=dict(title='マルチリージョンのデータベースを、|整合性と RPO|で選ぶ', cols=['データベース', '書き込めるリージョン', 'RPO と注意'], rows=[('DynamoDB グローバルテーブル（MREC）', 'すべてのレプリカ', '通常 1 秒前後。同時の更新は、最後の書き込みが残る'), ('DynamoDB グローバルテーブル（MRSC）', 'すべてのレプリカ', '0。3 つのリージョンが必要'), ('Aurora Global Database', 'プライマリの 1 つだけ', '通常 1 秒前後。切り替えの操作が必要'), ('Aurora DSQL', 'ピアの 2 つか 3 つ', '0。PostgreSQL 互換の SQL')], hi=0, d='''し MRSC は、3 つのレプリカか、2 つのレプリカとウィットネスで構成します。東京・大阪・ソウルの組み合わせで作成できます。
 し ウィットネスは、変更の記録だけを保存します。アプリからの読み書きはできません。
 ほ DynamoDB Streams と Lambda でも複製できますが、再試行と競合の処理を自社で開発します。
@@ -299,7 +299,7 @@ dict(skill='1.5.5',
 し FSx for Lustre は、ファイルを多数のサーバーに分散して保存します。容量を増やすと、スループットも増えます。
 ほ EFS は、多数の Linux のサーバーでの共有と、容量の自動の増減に向きます。ファイルの共有だけが目的なら、EFS を選びます。
 試 「計算の間だけ使う、一時的な高速の保存先」→ FSx for Lustre のスクラッチです。長く使うなら、パーシステントを選びます。''',
- fig=dict(title='S3 の画像を、|高速なファイルシステム|として GPU に渡す', g='''
+ fig=dict(title='S3 の画像を、|FSx for Lustre| から GPU に渡す', g='''
  b=s3:Amazon S3／棚の画像 200 TB | f=fsxl:Amazon FSx for Lustre／/images | g=sagemaker:SageMaker トレーニングジョブ／GPU 100 台
  a=s3gir:S3 Glacier Instant Retrieval／古い画像 | . | m=s3:Amazon S3／学習済みモデル
  [acct データアカウント] b f g a m [vpc] f g [az アベイラビリティーゾーン a] f g
@@ -308,7 +308,7 @@ dict(skill='1.5.5',
 ほ Amazon S3 Files は、S3 のバケットをファイルシステムとして共有する機能です。既存のアプリから、S3 のデータをファイルとして扱う用途に向きます。
 試 「読み込みを待つ GPU の使用率が低い」→ GPU を増やさずに、ストレージのスループットを確かめます。
 注 FSx for Lustre は、1 つの AZ に作成します。元の画像は、S3 に残します。'''),
- code=dict(title='S3 のバケットを、|ファイルシステムに関連付ける|', sec='AWS CLI ・ Amazon FSx', cap='画像のバケットを、ファイルシステムの /images に関連付けるコマンド', lang='bash', src='''aws fsx create-data-repository-association \\
+ code=dict(title='S3 のバケットを、|FSx for Lustre| に関連付ける', sec='AWS CLI ・ Amazon FSx', cap='画像のバケットを、ファイルシステムの /images に関連付けるコマンド', lang='bash', src='''aws fsx create-data-repository-association \\
   --file-system-id fs-0123456789example \\
   --file-system-path /images \\
   --data-repository-path s3://minato-shelf-images \\
@@ -343,7 +343,7 @@ dict(skill='1.5.6',
 し 商品サービスは先にキャッシュを読み、なければ Aurora から読んで、キャッシュに保存します。これを遅延読み込みと呼びます。
 ほ Aurora のリーダーの追加は、さまざまな条件の検索を分散するときに向きます。同じ値の読み取りは、キャッシュの方が低コストです。
 試 「世界の利用者に、画像と HTML を速く返す」→ ElastiCache でなく、CloudFront です。''',
- fig=dict(title='キャッシュを先に読み、|価格の変更はイベント|で反映する', g='''
+ fig=dict(title='|ElastiCache| を先に読み、価格の変更を Lambda で反映する', g='''
  u=users:お客様 | b=alb:Application Load Balancer／振り分け | p=ecs:Amazon ECS／商品サービス | c=elasticache:Amazon ElastiCache／商品のキャッシュ
  . | . | a=aurora:Amazon Aurora／商品の表 | .
  . | m=ecs:Amazon ECS／価格の管理 | e=eventbridge:Amazon EventBridge／価格の変更 | l=lambda:AWS Lambda／キャッシュの更新
@@ -353,7 +353,7 @@ dict(skill='1.5.6',
 ほ Memcached は、単純なキーと値のキャッシュに向きます。レプリカ・ランキング・Pub/Sub が必要なら、Valkey か Redis OSS を選びます。
 試 「ノードの障害でも、キャッシュを使い続ける」→ レプリカを別の AZ に置き、マルチ AZ の自動フェイルオーバーを有効にします。
 注 イベントの処理に失敗すると、古い価格が残ります。TTL を付けておくと、期限の後に Aurora から読み直します。'''),
- code=dict(title='|TTL を分散|させ、Aurora への読み取りの集中を防ぐ', sec='Python ・ Amazon ElastiCache', cap='商品をキャッシュから読み、なければ Aurora から読んで保存する関数', lang='python', src='''def get_product(sku):
+ code=dict(title='|ElastiCache の TTL| を分散させ、Aurora への集中を防ぐ', sec='Python ・ Amazon ElastiCache', cap='商品をキャッシュから読み、なければ Aurora から読んで保存する関数', lang='python', src='''def get_product(sku):
     key = f"product:{sku}"
     if (hit := cache.get(key)):
         return json.loads(hit)
@@ -382,7 +382,7 @@ dict(skill='1.5.7',
  right='行と列を選んで許可する',
  need='加工会社には自社の商品の売上だけを見せ、広告会社とは会員の情報を渡さずに集計したい',
  cmp='''
- t=s3:売上の表 | c-=s3:14 か所のコピー | a=athena:加工会社の検索
+ t=s3:Amazon S3 Tables／売上の表 | c-=s3:14 か所のコピー | a=athena:加工会社の検索
  . | l+=lakeformation:行と列の許可 | .
  [acct データアカウント] t c l [acct 加工会社アカウント] a
  - t>c 毎週; a>c bad 全店分
@@ -395,7 +395,7 @@ dict(skill='1.5.7',
 し 売上の表は、データアカウントの 1 つだけにします。加工会社のアカウントには、行のフィルターと列を指定した SELECT だけを許可します。
 ほ S3 のバケットポリシーで許可できるのは、オブジェクトの単位です。ファイルの中の行や列は選べません。
 試 「許可を取り消した後も、相手の手元にデータが残る」→ コピーを渡す構成が原因です。元の表への許可で共有します。''',
- fig=dict(title='売上の表は 1 つのまま、|許可と集計の結果|だけを共有する', g='''
+ fig=dict(title='|Lake Formation と Clean Rooms| で、必要な範囲を共有する', g='''
  l=lakeformation:AWS Lake Formation／行と列の許可 | r=ram:AWS RAM／共有 | c=gluecatalog:AWS Glue Data Catalog／リソースリンク | a=athena:Amazon Athena／自社の商品だけ
  t=s3:Amazon S3 Tables／売上の表 | . | . | .
  g=glue:AWS Glue／必要な列だけ | p=s3:Amazon S3／共同分析用の表 | k=ci-check:AWS Clean Rooms／100 人以上の集計 | d=s3:Amazon S3／広告の閲覧記録

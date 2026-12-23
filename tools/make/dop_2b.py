@@ -10,13 +10,13 @@ META = dict(gl_per=10,
  hero_sub='AWS Organizations・AWS Control Tower・Account Factory for Terraform・Amazon EventBridge・AWS IAM・Amazon GuardDuty・AWS Security Hub CSPM',
  intro='リソースはコードで作れるようになりました。次は、リソースを置く 46 のアカウントです。アカウントの作成・移管・保護を自動にします。',
  how_title='アカウントは、|OU → 作成 → 保護|の順に設計する',
- how=[('1. OU', 'blue', 'orgs:AWS Organizations|役割と環境の OU -> controltower:AWS Control Tower|標準の設定', ['OU は、役割と環境で分けます。', '部署とコストの分類は、タグで行います。', '管理アカウントでは、アプリを動かしません。']), ('2. 作成と移管', 'purple', 'git:Git リポジトリ|アカウントの申請 -> controltower:Account Factory|作成と登録', ['作成の申請は、Git のコードで承認します。', '作成後の作業は、完了イベントで始めます。', '買収した会社からは、直接移管します。']), ('3. 保護', 'green', 'orgs:SCP|権限の上限 -> guardduty:Amazon GuardDuty|全アカウントで有効', ['SCP で、管理者にも操作を拒否します。', 'ルートユーザーの認証情報を削除します。', '検出結果は、監査アカウントに集約します。'])],
+ how=[('1. OU', 'blue', 'orgs:AWS Organizations|役割と環境の OU -> controltower:AWS Control Tower|標準の設定', ['OU は、役割と環境で分けます。', '部署とコストの分類は、タグで行います。', '管理アカウントでは、アプリを動かしません。']), ('2. 作成と移管', 'purple', 'git:Git リポジトリ|アカウントの申請 -> controltower:Account Factory|作成と登録', ['作成の申請は、Git のプルリクエストで承認します。', '作成後の作業は、完了イベントで始めます。', '買収した会社のアカウントは、直接移管します。']), ('3. 保護', 'green', 'orgs:SCP|権限の上限 -> guardduty:Amazon GuardDuty|全アカウントで有効', ['SCP で、管理者の操作も制限します。', 'ルートユーザーの認証情報を削除します。', '検出結果は、監査アカウントに集約します。'])],
  goal='申請から 35 分で、保護されたアカウントを渡せる構成',
  back='7 つの間違いを直した構成',
  closing=('アカウントの設定を、', '組織の単位で自動化する'),
  rules=[('SCP は、アカウントでなく OU に適用する', '新しいアカウントにも、OU に入れるだけで適用される'), ('作成後の作業は、完了イベントで始める', 'クォータの引き上げと権限の割り当ても、漏れない'), ('セキュリティは、監査アカウントに委任する', '管理アカウントでの日常の作業を、最小限にする')],
  next='次は「分野2 その3・運用の自動化」（タスク 2.3）',
- terms={'Account Factory for Terraform': 'Control Tower のアカウントを、Terraform のパイプラインで作成・設定する機能（AFT）', 'Account Factory Customization': 'Control Tower の画面で、作成するアカウントに設定のテンプレートを適用する機能（AFC）', 'クロスリージョン集約': 'Security Hub CSPM で、ほかのリージョンの検出結果を、ホームリージョンに集める設定', 'ホームリージョン': 'Control Tower や Security Hub CSPM で、組織の設定と結果の管理に使うリージョン', 'CloudFormation Hooks': 'リソースの作成・更新・削除の前に設定を検証し、基準に合わない操作を止める機能', 'AFC': 'Account Factory Customization。Control Tower の画面で、作成するアカウントに設定のテンプレートを適用する機能', 'ベースライン': 'Control Tower が、登録したアカウントに作成する標準の設定。ログの記録や監査用のロールを含む', 'カスタマイズ': 'AFT で、作成したアカウントに追加で適用する Terraform の設定。全アカウント共通とアカウント別がある', '自動登録': '登録済みの OU に移動するだけで、アカウントにコントロールとベースラインを適用する Control Tower の機能', '移行用 OU': '移管したアカウントを最初に入れ、緩い SCP で動作を確認するための OU', 'ワンタイムパスコード': '本人の確認のために、メールアドレスに 1 回ごとに送られる番号', 'FullAWSAccess': 'すべての操作を許可する AWS マネージドの SCP。SCP を有効にすると、すべての階層に自動で付く', 'AssumeRoot': 'メンバーアカウントのルートの権限を、1 種類の作業だけ、最長 15 分使うための AWS STS の操作', 'AssumeRole': 'IAM ロールを引き受け、一時認証情報を受け取る AWS STS の操作', 'タスクポリシー': 'AssumeRoot で行える作業を決める AWS マネージドポリシー。5 種類から 1 つ選ぶ', '中央設定': 'Security Hub CSPM の標準とコントロールを、委任管理者が OU ごとの設定ポリシーで管理する方法', 'EC2 ポリシー': '宣言型ポリシーの 1 つ。AMI の公開のブロックなど、EC2・VPC・EBS の設定を組織で強制する', '宣言型ポリシー': 'サービスの設定そのものを、組織の単位で決めて維持する Organizations のポリシー', 'イベントパターン': 'EventBridge のルールで、処理するイベントの条件を定義する JSON', 'リクエストテンプレート': '組織で新しく作成するアカウントに、決めたクォータの引き上げを自動でリクエストする設定', '運用のイベントバス': 'アカウントの作成など、運用のイベントを集める、ツールアカウントのカスタムイベントバス', 'コストカテゴリ': 'アカウントやタグの条件で、コストを部署などの分類にまとめる設定', '検証用の OU': '新しい SCP を先に適用し、影響を確認するための OU', '認証情報': 'パスワード・アクセスキー・MFA デバイスなど、本人であることを確認するための情報'},
+ terms={'Account Factory for Terraform': 'Control Tower のアカウントを、Terraform のパイプラインで作成・設定する機能（AFT）', 'Account Factory Customization': 'Control Tower の画面で、作成するアカウントに設定のテンプレートを適用する機能（AFC）', 'クロスリージョン集約': 'Security Hub CSPM で、ほかのリージョンの検出結果を、ホームリージョンに集める設定', 'ホームリージョン': 'Control Tower や Security Hub CSPM で、組織の設定と結果の管理に使うリージョン', 'CloudFormation Hooks': 'リソースの作成・更新・削除の前に設定を検証し、基準に合わない操作を止める機能', 'AFC': 'Account Factory Customization。Control Tower の画面で、作成するアカウントに設定のテンプレートを適用する機能', 'ベースライン': 'Control Tower が、登録したアカウントに作成する標準の設定。ログの記録や監査用のロールを含む', 'カスタマイズ': 'AFT で、作成したアカウントに追加で適用する Terraform の設定。全アカウント共通とアカウント別がある', '自動登録': '登録済みの OU に移動するだけで、アカウントにコントロールとベースラインを適用する Control Tower の機能', '移行用 OU': '移管したアカウントを最初に入れ、緩い SCP で動作を確認するための OU', 'ワンタイムパスコード': '本人の確認のために、メールアドレスに 1 回ごとに送られる番号', 'FullAWSAccess': 'すべての操作を許可する AWS マネージドの SCP。SCP を有効にすると、すべての階層に自動で付く', 'AssumeRoot': 'メンバーアカウントのルートの権限を、1 種類の作業だけ、最長 15 分使うための AWS STS の操作', 'AssumeRole': 'IAM ロールを引き受け、一時認証情報を受け取る AWS STS の操作', 'タスクポリシー': 'AssumeRoot で行える作業を決める AWS マネージドポリシー。5 種類から 1 つ選ぶ', '中央設定': 'Security Hub CSPM の標準とコントロールを、委任管理者が OU ごとの設定ポリシーで管理する方法', 'EC2 ポリシー': '宣言型ポリシーの 1 つ。AMI の公開のブロックなど、EC2・VPC・EBS の設定を組織で強制する', '宣言型ポリシー': 'サービスの設定そのものを、組織の単位で決めて維持する Organizations のポリシー', 'イベントパターン': 'EventBridge のルールで、処理するイベントの条件を定義する JSON', 'リクエストテンプレート': '組織で新しく作成するアカウントに、決めたクォータの引き上げを自動でリクエストする設定', '運用のイベントバス': 'アカウントの作成など、運用のイベントを集める、運用アカウントのカスタムイベントバス', 'コストカテゴリ': 'アカウントやタグの条件で、コストを部署などの分類にまとめる設定', '検証用の OU': '新しい SCP を先に適用し、影響を確認するための OU', '認証情報': 'パスワード・アクセスキー・MFA デバイスなど、本人であることを確認するための情報'},
  d_how='''章 タスク 2.2 で問われるのは、OU の構造、アカウントの作成と設定の自動化、SCP とロールの引き受け、組織全体のセキュリティサービスの管理です。
 章 共通する考え方は「設定をアカウントごとに行わない」です。OU・イベント・委任管理者の単位で、組織全体に適用します。
 読 左の列から順に設計します。OU が決まっていないと、作成したアカウントの登録先と、適用する SCP が決まりません。''',
@@ -27,11 +27,11 @@ META = dict(gl_per=10,
  goal_g='''
  g=git:Git リポジトリ／アカウントの申請#2 | a=controltower:Account Factory for Terraform／申請の処理#2 | b=eventbridge:EventBridge イベントバス／運用のイベント#3 | s=sfn:AWS Step Functions／8 つの作業#3 | m=lambda:AWS Lambda／口コミのアプリ
  . | c=controltower:AWS Control Tower／作成と自動登録#2,4 | e=eventbridge:EventBridge ルール／作成の成功#3 | h=securityhub:AWS Security Hub CSPM／東京に集約#7 | d=guardduty:Amazon GuardDuty／委任管理者#7
- z=orgs:AWS Organizations／さざなみ雑貨の組織#4 | o=orgs:AWS Organizations／OU と SCP#1,5 | . | r=iam:IAM ルートアクセスの一元管理／委任管理者#6 | .
- [cloud] a c e o b s m r d h [acct AFT 管理アカウント] a [acct 管理アカウント] c e o [acct ツールアカウント] b s [acct 監査アカウント] r d h [acct 65 のアカウント] m
+ z=users:さざなみ雑貨／招待を承認#4 | o=orgs:AWS Organizations／OU と SCP#1,5 | . | r=iam:IAM ルートアクセスの一元管理／委任管理者#6 | .
+ [cloud] a c e o b s m r d h [acct AFT 管理アカウント] a [acct 管理アカウント] c e o [acct 運用アカウント] b s [acct 監査アカウント] r d h [acct 65 のアカウント] m
  g>a; a>c; c>e; e>b; b>s; s>m; z>o; o>c; o>r dash 委任; m>d; d>h''',
  d_goal='''章 作成は Git の申請で始まり、完了イベントの後の 8 つの作業まで自動です。申請した開発チームは、保護されたアカウントを 35 分で受け取ります。
-章 SCP・ルートの認証情報の削除・GuardDuty の有効化は、OU に入るか、組織に参加した時点で適用されます。
+章 SCP は OU に入った時点で適用され、GuardDuty は組織への参加の後に自動で有効になります。組織で作成したアカウントには、ルートの認証情報が最初からありません。
 読 上の段が、申請から設定までの流れです。左下が、買収した会社のアカウントを受け入れる管理アカウントです。
 読 右下の監査アカウントは、3 つのセキュリティ機能の委任管理者です。GuardDuty の検出結果は、Security Hub CSPM にも集まります。''',
  names={'Account Factory for Terraform': ('Control Tower のアカウントを、Git のコードと Terraform のパイプラインで作成・設定する仕組み（AFT）', 'https://docs.aws.amazon.com/controltower/latest/userguide/aft-overview.html'), 'IAM ルートアクセスの一元管理': ('メンバーアカウントのルートユーザーの認証情報の削除と、ルートの権限が必要な作業を、組織でまとめて行う IAM の機能', 'https://docs.aws.amazon.com/IAM/latest/UserGuide/id_root-enable-root-access.html'), 'Service Quotas': ('AWS のサービスごとのクォータを確認し、引き上げをリクエストするサービス', 'https://docs.aws.amazon.com/servicequotas/latest/userguide/intro.html')},
@@ -56,12 +56,12 @@ dict(skill='2.2.K1',
 し アカウントを別の OU に移動すると、元の OU の SCP は外れ、移動先の OU の SCP が適用されます。
 ほ 1 つのアカウントの中を IAM ロールで分ける方法では、クォータと請求が共有され、誤操作の影響も本番に及びます。
 試 「開発チームの負荷テストが、本番の API のスロットリングを起こす」→ クォータはアカウントごとなので、アカウントを分けます。''',
- fig=dict(title='|役割の OU|に分け、SCP とログを組織で管理する', g='''
+ fig=dict(title='アカウントを|役割の OU|に分け、SCP とログを管理する', g='''
  b=ec2:Amazon EC2／開発者の検証用 | n=ecs:Amazon ECS／検証アカウント | c=codepipeline:AWS CodePipeline／ツールアカウント
  o=orgs:AWS Organizations／OU と SCP | p=ecs:Amazon ECS／本番アカウント | .
- . | l=s3:Amazon S3／ログアーカイブアカウント | a=role:IAM ロール／監査アカウント
- [acct 管理アカウント] o [ou Infrastructure OU] c [ou NonProd OU] n [ou Prod OU] p [ou Security OU] a l [ou Sandbox OU] b
- o>p 1 SCP; o>b 2 SCP; c>n 3; c>p; p>l 4; a>l 5''', steps=['管理アカウントで、本番用の SCP を Prod の OU にアタッチします。', 'Sandbox の OU には、高額なインスタンスを拒否する SCP をアタッチします。', 'ツールアカウントのパイプラインが、NonProd で検証したアーティファクトを、Prod にもデプロイします。', '全アカウントの CloudTrail のログを、ログアーカイブアカウントの S3 に保存します。', '監査の担当者は、監査アカウントからログを読み取ります。本番の担当者は、ログを削除できません。'], d='''し Control Tower は、管理アカウント・ログアーカイブアカウント・監査アカウントを、共有アカウントとして使います。
+ t=cloudtrail:AWS CloudTrail／組織の証跡 | l=s3:Amazon S3／ログアーカイブアカウント | a=role:IAM ロール／監査アカウント
+ [acct 管理アカウント] o t [ou Infrastructure OU] c [ou NonProd OU] n [ou Prod OU] p [ou Security OU] a l [ou Sandbox OU] b
+ o>p 1 SCP; o>b 2 SCP; c>n 3; c>p; t>l 4; a>l 5''', steps=['管理アカウントで、本番用の SCP を Prod の OU にアタッチします。', 'Sandbox の OU には、高額なインスタンスを拒否する SCP をアタッチします。', 'ツールアカウントのパイプラインが、NonProd で検証したアーティファクトを、Prod にもデプロイします。', '組織の証跡が、全アカウントの CloudTrail のログを、ログアーカイブアカウントの S3 に保存します。', '監査の担当者は、監査アカウントからログを読み取ります。本番の担当者は、ログを削除できません。'], d='''し Control Tower は、管理アカウント・ログアーカイブアカウント・監査アカウントを、共有アカウントとして使います。
 し 閉鎖を待つアカウントは Suspended の OU に移動し、すべての操作を拒否する SCP を適用します。
 ほ Control Tower を使うと、OU ごとに予防・検出・プロアクティブのコントロールを有効にできます。Organizations だけなら、SCP などを自分で作成します。
 試 「ログを改ざんされない場所に集めたい」→ アプリのアカウントではなく、専用のログアーカイブアカウントに保存します。
@@ -85,7 +85,7 @@ ProdLimits:
       Statement:
         - Effect: Deny
           Action: [ organizations:LeaveOrganization ]
-          Resource: "*"''', marks=[(3, 'Retain', 'スタックを削除しても、OU は残ります。'), (13, 'SERVICE_CONTROL', '権限の上限を決めるポリシーです。権限は付与しません。'), (14, 'TargetIds', 'OU を指定します。OU に入るすべてのアカウントに適用されます。')], d='''し 1 つのルート・OU・アカウントに、SCP を 10 個までアタッチできます。1 つの SCP は 10,240 文字までです（2026 年 5 月に、5 個・5,120 文字から引き上げ）。
+          Resource: "*"''', marks=[(3, 'Retain', 'スタックを削除しても、OU は残ります。'), (13, 'SERVICE_CONTROL_POLICY', '権限の上限を決めるポリシーです。権限は付与しません。'), (14, 'TargetIds', 'OU を指定します。OU に入るすべてのアカウントに適用されます。')], d='''し 1 つのルート・OU・アカウントに、SCP を 10 個までアタッチできます。1 つの SCP は 10,240 文字までです（2026 年 5 月に、5 個・5,120 文字から引き上げ）。
 し TargetIds には、ルート・OU・アカウントの ID を複数指定できます。
 ほ タグポリシーやバックアップポリシーも、同じリソースタイプで作成します。Type の値だけが変わります。
 注 2026 年 7 月から、コンソールで新しく作成した組織には、組織からの脱退とアカウントの閉鎖を拒否する SCP が既定で付きます。以前からの組織では、自分で作成します。'''),
@@ -144,10 +144,10 @@ dict(skill='2.2.1',
     change_reason       = "口コミの新規サービス"
   }
   account_customizations_name = "web-app"
-}''', marks=[(7, 'OrganizationalUnit', '登録先の OU です。OU の SCP とコントロールが、作成の直後から適用されます。'), (15, 'change_management', '申請者と理由を記録します。Git の履歴と一緒に、監査で確認できます。'), (19, 'web-app', 'アカウント別の設定の名前です。ネットワークと監視の設定を適用します。')], d='''し ネストされた OU は「OU の名前 (OU の ID)」の形式で指定します。同じ名前の OU が複数あっても、区別できます。
+}''', marks=[(7, 'ManagedOrganizationalUnit', '登録先の OU です。OU の SCP とコントロールが、作成の直後から適用されます。'), (15, 'change_management_parameters', '申請者と理由を記録します。Git の履歴と一緒に、監査で確認できます。'), (19, 'web-app', 'アカウント別の設定の名前です。ネットワークと監視の設定を適用します。')], d='''し ネストされた OU は「OU の名前 (OU の ID)」の形式で指定します。同じ名前の OU が複数あっても、区別できます。
 し `account_tags` のタグは、アカウントに付きます。コスト配分タグとして有効にすると、部署ごとに集計できます。
 ほ `account_customizations_name` を変えると、別の設定を適用できます。全アカウント共通の設定は、指定しなくても適用されます。
-注 AccountEmail は、ほかの AWS アカウントで使っていないアドレスにします。アカウントを閉鎖した後も、同じアドレスは再利用できません。'''),
+注 AccountEmail は、ほかの AWS アカウントで使っていないアドレスにします。担当者が変わっても通知を受け取れるように、チームの共有のアドレスを使います。'''),
  table=dict(title='アカウントの作成方法を、|管理の方法|で選ぶ', cols=['作成方法', '管理の方法', '向く場面'], rows=[('Control Tower の画面', '画面で入力', '最初の数アカウント'), ('Account Factory', 'Service Catalog の製品・API', '社内の申請システムとの連携'), ('AFC', '画面でテンプレートを選択', 'CloudFormation の標準がある'), ('AFT', 'Git と Terraform', '多数のアカウントをコードで管理'), ('CreateAccount API', 'Organizations の API だけ', 'Control Tower を使わない場合')], hi=3, d='''し AFC のテンプレートは、Service Catalog の製品として登録します。アカウントの作成時に、1 つを選んで適用します。
 し Control Tower の自動登録を有効にすると、CreateAccount で作成したアカウントも、登録済みの OU に移動するだけで登録されます。
 ほ CfCT（Customizations for AWS Control Tower）は、作成済みのアカウントに、CloudFormation と SCP の設定を配布するソリューションです。
@@ -175,11 +175,11 @@ dict(skill='2.2.1 2.2.2',
 ほ AFT の設定は、アカウントの中のリソースを作成します。社内の台帳への登録など、アカウントの外の作業は、別のワークフローにします。
 試 「OU の登録の完了を受けて処理する」→ RegisterOrganizationalUnit のイベントを使います。''',
  fig=dict(title='|アカウント作成の成功|で、8 つの作業を並列に実行する', g='''
- c=controltower:AWS Control Tower／作成の完了 | b=eventbridge:EventBridge イベントバス／運用のイベント | q=cloudwatch:Service Quotas／同時実行数の引き上げ | .
+ c=controltower:AWS Control Tower／作成の完了 | b=eventbridge:EventBridge イベントバス／運用のイベント | q=tag:Service Quotas／同時実行数の引き上げ | .
  e=eventbridge:EventBridge ルール／成功だけ | s=sfn:AWS Step Functions／8 つの作業 | m=cloudwatch:CloudWatch アラーム／標準の監視 | .
  i=idc:IAM Identity Center／権限の割り当て | n=sns:Amazon SNS／完了と失敗 | . | u=users:口コミのチーム
- [cloud] c b n e s q i m [acct 管理アカウント] c e i [acct ツールアカウント] b s n [acct 口コミの本番アカウント] q m
- c>e 1; e>b 2; b>s 3; s>q 4; s>m; s>i; s>n; n>u 5''', steps=['Control Tower が、作成の完了を、管理アカウントのイベントバスに送信します。', '管理アカウントのルールが、成功のイベントだけを、ツールアカウントの運用のイベントバスに転送します。', '運用のイベントバスのルールが、Step Functions のワークフローを開始します。', '新しいアカウントのロールを引き受け、クォータの引き上げをリクエストします。ほかの作業も並列に実行します。', '結果を SNS で通知します。AFT の設定と同時に進むので、渡すまでの 35 分は変わりません。'], d='''し ルールの転送先が別のアカウントのイベントバスのときは、転送用の IAM ロールが必要です。受け取るバスのポリシーで、組織の ID を許可します。
+ [cloud] c b n e s q i m [acct 管理アカウント] c e i [acct 運用アカウント] b s n [acct 口コミの本番アカウント] q m
+ c>e 1; e>b 2; b>s 3; s>q 4; s>m; s>i; s>n; n>u 5''', steps=['Control Tower が、作成の完了を、管理アカウントのイベントバスに送信します。', '管理アカウントのルールが、成功のイベントだけを、運用アカウントのイベントバスに転送します。', '運用のイベントバスのルールが、Step Functions のワークフローを開始します。', '新しいアカウントのロールを引き受け、クォータの引き上げをリクエストします。ほかの作業も並列に実行します。', '結果を SNS で通知します。AFT の設定と同時に進むので、渡すまでの 35 分は変わりません。'], d='''し ルールの転送先が別のアカウントのイベントバスのときは、転送用の IAM ロールが必要です。受け取るバスのポリシーで、組織の ID を許可します。
 し Step Functions は、タスクごとに別のアカウントのロールを引き受けられます。ロールは、StackSets の自動デプロイで作成します。
 ほ 転送したイベントは、3 つ目のアカウントには転送されません。必要なアカウントには、管理アカウントから直接転送します。
 試 「処理の一部が失敗したら、その処理だけを再試行する」→ 1 つの Lambda 関数ではなく、Step Functions の Retry と Catch です。
@@ -198,15 +198,15 @@ dict(skill='2.2.1 2.2.2',
       }
     }
   }
-}''', marks=[(3, 'via CloudTrail', 'Control Tower のイベントは、CloudTrail のサービスイベントとして届きます。'), (5, 'CreateManaged', '新しい作成のイベントです。更新は UpdateManagedAccount です。'), (8, 'SUCCEEDED', '失敗は FAILED で届きます。別のルールで、基盤チームに通知します。')], d='''し イベントには、新しいアカウントの ID と名前、OU の ID と名前が入ります。Step Functions は、この ID で引き受けるロールを決めます。
-し ルールは、Control Tower のホームリージョン（東京）に作成します。イベントは、ホームリージョンに届きます。
+}''', marks=[(3, 'via CloudTrail', 'Control Tower のイベントは、CloudTrail のサービスイベントとして届きます。'), (5, 'CreateManagedAccount', '新しい作成のイベントです。更新は UpdateManagedAccount です。'), (8, 'SUCCEEDED', '失敗は FAILED で届きます。別のルールで、基盤チームに通知します。')], d='''し イベントには、新しいアカウントの ID と名前、OU の ID と名前が入ります。Step Functions は、この ID で引き受けるロールを決めます。
+し 転送するルールは、管理アカウントの、Control Tower のホームリージョン（東京）に作成します。
 ほ Organizations の CreateAccountResult は、アカウントができた時点のイベントです。Control Tower の設定は、まだ終わっていません。
 注 新しい種類のカスタムイベントバスは、ルールではなくサブスクライバーで配信します。このルールで受け取るバスは、classic で作成します。'''),
  table=dict(title='アカウント作成後の作業を、|作業の種類|に合う機能で行う', cols=['作業の種類', '使う機能', '始まるきっかけ'], rows=[('同じリソースの作成', 'StackSets の自動デプロイ', 'OU への追加'), ('操作の禁止と違反の検出', 'OU の SCP・コントロール', 'OU への登録'), ('台帳の登録・権限の割り当て', 'EventBridge と Step Functions', 'ライフサイクルイベント'), ('クォータの引き上げ', 'リクエストテンプレート', '組織でのアカウントの作成'), ('アカウント別の Terraform の設定', 'AFT のカスタマイズ', 'AFT のパイプライン')], hi=2, d='''し リクエストテンプレートには、サービス・クォータ・リージョン・希望する値を登録します。対象は、これから作成するアカウントだけです。
 し IAM Identity Center の割り当ては、ユーザーかグループ・アクセス許可セット・アカウントの 3 つを指定します。
 ほ Service Quotas の自動管理は、使用率に応じて通知や引き上げを行う機能です。アカウントごとに有効にします。
 注 クォータの引き上げは、すぐに承認されないことがあります。公開の前に、適用された値を確認します。'''),
- quiz=[('Control Tower で新しいアカウントを作成するたびに、社内の台帳への登録と、担当者のグループへの権限の割り当てを自動で行いたい。設定の途中で始まることは避けたい。どうするか。', [('CreateManagedAccount の成功を EventBridge で受け、Step Functions を実行する', 'Control Tower の設定がすべて完了した後に届くイベントです。'), ('Organizations の CreateAccountResult を EventBridge で受け、Step Functions を実行する', 'アカウントができた時点のイベントです。Control Tower の設定が終わる前に始まります。'), ('EventBridge Scheduler で 1 時間ごとに、Lambda でアカウントの一覧を比較する', '最大 1 時間遅れます。前回との差分を管理する処理の自作も必要です。'), ('Service Quotas のリクエストテンプレートに、作業を登録する', '登録できるのは、クォータの引き上げのリクエストだけです。')], 'アカウントの作成後の作業は、CreateManagedAccount の成功で始めます。'), ('CreateManagedAccount に一致する EventBridge ルールを、ツールアカウントに作成した。Control Tower でアカウントを作成しても、ルールが一度も実行されない。イベントパターンは正しい。原因はどれか。', [('管理アカウントから、ツールアカウントのイベントバスへの転送を設定していない', 'イベントは、管理アカウントの既定のイベントバスに届きます。'), ('state の条件が SUCCEEDED で、IN_PROGRESS になっていない', '完了を示す値は SUCCEEDED か FAILED です。条件は正しい値です。'), ('ツールアカウントで、CloudTrail の証跡を作成していない', 'ツールアカウントに証跡を作成しても、管理アカウントのイベントは届きません。'), ('Step Functions のワークフローが、Express ではなく Standard である', 'ルールが実行されていないので、ターゲットの種類は関係しません。')], 'Control Tower のイベントは、管理アカウントで受けて転送します。')]),
+ quiz=[('Control Tower で新しいアカウントを作成するたびに、社内の台帳への登録と、担当者のグループへの権限の割り当てを自動で行いたい。設定の途中で始まることは避けたい。どうするか。', [('CreateManagedAccount の成功を EventBridge で受け、Step Functions を実行する', 'Control Tower の設定がすべて完了した後に届くイベントです。'), ('Organizations の CreateAccountResult を EventBridge で受け、Step Functions を実行する', 'アカウントができた時点のイベントです。Control Tower の設定が終わる前に始まります。'), ('EventBridge Scheduler で 1 時間ごとに、Lambda でアカウントの一覧を比較する', '最大 1 時間遅れます。前回との差分を管理する処理の自作も必要です。'), ('Service Quotas のリクエストテンプレートに、作業を登録する', '登録できるのは、クォータの引き上げのリクエストだけです。')], 'アカウントの作成後の作業は、CreateManagedAccount の成功で始めます。'), ('CreateManagedAccount に一致する EventBridge ルールを、運用アカウントに作成した。Control Tower でアカウントを作成しても、ルールが一度も実行されない。イベントパターンは正しい。原因はどれか。', [('管理アカウントから、運用アカウントのイベントバスへの転送を設定していない', 'イベントは、管理アカウントの既定のイベントバスに届きます。'), ('state の条件が SUCCEEDED で、IN_PROGRESS になっていない', '完了を示す値は SUCCEEDED か FAILED です。条件は正しい値です。'), ('運用アカウントで、CloudTrail の証跡を作成していない', '運用アカウントに証跡を作成しても、管理アカウントのイベントは届きません。'), ('Step Functions のワークフローが、Express ではなく Standard である', 'ルールが実行されていないので、ターゲットの種類は関係しません。')], 'Control Tower のイベントは、管理アカウントで受けて転送します。')]),
 
 dict(skill='2.2.2',
  t='|Organizations の直接移管|で、買収した会社のアカウントを移す',
@@ -215,9 +215,9 @@ dict(skill='2.2.2',
  need='買収した会社の 18 アカウントを、制限と記録が途切れない方法で移したい',
  cmp='''
  p=orgs:AWS Organizations／さざなみ雑貨の組織 | . | m=orgs:AWS Organizations／みなと商店の組織
- . | s-=ec2:Amazon EC2／単独のアカウント | .
+ . | s-=ec2:Amazon EC2／単独のアカウント & a+=ec2:Amazon EC2／18 のアカウント | .
  - p>s 組織から外す; s>m bad 2 日停止
- + p>m 招待を承認''',
+ + p>a 所属のまま; a>m 招待と承認 both''',
  prob='1 つ目のアカウントを前の組織から外すとき、支払い方法の登録などに 2 日かかった。外れた後は、SCP と組織の証跡の対象外になった',
  key='「制限のない期間を作らずに、別の組織へ移す」→ 移管先の組織から招待し、アカウントで承認する（直接移管）',
  kw=('組織を移った後も、Transit Gateway などの共有を維持したい', 'AWS RAM の共有を維持する設定', '移管の後は、組織の外のアカウントへの共有として扱われる'),
@@ -230,7 +230,7 @@ dict(skill='2.2.2',
  fig=dict(title='|組織 ID に依存する設定|を直し、招待と承認で移管する', g='''
  b=s3:Amazon S3／組織 ID の条件 | a=ec2:Amazon EC2／18 のアカウント | o=orgs:AWS Organizations／招待を送信 | c=controltower:AWS Control Tower／自動登録
  r=ram:AWS RAM／共有のリソース | . | t=ec2:Amazon EC2／移管したアカウント | p=ec2:Amazon EC2／登録済みのアカウント
- [cloud] b a r o c t p [org さざなみ雑貨の組織] b a r [org みなと商店グループの組織] o c t p [ou 移行用 OU] t [ou Workloads OU] p
+ [cloud] b a r o c t p [org さざなみ雑貨の組織] b a r [org みなと商店の組織] o c t p [ou 移行用 OU] t [ou Workloads OU] p
  a>b 1 dash; a>r dash; o>a 2; a>t 3; t>p 4; c>p 5''', steps=['組織 ID を条件にしたポリシーと、RAM の共有を調べ、移管の後も使えるように直します。', 'みなと商店の管理アカウントが、対象のアカウントに招待を送信します。', '対象のアカウントで承認すると、組織が切り替わります。管理アカウントで、移行用 OU に移動します。', '移行用 OU の緩い SCP で動作を確認し、Workloads の OU に移動します。', 'Control Tower の自動登録が、OU のコントロールとベースラインをアカウントに適用します。'], d='''し 承認したアカウントは、移管先の組織のルートに入ります。ルートの SCP はすぐに適用されるので、影響を先に確認します。
 し 自動登録は、ランディングゾーン 3.1 以上で有効にできます。登録済みの OU への移動だけで、数分から数時間で登録されます。
 ほ 自動登録を使わない場合は、OU の再登録か、アカウントの更新を手動で行います。
@@ -251,11 +251,11 @@ aws organizations accept-handshake --handshake-id h-examplehs1
 # 4. 移行用 OU に移動する（みなと商店の管理アカウントで実行）
 aws organizations move-account --account-id 444455556666 \\
   --source-parent-id r-ab12 \\
-  --destination-parent-id ou-ab12-transit1''', marks=[(6, 'PrincipalOrgID', '移管すると組織 ID が変わり、この条件の許可から外れます。'), (9, 'invite', '前の組織から外す操作は、先に行いません。'), (16, 'transit1', '緩い SCP の移行用 OU で、動作を確認します。')], d='''し 組織 ID の条件は、バケットポリシーのほかに、KMS のキーポリシー・ロールの信頼ポリシー・VPC エンドポイントポリシーにもあります。
+  --destination-parent-id ou-ab12-transit1''', marks=[(6, 'PrincipalOrgID', '移管すると組織 ID が変わり、この条件の許可から外れます。'), (9, 'invite-account-to-organization', '前の組織から外す操作は、先に行いません。'), (16, 'transit1', '緩い SCP の移行用 OU で、動作を確認します。')], d='''し 組織 ID の条件は、バケットポリシーのほかに、KMS のキーポリシー・ロールの信頼ポリシー・VPC エンドポイントポリシーにもあります。
 し `accept-handshake` の ID は、招待を受けたアカウントで `list-handshakes-for-account` を実行すると分かります。
 ほ `remove-account-from-organization` は、アカウントを組織から外すだけの操作です。直接移管では使いません。
 注 前の組織の管理アカウントは、メンバーを全部移し、組織を削除してからでないと、別の組織に入れません。'''),
- table=dict(title='組織を移ると|変わる設定|と、移管の前の準備', cols=['設定', '移管の後の状態', '移管の前の準備'], rows=[('aws:PrincipalOrgID の条件', '前の組織の許可から外れる', '両方の組織の ID を許可する'), ('AWS RAM の組織内の共有', '共有が終了する', '共有を維持する設定か、再作成'), ('SCP・コントロール', '移管先の組織の設定に変わる', '移行用 OU で影響を確認する'), ('組織の証跡', '移管先の組織の証跡に変わる', '移管先の証跡とログの保存先を確認する'), ('RI・Savings Plans', 'アカウントと一緒に移る', '割引の共有の範囲を確認する')], hi=0, d='''し 条件の値を配列にすると、2 つの組織 ID のどちらかに一致すれば許可されます。移管が終わったら、前の組織の ID を削除します。
+ table=dict(title='組織を移ると|変わる設定|と、移管の前の準備', cols=['設定', '移管の後の状態', '移管の前の準備'], rows=[('aws:PrincipalOrgID の条件', '前の組織の許可から外れる', '両方の組織の ID を許可する'), ('AWS RAM の組織内の共有', '共有が終了する', '共有を維持する設定か、再作成'), ('SCP・コントロール', '移管先の組織の設定に変わる', '移行用 OU で影響を確認する'), ('組織の証跡', '移管先の組織の証跡に変わる', '移管先の証跡とログの保存先を確認する'), ('RI・Savings Plans', '購入したアカウントに残る', '割引の共有の範囲を確認する')], hi=0, d='''し 条件の値を配列にすると、2 つの組織 ID のどちらかに一致すれば許可されます。移管が終わったら、前の組織の ID を削除します。
 し 委任管理者に登録しているアカウントは、移管の前に登録を解除し、別のアカウントに委任します。
 ほ IAM ロールの ARN・アカウント ID・リソースの ARN は変わりません。ARN を指定したポリシーは、そのまま使えます。
 試 「移管の後に、VPC のサブネットが使えない」→ RAM で共有されたサブネットの、共有の終了を確認します。'''),
@@ -297,7 +297,7 @@ dict(skill='2.2.3',
       "iam:*", "organizations:*", "sts:*", "route53:*",
       "route53domains:*", "cloudfront:*", "wafv2:*", "shield:*",
       "acm:*", "kms:*", "globalaccelerator:*",
-      "support:*", "health:*", "trustedadvisor:*",
+      "support:*", "health:*", "trustedadvisor:*", "devicefarm:*",
       "budgets:*", "ce:*", "cur:*", "s3:ListAllMyBuckets"
     ],
     "Resource": "*",
@@ -311,6 +311,7 @@ dict(skill='2.2.3',
     }
   }]
 }''', marks=[(4, 'NotAction', 'ここに書いた操作だけを、拒否の対象から除外します。'), (7, 'acm:*', 'CloudFront の証明書は、バージニア北部で作成するので除外します。'), (14, 'RequestedRegion', '東京と大阪以外へのリクエストを拒否します。')], d='''し IAM や Route 53 などのグローバルサービスは、API のエンドポイントがバージニア北部などにあります。除外しないと、操作が拒否されます。
+し アプリのテストに使う Device Farm は、オレゴンリージョンだけで動くサービスです。グローバルサービスではありませんが、除外します。
 し 2 つの条件は、両方に一致したときに Deny になります。PlatformAdmin のロールは、2 つ目の条件で除外されます。
 ほ `Action` で書く方法では、拒否する操作をすべて並べます。`NotAction` は、新しく追加されたサービスも拒否します。
 注 Control Tower の AWSControlTowerExecution など、組織の設定を適用するロールも除外します。除外しないと、登録や更新が失敗します。'''),
@@ -326,23 +327,24 @@ dict(skill='2.2.3',
  right='認証情報を削除し AssumeRoot を使う',
  need='ルートの認証情報をなくし、ルートが必要な作業は、最小限の権限で行いたい',
  cmp='''
- u=users:セキュリティ担当 | k-=doc:パスワードの台帳／65 件 & a+=sts:AWS STS／AssumeRoot | m=iam:AWS IAM／ルートの認証情報
- . | . | b=s3:Amazon S3／拒否されたバケット
- - u>k; k>m bad MFA なし 23; k>b ルートで修正
- + u>a; a>m 削除; a>b 1 種類の作業''',
+ u=users:セキュリティ担当 | a+=sts:AWS STS／AssumeRoot | m=iam:AWS IAM／ルートの認証情報
+ k-=doc:パスワードの台帳／65 件 | . | b=s3:Amazon S3／拒否されたバケット
+ [cloud] a m b
+ - u>k 確認; u>m bad MFA なし 23; u>b ルートで修正
+ + u>a; a>m 削除; a>b ポリシー修正''',
  prob='65 のアカウントのルートユーザーのうち、23 で MFA が無効だった。2 つには、長期のアクセスキーも作成されていた',
  key='「メンバーアカウントのルートの認証情報を管理しない」→ IAM のルートアクセスの一元管理で削除し、AssumeRoot を使う',
  kw=('外部の会社に、自社のアカウントのログの読み取りを許可したい', '外部 ID を条件にした、クロスアカウントの IAM ロール', '外部の会社に、IAM ユーザーのアクセスキーを渡さない'),
  d='''場 SCP で、アカウントの管理者の操作を制限しました。次に、すべてのアカウントのルートユーザーを調べます。
-場 パスワードは紙の台帳で管理し、買収した会社のアカウントには、MFA のないルートユーザーが 23 ありました。
+場 パスワードは紙の台帳で管理し、MFA を有効にするかどうかは、アカウントの担当者が決めていました。そのため、23 のアカウントで MFA が無効のままでした。
 し 認証情報の削除では、パスワード・アクセスキー・署名用証明書・MFA デバイスをまとめて削除します。パスワードの復旧も無効になります。
 し 一元管理を有効にした後で作成したメンバーアカウントには、ルートの認証情報が最初からありません。
 ほ ルートユーザーのすべての操作を拒否する SCP だけでは、認証情報が残ります。パスワードと MFA の管理は続きます。
 試 「S3 のバケットポリシーで全員を拒否し、管理者も修正できない」→ AssumeRoot で、バケットポリシーだけを修正します。''',
  fig=dict(title='監査アカウントから、|1 種類の作業だけ|のルート権限を使う', g='''
- u=users:セキュリティ担当 | i=idc:IAM Identity Center／アクセス許可セット | o=iam:IAM ルートアクセスの一元管理／有効化と委任 | r=iam:AWS IAM／ルートの認証情報
- . | a=role:IAM ロール／セキュリティ担当 | s=sts:AWS STS／AssumeRoot | b=s3:Amazon S3／拒否されたバケット
- . | . | l=cloudtrail:AWS CloudTrail／操作の記録 | .
+ u=users:セキュリティ担当 | i=idc:IAM Identity Center／アクセス許可セット | o=iam:IAM ルートアクセスの一元管理／有効化と委任 | .
+ . | a=role:IAM ロール／セキュリティ担当 | s=sts:AWS STS／AssumeRoot | r=iam:AWS IAM／ルートの認証情報
+ . | l=cloudtrail:AWS CloudTrail／操作の記録 | . | b=s3:Amazon S3／拒否されたバケット
  [cloud] i o r a s b l [acct 管理アカウント] i o [acct 監査アカウント] a s l [acct 64 のメンバーアカウント] r b
  o>s 1 dash; u>i 2; i>a; a>s 3; s>r 4; s>b 5; s>l''', steps=['管理アカウントで一元管理を有効にし、監査アカウントを IAM の委任管理者に登録します。', '担当者は IAM Identity Center でサインインし、監査アカウントのロールを使います。', '作業の種類と対象のアカウントを指定し、AssumeRoot で最長 15 分の一時認証情報を取得します。', '64 のメンバーアカウントの、ルートの認証情報を削除します。', '全員を拒否しているバケットポリシーも、別の作業の種類を指定して修正します。'], d='''し 指定できる作業は 5 種類です。ルートの認証情報の確認・削除・パスワードの復旧の許可と、S3 バケット・SQS キューのポリシーの修正です。
 し AssumeRoot のセッションにも、SCP が適用されます。S3 の操作を拒否する SCP があると、バケットポリシーを修正できません。
@@ -366,7 +368,7 @@ read -r AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN \\
   --output text)
 export AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY AWS_SESSION_TOKEN
 # 3. 全員を拒否しているバケットポリシーを削除する
-aws s3api delete-bucket-policy --bucket sazanami-orders''', marks=[(4, 'credentials', 'メンバーアカウントのルートの認証情報を、削除できるようにします。'), (11, '900', '上限の 15 分です。既定値も 900 秒です。'), (13, 'S3Unlock', '実行できるのは、バケットポリシーに関する作業だけです。')], d='''し `enable-organizations-root-sessions` は、AssumeRoot によるルート権限のセッションを有効にします。認証情報の管理とは、別の設定です。
+aws s3api delete-bucket-policy --bucket sazanami-orders''', marks=[(4, 'credentials', 'メンバーアカウントのルートの認証情報を、削除できるようにします。'), (11, '900', '上限の 15 分です。既定値も 900 秒です。'), (13, 'S3UnlockBucketPolicy', '実行できるのは、バケットポリシーに関する作業だけです。')], d='''し `enable-organizations-root-sessions` は、AssumeRoot によるルート権限のセッションを有効にします。認証情報の管理とは、別の設定です。
 し AssumeRoot を呼び出せるのは、管理アカウントか、IAM の委任管理者のアカウントだけです。ルートユーザーの認証情報では、呼び出せません。
 ほ 認証情報を削除するときは、タスクポリシーに IAMDeleteRootUserCredentials を指定します。
 注 `sts:AssumeRoot` を許可するロールは、限られた担当者だけに割り当てます。条件キー `sts:TaskPolicyArn` で、作業の種類も制限できます。'''),
@@ -374,7 +376,7 @@ aws s3api delete-bucket-policy --bucket sazanami-orders''', marks=[(4, 'credenti
 し Control Tower で作成したアカウントには、管理アカウントから引き受けられる AWSControlTowerExecution ロールがあります。
 ほ リソースベースのポリシーに対応する S3 や KMS では、ロールを引き受けずに、別のアカウントを直接許可できます。
 試 「社員が複数のアカウントに、1 回のサインインで入る」→ IAM Identity Center です。アカウントごとに IAM ユーザーは作成しません。'''),
- quiz=[('65 のメンバーアカウントのルートユーザーについて、パスワードと MFA の管理をなくしたい。ルートの権限が必要な作業は、必要なときだけ、種類を限定して行う。どうするか。', [('IAM のルートアクセスの一元管理で認証情報を削除し、必要なときは AssumeRoot を使う', '認証情報が残りません。作業の種類と時間も限定できます。'), ('各アカウントのルートのパスワードを、Secrets Manager に保存してローテーションする', '長期の認証情報が残り、MFA の管理も必要です。'), ('SCP で、ルートユーザーのすべての操作を拒否する', '操作は防げますが、認証情報が残ります。ルートが必要な作業もできません。'), ('各アカウントに AdministratorAccess のロールを作成し、AssumeRole で引き受ける', '全員を拒否したバケットポリシーの修正など、ルートが必要な作業はできません。')], 'メンバーアカウントのルートの認証情報は、一元管理で削除します。'), ('外部の監視会社に、自社のアカウントの設定を読み取るロールを引き受けさせる。監視会社は、多くの顧客のロールを引き受けている。別の顧客の依頼で、自社のロールが使われることを防ぐには、どうするか。', [('ロールの信頼ポリシーに、監視会社が自社だけに発行した外部 ID の条件を追加する', '別の顧客の依頼では外部 ID が一致しないので、ロールを引き受けられません。'), ('ロールの信頼ポリシーで、監視会社の特定の IAM ロールだけを許可する', '監視会社は、どの顧客の依頼でも同じロールを使うので、区別できません。'), ('ロールの信頼ポリシーに、aws:SourceArn の条件を追加する', 'AWS のサービスからの呼び出しを制限する条件です。外部の会社の依頼は区別できません。'), ('ロールの最大セッション時間を、1 時間に設定する', '使える時間は短くなりますが、別の顧客の依頼での引き受けは防げません。')], '外部の会社のロールには、外部 ID の条件を付けます。')]),
+ quiz=[('64 のメンバーアカウントのルートユーザーについて、パスワードと MFA の管理をなくしたい。ルートの権限が必要な作業は、必要なときだけ、種類を限定して行う。どうするか。', [('IAM のルートアクセスの一元管理で認証情報を削除し、必要なときは AssumeRoot を使う', '認証情報が残りません。作業の種類と時間も限定できます。'), ('各アカウントのルートのパスワードを、Secrets Manager に保存してローテーションする', '長期の認証情報が残り、MFA の管理も必要です。'), ('SCP で、ルートユーザーのすべての操作を拒否する', '操作は防げますが、認証情報が残ります。ルートが必要な作業もできません。'), ('各アカウントに AdministratorAccess のロールを作成し、AssumeRole で引き受ける', '全員を拒否したバケットポリシーの修正など、ルートが必要な作業はできません。')], 'メンバーアカウントのルートの認証情報は、一元管理で削除します。'), ('外部の監視会社に、自社のアカウントの設定を読み取るロールを引き受けさせる。監視会社は、多くの顧客のロールを引き受けている。別の顧客の依頼で、自社のロールが使われることを防ぐには、どうするか。', [('ロールの信頼ポリシーに、監視会社が自社だけに発行した外部 ID の条件を追加する', '別の顧客の依頼では外部 ID が一致しないので、ロールを引き受けられません。'), ('ロールの信頼ポリシーで、監視会社の特定の IAM ロールだけを許可する', '監視会社は、どの顧客の依頼でも同じロールを使うので、区別できません。'), ('ロールの信頼ポリシーに、aws:SourceArn の条件を追加する', 'AWS のサービスからの呼び出しを制限する条件です。外部の会社の依頼は区別できません。'), ('ロールの最大セッション時間を、1 時間に設定する', '使える時間は短くなりますが、別の顧客の依頼での引き受けは防げません。')], '外部の会社のロールには、外部 ID の条件を付けます。')]),
 
 dict(skill='2.2.4',
  t='|GuardDuty と Security Hub CSPM|を、組織全体で有効にする',
@@ -382,10 +384,10 @@ dict(skill='2.2.4',
  right='委任管理者で有効化し、集約する',
  need='65 のアカウントの脅威と設定の違反を、漏れなく検出し、1 か所で確認したい',
  cmp='''
- g-=guardduty:Amazon GuardDuty／41 アカウント & d+=guardduty:Amazon GuardDuty／65 アカウント分 | . | u=users:セキュリティ担当
+ g-=guardduty:Amazon GuardDuty／41 アカウント & d+=guardduty:Amazon GuardDuty／65 アカウント分 | h+=securityhub:AWS Security Hub CSPM／違反も集約 | u=users:セキュリティ担当
  n-=ec2:Amazon EC2／24 アカウントは未検出 & e+=eventbridge:EventBridge ルール／重大な検出 | s+=sns:Amazon SNS／担当に通知 | .
  - g>u bad 11 日気付かない; n>u x
- + d>e; e>s; s>u''',
+ + d>e; e>s; s>u; d>h; h>u 確認''',
  prob='GuardDuty は証跡の停止を当日に検出したが、だれも 11 日間気付かなかった。有効なアカウントは 65 のうち 41 だけだった',
  key='「既存と新規の全アカウントで、GuardDuty を有効にする」→ 委任管理者を登録し、自動有効化を ALL にする',
  kw=('複数のリージョンの検出結果を、1 つのリージョンで確認したい', 'Security Hub CSPM のクロスリージョン集約', 'ホームリージョンに、ほかのリージョンの検出結果を集める'),
@@ -400,7 +402,7 @@ dict(skill='2.2.4',
  k=securityhub:AWS Security Hub CSPM／設定のチェック | h=securityhub:AWS Security Hub CSPM／東京に集約 | x=securityhub:AWS Security Hub CSPM／大阪リージョン | . | .
  c=config:AWS Config／設定の記録 | . | . | . | .
  [cloud] g k c d e s h x [acct 65 のアカウント] g k c [acct 監査アカウント] d e s h x
- d>g 1 both; d>e 2; e>s; s>u; c>k 3; k>h 4; d>h; x>h 5''', steps=['委任管理者の監査アカウントが、全アカウントの GuardDuty を自動で有効にし、検出結果を集めます。', '重大度 7 以上の検出結果だけを EventBridge ルールで選び、SNS でセキュリティ担当に通知します。', 'Security Hub CSPM が、AWS Config の記録を使い、設定の違反をコントロールで確認します。', '各アカウントの違反と、GuardDuty の検出結果を、監査アカウントの Security Hub CSPM に集めます。', '大阪リージョンの検出結果も、ホームリージョンの東京に集約します。'], d='''し GuardDuty は、新しい検出結果を約 5 分で EventBridge に送信します。重大度は、7.0 以上が「高」、9.0 以上が「重大」です。
+ d>g 1 both; d>e 2; e>s; s>u; c>k 3; k>h 4; d>h; x>h 5''', steps=['委任管理者の監査アカウントが、全アカウントの GuardDuty を自動で有効にし、検出結果を集めます。', '重大度 7 以上の検出結果だけを EventBridge ルールで選び、SNS でセキュリティ担当に通知します。', 'Security Hub CSPM が、AWS Config の記録を使い、設定の違反をコントロールで確認します。', '各アカウントの違反と、GuardDuty の検出結果を、監査アカウントの Security Hub CSPM に集めます。', '大阪リージョンの検出結果も、ホームリージョンの東京に集約します。'], d='''し GuardDuty は、検出結果を EventBridge に自動で送信します。重大度は、7.0 以上が「高」、9.0 以上が「重大」です。
 し GuardDuty は、CloudTrail・VPC フローログ・DNS のログを、独自に取得して分析します。証跡が停止されても、検出は続きます。
 ほ AWS Security Hub CSPM は、設定を標準と比べてチェックします。AWS Security Hub は、複数のサービスの検出結果を関連付けて、優先順位を示します。
 試 「コントロールの結果がデータなしになる」→ そのアカウントとリージョンで、AWS Config の記録が有効かを確認します。
@@ -425,7 +427,7 @@ aws securityhub update-organization-configuration \\
   --auto-enable-standards NONE \\
   --organization-configuration ConfigurationType=CENTRAL''', marks=[(2, 'admin-account', '日常の管理を、管理アカウントから監査アカウントに移します。'), (11, 'ALL', '既存と新規の、すべてのメンバーアカウントで有効にします。'), (19, 'CENTRAL', '標準とコントロールを、委任管理者が OU ごとに管理します。')], d='''し 中央設定にした後は、有効にする標準とコントロールを設定ポリシーで定義し、OU に関連付けます。関連付けるまで、新しい設定は適用されません。
 し 中央設定の対象にしたアカウントでは、標準とコントロールの設定を、アカウントの担当者が変更できません。
-ほ 2026 年 10 月から GuardDuty を、11 月から Security Hub CSPM を、Organizations の宣言型ポリシーでも有効にできます。新しい構成では、こちらが 1 つのポリシーで済みます。
+ほ GuardDuty は 2026 年 10 月から、Security Hub CSPM は 11 月から、Organizations の宣言型ポリシーでも有効にできます。全リージョンを 1 つのポリシーで管理できます。
 注 GuardDuty の追加の保護プランは、別の設定です。S3 や EKS などの機能ごとに、自動有効化を指定します。'''),
  table=dict(title='ガバナンスとセキュリティのサービスを、|適用する時点|で選ぶ', cols=['時点', 'サービス', '役割'], rows=[('作成の前', 'SCP・RCP・CloudFormation Hooks', '基準に合わない操作を拒否'), ('作成のとき', 'Service Catalog・Control Tower', '承認済みの構成で作成'), ('作成の後', 'AWS Config・Security Hub CSPM', '設定の違反を検出'), ('運用中', 'GuardDuty・Inspector', '脅威と脆弱性を検出'), ('検出の後', 'Detective', '原因と影響の範囲を調査')], hi=3, d='''し Control Tower のコントロールには、3 つの種類があります。予防は SCP など、検出は Config ルールなど、プロアクティブは CloudFormation Hooks で動きます。
 し Service Catalog は、起動制約のロールでリソースを作成します。利用者に、リソースを直接作成する権限は要りません。

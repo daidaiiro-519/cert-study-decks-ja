@@ -10,7 +10,7 @@ META = dict(gl_per=10,
  hero_sub='Amazon Bedrock・Amazon OpenSearch Service・Amazon SageMaker AI・Application Auto Scaling・AWS X-Ray・AWS AppConfig・Amazon CloudWatch',
  intro='コストの伸びは抑えましたが、回答の 5% は 14 秒以上かかります。応答時間の配分・検索・並列処理・自動スケーリングを、7 つのケースで学びます。',
  how_title='アプリの性能は、|レイテンシー → スループット → 品質|の順に設計する',
- how=[('1. レイテンシー', 'blue', 'xray:AWS X-Ray|遅い処理を特定 -> opensearch:OpenSearch|検索を 0.2 秒に', ['4 秒の目標を、処理ごとに配分します。', '予想できる質問は、先に回答を作ります。', '互いに独立した処理は、並列に実行します。']), ('2. スループット', 'purple', 'cloudwatch:CloudWatch|同時リクエスト数 -> autoscaling:Auto Scaling|コピーを追加', ['送る速さは、トークン数で制御します。', 'モデルの数は、同時リクエスト数で増やします。', '1\xa0つの GPU で、複数件を同時に処理します。']), ('3. 品質', 'green', 'appconfig:AWS AppConfig|用途ごとの設定 -> bedrock:Amazon Bedrock|A/B テスト', ['temperature は、用途ごとに決めます。', '設定の変更は、A/B テストで比較します。', '速くした後も、正確さを測ります。'])],
+ how=[('1. レイテンシー', 'blue', 'xray:AWS X-Ray|遅い処理を特定 -> opensearch:OpenSearch|検索を 0.2 秒に', ['4 秒の目標を、処理ごとに配分します。', '予想できる質問は、先に回答を作ります。', '互いに独立した処理は、並列に実行します。']), ('2. スループット', 'purple', 'cloudwatch:CloudWatch|同時リクエスト数 -> autoscaling:Auto Scaling|コピーを追加', ['送る速さは、トークン数で制御します。', 'コピーの数は、同時リクエスト数で増やします。', '1\xa0つの GPU で、複数件を同時に処理します。']), ('3. 品質', 'green', 'appconfig:AWS AppConfig|A/B テストの設定 -> bedrock:Amazon Bedrock|用途ごとの回答', ['temperature は、用途ごとに決めます。', '設定の変更は、A/B テストで比較します。', '速くした後も、正確さを測ります。'])],
  goal='回答の 95% を、14 秒から 4 秒以内に短縮した構成',
  back='7 つの間違いを直した構成',
  closing=('処理ごとに時間を測り、', '目標を超えた処理から直す'),
@@ -56,17 +56,17 @@ dict(skill='4.2.1',
 ほ ストリーミングは、最初の文字を早く表示する方法です。その前にある、検索やツールの待ち時間は短くなりません。
 試 「画面で人が待つ」→ 最初の文字までの時間、「後続の処理が待つ」→ 完了までの時間を短縮します。
 注 平均ではなく p95 で判断します。平均が 3 秒でも、20 人に 1 人が 14 秒待っていることがあります。''',
- fig=dict(title='4 秒の目標を|処理ごとに配分|し、時間を測る', g='''
+ fig=dict(title='4 秒の目標を|処理ごとに配分|し、CloudWatch で測る', g='''
  . | . | d=dynamodb:Amazon DynamoDB／380 店の売上の要点 | p=lambda:AWS Lambda／要点の作成 | e=eventbridge:EventBridge Scheduler／毎朝 6 時
  u=users:店長と店舗の担当 | a=apigw:Amazon API Gateway／REST API・STREAM | l=lambda:AWS Lambda／受付と検査 0.3 秒 | b=bedrock:Amazon Bedrock／回答の生成 3.2 秒 | .
  . | . | c=cloudwatch:Amazon CloudWatch／処理ごとの時間 | o=opensearch:Amazon OpenSearch Service／検索 0.3 秒 | .
  [region] * -u
- e>p 1; p>b; p>d; u>a; a>l; l>d 2; l>o 3; l>b 4; l>c 5 dash''', steps=['毎朝 6 時に、Lambda 関数が店ごとの売上の要点を生成し、DynamoDB に保存します。', '「昨日の売上は」のような予想できる質問には、事前計算した回答を 0.2\xa0秒で返します。', 'ほかの質問は、商品や規則を検索します。0.3\xa0秒を超えたら、キーワード検索だけに切り替えます。', 'モデルは、最初の文字を 0.8\xa0秒、250\xa0トークンまでの全文を 3.2\xa0秒で返します。', '検索・最初の文字・全体の時間を分けて記録し、目標を超えた処理だけを直します。'], d='''し Bedrock は、ストリーミングの呼び出しごとに、最初のトークンまでの時間を `TimeToFirstToken` という CloudWatch メトリクスに記録します。
+ e>p 1; p>b; p>d; u>a; a>l; l>d 2; l>o 3; l>b 4; l>c 5 dash''', steps=['毎朝 6 時に、Lambda 関数が店ごとの売上の要点を生成し、DynamoDB に保存します。', '「昨日の売上は」のような予想できる質問には、事前計算した回答を 0.2\xa0秒で返します。', 'ほかの質問は、商品や規則を検索します。0.3\xa0秒を超えたら、キーワード検索だけに切り替えます。', 'モデルは、最初の文字を 0.8\xa0秒、250\xa0トークンまでの全文を 3.2\xa0秒で返します。', 'Lambda 関数が、検索・最初の文字・全体の時間を分けて記録します。目標を超えた処理だけを直します。'], d='''し Bedrock は、ストリーミングの呼び出しごとに、最初のトークンまでの時間を `TimeToFirstToken` という CloudWatch メトリクスに記録します。
 し 要点には、作成した時刻を添えます。売上を訂正した店の分は、作り直します。
 ほ API Gateway で応答ストリーミングを使えるのは、REST API だけです。HTTP API では使えません。
 試 「公開の前に、モデルの速さを比べたい」→ 本番と同じ長さの入力と出力で、同時の件数を変えて測ります（ベンチマーク）。
 注 目標を超えた処理がなければ、そこで終わりです。全部の処理を速くすると、コストだけが増えます。'''),
- code=dict(title='目標を超えた検索を|打ち切り|、処理ごとの時間を記録する', sec='Python ・ 時間の目標つきの処理', cap='検索を 0.3 秒で打ち切り、最初の文字と全体の時間を記録するコード', lang='python', src='''BUDGET = {"search": 0.3, "first_token": 0.8, "total": 4.0}    # 秒
+ code=dict(title='目標を超えた検索を|打ち切り|、処理ごとの時間を記録する', sec='Python ・ OpenSearch と Bedrock', cap='検索を 0.3 秒で打ち切り、最初の文字と全体の時間を記録するコード', lang='python', src='''BUDGET = {"search": 0.3, "first_token": 0.8, "total": 4.0}    # 秒
 
 async def answer(question, user):
     if ready := await get_prepared(question, user.store):
@@ -90,7 +90,7 @@ async def answer(question, user):
 し 上限を超えたリクエストは、標準の速さと料金で処理されます。
 ほ Lambda 関数のタイムアウトだけを短くすると、回答が返らずに終わります。処理ごとに打ち切り、代わりの方法に切り替えます。
 注 レイテンシー最適化推論は、2026 年 12 月の時点でプレビューです。使えるのは米国の一部のリージョンだけです。'''),
- table=dict(title='|遅い処理|ごとに、効果の大きい対策を選ぶ', cols=['遅い処理', '効果の大きい対策', '効果の小さい対策'], rows=[('最初の文字が出るまで', '入力の短縮・プロンプトキャッシュ', '出力の短縮'), ('生成が終わるまで', '出力の短縮・小さいモデル', 'プロンプトキャッシュ'), ('モデルを呼び出す前', '検索の改善・並列リクエスト', 'モデルの変更'), ('予想できる質問への回答', '事前計算', '検索の改善'), ('処理を始めるまでの待ち', '自動スケーリング・流量制御', 'ストリーミング')], hi=3, d='''し 生成の速さは、1 秒あたりの出力トークン数で比べます。1 秒に約 100 トークンのモデルなら、250 トークンは約 2.4 秒です。
+ table=dict(title='|遅い処理|ごとに、効果の大きい対策を選ぶ', cols=['遅い処理', '効果の大きい対策', '効果の小さい対策'], rows=[('最初の文字が出るまで', '入力の短縮・プロンプトキャッシュ', '出力の短縮'), ('生成が終わるまで', '出力の短縮・小さいモデル', 'プロンプトキャッシュ'), ('モデルを呼び出す前', '検索の改善・並列リクエスト', 'モデルの変更'), ('予想できる質問への回答', '事前計算', '検索の改善'), ('処理を始めるまでの待ち', '自動スケーリング・流量制御', 'ストリーミング')], hi=3, d='''し 生成の速さは、1 秒あたりの出力トークン数で比べます。1 秒に約 105 トークンのモデルなら、250 トークンは約 2.4 秒です。
 ほ 小さいモデルは生成が速く、料金も下がります。評価データセットで合格点を取れる用途だけに使います。
 試 「モデルを変更しても、応答時間がほとんど変わらない」→ モデルを呼び出す前の処理を、トレースで調べます。
 注 出力を短くした後は、必要な情報が抜けていないかを確認します。'''),
@@ -106,7 +106,7 @@ dict(skill='4.2.2',
  . | n-=tag:返す件数／20 件 → 3 件 & f+=tag:フィルター／40 万件に絞る | m-=tag:圧縮なし／56 GB・メモリ不足 & q+=tag:16 ビットに量子化／29 GB
  - u>l; n>l dash; l>o bad 1.8 秒; m>o dash
  + u>l; f>l dash; l>o 0.2 秒; q>o dash''',
- prob='検索が遅いので、返す件数を 20\xa0件から 3\xa0件に減らしたが、時間は 1.8\xa0秒のままで、Recall だけが 91% から 64% に下がった',
+ prob='検索が遅いので、返す件数を 20\xa0件から 3\xa0件に減らしたが、1.9\xa0秒が 1.8\xa0秒になっただけで、Recall は 91% から 64% に下がった',
  key='「データが増えてベクトル検索が遅い」→ メタデータのフィルターで対象を絞り、HNSW の設定と量子化を見直す',
  kw=('商品番号と、意味の類似度の両方で検索したい', 'ハイブリッド検索（用途ごとに重みを設定）', '番号や固有名詞は、キーワード検索が得意'),
  d='''場 処理ごとに測ると、検索が 1.9 秒で、目標の 6 倍でした。検索のアラームは 2 秒からなので、通知は届いていませんでした。
@@ -114,8 +114,8 @@ dict(skill='4.2.2',
 し HNSW の検索で比べるベクトルの数は、`ef_search` の値で決まります。返す件数を減らしても、比べる数は変わりません。
 し 圧縮しない 1,200 万件のグラフは約 56 GB で、データノードのメモリに収まっていませんでした。
 ほ リランカーモデルは、候補を並べ直して正確さを上げます。処理が 1 つ増えるので、検索は速くなりません。
-試 「フィルターを付けると、結果が 1、2 件しか返らない」→ 検索が終わった後に絞るポストフィルターになっています。''',
- fig=dict(title='対象を絞り、|意味とキーワード|の両方で検索する', g='''
+試 「フィルターを付けると、結果が 1、2 件しか返らない」→ 検索が終わった後に絞る、ポストフィルターが原因です。`knn` か `hybrid` の `filter` に条件を書きます。''',
+ fig=dict(title='フィルターで絞り、|ベクトルとキーワードの両方|で検索する', g='''
  . | b=bedrock:Amazon Bedrock／埋め込みモデル | . | v=tag:ベクトル検索／HNSW のグラフ（29 GB） | .
  u=apigw:Amazon API Gateway／店舗からの質問 | l=lambda:AWS Lambda／質問の前処理 | f=tag:フィルター／1,200 万 → 40 万件 | . | r=tag:検索パイプライン／重み 3：7 で合計
  . | c=cloudwatch:Amazon CloudWatch／Recall と検索の時間 | . | k=tag:キーワード検索／商品番号・商品名 | .
@@ -172,17 +172,17 @@ dict(skill='4.2.3',
 し 上限の 60 万の 8 割を使うと、1 分に約 107 件です。1 件に約 13.5 秒かかるので、24 件を並列に処理します。
 ほ SDK の再試行は、一時的な混雑に対応する機能です。上限を超える量を送り続けると、再試行も 429 になります。
 試 「並列数を増やしても、1 分あたりの完了件数が増えない」→ 上限に達しています。1 件のトークン数か、上限を見直します。''',
- fig=dict(title='|トークンバケット|の残量を確認してから、モデルに送る', g='''
+ fig=dict(title='|トークンバケット|の残量を確認し、モデルを呼び出す', g='''
  . | t=tag:トークンバケット／1 秒に 8,000 トークンを補充 | . | .
  q=sqs:Amazon SQS／説明文の依頼 4,000 件 | e=ecs:Amazon ECS／24 の並列で生成 | b=bedrock:Amazon Bedrock／1 分に 60 万トークンまで | c=cloudwatch:Amazon CloudWatch／1 分ごとのトークン数
  . | d=dynamodb:Amazon DynamoDB／商品の説明文 | . | .
  [region] *
- q>e 1; t>e 2; e>b 3; e>d 4; b>c 5 dash''', steps=['Amazon ECS のタスクが SQS から依頼を受け取り、1\xa0件のトークン数を見積もります。', '見積もった分を、トークンバケットの残量から引きます。足りなければ、補充を待ちます。', '最大 24\xa0の並列で、モデルを呼び出します。上限の 8 割を超えないので、429\xa0はほとんど起きません。', '説明文を保存し、見積もりより少なかった分のトークンを、バケットに戻します。', '1\xa0分ごとのトークン数を監視します。平均は上限の 78%、429\xa0は 7\xa0件でした。'], d='''し Bedrock は、開始するときに「入力＋maxTokens」をクォータから確保し、完了すると、実際の出力で計算し直します。
+ q>e 1; t>e 2; e>b 3; e>d 4; b>c 5 dash''', steps=['Amazon ECS のタスクが SQS から依頼を受け取り、1\xa0件のトークン数を見積もります。', '見積もった分を、トークンバケットの残量から引きます。足りなければ、補充を待ちます。', '最大 24\xa0の並列で、モデルを呼び出します。上限の 8 割を超えないので、429\xa0はほとんど起きません。', 'タスクが説明文を保存し、見積もりより少なかった分のトークンを、バケットに戻します。', 'CloudWatch で、1\xa0分ごとのトークン数を監視します。平均は上限の 78%、429\xa0は 7\xa0件でした。'], d='''し Bedrock は、開始するときに「入力＋maxTokens」をクォータから確保し、完了すると、実際の出力で計算し直します。
 し `EstimatedTPMQuotaUsage` は、クォータの計算で使ったトークン数を示す CloudWatch メトリクスです。出力の消費率も含みます。
 ほ Lambda で処理するなら、SQS のイベントソースの最大同時実行数（2〜1,000）で、並列数を制限します。
 試 「同じアカウントの別のアプリも 429 になる」→ TPM と RPM のクォータは、アカウント・リージョン・モデルごとに共有します。
 注 この会社では、ゲートウェイがクォータをアプリに割り当てます。通販のアプリは 1 分 60 万トークンで、2 割はチャットのために空けます。'''),
- code=dict(title='見積もった|トークン数|で、送る速さと並列数を制御する', sec='Python ・ 流量制御', cap='バケットの残量と並列数を確認してから、モデルを呼び出すコード', lang='python', src='''TPM = 600_000                      # このアプリの上限（1 分あたり）
+ code=dict(title='見積もった|トークン数|で、送る速さと並列数を制御する', sec='Python ・ Amazon Bedrock', cap='バケットの残量と並列数を確認してから、モデルを呼び出すコード', lang='python', src='''TPM = 600_000                      # このアプリの上限（1 分あたり）
 BURNDOWN = 5                       # 出力の消費率（モデルで違う）
 bucket = TokenBucket(per_second=TPM * 0.8 / 60)
 slots = AdaptiveSemaphore(start=24, low=4, high=40)
@@ -231,7 +231,7 @@ dict(skill='4.2.4',
  u=users:会員 | g=apigw:Amazon API Gateway／アプリの API | l=lambda:AWS Lambda／口コミの分類と案内文 | b=bedrock:Amazon Bedrock／基盤モデル
  d=user:開発者 | . | a=appconfig:AWS AppConfig／用途ごとの設定と実験 | c=cloudwatch:Amazon CloudWatch／設定ごとのクリック率
  [region] * -u -d
- d>a 1; u>g; g>l; a>l 2; l>b 3; l>c 4; c>d 5''', steps=['開発者が、用途ごとの設定と、試したい設定を、AppConfig の機能フラグに登録します。', 'AppConfig が、会員の ID から設定を選びます。同じ会員には、実験の間、同じ設定を返します。', 'Lambda 関数は、選ばれた temperature でモデルを呼び出します。分類は 0、案内文は 0.7 か 0.9\xa0です。', 'Lambda 関数が、設定の名前を付けて、クリックの数・応答時間・トークン数を記録します。', '開発者が結果を比べます。会員の 10% で効果を確かめてから、割合を増やします。'], d='''し AppConfig の実験は、2026 年 7 月に一般提供になりました。今の設定と、最大 5 つの新しい設定を比べられます。
+ d>a 1; u>g; g>l; a>l 2; l>b 3; l>c 4; c>d 5''', steps=['開発者が、用途ごとの設定と、試したい設定を、AppConfig の機能フラグに登録します。', 'AppConfig が、会員の ID から設定を選びます。同じ会員には、実験の間、同じ設定を返します。', 'Lambda 関数は、選ばれた temperature でモデルを呼び出します。分類は 0、案内文は 0.7 か 0.9\xa0です。', 'Lambda 関数が、設定の名前を付けて、クリックの数・応答時間・トークン数を記録します。', '開発者が結果を比べます。会員の 10% で効果を確かめてから、割合を増やします。'], d='''し AppConfig の実験機能は、2026 年 7 月に一般提供になりました。今の設定と、最大 5 つの新しい設定を比べられます。
 し 新しい設定を使う割合は、0% から始めて増やします。減らすことはできないので、問題があれば実験を停止します。
 ほ Bedrock Evaluations は、用意した問題の回答を、公開の前に採点する機能です。本番の利用者の反応は、A/B テストで測ります。
 試 「応答時間とコストも同時に比べる」→ 設定ごとに、トークン数とレイテンシーのメトリクスを分けて記録します。
@@ -285,7 +285,7 @@ dict(skill='4.2.5',
 し 同時リクエスト数は、処理中と、コンテナで待っているリクエストの合計です。待ちが増えると、すぐに値が上がります。
 ほ 1 分ごとの呼び出し回数を使う方法もあります。生成の長さが違うと、同じ回数でも混雑の程度が変わります。
 試 「GPU 使用率を指標にしたが、増えるのが遅い」→ 1 件の処理中でも高くなり、待っている件数が分かりません。''',
- fig=dict(title='|同時リクエスト数と時刻|で、コピーを先に増やす', g='''
+ fig=dict(title='|同時リクエスト数と時刻|で、モデルのコピーを増やす', g='''
  . | . | b=bedrock:Amazon Bedrock／混雑時の代わりのモデル | . | .
  u=users:会員 | g=apigw:Amazon API Gateway／アプリの API | l=lambda:AWS Lambda／献立の提案 | s=sagemaker:SageMaker エンドポイント／献立のモデル（1〜6 コピー） | c=cloudwatch:Amazon CloudWatch／同時リクエスト数
  . | . | t=tag:スケジュール／11:30 に 4、13:30 に 1 | a=autoscaling:Application Auto Scaling／1 コピーに 2 件 | .
@@ -344,7 +344,7 @@ dict(skill='4.2.6 4.2.1',
 し 質問の言い換えをやめ、天気と催しを 1 回で取得して、9 回の呼び出しを 7 回に減らします。
 ほ Step Functions の Parallel は、違う処理を同時に実行します。Map は、同じ処理を多くの項目に対して実行します。
 試 「前の結果が次の入力になる処理を速くしたい」→ 並列にはできません。手順を減らすか、小さいモデルを使います。''',
- fig=dict(title='|5 つの呼び出し|を同時に行い、提案を 3.8 秒で返す', g='''
+ fig=dict(title='|5 つの呼び出し|を並列に行い、発注を 3.8 秒で提案する', g='''
  . | k=bedrock:Amazon Bedrock Guardrails／入力の検査 | . | s=lambda:AWS Lambda／在庫と販売実績 | .
  u=users:売り場の担当 | g=agentcore:AgentCore Runtime／発注のエージェント | w=agentcore:AgentCore Gateway／ツールの呼び出し | r=lambda:AWS Lambda／社内規則の検索 | .
  . | b=bedrock:Amazon Bedrock／提案の作成 | x=xray:AWS X-Ray／呼び出しごとの時間 | e=lambda:AWS Lambda／天気と催し | i=internet:外部の天気の API
@@ -355,7 +355,7 @@ dict(skill='4.2.6 4.2.1',
 試 「並列に変更したら、外部の API が 429 を返す」→ 同時の件数に上限を付け、指数バックオフで再試行します。
 注 同時に始めるのは、データを読み取る処理だけにします。発注や在庫の更新は、確認の後に行います。
 注 X-Ray の SDK とデーモンはメンテナンスモードです。新しいアプリは、OpenTelemetry（ADOT）でトレースを送ります。'''),
- code=dict(title='|独立した呼び出し|を同時に始め、接続を再利用する', sec='Python ・ 並列リクエスト', cap='SDK のクライアントを再利用し、5 つの呼び出しを同時に行うコード', lang='python', src='''# 関数の外で 1 回だけ作り、接続を再利用する
+ code=dict(title='|独立した呼び出し|を同時に始め、接続を再利用する', sec='Python ・ AWS SDK（Boto3）', cap='SDK のクライアントを再利用し、5 つの呼び出しを同時に行うコード', lang='python', src='''# 関数の外で 1 回だけ作り、接続を再利用する
 CONFIG = Config(max_pool_connections=50)
 brt = boto3.client("bedrock-runtime", config=CONFIG)
 
@@ -379,7 +379,7 @@ async def propose(question, store):
 し `max_pool_connections` の既定値は 10 です。同時の呼び出しが 10 を超えると、超えた分の接続は再利用されません。
 ほ 1 つの関数の中で待つだけなら、このコードで足ります。処理ごとの再試行や実行の記録が必要なら、Step Functions を使います。
 注 VPC の中から呼び出す場合、NAT ゲートウェイや VPC エンドポイントは、350 秒間使わない接続を切断します。'''),
- table=dict(title='|トレースの見え方|から、待ち時間の原因と直し方を決める', cols=['トレースの見え方', '原因', '直し方'], rows=[('独立した処理が順番に並ぶ', '前の処理の完了を待っている', '並列に実行する'), ('同じ呼び出しが何回も並ぶ', '1\xa0件ずつ取得している', 'まとめて取得する'), ('1\xa0つの処理だけが長い', '検索や生成に時間がかかる', '対象の絞り込み・出力の短縮'), ('処理の間に空きがある', '接続の確立・コールドスタート', '接続の再利用・起動の準備'), ('短い推論が何回も続く', '手順を細かく分けすぎている', '1\xa0回の推論にまとめる')], hi=0, d='''し トレースでは、1 つの処理を 1 本の横棒（スパン）で表します。棒の長さが時間で、棒の並び方で順番が分かります。
+ table=dict(title='|トレースの見え方|から、待ち時間の原因と直し方を決める', cols=['トレースの見え方', '原因', '直し方'], rows=[('独立した処理が順番に並ぶ', '前の処理の完了を待っている', '並列に実行する'), ('同じ呼び出しが何回も並ぶ', '1\xa0件ずつ取得している', 'まとめて取得する'), ('1\xa0つの処理だけが長い', '検索や生成に時間がかかる', '対象の絞り込み・出力の短縮'), ('処理の間に空きがある', '接続の確立・コールドスタート', '接続の再利用・実行環境の事前の初期化'), ('短い推論が何回も続く', '手順を細かく分けすぎている', '1\xa0回の推論にまとめる')], hi=0, d='''し トレースでは、1 つの処理を 1 本の横棒（スパン）で表します。棒の長さが時間で、棒の並び方で順番が分かります。
 し API の呼び出しの回数と時間を分析することを、API コールのプロファイリングと呼びます。
 ほ CloudWatch メトリクスでは、多くのリクエストの傾向が分かります。1 件の中のどの処理が遅いかは、トレースで調べます。
 試 「DynamoDB の読み取りが 40 回並ぶ」→ `BatchGetItem` でまとめて取得します。1 回に 100 件まで読み取れます。'''),
@@ -404,7 +404,7 @@ dict(skill='4.2.3 4.2.5',
 し 12 件を同時に進めると、1 回の読み出しで、12 件の次のトークンを計算できます。
 ほ コピーを増やす方法は、処理量と同じ割合で料金も増えます。先に、1 つの GPU の処理量を上げます。
 試 「件数がそろうまで待つので、最初の 1 件が遅い」→ 静的なバッチ処理です。連続バッチ処理なら、すぐに生成を始めます。''',
- fig=dict(title='重みを量子化し、|12 件の生成|を同時に進める', g='''
+ fig=dict(title='モデルの重みを量子化し、|12 件を同時に生成|する', g='''
  s=s3:Amazon S3／重み 16 GB | o=sagemaker:Amazon SageMaker AI／量子化と評価 | w=s3:Amazon S3／重み 8 GB | .
  . | l=lambda:AWS Lambda／献立の提案 | e=sagemaker:SageMaker エンドポイント／LMI コンテナ・同時に 12 件 | t=sagemaker:Amazon SageMaker AI／負荷試験
  . | . | a=autoscaling:Application Auto Scaling／1 コピーに 9 件 | .
@@ -451,7 +451,7 @@ SOURCES = ['https://docs.aws.amazon.com/bedrock/latest/userguide/latency-optimiz
  'https://docs.aws.amazon.com/bedrock/latest/userguide/inference-parameters.html|Bedrock：推論パラメータ',
  'https://docs.opensearch.org/latest/vector-search/ai-search/hybrid-search/pre-filtering/|OpenSearch：ハイブリッド検索のフィルター',
  'https://docs.opensearch.org/latest/mappings/supported-field-types/knn-methods-engines/|OpenSearch：HNSW の設定とメモリ',
- 'https://docs.aws.amazon.com/appconfig/latest/userguide/what-is-appconfig.html|AWS AppConfig：機能フラグと実験',
+ 'https://docs.aws.amazon.com/appconfig/latest/userguide/what-is-appconfig.html|AWS AppConfig：機能フラグと実験機能',
  'https://docs.aws.amazon.com/sagemaker/latest/dg/endpoint-auto-scaling.html|SageMaker AI：自動スケーリング',
  'https://github.com/deepjavalibrary/djl-serving/tree/master/serving/docs/lmi|LMI コンテナ：設定の説明（公式のリポジトリ）',
  'https://docs.aws.amazon.com/step-functions/latest/dg/state-parallel.html|Step Functions：Parallel ステート']

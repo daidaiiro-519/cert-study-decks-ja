@@ -43,10 +43,10 @@ dict(skill='3.4.1',
  right='規則・合わない条件・次の手順を示す',
  need='補償の対象外になったお客様に、理由と次にできることを伝えたい',
  cmp='''
- u=users:お客様 | r=agentcore:AgentCore Runtime／補償のエージェント | k=bedrock:Amazon Bedrock Knowledge Bases／補償の規則
- . | x-=ci-chat:「対象外です」 & y+=ci-doc:根拠と次の手順 | c+=lambda:AWS Lambda／条件ごとの照合
- - u>r; r>k; r>x; x>u bad
- + u>r; r>k 引用; r>c; r>y; y>u''',
+ u=users:お客様 | a=apigw:Amazon API Gateway／申請の API | r=agentcore:AgentCore Runtime／補償のエージェント | k=bedrock:Amazon Bedrock Knowledge Bases／補償の規則
+ . | x-=ci-chat:「対象外です」 & y+=ci-doc:根拠と次の手順 | . | c+=lambda:AWS Lambda／条件ごとの照合
+ - u>a; a>r; r>k; r>x; x>u bad
+ + u>a; a>r; r>k; r>c; c>y; y>u''',
  prob='「対象外です」とだけ表示したため、理由を聞く問い合わせが 2 倍になった。対象外にした人の 18% は、写真を追加すれば補償の対象だった',
  key='「回答の根拠を示して、利用者の信頼を得る」→ ナレッジベースの引用（citations）と、判断に使った条件の表示',
  kw=('渡した PDF の何ページを根拠にしたかを、回答に付けたい', 'Converse API の引用（citations）', 'ナレッジベースを作らず、文書を直接渡す場合に使う'),
@@ -61,12 +61,12 @@ dict(skill='3.4.1',
  u=users:お客様／補償の申請 | a=apigw:Amazon API Gateway／申請と承認の API | s=sfn:AWS Step Functions／補償のワークフロー | r=agentcore:AgentCore Runtime／補償のエージェント | k=bedrock:Amazon Bedrock Knowledge Bases／補償の規則
  p=users:補償の担当者／承認 | . | n=sns:Amazon SNS／承認の依頼 | l=lambda:AWS Lambda／条件ごとの照合 | b=bedrock:Amazon Bedrock／説明の文の生成
  [region] *
- u>a 1 both; a>s; s>r; r>k 2; r>l 3; r>b 4; s>n 5; n>p; p>a''', steps=['申請と写真を API Gateway で受け取り、Step Functions が補償のエージェントを実行します。', 'エージェントは、補償の規則をナレッジベースで検索し、本文と場所を引用として受け取ります。', 'Lambda が、規則の条件を 1 つずつ照合します。結果は、合う・合わない・情報不足の 3 つです。', 'モデルには照合の結果だけを渡し、説明の文を生成させます。判断の後で、理由を推測させません。', '担当者が承認すると、合わない条件・規則の引用・次の手順が、お客様の画面に表示されます。'], d='''し 規則のチャンクに、条文の番号とページの URL をメタデータで付けます。お客様は、引用から規則のページを開けます。
+ u>a 1 both; a>s; s>r; r>k 2; r>l 3; r>b 4; s>n 5; n>p; p>a''', steps=['申請と写真を API Gateway で受け取り、Step Functions が補償のエージェントを実行します。', 'エージェントは、補償の規則をナレッジベースで検索し、本文と場所を引用として受け取ります。', 'Lambda が、規則の条件を 1 つずつ照合します。結果は、合う・合わない・情報不足の 3 つです。', 'モデルには照合の結果だけを渡し、説明の文を生成させます。判断の後で、理由を推測させません。', 'SNS で担当者に承認を依頼します。承認の後に、合わない条件・規則の引用・次の手順をお客様に表示します。'], d='''し 規則のチャンクに、条文の番号とページの URL をメタデータで付けます。お客様は、引用から規則のページを開けます。
 し 説明の文が照合の結果と食い違わないかを、別の呼び出しで確認します。食い違えば、定型文を使います。
 ほ 推論モデルは、推論の文を `reasoningContent` で返します。説明の補助にはなりますが、実際に使った条件の証拠にはなりません。
 試 「判断の理由を、利用者に分かる言葉で示す」→ 判断に使った条件の説明と引用です。管理者が原因を調べるときは、トレースを使います。
 注 対象外のままの場合は、理由に加えて、見直しの申請先を表示します。'''),
- code=dict(title='Retrieve API で規則を検索し、|条件の照合の結果|から説明を作る', sec='Python ・ 条件の照合と説明の生成', cap='規則を検索して条件を照合し、説明・引用・次の手順を返すコード（Python）', lang='python', src='''def explain(case):
+ code=dict(title='Retrieve API で規則を検索し、|条件の照合の結果|から説明を作る', sec='Python ・ Amazon Bedrock Knowledge Bases', cap='規則を検索して条件を照合し、説明・引用・次の手順を返すコード（Python）', lang='python', src='''def explain(case):
     found = kb.retrieve(knowledgeBaseId=KB_RULES,
         retrievalQuery={"text": case.summary},
         retrievalConfiguration={"vectorSearchConfiguration": {
@@ -102,9 +102,9 @@ dict(skill='3.4.1 3.1.3',
  need='確認する件数を減らしながら、誤った返信が自動で送られることを防ぎたい',
  cmp='''
  r=agentcore:AgentCore Runtime／返信の下書き | l-=lambda:AWS Lambda／自信が 90% 以上 & m+=lambda:AWS Lambda／4 つの指標で計算 | e=ses:Amazon SES／自動の返信 | u=users:お客様
- . | q+=sqs:Amazon SQS／確認待ち | . | p+=users:返品の担当者
+ . | q+=sqs:Amazon SQS／確認待ち | c+=ecs:Amazon ECS／確認の画面 | p+=users:返品の担当者
  - r>l; l>e; e>u bad
- + r>m; m>e; e>u; m>q; q>p''',
+ + r>m; m>e; e>u; m>q; q>c; c>p''',
  prob='モデルが答えた自信が 90% 以上の返信を自動で送ると、正解は 74% だけだった。90% 未満の値は 1 度もなく、誤りを区別できなかった',
  key='「信頼度の低い回答だけを、人が確認する」→ モデルの外から測る指標で判定し、段階ごとの件数を CloudWatch に送る',
  kw=('参照した文書に基づかない回答を、自動でブロックしたい', 'コンテキストグラウンディングチェック', '根拠との一致と、質問との関連性を点数にする'),
@@ -115,17 +115,17 @@ dict(skill='3.4.1 3.1.3',
 ほ ガードレールは、しきい値に届かない回答をブロックします。自動の返信と人の確認に分けるには、点数を受け取り、Lambda で判定します。
 試 「不確実性を数値で示し、変化を監視する」→ CloudWatch のカスタムメトリクスです。
 注 画面には数値ではなく、「規則で確認済み」「担当者が確認します」のように、次の行動が分かる文を表示します。''',
- fig=dict(title='|4 つの指標|から信頼度を計算し、返信の方法を分ける', g='''
- . | g=bedrock:Amazon Bedrock Guardrails／根拠との一致 | e=ses:Amazon SES／自動の返信 | u=users:お客様
- r=agentcore:AgentCore Runtime／返品のエージェント | l=lambda:AWS Lambda／信頼度の計算 | q=sqs:Amazon SQS／確認待ちの返信 | p=users:返品の担当者／確認の画面
- h=s3:Amazon S3／人の判定 1,200 件 | w=cloudwatch:Amazon CloudWatch／段階ごとの件数 | n=sns:Amazon SNS／「低」の増加 | .
+ fig=dict(title='|4 つの指標の信頼度|で、自動の返信と人の確認に分ける', g='''
+ . | g=bedrock:Amazon Bedrock Guardrails／根拠との一致 | e=ses:Amazon SES／自動の返信 | . | u=users:お客様
+ r=agentcore:AgentCore Runtime／返品のエージェント | l=lambda:AWS Lambda／信頼度の計算 | q=sqs:Amazon SQS／確認待ちの返信 | c=ecs:Amazon ECS／確認の画面 | p=users:返品の担当者
+ h=s3:Amazon S3／人の判定 1,200 件 | w=cloudwatch:Amazon CloudWatch／段階ごとの件数 | n=sns:Amazon SNS／「低」の増加 | . | .
  [region] *
- r>l 1; l>g 2; h>l 3; l>e 4; e>u; l>q 5; q>p; l>w 6; w>n; n>p''', steps=['返品のエージェントが、返信の下書き・使った文書・検索スコアを Lambda に渡します。', 'Lambda が、ApplyGuardrail で根拠との一致を調べ、残りの 3 つの指標と合わせます。', '人が判定した 1,200 件をもとに、信頼度を高・中・低に分けます。「高」は 98% が正解でした。', '「高」の返信だけを、Amazon SES で自動で送ります。', '「中」は担当者が確認します。全体の 12% です。「低」は、担当者が返信を書きます。', '段階ごとの件数を CloudWatch に送ります。「低」の割合が増えると、SNS で担当者に通知します。'], d='''し 3 回の生成の一致度は、同じ質問で 3 回生成し、結論が同じかを調べる指標です。その分、推論のコストが増えます。
+ r>l 1; l>g 2; h>l 3; l>e 4; e>u; l>q 5; q>c; c>p; l>w 6; w>n; n>p''', steps=['返品のエージェントが、返信の下書き・使った文書・検索スコアを Lambda に渡します。', 'Lambda が、ApplyGuardrail で根拠との一致を調べ、残りの 3 つの指標と合わせます。', '人が判定した 1,200 件をもとに、信頼度を高・中・低に分けます。「高」は 98% が正解でした。', '「高」の返信だけを、Amazon SES で自動で送ります。', '「中」と「低」は SQS に入れます。担当者は、全体の 12% の「中」を確認し、「低」は返信を書きます。', '段階ごとの件数を CloudWatch に送ります。「低」の割合が増えると、SNS で担当者に通知します。'], d='''し 3 回の生成の一致度は、同じ質問で 3 回生成し、結論が同じかを調べる指標です。その分、推論のコストが増えます。
 し 3 か月ごとに人の判定を追加し、しきい値を決め直します。商品や規則が変わると、同じ点数でも正解の割合が変わるからです。
 ほ メトリクスは、件数と割合の監視に使います。1 件ごとの信頼度は、下書きと一緒に保存します。
 試 「信頼度の低い回答を人が確認する」構成の後には、「しきい値をどう決めるか」が問われます。人の判定との比較で決めます。
 注 日本語の根拠との一致には、Standard ティアのガードレールが必要です。Classic ティアは、英語・フランス語・スペイン語だけに対応します。'''),
- code=dict(title='|人の判定|に合わせて、信頼度を高・中・低に分ける', sec='Python ・ scikit-learn と CloudWatch', cap='4 つの指標を正解の割合に変換し、段階ごとの件数を送るコード（Python）', lang='python', src='''from sklearn.isotonic import IsotonicRegression
+ code=dict(title='|人の判定|に合わせて、信頼度を高・中・低に分ける', sec='Python ・ Amazon CloudWatch', cap='4 つの指標を正解の割合に変換し、段階ごとの件数を送るコード（Python）', lang='python', src='''from sklearn.isotonic import IsotonicRegression
 
 def features(r):
     return (0.4 * r["grounding"]          # 根拠との一致
@@ -161,10 +161,10 @@ dict(skill='3.4.1',
  right='トレースからツールの結果を示す',
  need='エージェントの提案が、実際に調べた結果に基づくかを、承認の前に確認したい',
  cmp='''
- a=agentcore:AgentCore Runtime／発注のエージェント | s=sfn:AWS Step Functions／承認のワークフロー | p=users:発注の担当者
- t=lambda:AWS Lambda／在庫のツール! | o+=agentcore:AgentCore Observability／トレース | .
- - a>t x; a>s 説明文だけ; s>p bad
- + a>t x; a>s 説明文; a>o; o>s 失敗の記録; s>p''',
+ a=agentcore:AgentCore Runtime／発注のエージェント | s=sfn:AWS Step Functions／承認のワークフロー | n=sns:Amazon SNS／承認の依頼 | p=users:発注の担当者
+ t=lambda:AWS Lambda／在庫のツールの失敗! | o+=agentcore:AgentCore Observability／トレース | . | .
+ - a>t bad; a>s; s>n; n>p bad 説明文だけ
+ + a>t bad; a>s; a>o; s>o 成否を検索; s>n; n>p''',
  prob='説明文には「在庫を確認した」とあったが、在庫のツールはタイムアウトで失敗していた。担当者は、ふだんの約 6.5 倍の 400 箱を承認した',
  key='「エージェントが、どのツールをどの順番で呼び出したかを調べる」→ AgentCore Observability のトレース',
  kw=('モデルが回答までに考えた内容を、画面に表示したい', 'Converse API の推論の文（reasoningContent）', '実際に実行した処理は、トレースで確認する'),
@@ -280,10 +280,10 @@ dict(skill='3.4.2 3.4.3',
  right='グループごとの点も公開の条件にする',
  need='プロンプトの変更で、一部の利用者への回答の質が下がることを防ぎたい',
  cmp='''
- b=s3:Amazon S3／バージョン 32 の回答 | e=bedrock:Amazon Bedrock Evaluations／評価用モデルの採点 | g-=lambda:AWS Lambda／平均点だけで判定 & h+=lambda:AWS Lambda／グループごとに判定
- . | . | c=appconfig:AWS AppConfig／本番に公開
- - b>e; e>g; g>c bad 合格
- + b>e; e>h; h>c x 不合格''',
+ b=s3:Amazon S3／バージョン 32 の回答 | e=bedrock:Amazon Bedrock Evaluations／評価用モデルの採点 | r=s3:Amazon S3／採点の結果
+ . | c=appconfig:AWS AppConfig／本番に公開 | g-=lambda:AWS Lambda／平均点だけで判定 & h+=lambda:AWS Lambda／グループごとに判定
+ - b>e; e>r; r>g; g>c bad 合格
+ + b>e; e>r; r>h; h>c x 不合格''',
  prob='平均が 3 点上がったバージョン 32 を公開したが、日本語に慣れない会員への回答は 9\xa0点下がった。原因の特定に 11\xa0日かかった',
  key='「プロンプトのバージョンを、公平性も含めて自動で比べる」→ Prompt Management と、Bedrock Evaluations の LLM-as-a-judge',
  kw=('回答に、性別や国籍への固定的な見方がないかを自動で採点したい', '組み込みの指標の Builtin.Stereotyping', '採点が人の判定と合うかを、100 件で確かめる'),
@@ -341,9 +341,9 @@ dict(skill='3.4.3',
  need='会社の AI の方針が、すべての回答で守られていることを確かめたい',
  cmp='''
  u=client:会員の画面 | a=appsync:AWS AppSync／会話の API | l=lambda:AWS Lambda／買い物の相談 | b-=bedrock:Amazon Bedrock／基盤モデル & g+=bedrock:Amazon Bedrock Guardrails／モデルの入出力を検査
- p=users:方針の担当者 | . | s-=s3:Amazon S3／月 50 件だけを目視 & c+=lambda:AWS Lambda／全件を条文ごとに確認 | w+=cloudwatch:Amazon CloudWatch／違反の割合
+ p=users:方針の担当者 | w+=cloudwatch:Amazon CloudWatch／条文ごとの違反の割合 | s-=s3:Amazon S3／月 50 件だけを目視 | c+=lambda:AWS Lambda／全件を条文ごとに確認
  - u>a both; a>l both; l>b; l>s; s>p bad
- + u>a both; a>l both; l>g; l>c; c>p; c>w''',
+ + u>a both; a>l both; l>g; l>c; c>w; w>p''',
  prob='AI の方針の確認は、月 50 件の目視だけだった。月\xa041\xa0万件の相談のうち 2,400\xa0件で、AI が「担当の鈴木」と名乗っていた',
  key='「出力が社内のポリシーに合うかを、全件で自動で確認する」→ Bedrock Guardrails と、Lambda のコンプライアンスチェック',
  kw=('基盤モデルの用途と制限事項を文書に残し、社内の審査に使いたい', 'SageMaker Model Cards', '用途・リスク評価・評価の結果・注意点を記録する'),
