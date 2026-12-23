@@ -2,8 +2,8 @@
 """SAP-C03 の試験ガイドの項目（原文と日本語の要点）。1 行 = 番号|原文|日本語。タスク 1.1 は sap_1a.py・sap_1b.py にある。"""
 ITEMS = '''
 1.1.1|Design event-driven architectures that use appropriate messaging patterns such as idempotency, ordering, and delivery guarantees (for example, by using Amazon EventBridge, Amazon SQS FIFO queues and standard queues, Amazon SNS, Amazon Kinesis with partition keys).|べき等性・順序・配信保証などのメッセージングパターンで、イベント駆動型アーキテクチャを設計する
-1.1.2|Design stateless applications that use externalized state management (for example, by using Amazon DynamoDB, Amazon S3, Amazon ElastiCache).|ステート管理を外部化したステートレスアプリケーションを設計する（Amazon DynamoDB など）
-1.1.3|Design serverless data processing and analysis pipelines (for example, by using Amazon Kinesis Data Streams, AWS Glue, Amazon Athena, AWS Lambda).|サーバーレスのデータ処理と分析のパイプラインを設計する（AWS Glue、Amazon Athena など）
+1.1.2|Design stateless applications that use externalized state management (for example, by using Amazon DynamoDB, Amazon S3, Amazon ElastiCache).|ステート管理を外部化したステートレスアプリケーションを設計する
+1.1.3|Design serverless data processing and analysis pipelines (for example, by using Amazon Kinesis Data Streams, AWS Glue, Amazon Athena, AWS Lambda).|サーバーレスのデータ処理と分析のパイプラインを設計する
 1.1.4|Design multi-step workflows that have durable execution patterns (for example, by using AWS Step Functions, durable Lambda functions).|耐久性のある実行パターンを備えた、複数ステップのワークフローを設計する（Step Functions など）
 1.1.5|Implement cross-account and cross-Region event routing patterns that use event buses and event forwarding.|イベントバスとイベント転送で、クロスアカウント・クロスリージョンのイベントルーティングを実装する
 1.1.6|Design container orchestration for microservices by using managed services (for example, Amazon EKS, Amazon ECS, AWS Fargate).|マネージドサービスを使用して、マイクロサービスのコンテナオーケストレーションを設計する
@@ -28,10 +28,10 @@ ITEMS = '''
 1.4.3|Design network security architectures that include traffic inspection, traffic filtering, and application layer protection (for example, by using AWS Network Firewall, AWS WAF, Gateway Load Balancers, security groups, network ACLs, VPC Flow Logs).|トラフィック検査・フィルタリング・アプリケーション層の保護で、ネットワークセキュリティを設計する
 1.4.4|Design IPv6 adoption and dual-stack migration strategies.|IPv6 の採用と、デュアルスタックへの移行の戦略を設計する
 1.4.5|Design global traffic routing strategies for multi-Region applications (for example, by using Route 53 routing policies, AWS Global Accelerator).|マルチリージョンのアプリケーション向けに、グローバルなトラフィックルーティング戦略を設計する
-1.5.1|Design data lake and lakehouse architectures (for example, by using Amazon S3, AWS Lake Formation, Amazon Redshift Spectrum, Apache Iceberg).|データレイクとレイクハウスのアーキテクチャを設計する（Lake Formation、Apache Iceberg など）
-1.5.2|Design real-time and batch analytics pipelines (for example, by using Amazon EMR, Amazon Redshift, Amazon Managed Streaming for Apache Kafka [Amazon MSK], Amazon AppFlow).|リアルタイム分析とバッチ分析のパイプラインを設計する（Amazon EMR、Amazon MSK など）
-1.5.3|Select appropriate database services based on workload requirements such as access patterns, consistency needs, and scalability (for example, Amazon RDS, Amazon Aurora, Amazon DynamoDB, Amazon Redshift).|アクセスパターン・一貫性・スケーラビリティなどの要件に基づいて、データベースサービスを選択する
-1.5.4|Design database scaling solutions to provide high availability (for example, by using read replicas, Amazon Aurora Global Database, Amazon DynamoDB global tables, Amazon RDS Multi-AZ deployments).|高可用性を提供するデータベースのスケーリングソリューションを設計する（リードレプリカなど）
+1.5.1|Design data lake and lakehouse architectures (for example, by using Amazon S3, AWS Lake Formation, Amazon Redshift Spectrum, Apache Iceberg).|データレイクとレイクハウスのアーキテクチャを設計する
+1.5.2|Design real-time and batch analytics pipelines (for example, by using Amazon EMR, Amazon Redshift, Amazon Managed Streaming for Apache Kafka [Amazon MSK], Amazon AppFlow).|リアルタイム分析とバッチ分析のパイプラインを設計する
+1.5.3|Select appropriate database services based on workload requirements such as access patterns, consistency needs, and scalability (for example, Amazon RDS, Amazon Aurora, Amazon DynamoDB, Amazon Redshift).|アクセスパターン・一貫性・拡張性に基づいて、データベースを選択する
+1.5.4|Design database scaling solutions to provide high availability (for example, by using read replicas, Amazon Aurora Global Database, Amazon DynamoDB global tables, Amazon RDS Multi-AZ deployments).|高可用性のための、データベースのスケーリングを設計する
 1.5.5|Design storage architectures based on access patterns and performance requirements (for example, by using Amazon S3, Amazon EBS, Amazon EFS, Amazon FSx).|アクセスパターンとパフォーマンス要件に基づいて、ストレージアーキテクチャを設計する
 1.5.6|Design data caching strategies to optimize performance (for example, by using ElastiCache, DynamoDB Accelerator [DAX]).|パフォーマンスを最適化するためのデータキャッシュ戦略を設計する（ElastiCache、DAX など）
 1.5.7|Design data cataloging and cross-account data sharing patterns (for example, AWS Glue Data Catalog, Lake Formation, AWS Clean Rooms).|データカタログとクロスアカウントのデータ共有のパターンを設計する（AWS Lake Formation など）
@@ -62,7 +62,7 @@ ITEMS = '''
 3.1.1|Select appropriate purchase options based on usage patterns, including commitment-based and capacity-based options (for example, provisioned capacity, Reserved Instances, AWS Savings Plans, Spot Instances, On-Demand Instances).|使用パターンに基づいて、コミットメントベースや容量ベースを含む適切な購入オプションを選択する
 3.1.2|Design cost-optimized architectures to meet workload requirements (for example, by using Graviton-based instances, AWS Step Functions Standard Workflows or Express Workflows, AWS Lambda functions).|ワークロードの要件を満たし、コストを最適化するアーキテクチャを設計する（Graviton など）
 3.1.3|Implement rightsizing and scaling strategies based on performance metrics (for example, by using AWS Compute Optimizer, scheduled scaling, target tracking policies, AWS Fargate Spot).|パフォーマンスメトリクスに基づいて、適切なサイジングとスケーリングの戦略を実装する
-3.1.4|Optimize costs for AI/ML workloads by selecting the appropriate service tier, implementing batching strategies, and designing caching patterns (for example, by using Amazon Bedrock, Amazon SageMaker AI).|サービス階層（ティア）の選択・バッチ処理・キャッシュで、AI/ML ワークロードのコストを最適化する
+3.1.4|Optimize costs for AI/ML workloads by selecting the appropriate service tier, implementing batching strategies, and designing caching patterns (for example, by using Amazon Bedrock, Amazon SageMaker AI).|サービス階層・バッチ処理・キャッシュで、AI/ML のコストを最適化する
 3.2.1|Design content delivery architectures, origin selection strategies, caching strategies, and failover patterns (for example, by using Amazon CloudFront, Amazon CloudFront Origin Shield).|コンテンツ配信アーキテクチャと、オリジン選択・キャッシュ・フェイルオーバーの戦略を設計する
 3.2.2|Optimize data transfer costs by using strategies such as private connectivity, Regional traffic patterns, and inter-Availability Zone/inter-Region strategies (for example, by using VPC endpoints, NAT gateways, Availability Zone-aware architectures).|プライベート接続や AZ 間・リージョン間のトラフィック戦略で、データ転送コストを最適化する
 3.2.3|Configure cost-aware, multi-Region data replication (for example, by using Amazon S3 Cross-Region Replication, Amazon DynamoDB global tables).|コストを考慮した、マルチリージョンのデータレプリケーションを設定する
