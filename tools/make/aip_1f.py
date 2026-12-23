@@ -170,8 +170,8 @@ dict(skill='1.6.5',
 ほ ファインチューニングは、例と手順で足りないときの手段です。データの準備とコストが増えます。
 試 「コストをかけず、最初に試す」→ プロンプトに例を足します。''',
  fig=dict(title='|誤答の原因|を分類し、|1 つずつ直して|測る', g='''
- s=s3:評価データセット／120 問と正解 | m=bedrock:Amazon Bedrock／返品の判断 | l=lambda:AWS Lambda／採点と比較
- h=s3:確認用データセット／別の 40 問 | p=bedrock:Amazon Bedrock Prompt Management／例と手順 | k=dynamodb:Amazon DynamoDB／誤答の原因と点数
+ s=s3:評価データセット（120 問と正解） | m=bedrock:Amazon Bedrock／返品の判断 | l=lambda:AWS Lambda／採点と比較
+ h=s3:確認用データセット（別の 40 問） | p=bedrock:Amazon Bedrock Prompt Management／例と手順 | k=dynamodb:Amazon DynamoDB／誤答の原因と点数
  [region] *
  s>m 1; m>l; l>k 2; k>p 3; p>m 4; h>m 5 dash''', steps=['正解の付いた 120 問を、毎回同じ条件で実行します。', '採点して、誤答を原因ごとに分類します。最初は 33 問でした。', '最も多い原因に対して、例か手順を 1 つだけ追加します。', '同じ 120 問で測り直します。点数が上がらなければ、元に戻します。', '最後に、一度も使っていない 40 問で確認します。例に合わせすぎていないかが分かります。'], d='''し 例の答えは偏らせません。「返品できる」例ばかりだと、「できる」と判断しやすくなります。
 し 例に使った質問は、評価データから外します。同じ質問で測ると、点数が高く出ます。
@@ -229,7 +229,7 @@ dict(skill='1.6.2',
 試 「サーバーレス」「会話の履歴」「自動で削除」→ DynamoDB と TTL です。''',
  fig=dict(title='モデルに渡すのは、|項目・要約・直近の発言|の 3 つだけ', g='''
  u=users:お客様 | a=apigw:Amazon API Gateway | l=lambda:AWS Lambda／会話の管理 | m=bedrock:Amazon Bedrock／回答か、聞き返し
- . | d=dynamodb:Amazon DynamoDB／項目・要約・直近の発言 | c=comprehend:Amazon Comprehend／意図の分類 | k=connect:Amazon Connect／オペレーター
+ . | d=dynamodb:Amazon DynamoDB／項目・要約・直近の発言 | c=comprehend:Amazon Comprehend／意図の分類 | k=connect:Amazon Connect Customer／オペレーター
  [region] *
  u>a; a>l; l>d 1 both; l>c 2; l>m 3; l>k 4 bad''', steps=['注文番号などの項目、古い会話の要約、直近の 6 往復を読み込みます。', '返品・配送・苦情などの意図に分類し、処理を選びます。', '情報がそろっていれば回答します。足りなければ、選択肢を付けて 1 つだけ聞き返します。', '苦情と、2 回続けて解決しない相談は、要約を付けてオペレーターに引き継ぎます。'], d='''し 会話が 10 往復を超えたら、直近の 6 往復を残し、古い部分を前の要約とまとめ直します。
 し 聞き返すときは「注文・住所・支払い方法のどれですか」のように、選択肢を付けます。
@@ -283,7 +283,7 @@ dict(skill='1.6.3',
 ほ Git だけでも履歴は残りますが、業務の担当が画面で編集・比較することはできません。
 試 「業務の担当が編集」「バージョン」「アプリのコードを変えない」→ Prompt Management です。''',
  fig=dict(title='プロンプトの|編集・承認・本番|を分け、バージョンで切り替える', g='''
- w=users:業務の担当 | d=bedrock:編集中のプロンプト／DRAFT | v=bedrock:バージョン 14／内容は変更不可 | c=appconfig:AWS AppConfig／本番で使う番号 | a=users:承認者
+ w=users:業務の担当 | d=bedrock:Amazon Bedrock Prompt Management／DRAFT（編集中） | v=bedrock:Amazon Bedrock Prompt Management／バージョン 14（変更不可） | c=appconfig:AWS AppConfig／本番で使う番号 | a=users:承認者
  . | t=cloudtrail:AWS CloudTrail／変更の記録 | g=logs:Amazon CloudWatch Logs／使った番号と回答 | l=lambda:AWS Lambda／7 つのアプリ | .
  [region] * -u; [box Prompt Management] d v
  w>d 1; d>v 2; v>c; a>c 3; c>l 4; l>g 5; d>t''', steps=['業務の担当が、画面でプロンプトを編集します。アプリのコードは変更しません。', '比較とテストの後、番号の付いたバージョンを作ります。バージョンの内容は変更できません。', '承認者が、本番で使う番号を AWS AppConfig で切り替えます。', 'アプリは、番号まで入った ARN で呼び出します。問題があれば、前の番号に戻します。', '使った番号を、回答と一緒に記録します。苦情の回答から、プロンプトを特定できます。'], d='''し テスト画面では、文・モデル・推論の設定が違うバリアントを、並べて比べられます。
@@ -340,8 +340,8 @@ dict(skill='1.6.4',
 ほ Bedrock の評価ジョブは、モデルや RAG の比較に向きます。必須の語のような細かい条件は、コードで判定します。
 試 試験ガイドの例は、Lambda で期待する出力を確認、Step Functions で境界の例をテスト、CloudWatch で監視です。''',
  fig=dict(title='変更のたびに、|120 の例|で前のバージョンと比べる', g='''
- w=users:業務の担当 | v=bedrock:Prompt Management／バージョン 15 の案 | s=sfn:AWS Step Functions／120 の例を並列に | b=bedrock:Amazon Bedrock／回答の生成
- . | k=s3:評価データセット／重要な例に印 | l=lambda:AWS Lambda／採点と比較 | c=appconfig:AWS AppConfig／合格なら公開
+ w=users:業務の担当 | v=bedrock:Amazon Bedrock Prompt Management／バージョン 15 の案 | s=sfn:AWS Step Functions／120 の例を並列に | b=bedrock:Amazon Bedrock／回答の生成
+ . | k=s3:評価データセット（重要な例に印） | l=lambda:AWS Lambda／採点と比較 | c=appconfig:AWS AppConfig／合格なら公開
  . | n=cloudwatch:Amazon CloudWatch／本番の監視 | x=sns:Amazon SNS／不合格の通知 | .
  [region] *
  w>v; v>s 1; s>b 2 both; s>l 3; l>c; l>x 4 bad; n>k 5; k>s''', steps=['バージョン 15 の案ができると、テストが自動で始まります。', '120 の例を並列に、3 回ずつ実行します。回答のばらつきも確認できます。', '形式と必須の語はコードで、文章の品質は評価用モデルで採点し、1 問ずつ比べます。', '重要な例が 1 つでも不合格なら、公開を止めて通知します。', '本番で見つかった失敗を、評価データに追加します。同じ失敗を防ぎます。'], d='''し 120 の例には、よくある質問・境目の質問・悪意のある入力の 3 種類を入れます。
@@ -399,8 +399,8 @@ dict(skill='1.6.6',
 ほ ステップの順番を前もって決められない仕事は、エージェントが向きます。順番が決まっていれば、Flows の方が動作を予測できます。
 試 「順番が決まっている」「条件で分岐」「コードを減らす」→ Bedrock Flows です。''',
  fig=dict(title='|1 つのノードに 1 つの処理|を割り当て、条件で分岐する', g='''
- u=users:お客様／苦情の手紙 | r=bedrock:プロンプトノード／番号と種類を抽出 | c=ci-branch:条件ノード／種類で分岐 | x=lambda:Lambda ノード／定型の返信
- . | k=bedrock:ナレッジベースノード／規則の検索 | l=lambda:Lambda ノード／注文の照会 | .
+ u=users:お客様／苦情の手紙 | r=bedrock:プロンプトノード／番号と種類を抽出 | c=ci-branch:条件ノード／種類で分岐 | x=lambda:Lambda 関数ノード／定型の返信
+ . | k=bedrock:ナレッジベースノード／規則の検索 | l=lambda:Lambda 関数ノード／注文の照会 | .
  o=users:担当者／確認して送信 | d=bedrock:プロンプトノード／返信の作成 | j=bedrock:プロンプトノード／返金の判断 | .
  [region] * -u; [box Amazon Bedrock Flows] r c x k l d j
  u>r 1; r>c; c>x; c>l 2; l>j 3; k>j; j>d 4; d>o 5''', steps=['最初のステップは、手紙から注文番号と種類を抽出するだけです。小型モデルで足ります。', '条件ノードが種類で分岐します。苦情は注文の照会へ、簡単な質問は定型の返信へ進みます。', '注文の情報はモデルに推測させず、Lambda で照会して渡します。', '大型モデルが、規則と注文の情報から返金を判断し、決めた形の JSON で渡します。', '返信のステップは、判断を変えずに文章にします。担当者が確認して送信します。'], d='''し Flows も、編集中のドラフト・変更できないバージョン・エイリアスを持ちます。アプリはエイリアスを呼び出します。

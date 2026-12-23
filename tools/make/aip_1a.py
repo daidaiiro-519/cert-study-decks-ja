@@ -3,7 +3,7 @@
 D = 'https://docs.aws.amazon.com/'
 META = dict(gl_per=10,
  id='aip-1a', task='1.1', title='要件の分析と生成 AI ソリューションの設計', part_title='分野1 その1', task_ja='要件を分析し、生成 AI のソリューションを設計する',
- hero=('要件の分析と', '生成 AI の設計'), hero_sub='Amazon Bedrock・Bedrock AgentCore・SageMaker AI・Amazon Quick・AWS Well-Architected Tool・Amazon SQS・AWS CDK',
+ hero=('要件の分析と', '生成 AI の設計'), hero_sub='Amazon Bedrock・Bedrock AgentCore・SageMaker AI・AWS Quick・AWS Well-Architected Tool・Amazon SQS・AWS CDK',
  intro='みなと商店グループは、全国 380 店のスーパーと通販を営みます。各部から集まった 74 の生成 AI の案を、7 つに絞って本番に出すまでを、7 つのケースで学びます。',
  how_title='生成 AI の設計は、|要件 → 設計 → 検証|の順に決める',
  how=[('1. 要件', 'blue', 'ci-list:業務の目標|数値で定義 -> ci-check:成功基準|PoC の前に決定', ['減らしたい時間やコストを、数値で定義します。', '規則で決まる処理は、プログラムで作ります。', '誤りの影響と、人の確認の要否を決めます。']),
@@ -20,7 +20,7 @@ META = dict(gl_per=10,
  goal='74 の案から 7 つを本番で動かす構成', back='7 つの間違いを直した構成',
  goal_g='''
  . | q=sqs:要約の依頼#3 | w=lambda:契約書の要約 | s=s3:商品データと結果 | b=bedrock:バッチ推論／商品説明の生成#3
- c=users:お客様 | g=apigw:問い合わせの API | f=lambda:問い合わせの受付 | m=bedrock:クロスリージョン推論／基盤モデルの呼び出し#6 | e=bedrock:モデル評価／成功基準の判定#5
+ c=users:お客様 | g=apigw:問い合わせの API | f=lambda:問い合わせの受付 | m=bedrock:クロスリージョン推論／基盤モデルの呼び出し#6 | e=bedrock:Amazon Bedrock Evaluations／成功基準の判定#5
  . | . | t=lambda:送料の計算#1 | kb=bedrock:ナレッジベース／社内規則の検索#2 | .
  p=users:社員 | k=quick:社内文書の検索#4 | x=cdk:標準のコンストラクト#7 | wa=wellarchitected:Generative AI Lens#7 | .
  [region] *
@@ -177,7 +177,7 @@ dict(skill='1.1.1', t='|ストリーミング・SQS・バッチ推論|を使い�
 試 「数分かかる」「タイムアウトする」→ 非同期です。「翌朝まで」「最も安く」→ バッチ推論です。
 注 再送で二重に処理しないよう、受付番号を冪等キーとして使います。''',
  fig=dict(title='|許容できる待ち時間|で、3 つの呼び出し方を使い分ける', g='''
- c=users:お客様 | g=apigw:チャットの API | f=lambda:応答の中継 | m=bedrock:ConverseStream／回答の生成
+ c=users:お客様 | g=apigw:チャットの API | f=lambda:応答の中継 | m=bedrock:ConverseStream API／回答の生成
  h=users:法務の担当 | g2=apigw:要約の API | q=sqs:要約の依頼 | w=lambda:契約書の要約
  e=users:商品の担当 | s=s3:商品データ 4 万件 | b=bedrock:バッチ推論／商品説明の生成 | r=s3:生成した結果
  [region] *
@@ -233,7 +233,7 @@ dict(skill='1.1.1', t='|Bedrock・AgentCore・SageMaker AI|を使い分ける', 
  kw=('Bedrock にないモデルや、推論の環境を細かく決めたい', 'SageMaker AI のエンドポイント', 'エージェントの実行環境は Bedrock AgentCore'),
  d='''場 呼び出し方も選べるようになりました。次の案は、社員が社内の文書を探すアプリです。
 場 担当者は、公開されているモデルを GPU インスタンスで動かしました。夜も休日も、料金がかかり続けます。
-し Amazon Quick は、社員がそのまま使える AI のアシスタントです。文書をつなぐだけで、検索と要約ができます。
+し AWS Quick（旧 Amazon Quick）は、社員がそのまま使える AI のアシスタントです。文書をつなぐだけで、検索と要約ができます。
 ほ 自社のアプリに組み込むなら Bedrock、環境まで決めるなら SageMaker AI、すべて自前なら EC2 や EKS です。
 試 「最も少ない運用の負担で」とあれば、要件を満たす中で、管理する範囲が最も小さいサービスを選びます。
 注 Amazon Q Business は、新規の受付が終了しています。''',
@@ -241,10 +241,10 @@ dict(skill='1.1.1', t='|Bedrock・AgentCore・SageMaker AI|を使い分ける', 
  e=users:社員 | k=quick:社内文書の検索 | d=s3:社内の文書 | .
  c=users:お客様 | f=lambda:問い合わせのアプリ | b=bedrock:Converse API／複数の提供元のモデル | gr=bedrock:ガードレール／有害な内容の検出
  b2=users:発注の担当 | r=agentcore:AgentCore Runtime／発注のエージェント | t=agentcore:AgentCore Gateway／ツールの公開 | l=lambda:発注の登録
- v=users:検品の担当 | a=lambda:検品のアプリ | s=sagemaker:エンドポイント／調整した小型モデル | .
+ v=users:検品の担当 | a=lambda:検品のアプリ | s=sagemaker:SageMaker エンドポイント／調整した小型モデル | .
  [region] *
  e>k 1; k>d; c>f 2; f>b; b>gr; b2>r 3; r>t; t>l; v>a 4; a>s''',
-  steps=['社員が文書を探すだけなら、Amazon Quick をそのまま使います。', '自社のアプリに組み込むなら、Amazon Bedrock の API でモデルを呼び出します。サーバーの管理は不要です。', 'ツールを使って複数の手順を進めるエージェントは、Bedrock AgentCore で動かします。', 'Bedrock にないモデルや、専用の推論環境が必要なときは、SageMaker AI のエンドポイントに置きます。'],
+  steps=['社員が文書を探すだけなら、AWS Quick をそのまま使います。', '自社のアプリに組み込むなら、Amazon Bedrock の API でモデルを呼び出します。サーバーの管理は不要です。', 'ツールを使って複数の手順を進めるエージェントは、Bedrock AgentCore で動かします。', 'Bedrock にないモデルや、専用の推論環境が必要なときは、SageMaker AI のエンドポイントに置きます。'],
   d='''し Bedrock のオンデマンドは、入力と出力のトークンの数で課金されます。使わない時間の料金はありません。
 し SageMaker AI のリアルタイムエンドポイントは、インスタンスが動いている時間で課金されます。
 ほ AgentCore は、どのフレームワークやモデルのエージェントでも動かせます。Bedrock 以外のモデルも使えます。
@@ -274,7 +274,7 @@ for m in CANDIDATES:          # 比べたいモデルの一覧
 ほ モデル固有のパラメータは、`additionalModelRequestFields` で渡せます。
 試 「モデルを替えても、アプリのコードを変えたくない」→ Converse API です。
 注 画像の入力やツール使用など、使える機能はモデルごとに違います。'''),
- table=dict(title='生成 AI の|サービス|を、作る物の種類で選ぶ', cols=['作るもの', 'サービス', '補足'], rows=[('社員が、社内の情報を探して使う', 'Amazon Quick', 'Amazon Q Business の後継'), ('自社のアプリに、モデルを組み込む', 'Amazon Bedrock', 'RAG・ガードレール・評価も使える'), ('エージェントを動かす', 'Bedrock AgentCore', 'Agents Classic は新規の受付が終了'), ('モデルと推論の環境を、自分で決める', 'SageMaker AI', 'JumpStart のモデルなど'), ('開発者のコーディングを助ける', 'Kiro', 'Amazon Q Developer の後継')], hi=1,
+ table=dict(title='生成 AI の|サービス|を、作る物の種類で選ぶ', cols=['作るもの', 'サービス', '補足'], rows=[('社員が、社内の情報を探して使う', 'AWS Quick', 'Amazon Q Business の後継'), ('自社のアプリに、モデルを組み込む', 'Amazon Bedrock', 'RAG・ガードレール・評価も使える'), ('エージェントを動かす', 'Bedrock AgentCore', 'Agents Classic は新規の受付が終了'), ('モデルと推論の環境を、自分で決める', 'SageMaker AI', 'JumpStart のモデルなど'), ('開発者のコーディングを助ける', 'Kiro', 'Amazon Q Developer の後継')], hi=1,
   d='''し 下に行くほど自由に決められますが、管理するものも増えます。要件を満たす中で、最も管理の少ないものを選びます。
 ほ Bedrock のカスタムモデルインポートを使うと、対応する形式の調整済みモデルを、サーバーの管理なしで使えます。
 試 「複数の提供元のモデルを試す」「サーバーレス」→ Bedrock です。「独自のコンテナ」→ SageMaker AI です。
@@ -282,7 +282,7 @@ for m in CANDIDATES:          # 比べたいモデルの一覧
  quiz=[('小さなチームが、複数の提供元の基盤モデルを試し、最もよいものをアプリに組み込みたい。サーバーは管理したくない。使った分だけ払いたい。どれを使うか。',
   [('Amazon Bedrock のオンデマンド', '1 つの API で複数のモデルを呼び出せ、サーバーの管理も不要です。'), ('EC2 の GPU インスタンスに、モデルを配置する', '管理が必要で、使わない時間も料金がかかります。'), ('SageMaker HyperPod', '大規模な学習のための環境で、この用途には大きすぎます。'), ('SageMaker AI のリアルタイムエンドポイントを、モデルごとに作る', 'エンドポイントが動いている間の料金と、管理が増えます。')], '「サーバーを管理しない」「使った分だけ」→ Bedrock のオンデマンドです。'),
   ('自社で調整した、独自の構造のモデルを使う。推論のコンテナ、インスタンスタイプ、自動スケーリングを自分で決めたい。どれを使うか。',
-  [('SageMaker AI のエンドポイント', 'コンテナとインスタンスタイプ、スケーリングの設定を、自分で決められます。'), ('Amazon Bedrock のオンデマンド', '用意されたモデルを呼び出すもので、推論の環境は決められません。'), ('Amazon Quick', '社員がそのまま使うサービスで、モデルの配置はできません。'), ('Amazon Comprehend', '決まった自然言語処理を行うサービスです。')], '推論の環境まで決めたいときは、SageMaker AI のエンドポイントです。')]),
+  [('SageMaker AI のエンドポイント', 'コンテナとインスタンスタイプ、スケーリングの設定を、自分で決められます。'), ('Amazon Bedrock のオンデマンド', '用意されたモデルを呼び出すもので、推論の環境は決められません。'), ('AWS Quick', '社員がそのまま使うサービスで、モデルの配置はできません。'), ('Amazon Comprehend', '決まった自然言語処理を行うサービスです。')], '推論の環境まで決めたいときは、SageMaker AI のエンドポイントです。')]),
 
 dict(skill='1.1.2', t='|成功基準を先に決め|、PoC で Bedrock のモデルを比べる', wrong='5 問だけ試してモデルを決める', right='正解付き 200 件で評価する',
  need='本番の開発の前に、実現性・性能・業務の価値を数値で確かめたい',
@@ -301,9 +301,9 @@ dict(skill='1.1.2', t='|成功基準を先に決め|、PoC で Bedrock のモデ
 ほ 公開ベンチマークは、一般のタスクでの比較です。自社の用途での正確さは分かりません。
 試 「実現性と業務の価値を確かめたい」→ 範囲を絞った PoC です。全社への公開ではありません。''',
  fig=dict(title='|同じ評価データセット|で、3 つのモデルを 4 週間で比べる', g='''
- . | . | . | m1=bedrock:候補 A／精度の高い大型モデル
- l=logs:本番の問い合わせ | s=s3:評価データセット 200 件 | e=lambda:評価の実行 | m2=bedrock:候補 B／中型モデル
- . | c=tag:成功基準／90% 以上・3 秒以内・2 円以下 | r=cloudwatch:指標のダッシュボード | m3=bedrock:候補 C／小型モデル
+ . | . | . | m1=bedrock:候補 A（大型モデル）
+ l=logs:本番の問い合わせ | s=s3:評価データセット 200 件 | e=lambda:評価の実行 | m2=bedrock:候補 B（中型モデル）
+ . | c=tag:成功基準／90% 以上・3 秒以内・2 円以下 | r=cloudwatch:指標のダッシュボード | m3=bedrock:候補 C（小型モデル）
  [region] *
  l>s 1 代表的な質問; s>e 2 同じ条件で実行; e>m1,m2,m3 3; e>r 4 結果を集計; c>r 5 基準と比較''',
   steps=['本番の問い合わせの記録から、代表的な質問と難しい質問を 200 件選び、正解を付けます。', 'モデル以外の条件（プロンプト、`maxTokens`、温度）をそろえます。', '3 つのモデルで、同じ 200 件を実行します。', '正確さ、p95 のレイテンシー、1 件あたりのコストを集計します。', '成功基準を満たせば本番へ、満たさなければ原因を記録して中止します。'],
@@ -365,7 +365,7 @@ dict(skill='1.1.2 1.1.1', t='|トークンのクォータ|を見積もり、本�
 ほ リトライだけでは、一時的な混雑しか救えません。いつも超えるなら、クォータの引き上げが必要です。
 試 「ピーク時だけ失敗する」→ まず `maxTokens` を適切な値に下げ、トークンの量を見積もります。''',
  fig=dict(title='クォータを確保し、|5% から段階的に|公開する', g='''
- . | c=appconfig:公開する割合／5% → 25% → 100% | . | .
+ . | c=appconfig:公開の割合 5% → 25% → 100% | . | .
  u=users:店の従業員 | f=lambda:問い合わせのアプリ | p=bedrock:推論プロファイル／リクエストの分散 | m1=bedrock:東京リージョンのモデル
  . | h=connect:担当者への引き継ぎ | w=cloudwatch:エラー率・応答時間 | m2=bedrock:大阪リージョンのモデル
  [cloud] *
@@ -474,5 +474,5 @@ dict(skill='1.1.3', t='|CDK コンストラクトと Generative AI Lens|で標�
   [('AWS Well-Architected Tool で、Generative AI Lens を適用してレビューする', '生成 AI に特有の質問に答えると、リスクと改善の計画が出ます。'), ('AWS Trusted Advisor だけを確認する', '一般の設定の確認で、生成 AI の設計はレビューできません。'), ('Amazon Inspector を有効にする', 'ソフトウェアの脆弱性を検出するサービスです。'), ('モデルの提供元に、構成図を送る', '自社のワークロードのレビューにはなりません。')], '設計のレビューは Well-Architected Tool、設定の確認は Trusted Advisor です。'),
   ('10 のチームが、それぞれ Bedrock を呼び出すアプリを作る。全部に、同じガードレール・ログ・タグを適用したい。どうするか。',
   [('それらを含む共通の CDK コンストラクトを配り、ガードレールのない呼び出しを IAM で拒否する', '同じ構成をすぐに使え、開発者が外すこともできません。'), ('構成の手順を Wiki に書く', '手順を読まないチームや、設定を忘れるチームが出ます。'), ('公開の後に、1 つずつ手作業で確認する', '発見が遅く、修正も 10 回必要です。'), ('全部を 1 つの Lambda 関数にまとめる', '1 つの変更が、全部のアプリに影響します。')], '標準化は「共通のコンストラクトで配る」と「IAM で強制する」の組み合わせです。')])]
-SERVICES = [('bedrock', 'Amazon Bedrock', '複数の提供元の基盤モデルを、1 つの API で呼び出すサーバーレスのサービス'), ('agentcore', 'Amazon Bedrock AgentCore', 'エージェントの実行環境・メモリ・ツールの接続・監視をまとめたサービス'), ('sagemaker', 'Amazon SageMaker AI', 'モデルの学習と、自分で決めた環境での推論を行うサービス'), ('quick', 'Amazon Quick', '社員が社内の情報を検索・要約・分析できる AI アシスタント'), ('sqs', 'Amazon SQS', '時間のかかる推論の依頼を受け付け、非同期で処理するためのキュー'), ('wellarchitected', 'AWS Well-Architected Tool', 'Generative AI Lens の質問で、設計のリスクと改善点を見つけるツール'), ('cdk', 'AWS CDK', '共通の構成を、再利用できるコンストラクトとして配るための IaC'), ('kiro', 'Kiro', '仕様の作成からコーディングまでを助ける、開発者向けの AI ツール')]
+SERVICES = [('bedrock', 'Amazon Bedrock', '複数の提供元の基盤モデルを、1 つの API で呼び出すサーバーレスのサービス'), ('agentcore', 'Amazon Bedrock AgentCore', 'エージェントの実行環境・メモリ・ツールの接続・監視をまとめたサービス'), ('sagemaker', 'Amazon SageMaker AI', 'モデルの学習と、自分で決めた環境での推論を行うサービス'), ('quick', 'AWS Quick', '社員が社内の情報を検索・要約・分析できる AI アシスタント'), ('sqs', 'Amazon SQS', '時間のかかる推論の依頼を受け付け、非同期で処理するためのキュー'), ('wellarchitected', 'AWS Well-Architected Tool', 'Generative AI Lens の質問で、設計のリスクと改善点を見つけるツール'), ('cdk', 'AWS CDK', '共通の構成を、再利用できるコンストラクトとして配るための IaC'), ('kiro', 'Kiro', '仕様の作成からコーディングまでを助ける、開発者向けの AI ツール')]
 SOURCES = [D + x for x in ('decision-guides/latest/decision-guides/genai-guide.html|生成 AI のサービスの選び方', 'bedrock/latest/userguide/what-is-bedrock.html|Amazon Bedrock とは', 'bedrock/latest/userguide/conversation-inference.html|Bedrock：Converse API', 'bedrock/latest/userguide/tool-use.html|Bedrock：ツール使用', 'bedrock/latest/userguide/batch-inference.html|Bedrock：バッチ推論', 'bedrock/latest/userguide/knowledge-base.html|Bedrock Knowledge Bases', 'bedrock/latest/userguide/quotas-token-burndown.html|Bedrock：トークンのクォータの数え方', 'bedrock/latest/userguide/cross-region-inference.html|Bedrock：クロスリージョン推論', 'bedrock/latest/userguide/agents-classic-maintenance-mode.html|Bedrock Agents Classic：新規の受付の終了', 'wellarchitected/latest/generative-ai-lens/generative-ai-lens.html|Well-Architected：Generative AI Lens', 'bedrock/latest/userguide/model-lifecycle.html|Bedrock：モデルのライフサイクル', 'bedrock/latest/userguide/guardrails-permissions-id.html|Bedrock：ガードレールを必須にする IAM の条件')]

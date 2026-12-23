@@ -142,7 +142,7 @@ def handler(event, context):
 し `secret()` は、Secrets Manager から署名の鍵を取得する関数です。コードに鍵を書きません。
 ほ 関数 URL は、Lambda だけで HTTPS の入口を作れます。使用量プランや WAF が必要なら、API Gateway を使います。
 注 関数 URL の認証を `NONE` にすると、だれでも呼び出せます。署名の確認を必ず行います。'''),
- table=dict(title='生成 AI の機能を|追加する場所|ごとに、統合の方法を選ぶ', cols=['追加する場所', '統合の方法', '例'], rows=[('毎日使う画面', 'API Gateway と Lambda', '返信の下書き'), ('社内チャット', 'Webhook と関数 URL', '社内の質問への回答'), ('業務のイベント', 'EventBridge', '苦情の登録時に要約'), ('電話', 'Amazon Connect', '通話後の記録'), ('新しい画面', 'AWS Amplify', '調査専用のツール')], hi=0, d='''し Amazon Connect は、通話の文字起こしや要約の機能を持つ、コンタクトセンターのサービスです。
+ table=dict(title='生成 AI の機能を|追加する場所|ごとに、統合の方法を選ぶ', cols=['追加する場所', '統合の方法', '例'], rows=[('毎日使う画面', 'API Gateway と Lambda', '返信の下書き'), ('社内チャット', 'Webhook と関数 URL', '社内の質問への回答'), ('業務のイベント', 'EventBridge', '苦情の登録時に要約'), ('電話', 'Amazon Connect', '通話後の記録'), ('新しい画面', 'AWS Amplify', '調査専用のツール')], hi=0, d='''し Amazon Connect Customer（旧 Amazon Connect）は、通話の文字起こしや要約の機能を持つ、コンタクトセンターのサービスです。
 ほ 複数の画面で同じ機能を使うなら、画面ごとにモデルを呼び出さず、1 つの API を共有します。
 試 試験ガイドの例は、API Gateway・Webhook の Lambda 関数・EventBridge の 3 つです。
 注 新しい画面は、担当が別に開く必要があります。利用率を毎月確認します。'''),

@@ -8,18 +8,18 @@
  CASES    [dict(wrong, right, need, L, Lc, R, Rc, prob, key, story, fig, code, table, quiz)]。強調は |…|。quiz は正解を先頭に書く（並びは deckmaker が混ぜる）
  KEYWORDS [(問題文の言葉, 答え, ケース番号, 覚え方)]。または、各ケースに kw=(言葉, 答え, 覚え方)
  SERVICES [(アイコン, 名前, 説明)]／SOURCES ['URL|題']"""
-import importlib, os, re, sys
+import importlib, json, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import arch, figs, gridfig, html
 from deckmaker import Deck, NUMS, esc, rich, plain
 G = 'https://docs.aws.amazon.com/pdfs/aws-certification/latest/'
 EXAMS = {
  'sap': dict(code='SAP-C03', cert='AWS Certified Solutions Architect - Professional', accent='#9D174D', guide='solutions-architect-professional-03',
-   weights=[('クラウド向けアーキテクチャの設計と実装', 25), ('セキュリティ・コンプライアンス・ガバナンス', 25), ('コスト最適化', 15), ('回復力・移行・事業継続', 15), ('運用の優秀性と自動化', 20)]),
+   weights=[('クラウド向けに構築されたアーキテクチャの設計と実装', 25), ('セキュリティ、コンプライアンス、ガバナンス', 25), ('コストを最適化したアーキテクチャの設計', 15), ('回復力、移行、事業の継続性', 15), ('運用上の優秀性とオートメーション', 20)]),
  'dop': dict(code='DOP-C02', cert='AWS Certified DevOps Engineer - Professional', accent='#3F6212', guide='devops-engineer-professional-02',
-   weights=[('SDLC の自動化', 22), ('構成管理と IaC', 17), ('レジリエントなクラウドソリューション', 15), ('モニタリングとログ記録', 15), ('インシデントとイベントへの対応', 14), ('セキュリティとコンプライアンス', 17)]),
+   weights=[('SDLC のオートメーション', 22), ('設定管理と IaC', 17), ('レジリエントなクラウドソリューション', 15), ('モニタリングとロギング', 15), ('インシデントとイベントへの対応', 14), ('セキュリティとコンプライアンス', 17)]),
  'aip': dict(code='AIP-C01', cert='AWS Certified Generative AI Developer - Professional', accent='#4338CA', guide='ai-professional-01',
-   weights=[('基盤モデルの統合・データ管理・コンプライアンス', 31), ('実装と統合', 26), ('AI の安全性・セキュリティ・ガバナンス', 20), ('運用効率と最適化', 12), ('テスト・検証・トラブルシューティング', 11)]),
+   weights=[('基盤モデルの統合、データ管理、コンプライアンス', 31), ('実装と統合', 26), ('AI の安全性、セキュリティ、ガバナンス', 20), ('生成 AI アプリケーションの運用効率と最適化', 12), ('テスト、検証、トラブルシューティング', 11)]),
 }
 FRONT = '%s は、採点される 65 問と採点されない 10 問の、合わせて 75 問を 180 分で解きます。合格は 1,000 点中 750 点で、分野ごとの足切りはなく、全体の点で決まります。答えのない問題は不正解になるので、必ず選びます。'
 NO = '''Action Apache Implement Service state Express LIMIT Scan Key Name Resource Condition Statement Effect Principal Version Table Type AI API DB ID MB MiB PDF POS CSV SQL JSON Python CLI SDK IoT ETL AWS Amazon
@@ -29,7 +29,22 @@ TERMS = {  # 共通の用語の説明が、別の試験の場面に寄ってい�
  'エンドポイント': '通信の宛先になる URL やアドレス', 'バッチサイズ': '1 回の呼び出しで、まとめて渡すメッセージやレコードの数', 'トークン': '認証や処理の再開のために受け渡す、短い文字列',
  'パーティション': 'データを分けて置く単位', 'クラスター': '一緒に働く、複数のサーバーのまとまり', 'パイプライン': '処理を、決まった順につないだもの', 'レプリケーション': '別の場所へ、データの写しを作り続けること',
  'ローテーション': '古いキーや認証情報を、新しいものに替えること', 'ワークグループ': 'Athena で、利用者やクエリをまとめ、上限と設定を分ける単位', 'インスタンス': '起動している仮想サーバーやデータベースの 1 台',
+ # 名前と提供状況が変わったもの（2026-12-23 に公式で確認）
+ 'A2I': 'Amazon Augmented AI。機械学習の予測を人がレビューするワークフローを作るサービス。2026-07-30 に新規受付を終了', 'Augmented AI': 'Amazon A2I。機械学習の予測を人がレビューするワークフローを作るサービス。2026-07-30 に新規受付を終了',
+ 'Clarify': 'Amazon SageMaker Clarify。データとモデルのバイアスを測定し、予測の説明性を示す機能。2026-07-30 に新規受付を終了', 'Debugger': 'SageMaker Debugger。学習中のテンソルを保存し、組み込みのルールで問題を検出する機能。2026-07-30 に新規受付を終了',
+ 'Model Monitor': 'SageMaker Model Monitor。本番のモデルの入力と予測を、基準の統計と比べてドリフトを検出する機能。2026-07-30 に新規受付を終了', 'Ground Truth': 'Amazon SageMaker Ground Truth。データにラベルを付けるワークフローを作る機能。2026-07-30 に新規受付を終了',
+ 'CloudTrail Lake': 'CloudTrail のイベントを保存し、SQL で検索する機能。新規の受付は終了', 'イベントデータストア': 'CloudTrail Lake で、イベントを保存して SQL で検索する保存先。CloudTrail Lake は新規の受付を終了', 'S3 Select': 'S3 のオブジェクトの一部だけを SQL で取り出す機能。新規の受付は終了',
+ 'AWS Directory Service': 'Active Directory を AWS で使うサービス。AWS Managed Microsoft AD と AD Connector がある', 'Directory Service': 'Active Directory を AWS で使うサービス。AWS Managed Microsoft AD と AD Connector がある', 'Simple AD': 'Samba で作った、Active Directory と互換のディレクトリ。新規の受付は終了',
+ 'Data Exchange': 'AWS Data Exchange。第三者のデータを検索し、購読して使うサービス。2028-02-28 に提供を終了', 'Proton': 'コンテナとサーバーレスの環境のテンプレートを配布するサービス。2026-10-07 に提供を終了', 'Kendra': 'Amazon Kendra。社内の文書を自然言語で検索するサービス。2026-07-30 に新規受付を終了',
+ 'Audit Manager': 'AWS Audit Manager。監査の証拠を自動で収集し、フレームワークごとに整理するサービス。2026-04-30 に新規受付を終了', 'Incident Manager': 'Systems Manager の機能。インシデントの連絡・エスカレーション・対応計画を管理する。新規の受付は終了',
+ 'MGN': 'AWS Transform MGN（旧 AWS Application Migration Service）。サーバーを継続的にレプリケートし、EC2 にリホストするサービス', 'Aurora Serverless v2': '負荷に合わせて、Aurora の容量を ACU の単位で自動で増減する構成（今の名前は Aurora serverless）', 'ACU': 'Aurora Capacity Unit。Aurora serverless の容量の単位',
+ 'AWS Quick': 'AI エージェントで社内のデータの調査・分析と業務の自動化を行うサービス（2026-11 に Amazon Quick から改名）', 'Quick Sight': 'AWS Quick の BI の機能。ダッシュボードを作成する（旧 Amazon QuickSight）', 'QuickSight': 'AWS Quick Sight の前の名前。ダッシュボードを作成する BI の機能',
+ 'Security Hub CSPM': 'AWS Security Hub CSPM。セキュリティ標準のコントロールで、AWS の設定を継続的にチェックする機能', 'Security Hub': 'AWS Security Hub。GuardDuty・Inspector・Security Hub CSPM などの検出結果を集約し、関連付けて優先順位を示すサービス',
  'アーカイブ': '後で使うために、まとめて保存しておくこと', '有効期限': 'その時刻を過ぎると使えなくなる期限', '並列度': '同時に進める処理の数', 'タスク': '1 つの処理の単位。ECS では、一緒に動くコンテナのまとまり'}
+TERMS_AIP = {  # AIP では、同じ語が生成 AI の意味になる
+ 'トークン': 'モデルが文章を処理する単位。料金とクォータは、この数で決まる', 'モデル': '大量のデータで学習し、入力から出力を作るもの。ここでは主に基盤モデル（FM）', 'パラメータ': 'モデルの呼び出しで指定する、temperature や最大トークン数などの設定',
+ 'エージェント': '目的に合わせて、モデルが手順を考え、ツールを呼び出しながら作業を進めるアプリケーション', 'ツール': 'エージェントやモデルが呼び出す関数・API・検索など', 'チャンク': '検索しやすい大きさに分けた、文書の一部分'}
+TITLES = json.load(open(os.path.dirname(os.path.abspath(__file__)) + '/parts/pro_titles.json', encoding='utf-8'))
 sk = lambda n: (lambda x: x if x[0] == 'K' else 'S' + x)(n.split('.')[-1])  # '1.2.3' → 'S3'、'1.2.K1' → 'K1'
 _JA = '[ぁ-んァ-ヶ一-龥]'
 def em(t):
@@ -57,6 +72,29 @@ def items(task, cases):
     """items_<試験>.py から、そのタスクの項目を取り出し、ケースの skill（'1.2.1'、複数なら '1.2.1 1.2.2'）と結び付ける"""
     ex = cases[0]['ex']; rows = [r.split('|') for r in importlib.import_module('items_' + ex).ITEMS.strip().split('\n')]
     return [(a, b, c, [i for i, k in enumerate(cases, 1) if a in k['skill'].split()]) for a, b, c in rows if a.rsplit('.', 1)[0] == task]
+
+def fig_wrap(t, w, fs=20):
+    """figs.wrap と同じ。「3 件」のような数と単位、文の終わりの「します」も、行の途中で切らない"""
+    out = []
+    for para in str(t).split('\n'):
+        toks = re.findall(r'\d[\d,.]*(?: ?%| ?(?:つ|か月|か所|[一-龥]{1,3}(?![一-龥])))|[A-Za-z0-9_./:%\-+()*@#$&\'"=]+ ?|[ァ-ヶー]+|[一-龥々]{1,4}|[ぁ-ん]{2,6}(?=。)|.', para)
+        cur = ''
+        for k in toks:
+            if cur and figs.tw(cur + k.rstrip(), fs) > w and k[0] not in figs._NOHEAD:
+                m = re.search(r'[（「『]$', cur)
+                if m: cur, k = cur[:-1], cur[-1] + k
+                out.append(cur.rstrip()); cur = k
+            else: cur += k
+            while figs.tw(cur.rstrip(), fs) > w * 1.06 + fs and len(cur) > 4:         # 1 語が幅を超えるときだけ、文字で切る
+                j = len(cur)
+                while figs.tw(cur[:j], fs) > w: j -= 1
+                out.append(cur[:j]); cur = cur[j:]
+        out.append(cur.rstrip())
+    if len(out) > 1 and len(out[-1]) <= 2 and w > fs * 8:      # 最後の行に 1〜2 字だけ残さない
+        n = fig_wrap(t, w - fs * 1.3, fs)
+        if len(n) == len(out): return n
+    return out
+figs.wrap = fig_wrap
 
 # ---- 「詳しく」の中身：1 行が 1 項目。先頭の 1 字が見出し
 HEAD = {'場': '場面', 'し': 'しくみと設定', 'ほ': 'ほかの選択肢との違い', '試': '試験での問われ方', '注': '注意', '正': '正解の理由', '違': 'ほかの選択肢が違う理由', '覚': '覚えること', '章': 'この章で学ぶこと', '読': '読み方', '使': 'このページの使い方'}
@@ -94,13 +132,65 @@ def add(self, body, *a, **k):
     return n
 Deck.add = add
 
+def with_side(z, h, side):
+    """左に図、右に番号の説明"""
+    return '<svg class="mech" width="1664" height="%d" viewBox="0 0 1664 %d" role="img" aria-label="%s"><g font-family="BIZ UDPGothic, sans-serif">%s%s</g></svg>' % (h, h, re.search('aria-label="([^"]*)"', z)[1], re.sub(r'^<svg[^>]*>|</svg>$', '', z), side)
+
+# ---- 図のホバーの説明と、番号の対応（見直しの基準 5-2）。hover.py の CSS・JS と同じ印を使う
+HOVER_CSS = '''/*hover*/
+svg tspan.tip{text-decoration:underline dotted var(--accent);text-decoration-thickness:2.5px;text-underline-offset:5px}svg .svc,svg .fn{cursor:help}svg g.tip,svg a.casenum,svg a.casenum g.tip{text-decoration:none!important}svg a.casenum{cursor:pointer}svg a.casenum:hover text{text-decoration:underline}.svpop .role{margin-top:6px;color:#57606A}
+svg .cl,svg .fn,svg .st rect{transition:opacity .15s,stroke-width .15s}svg .st{cursor:default}
+svg.pick .cl:not(.on),svg.pick .fn:not(.on){opacity:.2}svg.pick .cl.on{stroke-width:5}svg.pick .st.on rect:first-child{fill:rgba(@@RGB@@,.1)}
+/*hover-end*/'''
+HOVER_JS = '''/*svc-hover*/{let T;const over=e=>e.target.closest&&e.target.closest('.svc'),fine=matchMedia('(hover:hover)');
+document.addEventListener('mouseover',e=>{if(!fine.matches||document.body.classList.contains('export'))return;const g=over(e);if(g){clearTimeout(T);show(g);}else if(e.target.closest&&e.target.closest('.svpop'))clearTimeout(T);});
+document.addEventListener('mouseout',e=>{if(fine.matches&&(over(e)||(e.target.closest&&e.target.closest('.svpop')))){clearTimeout(T);T=setTimeout(hide,250);}});}/*svc-hover-end*/
+/*fig-num*/{const pick=(e,on)=>{const g=e.target.closest&&e.target.closest('svg.mech [data-n]');if(!g||document.body.classList.contains('export'))return;const s=g.closest('svg'),n=g.dataset.n,h=on&&s.querySelector('.cl[data-n="'+n+'"]');
+s.classList.toggle('pick',!!h);s.querySelectorAll('[data-n]').forEach(x=>x.classList.toggle('on',!!h&&x.dataset.n===n));};
+document.addEventListener('mouseover',e=>pick(e,true));document.addEventListener('mouseout',e=>pick(e,false));}/*fig-num-end*/
+'''
+def fig_terms(self, sec):
+    """図の文字（役目の行と、右の説明）のうち、このデッキの用語に、用語の説明を付ける。1 つの図で、同じ用語は 1 回"""
+    def svg(m):
+        seen, side = set(), m[0].find('<g class="st"')       # 右の「図の流れ」の説明でも、もう 1 回付ける
+        def one(t):
+            nonlocal side
+            if 0 <= side < t.start(): seen.clear(); side = -1
+            if 'font-weight="700"' in t[1] or 'data-num' in t[1] or '<' in t[2]: return t[0]
+            def f(w):
+                k = html.unescape(w[0])
+                if k in seen or k not in self.T: return w[0]
+                seen.add(k); return '<tspan class="tip" data-tip="%s">%s</tspan>' % (html.escape(self.T[k]), w[0])
+            return t[1] + self.RX.sub(f, t[2]) + t[3]
+        return re.sub(r'(<text\b[^>]*>)(.*?)(</text>)', one, m[0], flags=re.S)
+    return re.sub(r'<svg class="(?:mech|carded cmp2)".*?</svg>', svg, sec, flags=re.S)
+def hover(self, t):
+    m = re.search(r'(id="svcdata">)(.*?)(</script>)', t, re.S); D = json.loads(m[2])
+    for k in sorted({html.unescape(x) for x in re.findall(r'data-svc="([^"]+)"', t)} - set(D)):
+        if k in arch.NAMES or k in self.svcd: D[k] = [k] + arch.NAMES[k][1:3] if k in arch.NAMES else self.svcd[k]
+    t = t[:m.start(2)] + json.dumps(D, ensure_ascii=False).replace('</', '<\\/') + t[m.end(2):]
+    t = re.sub(r'<section\b.*?</section>', lambda m: fig_terms(self, m[0]), t, flags=re.S)
+    rgb = ','.join(str(int(self.accent[i:i + 2], 16)) for i in (1, 3, 5)); t = t.replace('</style>', HOVER_CSS.replace('@@RGB@@', rgb) + '\n</style>', 1)
+    for a, b in (("addEventListener('resize',hide);addEventListener('hashchange',hide);})();", None),                         # アイコンの説明の表示のしくみの、最後の行
+                 ("box.append(b,p,a);box.classList.add('on');", "box.append(b,p);if(g.dataset.role){const r=document.createElement('div');r.className='role';r.textContent='この図での役目：'+g.dataset.role;box.append(r);}box.append(a);box.classList.add('on');"),
+                 ("if(t){e.stopPropagation();e.preventDefault();show(t);}", "if(t&&t.closest('a')){hide();return;}if(t){e.stopPropagation();e.preventDefault();show(t);}"), (",.tip,.svc,.svpop,.toc'", ",.tip,.svc,.st,.svpop,.toc'"),
+                 ("{e.stopPropagation();return;}\n if(box.classList.contains('on')&&!e.target.closest('.nav')){", "{e.stopPropagation();return;}\n if(box.classList.contains('on')&&!e.target.closest('.nav,a.casenum')){")):
+        assert t.count(a) == 1, ('表示のしくみが変わった', a, t.count(a)); t = t.replace(a, HOVER_JS + a if b is None else b)
+    return t
+
 def make2(m, d, E):
     """新しい原稿（ケースに cmp がある）：構成図は arch.py、「詳しく」は見出しと箇条書き"""
     d.v2 = 1; M, T, N = m.META, m.META['task'], len(m.CASES); A = E['accent']; F = lambda t, f, sub: '<h2>%s</h2>\n    %s' % (t, f)
+    arch.NAMES.update({k: [''] + list(v) for k, v in M.get('names', {}).items()})      # この原稿だけの、機能の名前と説明：{名前: (説明, 公式ページ)}
+    for w, t in [('完成図', M['goal_g'])] + [('ケース%d %s' % (i, z), c['cmp'] if z == '比較図' else c['fig']['g']) for i, c in enumerate(m.CASES, 1) for z in ('比較図', '構成図')]:
+        try: bad = arch.unofficial(t)
+        except arch.ArchError: bad = []
+        if bad: d._err(w, '札の 1 行目が、公式の名前でない（公式名／役目 にするか、META の names に説明と公式ページを書く）：' + '、'.join(bad))
     def svg(w, f):
         try: return f()
         except arch.ArchError as e: d._err(w, e); return '<svg width="1664" height="540" viewBox="0 0 1664 540" role="img" aria-label="図の失敗"></svg>'
-    goal = svg('完成図', lambda: arch.fig(M['goal_g'], M['goal'], 'goal', A)); seen = {int(x) for v in re.findall(r'#([\d,]+)', M['goal_g']) for x in v.split(',')}
+    cs = {i: ('c%s-%d' % (T.replace('.', '-'), i), plain(em(c['t']))) for i, c in enumerate(m.CASES, 1)}
+    goal = svg('完成図', lambda: with_side(arch.fig(M['goal_g'], M['goal'], (1130, 770), A, cases=cs), 770, gridfig.caselist(1144, 770, cs))); seen = {int(x) for v in re.findall(r'#([\d,]+)', M['goal_g']) for x in v.split(',')}
     if seen != set(range(1, N + 1)): d._err('完成図', '番号が合わない：%s' % sorted(seen ^ set(range(1, N + 1))))
     d.goal(M['goal'], goal, [], '', M.get('back')); d.services(m.SERVICES, '・'.join(M['svc_name']) if isinstance(M.get('svc_name'), (list, tuple)) else M.get('svc_name', '役割の一覧'))
     for i, c in enumerate(m.CASES, 1):
@@ -112,7 +202,8 @@ def make2(m, d, E):
         z = svg(w + ' 構成図', lambda: arch.fig(g['g'], plain(em(g['title'])), 'arch', A))
         used = {int(x) for x in re.findall(r'data-num="1">(\d+)<', z)}
         if used and used != set(range(1, len(g['steps']) + 1)): d._err(w + ' 構成図', '線の番号と説明の番号が合わない：%s と %d 個' % (sorted(used), len(g['steps'])))
-        mech = '<svg class="mech" width="1664" height="720" viewBox="0 0 1664 720" role="img" aria-label="%s"><g font-family="BIZ UDPGothic, sans-serif">%s%s</g></svg>' % (re.search('aria-label="([^"]*)"', z)[1], re.sub(r'^<svg[^>]*>|</svg>$', '', z), gridfig.steps(1144, 720, [plain(x) for x in g['steps']]))
+        st = [plain(x) for x in g['steps']]; z = re.sub(r'<g class="fn" data-n="(\d+)">', lambda k: '<g class="fn tip" data-n="%s" data-tip="番号 %s：%s">' % (k[1], k[1], html.escape(st[int(k[1]) - 1]) if int(k[1]) <= len(st) else ''), z)
+        mech = with_side(z, 720, gridfig.steps(1144, 720, st))
         hi = t.get('hi') if t else None
         d.case(c['wrong'], c['right'], c['need'], None, None, c['prob'], c['key'], '', cmp_svg=svg(w + ' 比較図', lambda: arch.compare(c['cmp'], c['need'], c['wrong'], c['right'], A)),
                mech=dict(title=em(g['title']), svg=mech, steps=g['steps']), code=code, table=dict(title=em(t['title']), sec=t.get('sec', '比べて選ぶ'), head=t['cols'], rows=[[em(x) for x in r] for r in t['rows']], hi=() if hi is None else (hi,) if isinstance(hi, int) else hi) if t else None,
@@ -120,6 +211,12 @@ def make2(m, d, E):
                skills=[sk(x[0]) for x in m.ITEMS if i in x[3]], kw=c['kw'], src=[tuple(reversed(s.split('|'))) for s in m.SOURCES if 'aws-certification' not in s] if i == 1 else ())
         d.chap['cases'][-1]['raw'] = c
     d.end()
+    # 表紙の大きい題は、2 行に収まる字の大きさにする（左の列の幅は 812px）
+    w = max(sum(1 if ord(c) > 0x2E7F else .34 if c == ' ' else .66 for c in x) * 100 + .8 * len(x) for x in M['hero']); fs = min(100, int(81000 / w))
+    if fs < 60: d._err('表紙', '題が長い（1 行に 13 字まで）：' + '／'.join(M['hero']))
+    if fs < 100: d.sl[0]['body'] = d.sl[0]['body'].replace('<h1>', '<h1 style="font-size:%dpx">' % fs, 1)
+    # 配点のページ：分野の名前は、試験ガイドの日本語版の表記。長い名前も 1 行に収める
+    n = n_of(M); d.sl[1]['body'] = re.sub(r'<h2>.*?</h2>', lambda _: '<h2>分野%d %s：<span class="accent">配点 %d%%</span></h2>' % (n, esc(E['weights'][n - 1][0]), E['weights'][n - 1][1]), d.sl[1]['body'], count=1).replace('<div class="row', '<div style="grid-template-columns:790px minmax(0,1fr) 110px;font-size:28px" class="row')
     # 題と「詳しく」を、ページの種類ごとに入れる
     put(d, 1, '使 ' + M['intro'], '表紙'); put(d, 2, '使 ' + FRONT_NOTE % (E['code'], n_of(M), E['weights'][n_of(M) - 1][1]), '配点'); put(d, 3, M['d_how'], '全体のしくみ')
     for j, x in enumerate(d.sl, 1):
@@ -132,7 +229,7 @@ def make2(m, d, E):
             x['body'] = re.sub(r'<h2>.*?</h2>', '<h2>%s で使うサービス：<span class="accent">%s</span></h2>' % (T, esc(svc_head(m, b))), b, count=1)
             put(d, j, '章 タスク %s のケースに出てくるサービスと機能です。それぞれの役割を 1 文で言えるようにします。\n読 左が公式の名前、右が役割です。右を隠して、名前から役割を言えるかを確かめてください。\n読 名前が似ているサービスは、「何を入力して、何が出てくるか」の違いで区別します。' % T, 'サービス')
         elif cs == T + ' 選び方':
-            x['body'] = re.sub(r'<h2>.*?</h2>', lambda h: '<h2>%s のキーワード：<span class="accent">問題文の言葉から答えを選ぶ</span>%s</h2>' % (T, (re.search(r'（\d/\d）', h[0]) or [''])[0]), b, count=1)
+            x['body'] = re.sub(r'<h2>.*?</h2>', lambda h: '<h2>%s：<span class="accent">問題文のキーワード</span>と正解の対応%s</h2>' % (T, (re.search(r'（\d/\d）', h[0]) or [''])[0]), b, count=1)
             put(d, j, '章 問題文の決まった言い回しから、選ぶサービスと設定をすぐに思い出せるようにします。\n読 左の列だけを見て、中央の答えを言えるかを確かめてください。右の列は、理由の覚え方です。\n読 2 つの答えで迷ったら、問題文の「最も少ない運用の負担で」「最も低いコストで」などの条件で決めます。', 'キーワード')
         elif cs == T + ' まとめ': x['body'] = x['body'].replace('みなと商店の困りごと', 'よくある間違い'); put(d, j, '章 ケースで直した構成を、よくある間違いと正しい設計の組で振り返ります。\n読 右の列を隠して、左の間違いから正しい設計を言えるかを確かめてください。\n読 言えなかったケースは、「目次・検索」から同じ番号のケースを開き、比較の図と確認問題を見直します。', '振り返り')
     pg = iter(m.CASES); c = None; qn = 0
@@ -162,10 +259,13 @@ def make(name):
     m = importlib.import_module(name)
     if not hasattr(m, 'ITEMS'): [c.update(ex=m.META['id'].split('-')[0]) for c in m.CASES]; m.ITEMS = items(m.META['task'], m.CASES)
     M = m.META; ex = M['id'].split('-')[0]; E = EXAMS[ex]; n = int(M['task'].split('.')[0])
+    ids = [k for k in TITLES if k.startswith(ex + '-')]; j = ids.index(M['id']); nx = TITLES.get((ids + [''])[j + 1])      # 題と「次は」は、題の一覧（parts/pro_titles.json）の文字にそろえる
+    M.update({k: TITLES[M['id']][k] for k in ('part_title', 'title', 'hero', 'task_ja')}, next='次は「%s・%s」（タスク %s）' % (nx['part_title'], nx['title'], nx['task']) if nx else '%s の全 %d 分野が終わりました。索引から、間違えたケースに戻って復習してください。' % (E['code'], len(E['weights'])))
     d = Deck(M['id'], E['code'], E['cert'], '%s 対策 %s・%s（物語つき網羅版）' % (E['code'], M['part_title'], M['title']), M['part_title'], M['hero'], E['weights'], n, accent=E['accent'],
              guide='%s (%s) Exam Guide' % (E['cert'], E['code']), date='2026-12-22', facts=[('65 + 10', '採点＋採点外の問題'), ('750', '合格ライン／1,000'), ('%d 項目' % len(m.ITEMS), 'このデッキの項目'), ('補償型', '全体の点で合否')])
+    d.svcd.update(arch.SVCD)
     d.guide_url = G + '%s/%s.pdf' % (E['guide'], E['guide'])
-    own = dict(TERMS, **M.get('terms', {})); d.allterms = {k: v for k, v in d.allterms.items() if 'ここでは' not in v and '系譜' not in v or k in own}
+    own = {**TERMS, **(TERMS_AIP if ex == 'aip' else {}), **M.get('terms', {})}; d.allterms = {k: v for k, v in d.allterms.items() if 'ここでは' not in v and '系譜' not in v or k in own}
     d.gl_per = M.get('gl_per', 12)
     d.terms(own, no=[x for x in NO + list(M.get('no', ())) if x not in M.get('terms', {})])
     N = len(m.CASES); gridfig.ACC = E['accent']
@@ -209,7 +309,9 @@ def finish(d):
     """できた HTML の各スライドの最後に、「詳しく」の中身を入れる"""
     path = '%s/decks/%s/%s.html' % (os.path.abspath(os.path.dirname(os.path.abspath(__file__)) + '/../..'), d.id.split('-')[0], d.id); t = open(path, encoding='utf-8').read(); ps = t.split('詳しく</span>\n</section>')
     assert len(ps) == len(d.sl) + 1, (len(ps), len(d.sl))
-    t = ''.join(p + '詳しく</span>\n      ' + x.get('detail', '') + '\n</section>' for p, x in zip(ps, d.sl)) + ps[-1]; open(path, 'w', encoding='utf-8').write(t)
+    t = ''.join(p + '詳しく</span>\n      ' + x.get('detail', '') + '\n</section>' for p, x in zip(ps, d.sl)) + ps[-1]; open(path, 'w', encoding='utf-8').write(hover(d, t))
+    few = [i for i, x in enumerate(re.findall(r'<section\b.*?</section>', open(path, encoding='utf-8').read(), re.S), 1) if '<g class="st"' in x and '<tspan class="tip"' not in x[x.find('<g class="st"'):]]
+    if few: print('「図の流れ」の説明に、下線の付く用語が 1 つもない枚（META の terms に説明を足す）：', few); sys.exit(1)
     no = [i for i, x in enumerate(d.sl, 1) if not x.get('detail')]
     if no: print('「詳しく」の形になっていない枚：', no)
 

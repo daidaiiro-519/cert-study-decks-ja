@@ -25,7 +25,7 @@ META = dict(gl_per=10,
 章 ツールの引数を検証し、MCP サーバーとして共有します。
 読 ケース 1・2 が 1 つのエージェントの設計、ケース 3〜5 が制御、ケース 6・7 がツールです。''',
  goal_g='''
- u=users:店長 | o=agentcore:AgentCore Runtime／オーケストレーター#2 | e=agentcore:専門のエージェント／予測・仕入れ・配送#4 | g=agentcore:AgentCore Gateway／Policy で制限#3 | l=lambda:AWS Lambda／検証つきのツール#6
+ u=users:店長 | o=agentcore:AgentCore Runtime／オーケストレーター#2 | e=agentcore:AgentCore Runtime／専門のエージェント#4 | g=agentcore:AgentCore Gateway／Policy で制限#3 | l=lambda:AWS Lambda／検証つきのツール#6
  . | d=dynamodb:Amazon DynamoDB／発注の状態#1 | m=agentcore:AgentCore Memory／店ごとの好み#1 | c=ecs:Amazon ECS／MCP サーバー#7 | .
  a=users:発注の担当 | s=sfn:AWS Step Functions／承認の待機#5 | . | . | .
  [region] *
@@ -215,10 +215,10 @@ dict(skill='2.1.4',
  right='専門のエージェントに分担させる',
  need='種類の違う仕事を、それぞれに合うプロンプト・ツール・モデルで進めたい',
  cmp='''
- u=users:店長 | o-=agentcore:1 つのエージェント & p+=agentcore:オーケストレーター | t-=lambda:47 個のツール & a+=agentcore:予測／ツール 5 個
- . | c+=agentcore:配送／ツール 6 個 | b+=agentcore:仕入れ／ツール 8 個
- - u>o; o>t bad 成功 63%
- + u>p; p>a; p>b; p>c''',
+ u=users:店長 | o-=agentcore:AgentCore Runtime／1 つのエージェント & p+=agentcore:AgentCore Runtime／オーケストレーター | .
+ . | s+=agentcore:AgentCore Runtime／専門のエージェント 3 つ | t=lambda:発注のツール
+ - u>o; o>t bad 47 個から選ぶ
+ + u>p; p>s 分担; s>t 各 5〜8 個''',
  prob='予測・仕入れ・配送を 1 つのエージェントに任せ、47 個のツールから選び間違えて、成功率は 63% だった',
  key='「専門のエージェントに仕事を分け、結果をまとめる」→ オーケストレーター（スーパーバイザー）',
  kw=('質問の種類で、合うエージェントに振り分けるだけでよい', 'ルーター（分類）。AWS Agent Squad など', '最初は 1 つで試す。分けると、コストとレイテンシーが増える'),
@@ -229,9 +229,9 @@ dict(skill='2.1.4',
 ほ ルーターは、質問を 1 つのエージェントに渡すだけです。複数の結果をまとめるなら、オーケストレーターです。
 試 「協調」「専門のエージェント」「結果の統合」→ マルチエージェントのオーケストレーションです。''',
  fig=dict(title='|オーケストレーター|が仕事を分担し、結果を 1 つにまとめる', g='''
- . | . | a=agentcore:需要予測のエージェント | t=lambda:在庫・予定のツール／5 個
- u=users:店長 | o=agentcore:オーケストレーター／大型モデル | b=agentcore:仕入れのエージェント | s=lambda:見積もりのツール／8 個
- . | x=cloudwatch:Amazon CloudWatch／全体のトレース | c=agentcore:配送のエージェント | v=lambda:配送枠のツール／6 個
+ . | . | a=agentcore:需要予測のエージェント | t=lambda:在庫・予定のツール（5 個）
+ u=users:店長 | o=agentcore:AgentCore Runtime／オーケストレーター（大型モデル） | b=agentcore:仕入れのエージェント | s=lambda:見積もりのツール（8 個）
+ . | x=cloudwatch:Amazon CloudWatch／全体のトレース | c=agentcore:配送のエージェント | v=lambda:配送枠のツール（6 個）
  [region] *
  u>o 1 both; o>a both; o>b 2 both; o>c 3 both; a>t; b>s 4; c>v; o>x 5 dash''', steps=['店長が「正月の準備」を依頼し、最後に 1 つの計画を受け取ります。', '目的・期間・返す形式を書いて、3 つの仕事を並列に渡します。', '数・理由・確信度だけを受け取ります。食い違いがあれば、もう一度確認します。', '専門のエージェントは、自分の 5〜8 個のツールだけを使います。', '全体を 1 つのトレースで記録します。どのエージェントの誤りかを特定できます。'], d='''し Strands Agents では、エージェントをツールとして渡す形のほかに、グラフやスウォームの形も使えます。
 し 専門のエージェントには、会話の全体ではなく、必要な情報だけを渡します。トークンと混同を減らせます。

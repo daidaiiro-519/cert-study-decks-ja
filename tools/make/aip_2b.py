@@ -16,7 +16,7 @@ META = dict(gl_per=10,
  closing=('オンデマンドで始め、', '使用量を見て予約を決める'),
  rules=[('いつも使う量だけを予約する', 'ピークに合わせて予約すると、使わない分にも料金がかかる'), ('LLM は、GPU メモリと起動時間で設計する', 'CPU 使用率で自動スケーリングしても、混雑に間に合わない'), ('決まった処理は、小型モデルに蒸留する', '大型モデルは、小型モデルを学習させる教師として使う')],
  next='次は「分野2 その3・エンタープライズ統合」（タスク 2.3）',
- terms={'オンデマンド推論': '使ったトークンの分だけ払う、予約のない使い方', 'プロビジョンドスループット': 'モデルの処理能力を、時間単位の料金で確保する方法', 'Reserved ティア': '1 分あたりのトークン数を、1 か月か 3 か月の契約で確保するサービスティア', 'Flex ティア': '遅延を許容できるリクエストを、低い料金で処理するサービスティア', 'LMI コンテナ': 'SageMaker AI で大型モデルを動かすための、AWS が用意したコンテナ（Large Model Inference）', 'KV キャッシュ': '生成の途中の計算結果を保持する、GPU メモリの領域', '連続バッチ処理': '終わったリクエストから順に入れ替えて、GPU を空けずに使う方法', '量子化': 'モデルの重みの精度を下げて、必要なメモリを減らすこと', '蒸留': '大型モデルの回答で、小型モデルを学習させること', '推論コンポーネント': 'SageMaker AI のエンドポイントで、モデルごとにコピーの数を設定する単位', 'モデルカスケード': '小型モデルから順に処理し、必要なときだけ大型モデルに渡す構成', 'コールドスタート': '停止した状態から、応答できるようになるまでの待ち時間'},
+ terms={'教師のモデル': '蒸留で、手本の回答を作る大型モデル', '生徒のモデル': '蒸留で、教師の回答を学習する小型モデル', 'オンデマンド推論': '使ったトークンの分だけ払う、予約のない使い方', 'プロビジョンドスループット': 'モデルの処理能力を、時間単位の料金で確保する方法', 'Reserved ティア': '1 分あたりのトークン数を、1 か月か 3 か月の契約で確保するサービスティア', 'Flex ティア': '遅延を許容できるリクエストを、低い料金で処理するサービスティア', 'LMI コンテナ': 'SageMaker AI で大型モデルを動かすための、AWS が用意したコンテナ（Large Model Inference）', 'KV キャッシュ': '生成の途中の計算結果を保持する、GPU メモリの領域', '連続バッチ処理': '終わったリクエストから順に入れ替えて、GPU を空けずに使う方法', '量子化': 'モデルの重みの精度を下げて、必要なメモリを減らすこと', '蒸留': '大型モデルの回答で、小型モデルを学習させること', '推論コンポーネント': 'SageMaker AI のエンドポイントで、モデルごとにコピーの数を設定する単位', 'モデルカスケード': '小型モデルから順に処理し、必要なときだけ大型モデルに渡す構成', 'コールドスタート': '停止した状態から、応答できるようになるまでの待ち時間'},
  d_how='''章 タスク 2.2 で問われるのは、使い方に合うデプロイ、LLM に固有のメモリと起動の課題、コストと性能を両立する最適化の 3 つです。
 章 最初は Bedrock のオンデマンドで始め、使用量と要件が決まってから、別の方法に移します。
 読 左の列から順に検討します。右の列は、処理の内容が決まってから行う最適化です。''',
@@ -55,7 +55,7 @@ dict(skill='2.2.1',
 ほ プロビジョンドスループットは、モデルユニットを時間単位で確保します。カスタマイズしたモデルにも使います。
 試 試験ガイドの例は、Lambda のオンデマンド呼び出し、プロビジョンドスループット、SageMaker AI エンドポイントです。''',
  fig=dict(title='|いつも使う量は予約|、|ピークはオンデマンド|で処理する', g='''
- e=eventbridge:Amazon EventBridge／開始の時刻を分散 | a=agentcore:発注のエージェント／380 店 | r=bedrock:Amazon Bedrock／Reserved ティア | c=cloudwatch:Amazon CloudWatch／1 分ごとの使用量
+ e=eventbridge:Amazon EventBridge／開始の時刻を分散 | a=agentcore:AgentCore Runtime／発注のエージェント（380 店） | r=bedrock:Amazon Bedrock／Reserved ティア | c=cloudwatch:Amazon CloudWatch／1 分ごとの使用量
  . | . | o=bedrock:Amazon Bedrock／オンデマンド | .
  . | s=s3:Amazon S3／夜間の集計データ | b=bedrock:Amazon Bedrock／バッチ推論 | .
  [region] *
@@ -113,7 +113,7 @@ dict(skill='2.2.1 2.2.3',
 試 「人が待つ」→ Priority か Standard、「数分待てる」→ Flex、「翌日でよい」→ バッチ推論です。''',
  fig=dict(title='|人が待つかどうか|で、サービスティアを選ぶ', g='''
  u=users:お客様 | l=lambda:AWS Lambda／チャット | p=bedrock:Amazon Bedrock／Priority ティア | c=cloudwatch:Amazon CloudWatch／用途ごとの待ち時間
- . | a=agentcore:発注のエージェント／数分待てる | f=bedrock:Amazon Bedrock／Flex ティア | .
+ . | a=agentcore:AgentCore Runtime／発注のエージェント（数分待てる） | f=bedrock:Amazon Bedrock／Flex ティア | .
  . | s=s3:Amazon S3／商品説明 4 万件 | b=bedrock:Amazon Bedrock／バッチ推論 | o=s3:Amazon S3／翌朝の結果
  [region] *
  u>l; l>p 1; a>f 2; s>b 3; b>o; p>c 4; f>c 5''', steps=['人が待つチャットは、Priority ティアで優先して処理します。', '数分待てるバックグラウンドの処理は、Flex ティアでコストを下げます。', '翌朝まででよい 4 万件は、バッチ推論でまとめて処理します。', '用途ごとに、待ち時間とスロットリングの回数を監視します。', 'コストも用途ごとに集計します。高いティアの使いすぎが分かります。'], d='''し ティアは、リクエストごとに `serviceTier` で指定します。指定しなければ Standard です。
@@ -170,7 +170,7 @@ dict(skill='2.2.1',
 試 「VPC の中で」「インスタンスの種類を選ぶ」「独自のコンテナ」→ SageMaker AI のエンドポイントです。''',
  fig=dict(title='|共通の Lambda 関数|から、3 つの実行場所を呼び分ける', g='''
  u=users:社員 | l=lambda:AWS Lambda／共通の入口 | b=bedrock:Amazon Bedrock／公開モデル 5 つ | .
- . | . | i=bedrock:Bedrock Custom Model Import／対応する形式の重み | s=s3:Amazon S3／モデルの重み
+ . | . | i=bedrock:Amazon Bedrock Custom Model Import／対応する形式の重み | s=s3:Amazon S3／モデルの重み
  . | . | e=sagemaker:Amazon SageMaker AI／独自のモデル | .
  [region] * -u; [vpc] e
  u>l 1; l>b 2; l>i 3; l>e 4; s>i; s>e 5''', steps=['利用する側は、用途の名前だけを指定します。モデルの実行場所は意識しません。', 'Bedrock にある 5 つのモデルは、そのまま使います。', '自社で調整した重みでも、対応する形式なら Custom Model Import で取り込めます。', '独自の構造のモデルだけを、VPC の中の SageMaker AI エンドポイントで動かします。', '重みは S3 に置き、エンドポイントの起動のときに読み込みます。'], d='''し 検討の順番は、Bedrock のモデル → Custom Model Import → SageMaker JumpStart → 独自のコンテナです。
@@ -229,7 +229,7 @@ dict(skill='2.2.2',
 試 試験ガイドの例は、メモリ・GPU 使用率・トークンの処理に最適化したコンテナと、モデルの読み込みの方法です。''',
  fig=dict(title='|重みと KV キャッシュ|から、GPU を決める', g='''
  s=s3:Amazon S3／重み 140 GB | n=sagemaker:Amazon SageMaker AI／量子化と評価 | p=s3:Amazon S3／重み 35 GB | .
- . | c=cloudwatch:Amazon CloudWatch／起動のログ | e=sagemaker:SageMaker AI エンドポイント／GPU 96 GB | u=users:店舗の担当
+ . | c=cloudwatch:Amazon CloudWatch／起動のログ | e=sagemaker:SageMaker エンドポイント／GPU 96 GB | u=users:店舗の担当
  [region] *
  s>n 1; n>p 2; p>e 3; e>c 4; u>e 5''', steps=['140 GB の重みを、4 ビットに量子化します。正確さの差は、評価データで測ります。', '量子化した 35 GB の重みを、圧縮せずに S3 に保存します。', 'エンドポイントの起動で、重みを GPU に読み込みます。最大 20 分かかります。', '起動のログを確認し、待ち時間を 1,200 秒に延ばします。既定では、途中で停止されます。', '1 件の長さを 8,192 トークン、同時実行数を 16 に制限し、KV キャッシュを収めます。'], d='''し 700 億パラメータのモデルは、16 ビットなら約 140 GB、4 ビットなら約 35 GB です。
 し KV キャッシュは、コンテキストの長さと同時実行数に比例します。長さを 4 倍にすると、4 倍必要です。
@@ -285,7 +285,7 @@ dict(skill='2.2.2 2.2.1',
 ほ GPU 使用率も参考になりますが、待っているリクエストの数は分かりません。
 試 「CPU 使用率は低いのに遅い」「LLM のスケーリング」→ 同時実行数のメトリクスです。''',
  fig=dict(title='|同時実行数 12|を目標に、インスタンスを追加する', g='''
- u=users:90 店の担当 | l=lambda:AWS Lambda | g=sagemaker:インスタンス 1・2／各 16 件を同時処理 | h=sagemaker:インスタンス 3〜8／自動で追加
+ u=users:90 店の担当 | l=lambda:AWS Lambda | g=sagemaker:SageMaker エンドポイント／インスタンス 1・2（各 16 件） | h=sagemaker:SageMaker エンドポイント／インスタンス 3〜8（自動追加）
  . | . | c=cloudwatch:Amazon CloudWatch／同時実行数 | a=autoscaling:Application Auto Scaling／目標は 12
  . | . | . | t=tag:スケジュール／火曜 7 時 30 分に 6 台
  [region] * -u; [box SageMaker AI エンドポイント] g h
@@ -344,9 +344,9 @@ dict(skill='2.2.3',
 ほ ファインチューニングは、正解付きのデータを自分で用意します。教師のモデルでも正確さが足りないときの方法です。
 試 試験ガイドの例は、適切なモデルの選択、特定の処理への小型モデル、モデルカスケードです。''',
  fig=dict(title='|小型モデル|で処理し、不合格の分だけを大型モデルで処理する', g='''
- p=s3:Amazon S3／実際の伝票 8,000 件 | t=bedrock:大型モデル（教師）／回答を作成 | j=bedrock:Model Distillation／小型モデルの学習 | .
- s=s3:Amazon S3／毎日の伝票 9 万件 | m=bedrock:小型モデル（生徒）／1 件 0.6 秒 | c=lambda:AWS Lambda／合計の検算 | d=dynamodb:Amazon DynamoDB／読み取り結果
- . | . | b=bedrock:大型モデル／不合格の 6% | .
+ p=s3:Amazon S3／実際の伝票 8,000 件 | t=bedrock:大型モデル（教師）が回答を作成 | j=bedrock:Amazon Bedrock Model Distillation／小型モデルの学習 | .
+ s=s3:Amazon S3／毎日の伝票 9 万件 | m=bedrock:小型モデル（生徒）で 1 件 0.6 秒 | c=lambda:AWS Lambda／合計の検算 | d=dynamodb:Amazon DynamoDB／読み取り結果
+ . | . | b=bedrock:大型モデル（不合格の 6%） | .
  [region] *
  p>t; t>j 1; j>m 2; s>m 3; m>c; c>d 4; c>b 5 bad; b>d''', steps=['実際の伝票 8,000 件に、教師のモデルが回答を付け、生徒のモデルを学習させます。', '学習に使っていない 500 件で評価し、合格したモデルを本番で使います。', '毎日の伝票は、小型モデルで処理します。1 件 0.6 秒です。', '明細の合計と請求額が一致した 94% は、そのまま登録します。', '一致しない 6% だけを、大型モデルで処理し直します。'], d='''し 教師と生徒には、使えるモデルの組み合わせとリージョンが決まっています。対応表で確認します。
 し 検算に使えるのは、合計や日付のように、コードで正しさを確認できる項目です。
@@ -402,7 +402,7 @@ dict(skill='2.2.3 2.2.2',
 ほ 非同期推論も 0 台まで減らせます。入力は 1 GB、処理時間は 1 時間までです。
 試 「断続的な使用」「GPU」「コストを最小に」→ 0 台へのスケールインです。''',
  fig=dict(title='|スケジュールとアラーム|で、0 台から起動する', g='''
- u=users:店舗の担当 | q=sqs:Amazon SQS／起動までのキュー | l=lambda:AWS Lambda／キューの処理 | e=sagemaker:SageMaker AI／推論コンポーネント | c=cloudwatch:Amazon CloudWatch／0 台への呼び出し
+ u=users:店舗の担当 | q=sqs:Amazon SQS／起動までのキュー | l=lambda:AWS Lambda／キューの処理 | e=sagemaker:SageMaker 推論コンポーネント／1 つのエンドポイントに配置 | c=cloudwatch:Amazon CloudWatch／0 台への呼び出し
  . | . | . | a=autoscaling:Application Auto Scaling／0〜6 で増減 | .
  [region] *
  a>e 1; u>q 2; q>l; l>e 3; e>c 4; c>a 5''', steps=['火曜の 7 時 30 分に、スケジュールで起動します。使えるまで数分かかります。', 'リクエストは、SQS のキューに入れます。起動の途中でもエラーになりません。', '起動が終わったら、キューの順に処理します。', '予定外のリクエストが 0 台のときに届くと、CloudWatch に記録されます。', 'アラームがステップスケーリングを実行し、1 つ起動します。'], d='''し エンドポイント設定の `ManagedInstanceScaling` で、`MinInstanceCount` を 0 にします。

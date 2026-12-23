@@ -16,7 +16,8 @@ def rect(x, y, w, h, rx, fill, stroke, sw, extra=''): return f'<rect x="{x:.1f}"
 def text(x, y, s, fs, fill=INK, b=False, a='middle', extra=''): return f'<text x="{x:.1f}" y="{y:.1f}" font-size="{fs}" font-weight="{700 if b else 400}" fill="{fill}" text-anchor="{a}"{extra}>{html.escape(s)}</text>'
 def num(cx, cy, n, r=15): return rect(cx - r, cy - r, 2 * r, 2 * r, r, ACC, '#FFFFFF', 2) + text(cx, cy + 6.5, str(n), 18, '#FFFFFF', True, extra=' data-num="1"')
 def wrap(s, w, fs):
-    toks = re.findall(r"(?:[A-Za-z0-9$@_\-./:%+'’=]|(?<=\d),(?=\d))+ ?|[ァ-ヶー]+|.", s); out, cur = [], ''
+    # 英数字・カタカナ・5 字までの漢字の語・「3 件」のような数と単位は、行の途中で切らない
+    toks = re.findall(r"\d[\d,.]*(?: ?%| ?(?:つ|か月|か所|[一-龥]{1,3}(?![一-龥])))|(?:[A-Za-z0-9$@_\-./:%+'’=]|(?<=\d),(?=\d))+ ?|[ァ-ヶー]+|(?<![一-龥々])[一-龥々]{2,5}(?![一-龥々])|[ぁ-ん]{2,6}(?=。)|.", s); out, cur = [], ''
     for t in toks:
         if tw(cur + t, fs) <= w or (t in '、。）」・ー' and cur): cur += t; continue
         if len(t) > 1 and tw(t, fs) > w:
@@ -34,8 +35,11 @@ def fit(s, w, hi, lo):
     while tw(s, fs) > w and fs > lo: fs -= .5
     if tw(s, fs) > w: WARN.append(f'札が長い：{s}')
     return fs
-def steps(x, h, items, head='図の流れ', w=520):
-    o = [rect(x, 0, w, h, 14, '#FFFFFF', '#8C959F', 1.5, ' data-card="1"'), rect(x, 0, w, 52, 14, ACC, ACC, 0), rect(x, 30, w, 22, 0, ACC, ACC, 0, ' data-deco="1"'), text(x + 20, 36, head, 24, '#FFFFFF', True, 'start')]
+def panel(x, h, w, head, sub):
+    return [rect(x, 0, w, h, 14, '#FFFFFF', '#8C959F', 1.5, ' data-card="1"'), rect(x, 0, w, 52, 14, ACC, ACC, 0), rect(x, 30, w, 22, 0, ACC, ACC, 0, ' data-deco="1"'), text(x + 20, 36, head, 24, '#FFFFFF', True, 'start'), text(x + w - 18, 35, sub, 18, '#FFFFFF', False, 'end')]
+def steps(x, h, items, head='図の流れ', w=520, sub='番号は、図の番号と同じ'):
+    """図の右の説明。項目と、図の中の同じ番号の線を data-n で結ぶ"""
+    o = panel(x, h, w, head, sub)
     for fs in (24, 23, 22, 21, 20):
         ls = [wrap(t, w - 84, fs) for t in items]; lh = fs * 1.42; need = sum(len(l) for l in ls) * lh
         gap = (h - 52 - 36 - need) / max(1, len(items) - 1)
@@ -43,9 +47,24 @@ def steps(x, h, items, head='図の流れ', w=520):
     else: WARN.append('説明が長い：' + items[0][:20])
     gap = min(gap, 34); y = 52 + 22
     for i, l in enumerate(ls, 1):
-        o.append(num(x + 34, y + lh / 2 - 1, i))
+        o.append(f'<g class="st" data-n="{i}">' + rect(x + 8, y - 7, w - 16, len(l) * lh + 12, 8, '#FFFFFF', 'none', 0) + num(x + 34, y + lh / 2 - 1, i))
         for t in l: o.append(text(x + 62, y + fs * .98, t, fs, a='start')); y += lh
-        y += gap
+        o.append('</g>'); y += gap
+    return ''.join(o)
+def caselist(x, h, cases, w=520, head='図の番号とケース', sub='題を選ぶと、ケースへ移動'):
+    """完成図の右の対応表。cases={番号: (ページの目印, 題)}"""
+    import arch
+    o = panel(x, h, w, head, sub); pw = max(tw(f'ケース{n}', 16) for n in cases) + 18; tx = x + 18 + pw + 12
+    for fs in (24, 23, 22, 21, 20, 19, 18, 17):
+        ls = {n: wrap(t, x + w - 14 - tx, fs) for n, (_, t) in cases.items()}; lh = fs * 1.38; need = sum(len(l) for l in ls.values()) * lh
+        gap = (h - 52 - 36 - need) / max(1, len(cases) - 1)
+        if gap >= (13 if len(cases) < 10 else 9): break
+    else: WARN.append('ケースの対応表が長い')
+    gap = min(gap, 40); y = 52 + 22
+    for n, l in ls.items():
+        o.append(f'<a class="casenum" href="#{cases[n][0]}">' + rect(x + 8, y - 6, w - 16, len(l) * lh + 10, 8, '#FFFFFF', 'none', 0) + arch.pill(x + 18, y + lh / 2 - 14, x + 18 + pw, y + lh / 2 + 14, [n], ACC, fs=16))
+        for t in l: o.append(text(tx, y + fs * .98, t, fs, a='start')); y += lh
+        o.append('</a>'); y += gap
     return ''.join(o)
 def flow(fig, W=1120, H=700, top=48, ic=68):
     ns, gs, es = fig['nodes'], fig.get('groups', []), fig['edges']
