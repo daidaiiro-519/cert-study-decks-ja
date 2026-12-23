@@ -320,7 +320,7 @@ s AWS が署名を検証する：同じ手順で署名を計算して比較し�
 m 署名キーは、日付・リージョン・サービスごとに異なります。漏えいしても、別の日や別のリージョンのリクエストには使えません。
 m 複数のリージョンで有効な署名が必要な場合は、SigV4a を使います。S3 のマルチリージョンアクセスポイントなどで使います。
 d SDK を使えない場合は、curl の `--aws-sigv4` や、各言語の署名ライブラリを使います。
-e `InvalidSignatureException`（DynamoDB など）と `SignatureDoesNotMatch`（S3 など）は、署名の計算やシークレットアクセスキーの誤りを示します。
+e `InvalidSignatureException` や `SignatureDoesNotMatch` のエラーは、署名の計算やシークレットアクセスキーの誤りを示します。
 e 「Signature expired」や、S3 の `RequestTimeTooSkewed` は、時刻のずれを示します。
 w IAM 認可（AWS_IAM）を設定した API Gateway の API や、Lambda の関数 URL を呼び出すときも、SigV4 の署名が必要です。
 h 55 しくみと設定：Credential には、アクセスキー ID と、日付・リージョン・サービスのスコープが入ります。AWS は、同じスコープで署名キーを導出して検証します。

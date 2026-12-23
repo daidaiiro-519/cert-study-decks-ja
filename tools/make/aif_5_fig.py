@@ -13,7 +13,7 @@ u=users:アルバイト | a=lambda:社内アシスタント | n-=nat:パブリ�
 - u>a; k>a dash; a>n; n>g Retrieve; n>x bad 取得
 + u>a; i>a dash; a>v; v>g Retrieve; v>x x 拒否''',
 '5.1-2': '''
-c+=gluecatalog:所有者と更新日 | l+=smcatalog:データリネージュ | . | .
+c+=gluecatalog:所有者と更新日 | l+=smcatalog:データリネージ | . | .
 s=s3:手数料の表 | g=glue:文書を変換 | b=bedrock:ナレッジベース | u=users:税務の担当者
 [region] s g b c l
 - s>g; g>b; b>u bad 出典のない回答
@@ -61,7 +61,7 @@ c=users:追加学習の担当者 | w+=tag:スコープ 4／学習データの権
 }
 TOP = {  # (高さ, 図)
 '5.1-2': (356, '''
-c=gluecatalog:場所とスキーマ#1 | l=smcatalog:データリネージュ#2 | m=sagemaker:SageMaker Model Cards／用途・リスク・評価結果#4 | .
+c=gluecatalog:場所とスキーマ#1 | l=smcatalog:データリネージ#2 | m=sagemaker:SageMaker Model Cards／用途・リスク・評価結果#4 | .
 s=s3:手数料の表 | g=glue:分割と変換 | k=bedrock:ナレッジベース | u=users:税務の担当者
 [cloud] *
 s>g; g>k; s>c dash; g>l dash; k>u 3 引用つきの回答; m>k dash'''),
@@ -96,7 +96,7 @@ GOAL = {
 '5.1': '''
 . | i=role:職種ごとの権限#1 | . | n=cwlogs:入力と出力を記録#4 | .
 u=users:社員とお客様 | a=lambda:アシスタント | e=endpoint:PrivateLink で接続#1 | g=bedrock:Bedrock ガードレール／攻撃と根拠を評価#4,5 | b=bedrock:基盤モデル
-. | m=macie:個人情報を検出#3 | l=smcatalog:データリネージュ#2 | . | k=bedrock:ナレッジベース／引用を返す#2
+. | m=macie:個人情報を検出#3 | l=smcatalog:データリネージ#2 | . | k=bedrock:ナレッジベース／引用を返す#2
 . | s=s3:元の文書 | t=glue:品質の評価とマスキング#3 | p=s3:処理済みの文書 | .
 [cloud] *
 [vpc] a e

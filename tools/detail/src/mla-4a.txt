@@ -414,6 +414,7 @@ h 34 注意：インスタンスのディスクの使用率が高いと、デー
 h 35 しくみと設定：公式の移行の案内では、データ品質に Evidently AI、簡易な監視に CloudWatch のカスタムメトリクスと異常検出、結果の記録に MLflow を使います。
 h 35 ほかの選択肢との違い：Evidently AI は、データのドリフトを計算するオープンソースのライブラリです。スケジュール・通知・保存は、AWS のサービスと組み合わせて構成します。
 h 35 試験での問われ方：選択肢に Model Monitor があるときは、「ベースライン」「モニタリングスケジュール」「違反の報告」のしくみで判断します。
+h 35 しくみと設定：AWS Quick は、2026 年 11 月に Amazon Quick から改名したサービスです。Quick Sight（旧 QuickSight）は、その BI の機能です。
 h 35 注意：SageMaker Clarify も、同じ日に新規の受付を終了しました。バイアスは pandas と scikit-learn、特徴量の重要度は shap で計算し、MLflow に記録する方法が案内されています。
 h 36 しくみと設定：ベースラインは、学習データから作成した statistics.json（統計）と constraints.json（制約）です。違反は constraint_violations.json に出力されます。
 h 36 しくみと設定：しきい値は constraints.json で調整できます。特徴量ごとの分布の距離を CloudWatch に送信し、アラームを設定することもできます。

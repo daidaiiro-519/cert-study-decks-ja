@@ -263,7 +263,7 @@
 "FSx for Windows File Server": "SMB と Active Directory に対応する、Windows のフルマネージドの共有ファイルストレージ",
 "FULL": null,
 "FailedInvocations": "再試行しても、ルールがターゲットを呼び出せなかった回数を示す、EventBridge のメトリクス",
-"Faithfulness": "回答がプロンプトや取得した文書に基づくか（忠実性）を、評価用モデルが採点する Amazon Bedrock の評価指標",
+"Faithfulness": "回答がプロンプトや取得した文書に基づくか（忠実度）を、評価用モデルが採点する Amazon Bedrock の評価指標",
 "Fargate": "AWS Fargate。サーバーを管理せずに、ECS と EKS のコンテナを実行するコンピューティングエンジン",
 "Fargate Spot": "空き容量を使い、中断を許容できる ECS タスクを割引料金で実行する Fargate の購入オプション",
 "Few-shot": "入力と望ましい出力の例をプロンプトに数件含め、回答の形式や判断の基準を示すプロンプトの手法",

@@ -344,7 +344,7 @@
    "SDK を使えない場合は、curl の `--aws-sigv4` や、各言語の署名ライブラリを使います。"
   ],
   "e": [
-   "`InvalidSignatureException`（DynamoDB など）と `SignatureDoesNotMatch`（S3 など）は、署名の計算やシークレットアクセスキーの誤りを示します。",
+   "`InvalidSignatureException` や `SignatureDoesNotMatch` のエラーは、署名の計算やシークレットアクセスキーの誤りを示します。",
    "「Signature expired」や、S3 の `RequestTimeTooSkewed` は、時刻のずれを示します。"
   ],
   "w": [
