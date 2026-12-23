@@ -591,7 +591,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>タスク2.1の前半、データストアの選び方です。</div>
     <aside class="notes">タスク2.1の前半、データストアの選び方です。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：タスク2.1の前半、データストアの選び方です。">詳しく</span>
-  <div class="detail" hidden><h4>この章で学ぶこと</h4><ul><li>ケース1：Redshift で集計</li><li>ケース2：使う間だけ払う</li><li>ケース3：MSK でそのまま</li><li>ケース4：分散キーで並べる</li><li>ケース5：S3 に残す</li><li>ケース6：列と行の権限</li><li>ケース7：HNSW の索引</li><li>ケース8：MemoryDB に</li><li>ケース9：SFTP で S3 へ</li></ul><h4>読み方</h4><ul><li>タスク2.1の前半、データストアの選び方です。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>この章で学ぶこと</h4><ul><li>ケース1：Redshift の列指向で多くの行を集計する</li><li>ケース2：Redshift Serverless で使った時間だけ支払う</li><li>ケース3：Amazon MSK Serverless で Kafka の運用を減らす</li><li>ケース4：分散キーとソートキーで Redshift の結合を速くする</li><li>ケース5：EMR の結果を S3 に保存してクラスターを終了する</li><li>ケース6：Lake Formation で列と行の権限を設定する</li><li>ケース7：Aurora PostgreSQL の pgvector と HNSW で類似検索をする</li><li>ケース8：Amazon MemoryDB を耐久性のある主の DB にする</li><li>ケース9：AWS Transfer Family で SFTP のファイルを S3 に受け取る</li></ul><h4>読み方</h4><ul><li>タスク2.1の前半、データストアの選び方です。</li></ul></div><!--/detail-->
 </section>
 <section data-case="2.1 ゴール" class="slide episode big" data-slug="05" data-section="みなと商店の完成図（タスク 2.1）" data-subj="1" data-part="2.1 データストアの選び方">
     <h2>2.1 前半の完成図：<span class="accent">用途に合うデータストアの構成</span></h2>
@@ -647,7 +647,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>左がよくある間違い（分析を RDS で集計）、右が正しい設計（Redshift で集計）です。みなと商店は、注文を受ける DB に 3 年分の売上をためて、そのまま月次の集計をしていました。集計は 100 列のうち 5 列しか使わないのに、毎回 40 分かかっていました。</div>
     <aside class="notes">左がよくある間違い（分析を RDS で集計）、右が正しい設計（Redshift で集計）です。みなと商店は、注文を受ける DB に 3 年分の売上をためて、そのまま月次の集計をしていました。集計は 100 列のうち 5 列しか使わないのに、毎回 40 分かかっていました。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：左がよくある間違い（分析を RDS で集計）、右が正しい設計（Redshift で集計）です。みなと商店は、注文を受ける DB に 3 年分の売上をためて、そのまま月次の集計をしていました。集計は 100 列のうち 5 列しか使わないのに、毎回 40 分かかっていました。">詳しく</span>
-  <div class="detail" hidden><h4>場面</h4><ul><li>みなと商店は、注文を受ける DB に 3 年分の売上をためて、そのまま月次の集計をしていました。</li><li>集計は 100 列のうち 5 列しか使わないのに、毎回 40 分かかっていました。</li></ul><h4>試験での問われ方</h4><ul><li>「多くの行の、少しの列を集計する」→ Redshift（列指向）</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>場面</h4><ul><li>みなと商店は、注文を受ける DB に 3 年分の売上をためて、そのまま月次の集計をしていました。</li><li>集計は 100 列のうち 5 列しか使わないのに、毎回 40 分かかっていました。</li></ul><h4>ほかの選択肢との違い</h4><ul><li>OLTP（1 件ずつの読み書き）は RDS、Aurora、DynamoDB、OLAP（多くの行の集計）は Redshift です。</li></ul><h4>試験での問われ方</h4><ul><li>「多くの行の、少しの列を集計する」→ Redshift（列指向）</li><li>「数年分のデータの複雑な集計」「BI」と出たら、Redshift です。</li></ul></div><!--/detail-->
 </section>
 <section data-case="2.1 ケース1" class="slide figfill mech" data-slug="12" data-section="ケース1 の続き ・ 構成と流れ" data-subj="1" data-part="2.1 データストアの選び方">
     <h2>集計は<span class="accent">列指向</span>の Redshift で、使う列だけを読む</h2>
@@ -655,7 +655,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>みなと商店は、注文を受ける DB に 3 年分の売上をためて、そのまま月次の集計をしていました。集計は 100 列のうち 5 列しか使わないのに、毎回 40 分かかっていました。 OLTP は、1 件か少数のレコードの全部の値を読み書きするので、行指向が最適です。 DWH の問い合わせは、多くの行の少しの列を読むので、列指向が向きます。 Redshift は、列ごとに 1 MB のブロックに持ち、使う列のブロックだけを読みます。 性能・データのサイズ・増え方に合わせて、RG か RA3 を選びます。計算と保存は別々に払います。 1 つのノードだけのクラスターは、本番には勧められていません。</div>
     <aside class="notes">みなと商店は、注文を受ける DB に 3 年分の売上をためて、そのまま月次の集計をしていました。集計は 100 列のうち 5 列しか使わないのに、毎回 40 分かかっていました。 OLTP は、1 件か少数のレコードの全部の値を読み書きするので、行指向が最適です。 DWH の問い合わせは、多くの行の少しの列を読むので、列指向が向きます。 Redshift は、列ごとに 1 MB のブロックに持ち、使う列のブロックだけを読みます。 性能・データのサイズ・増え方に合わせて、RG か RA3 を選びます。計算と保存は別々に払います。 1 つのノードだけのクラスターは、本番には勧められていません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：みなと商店は、注文を受ける DB に 3 年分の売上をためて、そのまま月次の集計をしていました。集計は 100 列のうち 5 列しか使わないのに、毎回 40 分かかっていました。 OLTP は、1 件か少数のレコードの全部の値を読み書きするので、行指向が最適です。 DWH の問い合わせは、多くの行の少しの列を読むので、列指向が向きます。 Redshift は、列ごとに 1 MB のブロックに持ち、使う列のブロックだけを読みます。 性能・データのサイズ・増え方に合わせて、RG か RA3 を選びます。計算と保存は別々に払います。 1 つのノードだけのクラスターは、本番には勧められていません。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>OLTP は、1 件か少数のレコードの全部の値を読み書きするので、行指向が最適です。</li><li>DWH の問い合わせは、多くの行の少しの列を読むので、列指向が向きます。</li><li>Redshift は、列ごとに 1 MB のブロックに持ち、使う列のブロックだけを読みます。</li><li>性能・データのサイズ・増え方に合わせて、RG か RA3 を選びます。</li><li>計算と保存は別々に払います。</li><li>1 つのノードだけのクラスターは、本番には勧められていません。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>列ごとに 1 MB のブロックに保存し、最小と最大の値（ゾーンマップ）で、不要なブロックを読みません。</li></ul><h4>注意</h4><ul><li>1 行ずつの更新は遅くなります。まとめて COPY します。</li></ul></div><!--/detail-->
 </section>
 <section data-case="2.1 ケース1" class="slide" data-slug="13" data-section="ケース1 の続き ・ Amazon Redshift ・ 行指向と列指向" data-subj="1" data-part="2.1 データストアの選び方">
     <h2>全列の更新は行指向、<span class="accent">集計は列指向</span></h2>
@@ -663,7 +663,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>Redshift の文書は、OLTP では1件か少数のレコードの全部の値を読み書きするので行指向が最適、データウェアハウスの問い合わせは多くの行の少しの列を読む、と説明しています。Redshift のブロックは 1 MB です。</div>
     <aside class="notes">Redshift の文書は、OLTP では1件か少数のレコードの全部の値を読み書きするので行指向が最適、データウェアハウスの問い合わせは多くの行の少しの列を読む、と説明しています。Redshift のブロックは 1 MB です。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：Redshift の文書は、OLTP では1件か少数のレコードの全部の値を読み書きするので行指向が最適、データウェアハウスの問い合わせは多くの行の少しの列を読む、と説明しています。Redshift のブロックは 1 MB です。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>Redshift の文書は、OLTP では1件か少数のレコードの全部の値を読み書きするので行指向が最適、データウェアハウスの問い合わせは多くの行の少しの列を読む、と説明しています。</li><li>Redshift のブロックは 1 MB です。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>Redshift の文書は、OLTP では1件か少数のレコードの全部の値を読み書きするので行指向が最適、データウェアハウスの問い合わせは多くの行の少しの列を読む、と説明しています。</li><li>Redshift のブロックは 1 MB です。</li></ul><h4>試験での問われ方</h4><ul><li>「数年分のデータの複雑な集計」「BI」と出たら、Redshift です。</li></ul></div><!--/detail-->
 </section>
 <section data-case="2.1 ケース1" class="slide" data-slug="14" data-section="ケース1 の続き ・ Amazon Redshift ・ RG・RA3 のノード" data-subj="1" data-part="2.1 データストアの選び方">
     <h2><span class="tip" tabindex="0" data-tip="RG：Redshift のノードの種類の 1 つ。マネージドストレージを使う">RG</span>・<span class="tip" tabindex="0" data-tip="RA3：Redshift のノードの種類の 1 つ。マネージドストレージを使い、計算と保存を別々に増やせる">RA3</span> は、<span class="accent">計算と保存を別々</span>に払う</h2>
@@ -671,7 +671,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>Redshift の文書は、性能・データのサイズ・増え方に合わせて、RG か RA3 を選ぶことを勧めています。1 つのノードだけのクラスターは、本番には勧められていません。</div>
     <aside class="notes">Redshift の文書は、性能・データのサイズ・増え方に合わせて、RG か RA3 を選ぶことを勧めています。1 つのノードだけのクラスターは、本番には勧められていません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：Redshift の文書は、性能・データのサイズ・増え方に合わせて、RG か RA3 を選ぶことを勧めています。1 つのノードだけのクラスターは、本番には勧められていません。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>Redshift の文書は、性能・データのサイズ・増え方に合わせて、RG か RA3 を選ぶことを勧めています。</li><li>1 つのノードだけのクラスターは、本番には勧められていません。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>Redshift の文書は、性能・データのサイズ・増え方に合わせて、RG か RA3 を選ぶことを勧めています。</li><li>1 つのノードだけのクラスターは、本番には勧められていません。</li></ul><h4>試験での問われ方</h4><ul><li>「数年分のデータの複雑な集計」「BI」と出たら、Redshift です。</li></ul></div><!--/detail-->
 </section>
 <section data-anchor="q1" data-case="2.1 ケース1" class="slide" data-slug="15" data-section="確認問題 1" data-part="2.1 データストアの選び方">
     <h2>確認問題 1</h2>
@@ -703,7 +703,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>左がよくある間違い（常時のクラスター）、右が正しい設計（使う間だけ払う）です。分析の担当者が Redshift を使うのは、週に 2 時間ほどです。クラスターは 24 時間動き続け、使わない時間の分も払っていました。</div>
     <aside class="notes">左がよくある間違い（常時のクラスター）、右が正しい設計（使う間だけ払う）です。分析の担当者が Redshift を使うのは、週に 2 時間ほどです。クラスターは 24 時間動き続け、使わない時間の分も払っていました。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：左がよくある間違い（常時のクラスター）、右が正しい設計（使う間だけ払う）です。分析の担当者が Redshift を使うのは、週に 2 時間ほどです。クラスターは 24 時間動き続け、使わない時間の分も払っていました。">詳しく</span>
-  <div class="detail" hidden><h4>場面</h4><ul><li>分析の担当者が Redshift を使うのは、週に 2 時間ほどです。</li><li>クラスターは 24 時間動き続け、使わない時間の分も払っていました。</li></ul><h4>試験での問われ方</h4><ul><li>「問い合わせを動かす間だけ払う」→ Redshift Serverless</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>場面</h4><ul><li>分析の担当者が Redshift を使うのは、週に 2 時間ほどです。</li><li>クラスターは 24 時間動き続け、使わない時間の分も払っていました。</li></ul><h4>ほかの選択肢との違い</h4><ul><li>使う時間が短い、量が読めないなら Serverless、一日中使うならプロビジョンドとリザーブドノードです。</li></ul><h4>試験での問われ方</h4><ul><li>「問い合わせを動かす間だけ払う」→ Redshift Serverless</li><li>「断続的な分析」「クラスターの管理をなくす」と出たら、Redshift Serverless です。</li></ul></div><!--/detail-->
 </section>
 <section data-case="2.1 ケース2" class="slide figfill mech" data-slug="18" data-section="ケース2 の続き ・ 構成と流れ" data-subj="1" data-part="2.1 データストアの選び方">
     <h2><span class="accent">Serverless</span> は使う間だけ払い、使う量に上限を付ける</h2>
@@ -711,7 +711,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>分析の担当者が Redshift を使うのは、週に 2 時間ほどです。クラスターは 24 時間動き続け、使わない時間の分も払っていました。 Redshift Serverless は使っている間だけ払います。最小は 60 秒で、秒単位で数えます。 create-usage-limit で、ワークグループの 1 週間に使う量の上限を 100 RPU 時間にします。 超えたときの動きは、記録だけ（既定）・メトリクスを出す・止める、から選びます。 DynamoDB の文書では、平均の使用率が 35% 未満ならオンデマンドが安いとしています。 Kinesis Data Streams にもオンデマンドがあり、MSK にも Serverless があります。</div>
     <aside class="notes">分析の担当者が Redshift を使うのは、週に 2 時間ほどです。クラスターは 24 時間動き続け、使わない時間の分も払っていました。 Redshift Serverless は使っている間だけ払います。最小は 60 秒で、秒単位で数えます。 create-usage-limit で、ワークグループの 1 週間に使う量の上限を 100 RPU 時間にします。 超えたときの動きは、記録だけ（既定）・メトリクスを出す・止める、から選びます。 DynamoDB の文書では、平均の使用率が 35% 未満ならオンデマンドが安いとしています。 Kinesis Data Streams にもオンデマンドがあり、MSK にも Serverless があります。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：分析の担当者が Redshift を使うのは、週に 2 時間ほどです。クラスターは 24 時間動き続け、使わない時間の分も払っていました。 Redshift Serverless は使っている間だけ払います。最小は 60 秒で、秒単位で数えます。 create-usage-limit で、ワークグループの 1 週間に使う量の上限を 100 RPU 時間にします。 超えたときの動きは、記録だけ（既定）・メトリクスを出す・止める、から選びます。 DynamoDB の文書では、平均の使用率が 35% 未満ならオンデマンドが安いとしています。 Kinesis Data Streams にもオンデマンドがあり、MSK にも Serverless があります。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>Redshift Serverless は使っている間だけ払います。</li><li>最小は 60 秒で、秒単位で数えます。</li><li>create-usage-limit で、ワークグループの 1 週間に使う量の上限を 100 RPU 時間にします。</li><li>超えたときの動きは、記録だけ（既定）・メトリクスを出す・止める、から選びます。</li><li>DynamoDB の文書では、平均の使用率が 35% 未満ならオンデマンドが安いとしています。</li><li>Kinesis Data Streams にもオンデマンドがあり、MSK にも Serverless があります。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>基本の RPU を決めると、負荷に応じて自動で増えます。使用量の上限で、費用の増えすぎを防ぎます。</li></ul><h4>注意</h4><ul><li>最小の課金は 60 秒です。短い SQL を頻繁に送ると、割高になります。</li></ul></div><!--/detail-->
 </section>
 <section data-case="2.1 ケース2" class="slide" data-slug="19" data-section="ケース2 の続き ・ Amazon Redshift ・ Serverless の使用量の上限" data-subj="1" data-part="2.1 データストアの選び方">
     <h2>使う量に、<span class="accent">上限</span>を付けておく</h2>
@@ -730,7 +730,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>DynamoDB の文書では、平均の使用率が 35% 未満ならオンデマンドが安いとしています。Kinesis Data Streams にもオンデマンドとプロビジョンドがあり、Redshift には Serverless、MSK にも Serverless があります。</div>
     <aside class="notes">DynamoDB の文書では、平均の使用率が 35% 未満ならオンデマンドが安いとしています。Kinesis Data Streams にもオンデマンドとプロビジョンドがあり、Redshift には Serverless、MSK にも Serverless があります。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：DynamoDB の文書では、平均の使用率が 35% 未満ならオンデマンドが安いとしています。Kinesis Data Streams にもオンデマンドとプロビジョンドがあり、Redshift には Serverless、MSK にも Serverless があります。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>DynamoDB の文書では、平均の使用率が 35% 未満ならオンデマンドが安いとしています。</li><li>Kinesis Data Streams にもオンデマンドとプロビジョンドがあり、Redshift には Serverless、MSK にも Serverless があります。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>DynamoDB の文書では、平均の使用率が 35% 未満ならオンデマンドが安いとしています。</li><li>Kinesis Data Streams にもオンデマンドとプロビジョンドがあり、Redshift には Serverless、MSK にも Serverless があります。</li></ul><h4>試験での問われ方</h4><ul><li>「断続的な分析」「クラスターの管理をなくす」と出たら、Redshift Serverless です。</li></ul></div><!--/detail-->
 </section>
 <section data-anchor="q3" data-case="2.1 ケース2" class="slide" data-slug="21" data-section="確認問題 3" data-part="2.1 データストアの選び方">
     <h2>確認問題 3</h2>
@@ -762,7 +762,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>左がよくある間違い（Kafka のアプリを書き直す）、右が正しい設計（MSK でそのまま）です。店の注文のイベントは、自前のサーバーの Kafka で流していました。AWS に移すとき、アプリを別のストリームの API に書き直す計画になり、半年かかる見込みでした。</div>
     <aside class="notes">左がよくある間違い（Kafka のアプリを書き直す）、右が正しい設計（MSK でそのまま）です。店の注文のイベントは、自前のサーバーの Kafka で流していました。AWS に移すとき、アプリを別のストリームの API に書き直す計画になり、半年かかる見込みでした。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：左がよくある間違い（Kafka のアプリを書き直す）、右が正しい設計（MSK でそのまま）です。店の注文のイベントは、自前のサーバーの Kafka で流していました。AWS に移すとき、アプリを別のストリームの API に書き直す計画になり、半年かかる見込みでした。">詳しく</span>
-  <div class="detail" hidden><h4>場面</h4><ul><li>店の注文のイベントは、自前のサーバーの Kafka で流していました。</li><li>AWS に移すとき、アプリを別のストリームの API に書き直す計画になり、半年かかる見込みでした。</li></ul><h4>試験での問われ方</h4><ul><li>「Kafka のクライアントのまま、容量の管理をなくす」→ MSK（Serverless）</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>場面</h4><ul><li>店の注文のイベントは、自前のサーバーの Kafka で流していました。</li><li>AWS に移すとき、アプリを別のストリームの API に書き直す計画になり、半年かかる見込みでした。</li></ul><h4>ほかの選択肢との違い</h4><ul><li>既存の Kafka の資産があるなら MSK、新しく AWS で作るなら Kinesis Data Streams も選べます。</li></ul><h4>試験での問われ方</h4><ul><li>「Kafka のクライアントのまま、容量の管理をなくす」→ MSK（Serverless）</li><li>「Kafka のコードを変えずに AWS へ」と出たら、Amazon MSK です。</li></ul></div><!--/detail-->
 </section>
 <section data-case="2.1 ケース3" class="slide figfill mech" data-slug="24" data-section="ケース3 の続き ・ 構成と流れ" data-subj="1" data-part="2.1 データストアの選び方">
     <h2>Kafka のクライアントのまま、<span class="accent">MSK</span> に IAM でつなぐ</h2>
@@ -770,7 +770,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>店の注文のイベントは、自前のサーバーの Kafka で流していました。AWS に移すとき、アプリを別のストリームの API に書き直す計画になり、半年かかる見込みでした。 Kafka のクライアントの設定で、sasl.mechanism を AWS_MSK_IAM にします。 アプリのコードは Kafka のままで、設定を足すだけです。 MSK Serverless は、IAM のアクセス制御が必須です。容量は自動で増減します。 MSK Serverless では、Kafka の ACL は使えません。 Kafka の互換のクライアントを、そのまま使えます。</div>
     <aside class="notes">店の注文のイベントは、自前のサーバーの Kafka で流していました。AWS に移すとき、アプリを別のストリームの API に書き直す計画になり、半年かかる見込みでした。 Kafka のクライアントの設定で、sasl.mechanism を AWS_MSK_IAM にします。 アプリのコードは Kafka のままで、設定を足すだけです。 MSK Serverless は、IAM のアクセス制御が必須です。容量は自動で増減します。 MSK Serverless では、Kafka の ACL は使えません。 Kafka の互換のクライアントを、そのまま使えます。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：店の注文のイベントは、自前のサーバーの Kafka で流していました。AWS に移すとき、アプリを別のストリームの API に書き直す計画になり、半年かかる見込みでした。 Kafka のクライアントの設定で、sasl.mechanism を AWS_MSK_IAM にします。 アプリのコードは Kafka のままで、設定を足すだけです。 MSK Serverless は、IAM のアクセス制御が必須です。容量は自動で増減します。 MSK Serverless では、Kafka の ACL は使えません。 Kafka の互換のクライアントを、そのまま使えます。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>Kafka のクライアントの設定で、sasl.mechanism を AWS_MSK_IAM にします。</li><li>アプリのコードは Kafka のままで、設定を足すだけです。</li><li>MSK Serverless は、IAM のアクセス制御が必須です。</li><li>容量は自動で増減します。</li><li>MSK Serverless では、Kafka の ACL は使えません。</li><li>Kafka の互換のクライアントを、そのまま使えます。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>ブローカーの数やストレージの管理が不要です。認証は IAM アクセスコントロールで行います。</li></ul><h4>注意</h4><ul><li>Serverless には、スループットとパーティションの数の上限があります。細かい設定が必要なら、プロビジョンドです。</li></ul></div><!--/detail-->
 </section>
 <section data-case="2.1 ケース3" class="slide" data-slug="25" data-section="ケース3 の続き ・ Amazon MSK ・ IAM で認証するクライアント" data-subj="1" data-part="2.1 データストアの選び方">
     <h2><span class="tip" tabindex="0" data-tip="クライアント：ここでは、Kafka や Valkey などにつないで、データを送ったり読んだりするアプリ">クライアント</span>は、<span class="accent">設定を足すだけ</span></h2>
@@ -789,7 +789,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>MSK Serverless は、Kafka の互換のクライアントをそのまま使えます。「既存の Kafka のアプリなら MSK」は、この資料のまとめです。</div>
     <aside class="notes">MSK Serverless は、Kafka の互換のクライアントをそのまま使えます。「既存の Kafka のアプリなら MSK」は、この資料のまとめです。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：MSK Serverless は、Kafka の互換のクライアントをそのまま使えます。「既存の Kafka のアプリなら MSK」は、この資料のまとめです。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>MSK Serverless は、Kafka の互換のクライアントをそのまま使えます。</li><li>「既存の Kafka のアプリなら MSK」は、この資料のまとめです。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>MSK Serverless は、Kafka の互換のクライアントをそのまま使えます。</li><li>「既存の Kafka のアプリなら MSK」は、この資料のまとめです。</li></ul><h4>試験での問われ方</h4><ul><li>「Kafka のコードを変えずに AWS へ」と出たら、Amazon MSK です。</li></ul></div><!--/detail-->
 </section>
 <section data-anchor="q5" data-case="2.1 ケース3" class="slide" data-slug="27" data-section="確認問題 5" data-part="2.1 データストアの選び方">
     <h2>確認問題 5</h2>
@@ -821,7 +821,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>左がよくある間違い（結合で行が動く）、右が正しい設計（分散キーで並べる）です。Redshift の注文の表は EVEN で配られ、ソートキーもありませんでした。会員の表と結合するたびに行がノードの間を動き、1 か月分の集計でも全部のブロックを読んでいました。</div>
     <aside class="notes">左がよくある間違い（結合で行が動く）、右が正しい設計（分散キーで並べる）です。Redshift の注文の表は EVEN で配られ、ソートキーもありませんでした。会員の表と結合するたびに行がノードの間を動き、1 か月分の集計でも全部のブロックを読んでいました。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：左がよくある間違い（結合で行が動く）、右が正しい設計（分散キーで並べる）です。Redshift の注文の表は EVEN で配られ、ソートキーもありませんでした。会員の表と結合するたびに行がノードの間を動き、1 か月分の集計でも全部のブロックを読んでいました。">詳しく</span>
-  <div class="detail" hidden><h4>場面</h4><ul><li>Redshift の注文の表は EVEN で配られ、ソートキーもありませんでした。</li><li>会員の表と結合するたびに行がノードの間を動き、1 か月分の集計でも全部のブロックを読んでいました。</li></ul><h4>試験での問われ方</h4><ul><li>「結合の列で配り、範囲の条件の列で並べる」→ DISTKEY と SORTKEY</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>場面</h4><ul><li>Redshift の注文の表は EVEN で配られ、ソートキーもありませんでした。</li><li>会員の表と結合するたびに行がノードの間を動き、1 か月分の集計でも全部のブロックを読んでいました。</li></ul><h4>ほかの選択肢との違い</h4><ul><li><code>KEY</code> は結合の列、<code>ALL</code> は全ノードに複製、<code>EVEN</code> は均等、<code>AUTO</code> は Redshift が選びます。</li></ul><h4>試験での問われ方</h4><ul><li>「結合の列で配り、範囲の条件の列で並べる」→ DISTKEY と SORTKEY</li><li>実行計画に <code>DS_BCAST_INNER</code> や <code>DS_DIST_BOTH</code> が出たら、行の移動が起きています。</li></ul></div><!--/detail-->
 </section>
 <section data-case="2.1 ケース4" class="slide figfill mech" data-slug="30" data-section="ケース4 の続き ・ 構成と流れ" data-subj="1" data-part="2.1 データストアの選び方">
     <h2>結合の列で<span class="accent">配り</span>、日付の列で<span class="accent">並べる</span></h2>
@@ -829,7 +829,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>Redshift の注文の表は EVEN で配られ、ソートキーもありませんでした。会員の表と結合するたびに行がノードの間を動き、1 か月分の集計でも全部のブロックを読んでいました。 注文の表 orders を、DISTSTYLE KEY・DISTKEY (member_id) で、会員の ID で配ります。 会員の表も member_id で配ると、結合する行が同じスライスに並び、ノードの間を動きません。 COMPOUND SORTKEY (order_date) で並べると、日付の範囲の条件で、ブロックの最小と最大の値を見て、読まないブロックを飛ばします。 指定しなければ AUTO です。ALL は保存の量がノードの数だけ増え、読み込みや更新に時間がかかります。 INSERT・UPDATE・DELETE をよくする表には COMPOUND が勧められています。</div>
     <aside class="notes">Redshift の注文の表は EVEN で配られ、ソートキーもありませんでした。会員の表と結合するたびに行がノードの間を動き、1 か月分の集計でも全部のブロックを読んでいました。 注文の表 orders を、DISTSTYLE KEY・DISTKEY (member_id) で、会員の ID で配ります。 会員の表も member_id で配ると、結合する行が同じスライスに並び、ノードの間を動きません。 COMPOUND SORTKEY (order_date) で並べると、日付の範囲の条件で、ブロックの最小と最大の値を見て、読まないブロックを飛ばします。 指定しなければ AUTO です。ALL は保存の量がノードの数だけ増え、読み込みや更新に時間がかかります。 INSERT・UPDATE・DELETE をよくする表には COMPOUND が勧められています。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：Redshift の注文の表は EVEN で配られ、ソートキーもありませんでした。会員の表と結合するたびに行がノードの間を動き、1 か月分の集計でも全部のブロックを読んでいました。 注文の表 orders を、DISTSTYLE KEY・DISTKEY (member_id) で、会員の ID で配ります。 会員の表も member_id で配ると、結合する行が同じスライスに並び、ノードの間を動きません。 COMPOUND SORTKEY (order_date) で並べると、日付の範囲の条件で、ブロックの最小と最大の値を見て、読まないブロックを飛ばします。 指定しなければ AUTO です。ALL は保存の量がノードの数だけ増え、読み込みや更新に時間がかかります。 INSERT・UPDATE・DELETE をよくする表には COMPOUND が勧められています。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>注文の表 orders を、DISTSTYLE KEY・DISTKEY (member_id) で、会員の ID で配ります。</li><li>会員の表も member_id で配ると、結合する行が同じスライスに並び、ノードの間を動きません。</li><li>COMPOUND SORTKEY (order_date) で並べると、日付の範囲の条件で、ブロックの最小と最大の値を見て、読まないブロックを飛ばします。</li><li>指定しなければ AUTO です。</li><li>ALL は保存の量がノードの数だけ増え、読み込みや更新に時間がかかります。</li><li>INSERT・UPDATE・DELETE をよくする表には COMPOUND が勧められています。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>よく結合する列を分散キー、日付の範囲で絞る列をソートキーにします。小さなマスターの表は <code>ALL</code> にします。</li></ul><h4>注意</h4><ul><li>値の偏った列を分散キーにすると、1 つのスライスに集中します。</li></ul></div><!--/detail-->
 </section>
 <section data-case="2.1 ケース4" class="slide" data-slug="31" data-section="ケース4 の続き ・ Amazon Redshift ・ 分散キーとソートキー" data-subj="1" data-part="2.1 データストアの選び方">
     <h2>結合の列で配り、<span class="accent">日付で並べる</span></h2>
@@ -848,7 +848,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>ALL は保存の量がノードの数だけ増え、読み込みや更新に時間がかかります。小さな表は、問い合わせのときに配り直す費用が小さいので、ALL にする利点は大きくありません。</div>
     <aside class="notes">ALL は保存の量がノードの数だけ増え、読み込みや更新に時間がかかります。小さな表は、問い合わせのときに配り直す費用が小さいので、ALL にする利点は大きくありません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：ALL は保存の量がノードの数だけ増え、読み込みや更新に時間がかかります。小さな表は、問い合わせのときに配り直す費用が小さいので、ALL にする利点は大きくありません。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>ALL は保存の量がノードの数だけ増え、読み込みや更新に時間がかかります。</li><li>小さな表は、問い合わせのときに配り直す費用が小さいので、ALL にする利点は大きくありません。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>ALL は保存の量がノードの数だけ増え、読み込みや更新に時間がかかります。</li><li>小さな表は、問い合わせのときに配り直す費用が小さいので、ALL にする利点は大きくありません。</li></ul><h4>試験での問われ方</h4><ul><li>実行計画に <code>DS_BCAST_INNER</code> や <code>DS_DIST_BOTH</code> が出たら、行の移動が起きています。</li></ul></div><!--/detail-->
 </section>
 <section data-case="2.1 ケース4" class="slide" data-slug="33" data-section="ケース4 の続き ・ Amazon Redshift ・ ソートキー" data-subj="1" data-part="2.1 データストアの選び方">
     <h2><span class="tip" tabindex="0" data-tip="パーティションキー・ソートキー：DynamoDB で、データの保存場所を決めるキーと、並び順を決めるキー">ソートキー</span>は、<span class="accent">範囲の条件</span>で読む量を減らす</h2>
@@ -856,7 +856,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>INSERT・UPDATE・DELETE をよくする表には、COMPOUND が勧められています。INTERLEAVED は、VACUUM REINDEX に時間がかかります。</div>
     <aside class="notes">INSERT・UPDATE・DELETE をよくする表には、COMPOUND が勧められています。INTERLEAVED は、VACUUM REINDEX に時間がかかります。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：INSERT・UPDATE・DELETE をよくする表には、COMPOUND が勧められています。INTERLEAVED は、VACUUM REINDEX に時間がかかります。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>INSERT・UPDATE・DELETE をよくする表には、COMPOUND が勧められています。</li><li>INTERLEAVED は、VACUUM REINDEX に時間がかかります。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>INSERT・UPDATE・DELETE をよくする表には、COMPOUND が勧められています。</li><li>INTERLEAVED は、VACUUM REINDEX に時間がかかります。</li></ul><h4>試験での問われ方</h4><ul><li>実行計画に <code>DS_BCAST_INNER</code> や <code>DS_DIST_BOTH</code> が出たら、行の移動が起きています。</li></ul></div><!--/detail-->
 </section>
 <section data-anchor="q7" data-case="2.1 ケース4" class="slide" data-slug="34" data-section="確認問題 7" data-part="2.1 データストアの選び方">
     <h2>確認問題 7</h2>
@@ -888,7 +888,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>左がよくある間違い（結果を HDFS だけに）、右が正しい設計（S3 に残す）です。毎晩の EMR の集計は、結果を HDFS に書いていました。費用を下げるため朝にクラスターを終わらせると、昼に Athena で見ようとした結果が見つかりませんでした。</div>
     <aside class="notes">左がよくある間違い（結果を HDFS だけに）、右が正しい設計（S3 に残す）です。毎晩の EMR の集計は、結果を HDFS に書いていました。費用を下げるため朝にクラスターを終わらせると、昼に Athena で見ようとした結果が見つかりませんでした。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：左がよくある間違い（結果を HDFS だけに）、右が正しい設計（S3 に残す）です。毎晩の EMR の集計は、結果を HDFS に書いていました。費用を下げるため朝にクラスターを終わらせると、昼に Athena で見ようとした結果が見つかりませんでした。">詳しく</span>
-  <div class="detail" hidden><h4>場面</h4><ul><li>毎晩の EMR の集計は、結果を HDFS に書いていました。</li><li>費用を下げるため朝にクラスターを終わらせると、昼に Athena で見ようとした結果が見つかりませんでした。</li></ul><h4>試験での問われ方</h4><ul><li>「クラスターが終わっても結果を残す」→ 残す結果は S3</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>場面</h4><ul><li>毎晩の EMR の集計は、結果を HDFS に書いていました。</li><li>費用を下げるため朝にクラスターを終わらせると、昼に Athena で見ようとした結果が見つかりませんでした。</li></ul><h4>ほかの選択肢との違い</h4><ul><li>HDFS はクラスターと同じ寿命、S3 はクラスターから独立しています。</li></ul><h4>試験での問われ方</h4><ul><li>「クラスターが終わっても結果を残す」→ 残す結果は S3</li><li>「処理の後にクラスターを終了し、費用を下げる」と出たら、S3 への保存です。</li></ul></div><!--/detail-->
 </section>
 <section data-case="2.1 ケース5" class="slide figfill mech" data-slug="37" data-section="ケース5 の続き ・ 構成と流れ" data-subj="1" data-part="2.1 データストアの選び方">
     <h2>途中は <span class="accent">HDFS</span>、残す結果は <span class="accent">S3</span> に書く</h2>
@@ -896,7 +896,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>毎晩の EMR の集計は、結果を HDFS に書いていました。費用を下げるため朝にクラスターを終わらせると、昼に Athena で見ようとした結果が見つかりませんでした。 途中の結果は hdfs:///tmp/stage/ に書きます。 HDFS はプライマリとコアのノードにあり、速いですが、クラスターが終わると回収されます。 残す結果は s3://minato-lake/daily/ に書き、クラスターの外に置きます。 朝にクラスターを終わらせても、昼に Athena から結果を読めます。 EMR の 7.10.0 からは、s3:// の読み書きに S3A のコネクタを使います。それより前は EMRFS でした。</div>
     <aside class="notes">毎晩の EMR の集計は、結果を HDFS に書いていました。費用を下げるため朝にクラスターを終わらせると、昼に Athena で見ようとした結果が見つかりませんでした。 途中の結果は hdfs:///tmp/stage/ に書きます。 HDFS はプライマリとコアのノードにあり、速いですが、クラスターが終わると回収されます。 残す結果は s3://minato-lake/daily/ に書き、クラスターの外に置きます。 朝にクラスターを終わらせても、昼に Athena から結果を読めます。 EMR の 7.10.0 からは、s3:// の読み書きに S3A のコネクタを使います。それより前は EMRFS でした。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：毎晩の EMR の集計は、結果を HDFS に書いていました。費用を下げるため朝にクラスターを終わらせると、昼に Athena で見ようとした結果が見つかりませんでした。 途中の結果は hdfs:///tmp/stage/ に書きます。 HDFS はプライマリとコアのノードにあり、速いですが、クラスターが終わると回収されます。 残す結果は s3://minato-lake/daily/ に書き、クラスターの外に置きます。 朝にクラスターを終わらせても、昼に Athena から結果を読めます。 EMR の 7.10.0 からは、s3:// の読み書きに S3A のコネクタを使います。それより前は EMRFS でした。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>途中の結果は hdfs:///tmp/stage/ に書きます。</li><li>HDFS はプライマリとコアのノードにあり、速いですが、クラスターが終わると回収されます。</li><li>残す結果は s3://minato-lake/daily/ に書き、クラスターの外に置きます。</li><li>朝にクラスターを終わらせても、昼に Athena から結果を読めます。</li><li>EMR の 7.10.0 からは、s3:// の読み書きに S3A のコネクタを使います。</li><li>それより前は EMRFS でした。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li><code>s3://</code> のパスに書くと、EMRFS を通して S3 に保存されます。途中の結果は、速い HDFS に置けます。</li></ul><h4>注意</h4><ul><li>クラスターを一時的なものにすると、毎回新しい設定で始められます。メタストアは Glue Data Catalog に置きます。</li></ul></div><!--/detail-->
 </section>
 <section data-case="2.1 ケース5" class="slide" data-slug="38" data-section="ケース5 の続き ・ Amazon EMR ・ 結果の保存先" data-subj="1" data-part="2.1 データストアの選び方">
     <h2>途中は <span class="tip" tabindex="0" data-tip="HDFS：Hadoop の分散ファイルシステム。EMR ではコアノードに置く">HDFS</span>、<span class="accent">残す結果は <span class="tip" tabindex="0" data-tip="S3：ファイルを置いておくサービス。容量を気にせず置ける">S3</span></span></h2>
@@ -915,7 +915,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>EMR の 7.10.0 からは、s3:// の読み書きに S3A のコネクタを使います。それより前は EMRFS でした。S3 の行の「残す結果」は、この資料のまとめです。</div>
     <aside class="notes">EMR の 7.10.0 からは、s3:// の読み書きに S3A のコネクタを使います。それより前は EMRFS でした。S3 の行の「残す結果」は、この資料のまとめです。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：EMR の 7.10.0 からは、s3:// の読み書きに S3A のコネクタを使います。それより前は EMRFS でした。S3 の行の「残す結果」は、この資料のまとめです。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>EMR の 7.10.0 からは、s3:// の読み書きに S3A のコネクタを使います。</li><li>それより前は EMRFS でした。</li><li>S3 の行の「残す結果」は、この資料のまとめです。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>EMR の 7.10.0 からは、s3:// の読み書きに S3A のコネクタを使います。</li><li>それより前は EMRFS でした。</li><li>S3 の行の「残す結果」は、この資料のまとめです。</li></ul><h4>試験での問われ方</h4><ul><li>「処理の後にクラスターを終了し、費用を下げる」と出たら、S3 への保存です。</li></ul></div><!--/detail-->
 </section>
 <section data-anchor="q9" data-case="2.1 ケース5" class="slide" data-slug="40" data-section="確認問題 9" data-part="2.1 データストアの選び方">
     <h2>確認問題 9</h2>
@@ -947,7 +947,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>左がよくある間違い（列の権限が付かない）、右が正しい設計（列と行の権限）です。会員の表には電話番号の列があります。権限はバケットとパスの IAM のポリシーだけで付けていたので、分析の担当者にも電話番号が見えていました。</div>
     <aside class="notes">左がよくある間違い（列の権限が付かない）、右が正しい設計（列と行の権限）です。会員の表には電話番号の列があります。権限はバケットとパスの IAM のポリシーだけで付けていたので、分析の担当者にも電話番号が見えていました。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：左がよくある間違い（列の権限が付かない）、右が正しい設計（列と行の権限）です。会員の表には電話番号の列があります。権限はバケットとパスの IAM のポリシーだけで付けていたので、分析の担当者にも電話番号が見えていました。">詳しく</span>
-  <div class="detail" hidden><h4>場面</h4><ul><li>会員の表には電話番号の列があります。</li><li>権限はバケットとパスの IAM のポリシーだけで付けていたので、分析の担当者にも電話番号が見えていました。</li></ul><h4>試験での問われ方</h4><ul><li>「表の列と行の単位で、見せる範囲を決める」→ Lake Formation</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>場面</h4><ul><li>会員の表には電話番号の列があります。</li><li>権限はバケットとパスの IAM のポリシーだけで付けていたので、分析の担当者にも電話番号が見えていました。</li></ul><h4>ほかの選択肢との違い</h4><ul><li>IAM と S3 のポリシーはファイルの単位、Lake Formation は表、列、行、セルの単位です。</li></ul><h4>試験での問われ方</h4><ul><li>「表の列と行の単位で、見せる範囲を決める」→ Lake Formation</li><li>「列レベル」「行レベル」「データレイク」と出たら、Lake Formation です。</li></ul></div><!--/detail-->
 </section>
 <section data-case="2.1 ケース6" class="slide figfill mech" data-slug="43" data-section="ケース6 の続き ・ 構成と流れ" data-subj="1" data-part="2.1 データストアの選び方">
     <h2><span class="accent">Lake Formation</span> で、電話番号の列を除いて許す</h2>
@@ -955,7 +955,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>会員の表には電話番号の列があります。権限はバケットとパスの IAM のポリシーだけで付けていたので、分析の担当者にも電話番号が見えていました。 分析の担当者のロール analyst に、会員の表 sales.members の SELECT を許します。 ExcludedColumnNames に phone を書き、電話番号の列を除きます。 列を選ぶ指定は、SELECT を許すときだけ使えます。 行やセルの単位は、データフィルターで決めます。 Lake Formation は、IAM の権限モデルを補う独自の権限モデルを持ち、アカウントをまたいだ共有もできます。</div>
     <aside class="notes">会員の表には電話番号の列があります。権限はバケットとパスの IAM のポリシーだけで付けていたので、分析の担当者にも電話番号が見えていました。 分析の担当者のロール analyst に、会員の表 sales.members の SELECT を許します。 ExcludedColumnNames に phone を書き、電話番号の列を除きます。 列を選ぶ指定は、SELECT を許すときだけ使えます。 行やセルの単位は、データフィルターで決めます。 Lake Formation は、IAM の権限モデルを補う独自の権限モデルを持ち、アカウントをまたいだ共有もできます。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：会員の表には電話番号の列があります。権限はバケットとパスの IAM のポリシーだけで付けていたので、分析の担当者にも電話番号が見えていました。 分析の担当者のロール analyst に、会員の表 sales.members の SELECT を許します。 ExcludedColumnNames に phone を書き、電話番号の列を除きます。 列を選ぶ指定は、SELECT を許すときだけ使えます。 行やセルの単位は、データフィルターで決めます。 Lake Formation は、IAM の権限モデルを補う独自の権限モデルを持ち、アカウントをまたいだ共有もできます。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>分析の担当者のロール analyst に、会員の表 sales.members の SELECT を許します。</li><li>ExcludedColumnNames に phone を書き、電話番号の列を除きます。</li><li>列を選ぶ指定は、SELECT を許すときだけ使えます。</li><li>行やセルの単位は、データフィルターで決めます。</li><li>Lake Formation は、IAM の権限モデルを補う独自の権限モデルを持ち、アカウントをまたいだ共有もできます。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>データフィルターで、列の一覧と行の条件（<code>region = '東京'</code> など）を決めて許可します。</li></ul><h4>注意</h4><ul><li>場所を Lake Formation に登録し、<code>IAMAllowedPrincipals</code> の許可を外さないと、制限が効きません。</li></ul></div><!--/detail-->
 </section>
 <section data-case="2.1 ケース6" class="slide" data-slug="44" data-section="ケース6 の続き ・ AWS Lake Formation ・ 列の権限" data-subj="1" data-part="2.1 データストアの選び方">
     <h2>電話番号の列を<span class="accent">除いて</span>許す</h2>
@@ -974,7 +974,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>Lake Formation は、IAM の権限モデルを補う独自の権限モデルを持ちます。アカウントをまたいだ共有もできます。権限の細かい話は分野4で扱います。</div>
     <aside class="notes">Lake Formation は、IAM の権限モデルを補う独自の権限モデルを持ちます。アカウントをまたいだ共有もできます。権限の細かい話は分野4で扱います。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：Lake Formation は、IAM の権限モデルを補う独自の権限モデルを持ちます。アカウントをまたいだ共有もできます。権限の細かい話は分野4で扱います。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>Lake Formation は、IAM の権限モデルを補う独自の権限モデルを持ちます。</li><li>アカウントをまたいだ共有もできます。</li><li>権限の細かい話は分野4で扱います。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>Lake Formation は、IAM の権限モデルを補う独自の権限モデルを持ちます。</li><li>アカウントをまたいだ共有もできます。</li><li>権限の細かい話は分野4で扱います。</li></ul><h4>試験での問われ方</h4><ul><li>「列レベル」「行レベル」「データレイク」と出たら、Lake Formation です。</li></ul></div><!--/detail-->
 </section>
 <section data-anchor="q11" data-case="2.1 ケース6" class="slide" data-slug="46" data-section="確認問題 11" data-part="2.1 データストアの選び方">
     <h2>確認問題 11</h2>
@@ -1006,7 +1006,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>左がよくある間違い（似た商品を全件比べる）、右が正しい設計（HNSW の索引）です。商品の説明をベクトルにして Aurora PostgreSQL に置き、似た商品を出していました。索引がないので 50 万件と毎回距離を比べ、画面の表示に数秒かかっていました。</div>
     <aside class="notes">左がよくある間違い（似た商品を全件比べる）、右が正しい設計（HNSW の索引）です。商品の説明をベクトルにして Aurora PostgreSQL に置き、似た商品を出していました。索引がないので 50 万件と毎回距離を比べ、画面の表示に数秒かかっていました。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：左がよくある間違い（似た商品を全件比べる）、右が正しい設計（HNSW の索引）です。商品の説明をベクトルにして Aurora PostgreSQL に置き、似た商品を出していました。索引がないので 50 万件と毎回距離を比べ、画面の表示に数秒かかっていました。">詳しく</span>
-  <div class="detail" hidden><h4>場面</h4><ul><li>商品の説明をベクトルにして Aurora PostgreSQL に置き、似た商品を出していました。</li><li>索引がないので 50 万件と毎回距離を比べ、画面の表示に数秒かかっていました。</li></ul><h4>試験での問われ方</h4><ul><li>「近いベクトルを、索引で速く探す」→ Aurora PostgreSQL の pgvector と HNSW</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>場面</h4><ul><li>商品の説明をベクトルにして Aurora PostgreSQL に置き、似た商品を出していました。</li><li>索引がないので 50 万件と毎回距離を比べ、画面の表示に数秒かかっていました。</li></ul><h4>ほかの選択肢との違い</h4><ul><li>既存の PostgreSQL のデータと一緒に使うなら pgvector、大規模な検索なら OpenSearch Service、安い保管なら S3 Vectors です。</li></ul><h4>試験での問われ方</h4><ul><li>「近いベクトルを、索引で速く探す」→ Aurora PostgreSQL の pgvector と HNSW</li><li>「RDB のデータと、ベクトルの検索を 1 つの DB で」と出たら、pgvector です。</li></ul></div><!--/detail-->
 </section>
 <section data-case="2.1 ケース7" class="slide figfill mech" data-slug="49" data-section="ケース7 の続き ・ 構成と流れ" data-subj="1" data-part="2.1 データストアの選び方">
     <h2>ベクトルの列に <span class="accent">HNSW</span> の索引を作り、近いものを辿る</h2>
@@ -1014,7 +1014,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>商品の説明をベクトルにして Aurora PostgreSQL に置き、似た商品を出していました。索引がないので 50 万件と毎回距離を比べ、画面の表示に数秒かかっていました。 pgvector を入れ、items の embedding に USING hnsw の索引を作ります。 演算子のクラスは vector_cosine_ops です。&lt;=&gt; で cosine の距離が近い 5 件を探します。 索引の演算子のクラスと、問い合わせの距離をそろえます。 pgvector は 0.5.0 以上で HNSW が使えます。 Bedrock のナレッジベースは、Aurora PostgreSQL をベクトルの保存先に使えます。</div>
     <aside class="notes">商品の説明をベクトルにして Aurora PostgreSQL に置き、似た商品を出していました。索引がないので 50 万件と毎回距離を比べ、画面の表示に数秒かかっていました。 pgvector を入れ、items の embedding に USING hnsw の索引を作ります。 演算子のクラスは vector_cosine_ops です。&lt;=&gt; で cosine の距離が近い 5 件を探します。 索引の演算子のクラスと、問い合わせの距離をそろえます。 pgvector は 0.5.0 以上で HNSW が使えます。 Bedrock のナレッジベースは、Aurora PostgreSQL をベクトルの保存先に使えます。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：商品の説明をベクトルにして Aurora PostgreSQL に置き、似た商品を出していました。索引がないので 50 万件と毎回距離を比べ、画面の表示に数秒かかっていました。 pgvector を入れ、items の embedding に USING hnsw の索引を作ります。 演算子のクラスは vector_cosine_ops です。&lt;=&gt; で cosine の距離が近い 5 件を探します。 索引の演算子のクラスと、問い合わせの距離をそろえます。 pgvector は 0.5.0 以上で HNSW が使えます。 Bedrock のナレッジベースは、Aurora PostgreSQL をベクトルの保存先に使えます。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>pgvector を入れ、items の embedding に USING hnsw の索引を作ります。</li><li>演算子のクラスは vector_cosine_ops です。</li><li>&lt;=&gt; で cosine の距離が近い 5 件を探します。</li><li>索引の演算子のクラスと、問い合わせの距離をそろえます。</li><li>pgvector は 0.5.0 以上で HNSW が使えます。</li><li>Bedrock のナレッジベースは、Aurora PostgreSQL をベクトルの保存先に使えます。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li><code>CREATE INDEX … USING hnsw (embedding vector_cosine_ops)</code> で作ります。近似の検索で、速さと引き換えに、まれに漏れがあります。</li></ul><h4>注意</h4><ul><li>索引の距離の種類と、SQL の演算子（<code>&lt;=&gt;</code> はコサイン距離）をそろえます。</li></ul></div><!--/detail-->
 </section>
 <section data-case="2.1 ケース7" class="slide" data-slug="50" data-section="ケース7 の続き ・ Amazon Aurora ・ pgvector の HNSW の索引" data-subj="1" data-part="2.1 データストアの選び方">
     <h2><span class="tip" tabindex="0" data-tip="ベクトル：ここでは、文や画像の意味を、数の並びで表したもの">ベクトル</span>の列に、<span class="accent"><span class="tip" tabindex="0" data-tip="HNSW：Hierarchical Navigable Small Worlds。層に分けたグラフを上から辿り、近いベクトルを探す索引">HNSW</span></span> の索引を作る</h2>
@@ -1033,7 +1033,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>HNSW と IVFFlat の違いは、次のデッキのベクトルの索引の種類で扱います。Bedrock のナレッジベースは、Aurora PostgreSQL をベクトルの保存先に使えます。</div>
     <aside class="notes">HNSW と IVFFlat の違いは、次のデッキのベクトルの索引の種類で扱います。Bedrock のナレッジベースは、Aurora PostgreSQL をベクトルの保存先に使えます。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：HNSW と IVFFlat の違いは、次のデッキのベクトルの索引の種類で扱います。Bedrock のナレッジベースは、Aurora PostgreSQL をベクトルの保存先に使えます。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>HNSW と IVFFlat の違いは、次のデッキのベクトルの索引の種類で扱います。</li><li>Bedrock のナレッジベースは、Aurora PostgreSQL をベクトルの保存先に使えます。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>HNSW と IVFFlat の違いは、次のデッキのベクトルの索引の種類で扱います。</li><li>Bedrock のナレッジベースは、Aurora PostgreSQL をベクトルの保存先に使えます。</li></ul><h4>試験での問われ方</h4><ul><li>「RDB のデータと、ベクトルの検索を 1 つの DB で」と出たら、pgvector です。</li></ul></div><!--/detail-->
 </section>
 <section data-anchor="q13" data-case="2.1 ケース7" class="slide" data-slug="52" data-section="確認問題 13" data-part="2.1 データストアの選び方">
     <h2>確認問題 13</h2>
@@ -1065,7 +1065,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>左がよくある間違い（DB とキャッシュの二重）、右が正しい設計（MemoryDB に）です。カートは DB に書き、速く読むために別のキャッシュにも入れていました。2 つをそろえる処理を開発が書き、ずれる不具合が何度も出ていました。</div>
     <aside class="notes">左がよくある間違い（DB とキャッシュの二重）、右が正しい設計（MemoryDB に）です。カートは DB に書き、速く読むために別のキャッシュにも入れていました。2 つをそろえる処理を開発が書き、ずれる不具合が何度も出ていました。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：左がよくある間違い（DB とキャッシュの二重）、右が正しい設計（MemoryDB に）です。カートは DB に書き、速く読むために別のキャッシュにも入れていました。2 つをそろえる処理を開発が書き、ずれる不具合が何度も出ていました。">詳しく</span>
-  <div class="detail" hidden><h4>場面</h4><ul><li>カートは DB に書き、速く読むために別のキャッシュにも入れていました。</li><li>2 つをそろえる処理を開発が書き、ずれる不具合が何度も出ていました。</li></ul><h4>試験での問われ方</h4><ul><li>「キーで速く読み書きし、データも失わない 1 つの DB」→ MemoryDB</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>場面</h4><ul><li>カートは DB に書き、速く読むために別のキャッシュにも入れていました。</li><li>2 つをそろえる処理を開発が書き、ずれる不具合が何度も出ていました。</li></ul><h4>ほかの選択肢との違い</h4><ul><li>ElastiCache はほかの DB の前のキャッシュ、MemoryDB は主の DB として使えます。Valkey と互換です。</li></ul><h4>試験での問われ方</h4><ul><li>「キーで速く読み書きし、データも失わない 1 つの DB」→ MemoryDB</li><li>「マイクロ秒の読み取り」「データを失わない」「Redis 互換」と出たら、MemoryDB です。</li></ul></div><!--/detail-->
 </section>
 <section data-case="2.1 ケース8" class="slide figfill mech" data-slug="55" data-section="ケース8 の続き ・ 構成と流れ" data-subj="1" data-part="2.1 データストアの選び方">
     <h2>キーで速く読み、データも失わない <span class="accent">MemoryDB</span> を 1 つ</h2>
@@ -1073,7 +1073,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>カートは DB に書き、速く読むために別のキャッシュにも入れていました。2 つをそろえる処理を開発が書き、ずれる不具合が何度も出ていました。 カートを置く MemoryDB のクラスター minato-cart を、--engine valkey で作ります。 データはメモリにあり、キーで速く読み書きできます。 データは Multi-AZ のトランザクションログで、複数の AZ に失われないように保存されます。 アプリは、Valkey や Redis OSS のクライアントとコマンドのまま使えます。 キャッシュと DB を別に持つ形を MemoryDB に置き換え、構成を簡単にして費用を下げられます。</div>
     <aside class="notes">カートは DB に書き、速く読むために別のキャッシュにも入れていました。2 つをそろえる処理を開発が書き、ずれる不具合が何度も出ていました。 カートを置く MemoryDB のクラスター minato-cart を、--engine valkey で作ります。 データはメモリにあり、キーで速く読み書きできます。 データは Multi-AZ のトランザクションログで、複数の AZ に失われないように保存されます。 アプリは、Valkey や Redis OSS のクライアントとコマンドのまま使えます。 キャッシュと DB を別に持つ形を MemoryDB に置き換え、構成を簡単にして費用を下げられます。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：カートは DB に書き、速く読むために別のキャッシュにも入れていました。2 つをそろえる処理を開発が書き、ずれる不具合が何度も出ていました。 カートを置く MemoryDB のクラスター minato-cart を、--engine valkey で作ります。 データはメモリにあり、キーで速く読み書きできます。 データは Multi-AZ のトランザクションログで、複数の AZ に失われないように保存されます。 アプリは、Valkey や Redis OSS のクライアントとコマンドのまま使えます。 キャッシュと DB を別に持つ形を MemoryDB に置き換え、構成を簡単にして費用を下げられます。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>カートを置く MemoryDB のクラスター minato-cart を、--engine valkey で作ります。</li><li>データはメモリにあり、キーで速く読み書きできます。</li><li>データは Multi-AZ のトランザクションログで、複数の AZ に失われないように保存されます。</li><li>アプリは、Valkey や Redis OSS のクライアントとコマンドのまま使えます。</li><li>キャッシュと DB を別に持つ形を MemoryDB に置き換え、構成を簡単にして費用を下げられます。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>書き込みを、複数の AZ のトランザクションログに保存してから応答します。読み取りはマイクロ秒、書き込みは数ミリ秒です。</li></ul><h4>注意</h4><ul><li>すべてのデータがメモリに載るので、大きなデータでは費用が高くなります。</li></ul></div><!--/detail-->
 </section>
 <section data-case="2.1 ケース8" class="slide" data-slug="56" data-section="ケース8 の続き ・ Amazon MemoryDB ・ クラスターを作る" data-subj="1" data-part="2.1 データストアの選び方">
     <h2>キーで速く読む <span class="tip" tabindex="0" data-tip="DB：データベース。データを整理してためておく仕組み">DB</span> を、<span class="accent">1 つ</span>作る</h2>
@@ -1092,7 +1092,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>MemoryDB の文書は、キャッシュと DB を別に持つ形を MemoryDB に置き換え、構成を簡単にして費用を下げることを勧めています。</div>
     <aside class="notes">MemoryDB の文書は、キャッシュと DB を別に持つ形を MemoryDB に置き換え、構成を簡単にして費用を下げることを勧めています。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：MemoryDB の文書は、キャッシュと DB を別に持つ形を MemoryDB に置き換え、構成を簡単にして費用を下げることを勧めています。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>MemoryDB の文書は、キャッシュと DB を別に持つ形を MemoryDB に置き換え、構成を簡単にして費用を下げることを勧めています。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>MemoryDB の文書は、キャッシュと DB を別に持つ形を MemoryDB に置き換え、構成を簡単にして費用を下げることを勧めています。</li></ul><h4>試験での問われ方</h4><ul><li>「マイクロ秒の読み取り」「データを失わない」「Redis 互換」と出たら、MemoryDB です。</li></ul></div><!--/detail-->
 </section>
 <section data-anchor="q15" data-case="2.1 ケース8" class="slide" data-slug="58" data-section="確認問題 15" data-part="2.1 データストアの選び方">
     <h2>確認問題 15</h2>
@@ -1124,7 +1124,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>左がよくある間違い（CSV がメールで届く）、右が正しい設計（SFTP で S3 へ）です。取引先は、在庫の CSV を毎日メールで送ってきます。担当者が手作業で S3 に上げるまで、取り込みのジョブは待っていました。取引先のシステムは SFTP で送れます。</div>
     <aside class="notes">左がよくある間違い（CSV がメールで届く）、右が正しい設計（SFTP で S3 へ）です。取引先は、在庫の CSV を毎日メールで送ってきます。担当者が手作業で S3 に上げるまで、取り込みのジョブは待っていました。取引先のシステムは SFTP で送れます。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：左がよくある間違い（CSV がメールで届く）、右が正しい設計（SFTP で S3 へ）です。取引先は、在庫の CSV を毎日メールで送ってきます。担当者が手作業で S3 に上げるまで、取り込みのジョブは待っていました。取引先のシステムは SFTP で送れます。">詳しく</span>
-  <div class="detail" hidden><h4>場面</h4><ul><li>取引先は、在庫の CSV を毎日メールで送ってきます。</li><li>担当者が手作業で S3 に上げるまで、取り込みのジョブは待っていました。</li><li>取引先のシステムは SFTP で送れます。</li></ul><h4>試験での問われ方</h4><ul><li>「取引先は SFTP のまま S3 に受け、届いたら処理を始める」→ Transfer Family</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>場面</h4><ul><li>取引先は、在庫の CSV を毎日メールで送ってきます。</li><li>担当者が手作業で S3 に上げるまで、取り込みのジョブは待っていました。</li><li>取引先のシステムは SFTP で送れます。</li></ul><h4>ほかの選択肢との違い</h4><ul><li>Transfer Family は SFTP、FTPS、FTP、AS2 の受け口、DataSync は大量のファイルの同期です。</li></ul><h4>試験での問われ方</h4><ul><li>「取引先は SFTP のまま S3 に受け、届いたら処理を始める」→ Transfer Family</li><li>「取引先は SFTP のまま変えられない」と出たら、Transfer Family です。</li></ul></div><!--/detail-->
 </section>
 <section data-case="2.1 ケース9" class="slide figfill mech" data-slug="61" data-section="ケース9 の続き ・ 構成と流れ" data-subj="1" data-part="2.1 データストアの選び方">
     <h2><span class="accent">SFTP</span> で S3 に受け、届いたらワークフローで処理する</h2>
@@ -1132,7 +1132,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>取引先は、在庫の CSV を毎日メールで送ってきます。担当者が手作業で S3 に上げるまで、取り込みのジョブは待っていました。取引先のシステムは SFTP で送れます。 create-server の --protocols SFTP・--domain S3 で、取引先から S3 に受け取るサーバーを作ります。 --workflow-details の OnUpload で、アップロードが終わったらワークフローを動かします。 取引先は、アプリを変えずに今の SFTP のまま送れます。ファイルは S3 に置かれます。 プロトコルは SFTP・FTPS・FTP・AS2 とブラウザーです。 サイズが 0 のファイルでは、ワークフローは動きません。</div>
     <aside class="notes">取引先は、在庫の CSV を毎日メールで送ってきます。担当者が手作業で S3 に上げるまで、取り込みのジョブは待っていました。取引先のシステムは SFTP で送れます。 create-server の --protocols SFTP・--domain S3 で、取引先から S3 に受け取るサーバーを作ります。 --workflow-details の OnUpload で、アップロードが終わったらワークフローを動かします。 取引先は、アプリを変えずに今の SFTP のまま送れます。ファイルは S3 に置かれます。 プロトコルは SFTP・FTPS・FTP・AS2 とブラウザーです。 サイズが 0 のファイルでは、ワークフローは動きません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：取引先は、在庫の CSV を毎日メールで送ってきます。担当者が手作業で S3 に上げるまで、取り込みのジョブは待っていました。取引先のシステムは SFTP で送れます。 create-server の --protocols SFTP・--domain S3 で、取引先から S3 に受け取るサーバーを作ります。 --workflow-details の OnUpload で、アップロードが終わったらワークフローを動かします。 取引先は、アプリを変えずに今の SFTP のまま送れます。ファイルは S3 に置かれます。 プロトコルは SFTP・FTPS・FTP・AS2 とブラウザーです。 サイズが 0 のファイルでは、ワークフローは動きません。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>create-server の --protocols SFTP・--domain S3 で、取引先から S3 に受け取るサーバーを作ります。</li><li>--workflow-details の OnUpload で、アップロードが終わったらワークフローを動かします。</li><li>取引先は、アプリを変えずに今の SFTP のまま送れます。</li><li>ファイルは S3 に置かれます。</li><li>プロトコルは SFTP・FTPS・FTP・AS2 とブラウザーです。</li><li>サイズが 0 のファイルでは、ワークフローは動きません。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>マネージドワークフローで、受け取った後のコピー、タグ付け、復号、独自の処理をつなげられます。</li></ul><h4>注意</h4><ul><li>エンドポイントは、使わない間も時間で課金されます。利用者ごとに、見える範囲をホームディレクトリで絞ります。</li></ul></div><!--/detail-->
 </section>
 <section data-case="2.1 ケース9" class="slide" data-slug="62" data-section="ケース9 の続き ・ AWS Transfer Family ・ SFTP のサーバー" data-subj="1" data-part="2.1 データストアの選び方">
     <h2><span class="tip" tabindex="0" data-tip="Transfer Family：SFTP（暗号化したファイル転送）でファイルを受け取り、S3 などに置くサービス">SFTP</span> で受け、<span class="accent">届いたら</span>処理を始める</h2>
@@ -1151,7 +1151,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>プロトコルは SFTP・FTPS・FTP・AS2 とブラウザーです。サイズが 0 のファイルでは、ワークフローは動きません。Lambda の処理の中で Glue のジョブを始めるのは、この資料のまとめです。</div>
     <aside class="notes">プロトコルは SFTP・FTPS・FTP・AS2 とブラウザーです。サイズが 0 のファイルでは、ワークフローは動きません。Lambda の処理の中で Glue のジョブを始めるのは、この資料のまとめです。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：プロトコルは SFTP・FTPS・FTP・AS2 とブラウザーです。サイズが 0 のファイルでは、ワークフローは動きません。Lambda の処理の中で Glue のジョブを始めるのは、この資料のまとめです。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>プロトコルは SFTP・FTPS・FTP・AS2 とブラウザーです。</li><li>サイズが 0 のファイルでは、ワークフローは動きません。</li><li>Lambda の処理の中で Glue のジョブを始めるのは、この資料のまとめです。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>プロトコルは SFTP・FTPS・FTP・AS2 とブラウザーです。</li><li>サイズが 0 のファイルでは、ワークフローは動きません。</li><li>Lambda の処理の中で Glue のジョブを始めるのは、この資料のまとめです。</li></ul><h4>試験での問われ方</h4><ul><li>「取引先は SFTP のまま変えられない」と出たら、Transfer Family です。</li></ul></div><!--/detail-->
 </section>
 <section data-anchor="q17" data-case="2.1 ケース9" class="slide" data-slug="64" data-section="確認問題 17" data-part="2.1 データストアの選び方">
     <h2>確認問題 17</h2>

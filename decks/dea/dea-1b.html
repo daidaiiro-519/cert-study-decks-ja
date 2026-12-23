@@ -601,7 +601,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>タスク1.1、データの取り込みを行う、のスキル7から12です。</div>
     <aside class="notes">タスク1.1、データの取り込みを行う、のスキル7から12です。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：タスク1.1、データの取り込みを行う、のスキル7から12です。">詳しく</span>
-  <div class="detail" hidden><h4>この章で学ぶこと</h4><ul><li>ケース1：Lambda に読ませる</li><li>ケース2：分けて退避する</li><li>ケース3：並列度を上げる</li><li>ケース4：固定の IP で出る</li><li>ケース5：SG で自分を許す</li><li>ケース6：待って再試行</li><li>ケース7：キーを分散させる</li><li>ケース8：Proxy でまとめる</li><li>ケース9：専用の読み取り</li><li>ケース10：SNS で分ける</li><li>ケース11：残して再処理する</li><li>ケース12：状態を持たせる</li></ul><h4>読み方</h4><ul><li>タスク1.1、データの取り込みを行う、のスキル7から12です。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>この章で学ぶこと</h4><ul><li>ケース1：Lambda のイベントソースマッピングでストリームを読む</li><li>ケース2：失敗したバッチを分割して送信先に退避する</li><li>ケース3：並列化係数でシャードあたりの同時実行を増やす</li><li>ケース4：NAT ゲートウェイの Elastic IP で送信元を固定する</li><li>ケース5：自己参照のセキュリティグループで Glue を VPC の DB に接続する</li><li>ケース6：指数バックオフで未処理の項目を書き直す</li><li>ケース7：パーティションキーを分散させてホットシャードを防ぐ</li><li>ケース8：RDS Proxy で DB の接続を共有する</li><li>ケース9：拡張ファンアウトでコンシューマーごとに帯域を確保する</li><li>ケース10：SNS から SQS へファンアウトして処理を独立させる</li><li>ケース11：EventBridge のアーカイブとリプレイで再処理する</li><li>ケース12：タンブリングウィンドウで呼び出しをまたいで集計する</li></ul><h4>読み方</h4><ul><li>タスク1.1、データの取り込みを行う、のスキル7から12です。</li></ul></div><!--/detail-->
 </section>
 <section data-case="1.1 ゴール" class="slide episode big" data-slug="05" data-section="みなと商店の完成図（タスク 1.1）" data-subj="1" data-part="1.1 データの取り込み">
     <h2>1.1 後半の完成図：<span class="accent">止まらない取り込みと再処理</span></h2>
@@ -665,7 +665,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>左がよくある間違い（サーバーでストリームを読む）、右が正しい設計（Lambda に読ませる）です。みなと商店の注文のストリーム minato-orders は、1台のサーバーが読んでいました。ある夜そのサーバーが止まり、集計の表は朝まで更新されませんでした。</div>
     <aside class="notes">左がよくある間違い（サーバーでストリームを読む）、右が正しい設計（Lambda に読ませる）です。みなと商店の注文のストリーム minato-orders は、1台のサーバーが読んでいました。ある夜そのサーバーが止まり、集計の表は朝まで更新されませんでした。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：左がよくある間違い（サーバーでストリームを読む）、右が正しい設計（Lambda に読ませる）です。みなと商店の注文のストリーム minato-orders は、1台のサーバーが読んでいました。ある夜そのサーバーが止まり、集計の表は朝まで更新されませんでした。">詳しく</span>
-  <div class="detail" hidden><h4>場面</h4><ul><li>みなと商店の注文のストリーム minato-orders は、1台のサーバーが読んでいました。</li><li>ある夜そのサーバーが止まり、集計の表は朝まで更新されませんでした。</li></ul><h4>試験での問われ方</h4><ul><li>「サーバーを持たずに、シャードのレコードを関数で受ける」→ Lambda のイベントソースマッピング</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>場面</h4><ul><li>みなと商店の注文のストリーム minato-orders は、1台のサーバーが読んでいました。</li><li>ある夜そのサーバーが止まり、集計の表は朝まで更新されませんでした。</li></ul><h4>ほかの選択肢との違い</h4><ul><li>EC2 なら KCL（Kinesis Client Library）、Lambda ならイベントソースマッピングで、読んだ位置を管理します。</li></ul><h4>試験での問われ方</h4><ul><li>「サーバーを持たずに、シャードのレコードを関数で受ける」→ Lambda のイベントソースマッピング</li><li>「サーバーレス」「ストリームのレコードを処理」と出たら、イベントソースマッピングです。</li></ul></div><!--/detail-->
 </section>
 <section data-case="1.1 ケース1" class="slide figfill mech" data-slug="13" data-section="ケース1 の続き ・ 構成と流れ" data-subj="1" data-part="1.1 データの取り込み">
     <h2 style="font-size:60px"><span class="accent">イベントソースマッピング</span>が、シャードを読んで関数を呼ぶ</h2>
@@ -673,7 +673,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>みなと商店の注文のストリーム minato-orders は、1台のサーバーが読んでいました。ある夜そのサーバーが止まり、集計の表は朝まで更新されませんでした。 イベントソースマッピングを作ると、Lambda が minato-orders の各シャードを 1 秒に 1 回読みに行きます。 レコードがあれば、追いつくまでバッチを作ります。各バッチは 1 つのシャードのレコードです。 batch-size で 1 回の件数を 500 件に、バッチを待つ秒数（window）を 5 秒にします。 Lambda はバッチで関数 order-agg を呼び、関数が集計の表に書きます。読むサーバーを持たなくてよくなります。 同じレコードが 2 回処理されることがあるので、2 回処理しても結果が変わらない作りにします。</div>
     <aside class="notes">みなと商店の注文のストリーム minato-orders は、1台のサーバーが読んでいました。ある夜そのサーバーが止まり、集計の表は朝まで更新されませんでした。 イベントソースマッピングを作ると、Lambda が minato-orders の各シャードを 1 秒に 1 回読みに行きます。 レコードがあれば、追いつくまでバッチを作ります。各バッチは 1 つのシャードのレコードです。 batch-size で 1 回の件数を 500 件に、バッチを待つ秒数（window）を 5 秒にします。 Lambda はバッチで関数 order-agg を呼び、関数が集計の表に書きます。読むサーバーを持たなくてよくなります。 同じレコードが 2 回処理されることがあるので、2 回処理しても結果が変わらない作りにします。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：みなと商店の注文のストリーム minato-orders は、1台のサーバーが読んでいました。ある夜そのサーバーが止まり、集計の表は朝まで更新されませんでした。 イベントソースマッピングを作ると、Lambda が minato-orders の各シャードを 1 秒に 1 回読みに行きます。 レコードがあれば、追いつくまでバッチを作ります。各バッチは 1 つのシャードのレコードです。 batch-size で 1 回の件数を 500 件に、バッチを待つ秒数（window）を 5 秒にします。 Lambda はバッチで関数 order-agg を呼び、関数が集計の表に書きます。読むサーバーを持たなくてよくなります。 同じレコードが 2 回処理されることがあるので、2 回処理しても結果が変わらない作りにします。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>イベントソースマッピングを作ると、Lambda が minato-orders の各シャードを 1 秒に 1 回読みに行きます。</li><li>レコードがあれば、追いつくまでバッチを作ります。</li><li>各バッチは 1 つのシャードのレコードです。</li><li>batch-size で 1 回の件数を 500 件に、バッチを待つ秒数（window）を 5 秒にします。</li><li>Lambda はバッチで関数 order-agg を呼び、関数が集計の表に書きます。</li><li>読むサーバーを持たなくてよくなります。</li><li>同じレコードが 2 回処理されることがあるので、2 回処理しても結果が変わらない作りにします。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>Lambda がシャードを 1 秒に 1 回ポーリングし、バッチサイズかウィンドウに達すると、関数を呼び出します。</li></ul><h4>注意</h4><ul><li>同じレコードが 2 回処理されることがあります。処理は、べき等にします。</li></ul></div><!--/detail-->
 </section>
 <section data-case="1.1 ケース1" class="slide" data-slug="14" data-section="ケース1 の続き ・ AWS Lambda ・ Kinesis のイベントソースマッピング" data-subj="1" data-part="1.1 データの取り込み">
     <h2><span class="tip" tabindex="0" data-tip="ストリーム・ストリーミング：途切れずに流れてくるデータと、それを流れたまま処理すること">ストリーム</span>を、<span class="accent">関数</span>に読ませる</h2>
@@ -692,7 +692,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>Lambda はイベントソースマッピングで、各シャードを1秒に1回読みに行き、レコードがあれば追いつくまでバッチを作って関数を呼びます。同じレコードが2回処理されることがあるので、関数は同じレコードを2回処理しても結果が変わらない作りにすることが勧められています。</div>
     <aside class="notes">Lambda はイベントソースマッピングで、各シャードを1秒に1回読みに行き、レコードがあれば追いつくまでバッチを作って関数を呼びます。同じレコードが2回処理されることがあるので、関数は同じレコードを2回処理しても結果が変わらない作りにすることが勧められています。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：Lambda はイベントソースマッピングで、各シャードを1秒に1回読みに行き、レコードがあれば追いつくまでバッチを作って関数を呼びます。同じレコードが2回処理されることがあるので、関数は同じレコードを2回処理しても結果が変わらない作りにすることが勧められています。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>Lambda はイベントソースマッピングで、各シャードを1秒に1回読みに行き、レコードがあれば追いつくまでバッチを作って関数を呼びます。</li><li>同じレコードが2回処理されることがあるので、関数は同じレコードを2回処理しても結果が変わらない作りにすることが勧められています。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>Lambda はイベントソースマッピングで、各シャードを1秒に1回読みに行き、レコードがあれば追いつくまでバッチを作って関数を呼びます。</li><li>同じレコードが2回処理されることがあるので、関数は同じレコードを2回処理しても結果が変わらない作りにすることが勧められています。</li></ul><h4>試験での問われ方</h4><ul><li>「サーバーレス」「ストリームのレコードを処理」と出たら、イベントソースマッピングです。</li></ul></div><!--/detail-->
 </section>
 <section data-anchor="q1" data-case="1.1 ケース1" class="slide" data-slug="16" data-section="確認問題 1" data-part="1.1 データの取り込み">
     <h2>確認問題 1</h2>
@@ -724,7 +724,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>左がよくある間違い（壊れた 1 件で止まる）、右が正しい設計（分けて退避する）です。壊れた注文が1件ストリームに入り、関数は同じバッチで失敗し続けました。そのシャードのあとの注文は、何時間も進みませんでした。</div>
     <aside class="notes">左がよくある間違い（壊れた 1 件で止まる）、右が正しい設計（分けて退避する）です。壊れた注文が1件ストリームに入り、関数は同じバッチで失敗し続けました。そのシャードのあとの注文は、何時間も進みませんでした。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：左がよくある間違い（壊れた 1 件で止まる）、右が正しい設計（分けて退避する）です。壊れた注文が1件ストリームに入り、関数は同じバッチで失敗し続けました。そのシャードのあとの注文は、何時間も進みませんでした。">詳しく</span>
-  <div class="detail" hidden><h4>場面</h4><ul><li>壊れた注文が1件ストリームに入り、関数は同じバッチで失敗し続けました。</li><li>そのシャードのあとの注文は、何時間も進みませんでした。</li></ul><h4>試験での問われ方</h4><ul><li>「壊れた 1 件だけを外へ出し、残りを進める」→ バッチの分割・再試行の上限・失敗時の送信先</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>場面</h4><ul><li>壊れた注文が1件ストリームに入り、関数は同じバッチで失敗し続けました。</li><li>そのシャードのあとの注文は、何時間も進みませんでした。</li></ul><h4>ほかの選択肢との違い</h4><ul><li>Kinesis では、失敗するとシャードの順序を守るために止まります。SQS の標準キューは、ほかのメッセージを処理し続けます。</li></ul><h4>試験での問われ方</h4><ul><li>「壊れた 1 件だけを外へ出し、残りを進める」→ バッチの分割・再試行の上限・失敗時の送信先</li><li>「1 件の不正なレコードで、処理が進まない」と出たら、バッチの分割です。</li></ul></div><!--/detail-->
 </section>
 <section data-case="1.1 ケース2" class="slide figfill mech" data-slug="19" data-section="ケース2 の続き ・ 構成と流れ" data-subj="1" data-part="1.1 データの取り込み">
     <h2>失敗したバッチは<span class="accent">分けて</span>、処理できなかった分は<span class="accent">送信先</span>へ</h2>
@@ -732,7 +732,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>壊れた注文が1件ストリームに入り、関数は同じバッチで失敗し続けました。そのシャードのあとの注文は、何時間も進みませんでした。 壊れた注文が 1 件入ったバッチで、関数 order-agg がエラーを返します。 bisect-batch-on-function-error で、失敗したバッチを 2 つに分けて呼び直します。分けても再試行の回数は使いません。 再試行は 3 回まで、1 時間（3600 秒）より古いレコードは諦めます。ReportBatchItemFailures で、関数は失敗したレコードだけを返せます。 処理できなかったバッチの情報は SQS のキューへ送られます。届くのはシャードの ID とシーケンス番号だけなので、期限切れの前にストリームから読み直します。 既定の設定のままだと、壊れたレコードがあるとシャードの処理が最大 1 週間止まることがあります。</div>
     <aside class="notes">壊れた注文が1件ストリームに入り、関数は同じバッチで失敗し続けました。そのシャードのあとの注文は、何時間も進みませんでした。 壊れた注文が 1 件入ったバッチで、関数 order-agg がエラーを返します。 bisect-batch-on-function-error で、失敗したバッチを 2 つに分けて呼び直します。分けても再試行の回数は使いません。 再試行は 3 回まで、1 時間（3600 秒）より古いレコードは諦めます。ReportBatchItemFailures で、関数は失敗したレコードだけを返せます。 処理できなかったバッチの情報は SQS のキューへ送られます。届くのはシャードの ID とシーケンス番号だけなので、期限切れの前にストリームから読み直します。 既定の設定のままだと、壊れたレコードがあるとシャードの処理が最大 1 週間止まることがあります。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：壊れた注文が1件ストリームに入り、関数は同じバッチで失敗し続けました。そのシャードのあとの注文は、何時間も進みませんでした。 壊れた注文が 1 件入ったバッチで、関数 order-agg がエラーを返します。 bisect-batch-on-function-error で、失敗したバッチを 2 つに分けて呼び直します。分けても再試行の回数は使いません。 再試行は 3 回まで、1 時間（3600 秒）より古いレコードは諦めます。ReportBatchItemFailures で、関数は失敗したレコードだけを返せます。 処理できなかったバッチの情報は SQS のキューへ送られます。届くのはシャードの ID とシーケンス番号だけなので、期限切れの前にストリームから読み直します。 既定の設定のままだと、壊れたレコードがあるとシャードの処理が最大 1 週間止まることがあります。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>壊れた注文が 1 件入ったバッチで、関数 order-agg がエラーを返します。</li><li>bisect-batch-on-function-error で、失敗したバッチを 2 つに分けて呼び直します。</li><li>分けても再試行の回数は使いません。</li><li>再試行は 3 回まで、1 時間（3600 秒）より古いレコードは諦めます。</li><li>ReportBatchItemFailures で、関数は失敗したレコードだけを返せます。</li><li>処理できなかったバッチの情報は SQS のキューへ送られます。</li><li>届くのはシャードの ID とシーケンス番号だけなので、期限切れの前にストリームから読み直します。</li><li>既定の設定のままだと、壊れたレコードがあるとシャードの処理が最大 1 週間止まることがあります。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li><code>BisectBatchOnFunctionError</code>、<code>MaximumRetryAttempts</code>、<code>MaximumRecordAgeInSeconds</code> と、送信先を設定します。</li></ul><h4>注意</h4><ul><li>送信先が SQS か SNS なら、届くのはシャードと位置の情報だけです。S3 を選ぶと、レコードの中身も残せます。</li></ul></div><!--/detail-->
 </section>
 <section data-case="1.1 ケース2" class="slide" data-slug="20" data-section="ケース2 の続き ・ AWS Lambda ・ 失敗したバッチの扱い" data-subj="1" data-part="1.1 データの取り込み">
     <h2>壊れた 1 件は、<span class="accent">分けて外へ出す</span></h2>
@@ -751,7 +751,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>既定の設定では、壊れたレコードがあるとシャードの処理が最大1週間止まることがあります。失敗時の送信先が SQS か SNS なら、シャードの ID とシーケンス番号だけが届くので、レコードが期限切れになる前にストリームから読み直します。</div>
     <aside class="notes">既定の設定では、壊れたレコードがあるとシャードの処理が最大1週間止まることがあります。失敗時の送信先が SQS か SNS なら、シャードの ID とシーケンス番号だけが届くので、レコードが期限切れになる前にストリームから読み直します。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：既定の設定では、壊れたレコードがあるとシャードの処理が最大1週間止まることがあります。失敗時の送信先が SQS か SNS なら、シャードの ID とシーケンス番号だけが届くので、レコードが期限切れになる前にストリームから読み直します。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>既定の設定では、壊れたレコードがあるとシャードの処理が最大1週間止まることがあります。</li><li>失敗時の送信先が SQS か SNS なら、シャードの ID とシーケンス番号だけが届くので、レコードが期限切れになる前にストリームから読み直します。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>既定の設定では、壊れたレコードがあるとシャードの処理が最大1週間止まることがあります。</li><li>失敗時の送信先が SQS か SNS なら、シャードの ID とシーケンス番号だけが届くので、レコードが期限切れになる前にストリームから読み直します。</li></ul><h4>試験での問われ方</h4><ul><li>「1 件の不正なレコードで、処理が進まない」と出たら、バッチの分割です。</li></ul></div><!--/detail-->
 </section>
 <section data-anchor="q3" data-case="1.1 ケース2" class="slide" data-slug="22" data-section="確認問題 3" data-part="1.1 データの取り込み">
     <h2>確認問題 3</h2>
@@ -783,7 +783,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>左がよくある間違い（関数が追いつかない）、右が正しい設計（並列度を上げる）です。セールで注文が5倍になりました。関数はシャードごとに1つずつ動くので、集計は30分遅れました。</div>
     <aside class="notes">左がよくある間違い（関数が追いつかない）、右が正しい設計（並列度を上げる）です。セールで注文が5倍になりました。関数はシャードごとに1つずつ動くので、集計は30分遅れました。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：左がよくある間違い（関数が追いつかない）、右が正しい設計（並列度を上げる）です。セールで注文が5倍になりました。関数はシャードごとに1つずつ動くので、集計は30分遅れました。">詳しく</span>
-  <div class="detail" hidden><h4>場面</h4><ul><li>セールで注文が5倍になりました。</li><li>関数はシャードごとに1つずつ動くので、集計は30分遅れました。</li></ul><h4>試験での問われ方</h4><ul><li>「シャードを増やさずに、同時に動く関数を増やす」→ 並列度とバッチのサイズ</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>場面</h4><ul><li>セールで注文が5倍になりました。</li><li>関数はシャードごとに1つずつ動くので、集計は30分遅れました。</li></ul><h4>ほかの選択肢との違い</h4><ul><li>シャードを増やすと書き込みの上限も増えますが、料金も増えます。処理だけが遅いなら、並列化係数です。</li></ul><h4>試験での問われ方</h4><ul><li>「シャードを増やさずに、同時に動く関数を増やす」→ 並列度とバッチのサイズ</li><li><code>IteratorAge</code> が増え続けると出たら、関数の処理が追いついていません。</li></ul></div><!--/detail-->
 </section>
 <section data-case="1.1 ケース3" class="slide figfill mech" data-slug="25" data-section="ケース3 の続き ・ 構成と流れ" data-subj="1" data-part="1.1 データの取り込み">
     <h2><span class="accent">並列度</span>で、1 つのシャードを 4 つの関数で読む</h2>
@@ -791,7 +791,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>セールで注文が5倍になりました。関数はシャードごとに1つずつ動くので、集計は30分遅れました。 セールで注文が 5 倍になり、シャードごとに 1 つずつ動く関数では、集計が 30 分遅れました。 parallelization-factor を 4 にすると、シャードを増やさずに、1 つのシャードを最大 4 つのバッチで同時に処理します。値は 1〜10 です。 並列度を上げても、同じパーティションキーのレコードの順は守られます。 batch-size を 1000 にして、1 回に受ける件数も大きくします。 同時に動く関数はシャードの数と並列度の掛け算です。100 シャードで並列度 4 なら、最大 400 です。</div>
     <aside class="notes">セールで注文が5倍になりました。関数はシャードごとに1つずつ動くので、集計は30分遅れました。 セールで注文が 5 倍になり、シャードごとに 1 つずつ動く関数では、集計が 30 分遅れました。 parallelization-factor を 4 にすると、シャードを増やさずに、1 つのシャードを最大 4 つのバッチで同時に処理します。値は 1〜10 です。 並列度を上げても、同じパーティションキーのレコードの順は守られます。 batch-size を 1000 にして、1 回に受ける件数も大きくします。 同時に動く関数はシャードの数と並列度の掛け算です。100 シャードで並列度 4 なら、最大 400 です。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：セールで注文が5倍になりました。関数はシャードごとに1つずつ動くので、集計は30分遅れました。 セールで注文が 5 倍になり、シャードごとに 1 つずつ動く関数では、集計が 30 分遅れました。 parallelization-factor を 4 にすると、シャードを増やさずに、1 つのシャードを最大 4 つのバッチで同時に処理します。値は 1〜10 です。 並列度を上げても、同じパーティションキーのレコードの順は守られます。 batch-size を 1000 にして、1 回に受ける件数も大きくします。 同時に動く関数はシャードの数と並列度の掛け算です。100 シャードで並列度 4 なら、最大 400 です。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>セールで注文が 5 倍になり、シャードごとに 1 つずつ動く関数では、集計が 30 分遅れました。</li><li>parallelization-factor を 4 にすると、シャードを増やさずに、1 つのシャードを最大 4 つのバッチで同時に処理します。</li><li>値は 1〜10 です。</li><li>並列度を上げても、同じパーティションキーのレコードの順は守られます。</li><li>batch-size を 1000 にして、1 回に受ける件数も大きくします。</li><li>同時に動く関数はシャードの数と並列度の掛け算です。</li><li>100 シャードで並列度 4 なら、最大 400 です。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li><code>ParallelizationFactor</code> は 1〜10 です。同じパーティションキーの順序は守られます。</li></ul><h4>注意</h4><ul><li>バッチサイズを大きくすると、1 回の処理の時間も長くなります。タイムアウトを確認します。</li></ul></div><!--/detail-->
 </section>
 <section data-case="1.1 ケース3" class="slide" data-slug="26" data-section="ケース3 の続き ・ AWS Lambda ・ 並列度" data-subj="1" data-part="1.1 データの取り込み">
     <h2>1 つの<span class="tip" tabindex="0" data-tip="シャード：Kinesis Data Streams のストリームを分けた単位。書き込みと読み取りの量を受け持つ">シャード</span>を、<span class="accent">4 つの関数</span>で読む</h2>
@@ -810,7 +810,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>シャードの数が多いほど、同時に処理されるバッチも増え、エラーのときに止まる範囲が小さくなります。</div>
     <aside class="notes">シャードの数が多いほど、同時に処理されるバッチも増え、エラーのときに止まる範囲が小さくなります。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：シャードの数が多いほど、同時に処理されるバッチも増え、エラーのときに止まる範囲が小さくなります。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>シャードの数が多いほど、同時に処理されるバッチも増え、エラーのときに止まる範囲が小さくなります。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>シャードの数が多いほど、同時に処理されるバッチも増え、エラーのときに止まる範囲が小さくなります。</li></ul><h4>試験での問われ方</h4><ul><li><code>IteratorAge</code> が増え続けると出たら、関数の処理が追いついていません。</li></ul></div><!--/detail-->
 </section>
 <section data-anchor="q5" data-case="1.1 ケース3" class="slide" data-slug="28" data-section="確認問題 5" data-part="1.1 データの取り込み">
     <h2>確認問題 5</h2>
@@ -842,7 +842,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>左がよくある間違い（取引先に IP で拒否される）、右が正しい設計（固定の IP で出る）です。取引先の API は、許可した IP からの要求しか受け付けません。みなと商店のジョブは出る IP が決まらず、リクエストは拒否されていました。</div>
     <aside class="notes">左がよくある間違い（取引先に IP で拒否される）、右が正しい設計（固定の IP で出る）です。取引先の API は、許可した IP からの要求しか受け付けません。みなと商店のジョブは出る IP が決まらず、リクエストは拒否されていました。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：左がよくある間違い（取引先に IP で拒否される）、右が正しい設計（固定の IP で出る）です。取引先の API は、許可した IP からの要求しか受け付けません。みなと商店のジョブは出る IP が決まらず、リクエストは拒否されていました。">詳しく</span>
-  <div class="detail" hidden><h4>場面</h4><ul><li>取引先の API は、許可した IP からの要求しか受け付けません。</li><li>みなと商店のジョブは出る IP が決まらず、リクエストは拒否されていました。</li></ul><h4>試験での問われ方</h4><ul><li>「取り込みの通信を、決まった 1 つの IP から出す」→ NAT ゲートウェイの Elastic IP</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>場面</h4><ul><li>取引先の API は、許可した IP からの要求しか受け付けません。</li><li>みなと商店のジョブは出る IP が決まらず、リクエストは拒否されていました。</li></ul><h4>ほかの選択肢との違い</h4><ul><li>受信の側で IP を固定するなら NLB や Global Accelerator、送信の側なら NAT ゲートウェイの Elastic IP です。</li></ul><h4>試験での問われ方</h4><ul><li>「取り込みの通信を、決まった 1 つの IP から出す」→ NAT ゲートウェイの Elastic IP</li><li>「取引先の許可リストに登録」と出たら、NAT ゲートウェイの Elastic IP です。</li></ul></div><!--/detail-->
 </section>
 <section data-case="1.1 ケース4" class="slide figfill mech" data-slug="31" data-section="ケース4 の続き ・ 構成と流れ" data-subj="1" data-part="1.1 データの取り込み">
     <h2>外へ出る通信は、<span class="accent">NAT ゲートウェイ</span>の 1 つの IP から出る</h2>
@@ -850,7 +850,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>取引先の API は、許可した IP からの要求しか受け付けません。みなと商店のジョブは出る IP が決まらず、リクエストは拒否されていました。 Glue のジョブは、VPC のプライベートサブネットで動きます。 ジョブが外へ出る通信は、パブリックの NAT ゲートウェイを通ります。 送信元の IP は、NAT ゲートウェイの Elastic IP になります。 取引先には、この 1 つの IP を許可リストに入れてもらいます。 aws:SourceIp の条件キーは、VPC エンドポイントを通るリクエストには入りません。そこを絞るには aws:SourceVpce か aws:SourceVpc を使います。</div>
     <aside class="notes">取引先の API は、許可した IP からの要求しか受け付けません。みなと商店のジョブは出る IP が決まらず、リクエストは拒否されていました。 Glue のジョブは、VPC のプライベートサブネットで動きます。 ジョブが外へ出る通信は、パブリックの NAT ゲートウェイを通ります。 送信元の IP は、NAT ゲートウェイの Elastic IP になります。 取引先には、この 1 つの IP を許可リストに入れてもらいます。 aws:SourceIp の条件キーは、VPC エンドポイントを通るリクエストには入りません。そこを絞るには aws:SourceVpce か aws:SourceVpc を使います。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：取引先の API は、許可した IP からの要求しか受け付けません。みなと商店のジョブは出る IP が決まらず、リクエストは拒否されていました。 Glue のジョブは、VPC のプライベートサブネットで動きます。 ジョブが外へ出る通信は、パブリックの NAT ゲートウェイを通ります。 送信元の IP は、NAT ゲートウェイの Elastic IP になります。 取引先には、この 1 つの IP を許可リストに入れてもらいます。 aws:SourceIp の条件キーは、VPC エンドポイントを通るリクエストには入りません。そこを絞るには aws:SourceVpce か aws:SourceVpc を使います。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>Glue のジョブは、VPC のプライベートサブネットで動きます。</li><li>ジョブが外へ出る通信は、パブリックの NAT ゲートウェイを通ります。</li><li>送信元の IP は、NAT ゲートウェイの Elastic IP になります。</li><li>取引先には、この 1 つの IP を許可リストに入れてもらいます。</li><li>aws:SourceIp の条件キーは、VPC エンドポイントを通るリクエストには入りません。</li><li>そこを絞るには aws:SourceVpce か aws:SourceVpc を使います。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>Glue の接続にプライベートサブネットを指定し、そのルートを NAT ゲートウェイに向けます。</li></ul><h4>注意</h4><ul><li>AZ ごとに NAT ゲートウェイを置くと、登録する IP アドレスも、その数だけ増えます。</li></ul></div><!--/detail-->
 </section>
 <section data-case="1.1 ケース4" class="slide" data-slug="32" data-section="ケース4 の続き ・ Amazon VPC ・ NAT ゲートウェイで出る IP を決める" data-subj="1" data-part="1.1 データの取り込み">
     <h2>出る <span class="tip" tabindex="0" data-tip="IP：ネットワークの中の住所の番号">IP</span> は、<span class="accent"><span class="tip" tabindex="0" data-tip="NAT：プライベートな区画から、外へ出る通信だけを通す出口">NAT</span> の <span class="tip" tabindex="0" data-tip="Elastic IP：固定のパブリック IPv4 アドレス。サーバーに付け替えられる">Elastic IP</span></span> になる</h2>
@@ -858,7 +858,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>Amazon VPC のプライベートサブネットで動く AWS Glue のジョブが、パブリックの NAT ゲートウェイを通って外へ出ると、送信元の IP は NAT ゲートウェイの Elastic IP になります。取引先には、この1つの IP を許可リストに入れてもらいます。</div>
     <aside class="notes">Amazon VPC のプライベートサブネットで動く AWS Glue のジョブが、パブリックの NAT ゲートウェイを通って外へ出ると、送信元の IP は NAT ゲートウェイの Elastic IP になります。取引先には、この1つの IP を許可リストに入れてもらいます。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：Amazon VPC のプライベートサブネットで動く AWS Glue のジョブが、パブリックの NAT ゲートウェイを通って外へ出ると、送信元の IP は NAT ゲートウェイの Elastic IP になります。取引先には、この1つの IP を許可リストに入れてもらいます。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>Amazon VPC のプライベートサブネットで動く AWS Glue のジョブが、パブリックの NAT ゲートウェイを通って外へ出ると、送信元の IP は NAT ゲートウェイの Elastic IP になります。</li><li>取引先には、この1つの IP を許可リストに入れてもらいます。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>Amazon VPC のプライベートサブネットで動く AWS Glue のジョブが、パブリックの NAT ゲートウェイを通って外へ出ると、送信元の IP は NAT ゲートウェイの Elastic IP になります。</li><li>取引先には、この1つの IP を許可リストに入れてもらいます。</li></ul><h4>試験での問われ方</h4><ul><li>「取引先の許可リストに登録」と出たら、NAT ゲートウェイの Elastic IP です。</li></ul></div><!--/detail-->
 </section>
 <section data-case="1.1 ケース4" class="slide" data-slug="33" data-section="ケース4 の続き ・ Amazon VPC ・ IP の許可リストの保存場所" data-subj="1" data-part="1.1 データの取り込み">
     <h2><span class="tip" tabindex="0" data-tip="許可リスト：通信やリクエストを受け付ける送信元を並べた一覧">許可リスト</span>は、<span class="accent">保存場所</span>ごとに書き方が違う</h2>
@@ -866,7 +866,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>aws:SourceIp の条件キーは、VPC エンドポイントを通るリクエストには入りません。VPC エンドポイントから来る通信を絞るには、aws:SourceVpce か aws:SourceVpc を使います。</div>
     <aside class="notes">aws:SourceIp の条件キーは、VPC エンドポイントを通るリクエストには入りません。VPC エンドポイントから来る通信を絞るには、aws:SourceVpce か aws:SourceVpc を使います。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：aws:SourceIp の条件キーは、VPC エンドポイントを通るリクエストには入りません。VPC エンドポイントから来る通信を絞るには、aws:SourceVpce か aws:SourceVpc を使います。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>aws:SourceIp の条件キーは、VPC エンドポイントを通るリクエストには入りません。</li><li>VPC エンドポイントから来る通信を絞るには、aws:SourceVpce か aws:SourceVpc を使います。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>aws:SourceIp の条件キーは、VPC エンドポイントを通るリクエストには入りません。</li><li>VPC エンドポイントから来る通信を絞るには、aws:SourceVpce か aws:SourceVpc を使います。</li></ul><h4>試験での問われ方</h4><ul><li>「取引先の許可リストに登録」と出たら、NAT ゲートウェイの Elastic IP です。</li></ul></div><!--/detail-->
 </section>
 <section data-anchor="q7" data-case="1.1 ケース4" class="slide" data-slug="34" data-section="確認問題 7" data-part="1.1 データの取り込み">
     <h2>確認問題 7</h2>
@@ -898,7 +898,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>左がよくある間違い（Glue が DB に入れない）、右が正しい設計（SG で自分を許す）です。在庫の DB は VPC の中にあります。Glue の接続のテストは時間切れになり、担当者は DB を外に出そうとしていました。</div>
     <aside class="notes">左がよくある間違い（Glue が DB に入れない）、右が正しい設計（SG で自分を許す）です。在庫の DB は VPC の中にあります。Glue の接続のテストは時間切れになり、担当者は DB を外に出そうとしていました。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：左がよくある間違い（Glue が DB に入れない）、右が正しい設計（SG で自分を許す）です。在庫の DB は VPC の中にあります。Glue の接続のテストは時間切れになり、担当者は DB を外に出そうとしていました。">詳しく</span>
-  <div class="detail" hidden><h4>場面</h4><ul><li>在庫の DB は VPC の中にあります。</li><li>Glue の接続のテストは時間切れになり、担当者は DB を外に出そうとしていました。</li></ul><h4>試験での問われ方</h4><ul><li>「DB を外に出さずに、VPC の中の DB を Glue で読む」→ 自分自身を送信元にした SG のルール</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>場面</h4><ul><li>在庫の DB は VPC の中にあります。</li><li>Glue の接続のテストは時間切れになり、担当者は DB を外に出そうとしていました。</li></ul><h4>ほかの選択肢との違い</h4><ul><li>DB の側では、<code>sg-etl</code> からの DB のポートだけを許可します。インターネットには公開しません。</li></ul><h4>試験での問われ方</h4><ul><li>「DB を外に出さずに、VPC の中の DB を Glue で読む」→ 自分自身を送信元にした SG のルール</li><li>「At least one security group must open all ingress ports」と出たら、自己参照のルールです。</li></ul></div><!--/detail-->
 </section>
 <section data-case="1.1 ケース5" class="slide figfill mech" data-slug="37" data-section="ケース5 の続き ・ 構成と流れ" data-subj="1" data-part="1.1 データの取り込み">
     <h2>Glue の SG は、<span class="accent">自分自身</span>からの受信を許す</h2>
@@ -906,7 +906,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>在庫の DB は VPC の中にあります。Glue の接続のテストは時間切れになり、担当者は DB を外に出そうとしていました。 Glue の接続にはセキュリティグループ sg-etl を付け、ジョブは VPC の中で動きます。 Glue はジョブのコンポーネントどうしで通信するので、sg-etl に、自分自身を送信元にした全 TCP の受信ルールを足します。 在庫の DB の SG sg-db では、sg-etl からの 3306 番を許します。 送信を絞っているときは、自分自身への全 TCP と、S3 のゲートウェイエンドポイントのプレフィックスリストへの HTTPS（443）を足します。送信をすべて許していれば足しません。 DB を外に出す必要はなく、自分を許しても VPC は外へ開きません。</div>
     <aside class="notes">在庫の DB は VPC の中にあります。Glue の接続のテストは時間切れになり、担当者は DB を外に出そうとしていました。 Glue の接続にはセキュリティグループ sg-etl を付け、ジョブは VPC の中で動きます。 Glue はジョブのコンポーネントどうしで通信するので、sg-etl に、自分自身を送信元にした全 TCP の受信ルールを足します。 在庫の DB の SG sg-db では、sg-etl からの 3306 番を許します。 送信を絞っているときは、自分自身への全 TCP と、S3 のゲートウェイエンドポイントのプレフィックスリストへの HTTPS（443）を足します。送信をすべて許していれば足しません。 DB を外に出す必要はなく、自分を許しても VPC は外へ開きません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：在庫の DB は VPC の中にあります。Glue の接続のテストは時間切れになり、担当者は DB を外に出そうとしていました。 Glue の接続にはセキュリティグループ sg-etl を付け、ジョブは VPC の中で動きます。 Glue はジョブのコンポーネントどうしで通信するので、sg-etl に、自分自身を送信元にした全 TCP の受信ルールを足します。 在庫の DB の SG sg-db では、sg-etl からの 3306 番を許します。 送信を絞っているときは、自分自身への全 TCP と、S3 のゲートウェイエンドポイントのプレフィックスリストへの HTTPS（443）を足します。送信をすべて許していれば足しません。 DB を外に出す必要はなく、自分を許しても VPC は外へ開きません。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>Glue の接続にはセキュリティグループ sg-etl を付け、ジョブは VPC の中で動きます。</li><li>Glue はジョブのコンポーネントどうしで通信するので、sg-etl に、自分自身を送信元にした全 TCP の受信ルールを足します。</li><li>在庫の DB の SG sg-db では、sg-etl からの 3306 番を許します。</li><li>送信を絞っているときは、自分自身への全 TCP と、S3 のゲートウェイエンドポイントのプレフィックスリストへの HTTPS（443）を足します。</li><li>送信をすべて許していれば足しません。</li><li>DB を外に出す必要はなく、自分を許しても VPC は外へ開きません。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>Glue のワーカーは互いに通信するので、同じセキュリティグループからの全 TCP の受信を許可します。</li></ul><h4>注意</h4><ul><li>S3 への通信も VPC を通るので、S3 のゲートウェイエンドポイントか NAT ゲートウェイが必要です。</li></ul></div><!--/detail-->
 </section>
 <section data-case="1.1 ケース5" class="slide" data-slug="38" data-section="ケース5 の続き ・ AWS Glue ・ 接続のセキュリティグループ" data-subj="1" data-part="1.1 データの取り込み">
     <h2><span class="tip" tabindex="0" data-tip="Glue：データの変換をするサービス。クローラーがデータを調べ、データカタログにどんなデータかを記録する">Glue</span> の <span class="tip" tabindex="0" data-tip="セキュリティグループ：サーバーごとに付ける、通してよい通信の一覧">SG</span> で、<span class="accent">自分自身</span>を許す</h2>
@@ -925,7 +925,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>セキュリティグループの送信をすべて許していれば、送信のルールを足す必要はありません。送信を絞っているときは、自分自身への全 TCP と、S3 のゲートウェイエンドポイントのプレフィックスリストへの HTTPS（443）を足します。</div>
     <aside class="notes">セキュリティグループの送信をすべて許していれば、送信のルールを足す必要はありません。送信を絞っているときは、自分自身への全 TCP と、S3 のゲートウェイエンドポイントのプレフィックスリストへの HTTPS（443）を足します。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：セキュリティグループの送信をすべて許していれば、送信のルールを足す必要はありません。送信を絞っているときは、自分自身への全 TCP と、S3 のゲートウェイエンドポイントのプレフィックスリストへの HTTPS（443）を足します。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>セキュリティグループの送信をすべて許していれば、送信のルールを足す必要はありません。</li><li>送信を絞っているときは、自分自身への全 TCP と、S3 のゲートウェイエンドポイントのプレフィックスリストへの HTTPS（443）を足します。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>セキュリティグループの送信をすべて許していれば、送信のルールを足す必要はありません。</li><li>送信を絞っているときは、自分自身への全 TCP と、S3 のゲートウェイエンドポイントのプレフィックスリストへの HTTPS（443）を足します。</li></ul><h4>試験での問われ方</h4><ul><li>「At least one security group must open all ingress ports」と出たら、自己参照のルールです。</li></ul></div><!--/detail-->
 </section>
 <section data-anchor="q9" data-case="1.1 ケース5" class="slide" data-slug="40" data-section="確認問題 9" data-part="1.1 データの取り込み">
     <h2>確認問題 9</h2>
@@ -957,7 +957,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>左がよくある間違い（DynamoDB に書けない）、右が正しい設計（待って再試行）です。取り込みの関数は在庫の表に一度に大量に書きます。表は書き込みを拒否し、関数はすぐ投げ直すので、また拒否されていました。</div>
     <aside class="notes">左がよくある間違い（DynamoDB に書けない）、右が正しい設計（待って再試行）です。取り込みの関数は在庫の表に一度に大量に書きます。表は書き込みを拒否し、関数はすぐ投げ直すので、また拒否されていました。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：左がよくある間違い（DynamoDB に書けない）、右が正しい設計（待って再試行）です。取り込みの関数は在庫の表に一度に大量に書きます。表は書き込みを拒否し、関数はすぐ投げ直すので、また拒否されていました。">詳しく</span>
-  <div class="detail" hidden><h4>場面</h4><ul><li>取り込みの関数は在庫の表に一度に大量に書きます。</li><li>表は書き込みを拒否し、関数はすぐ投げ直すので、また拒否されていました。</li></ul><h4>試験での問われ方</h4><ul><li>「拒否されたら少しずつ待って再試行し、残った項目も書く」→ 指数バックオフと UnprocessedItems</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>場面</h4><ul><li>取り込みの関数は在庫の表に一度に大量に書きます。</li><li>表は書き込みを拒否し、関数はすぐ投げ直すので、また拒否されていました。</li></ul><h4>ほかの選択肢との違い</h4><ul><li><code>ProvisionedThroughputExceededException</code> は容量の不足、<code>ThrottlingException</code> は API の回数の上限です。</li></ul><h4>試験での問われ方</h4><ul><li>「拒否されたら少しずつ待って再試行し、残った項目も書く」→ 指数バックオフと UnprocessedItems</li><li>「一括の書き込みで、一部の項目だけ入らない」と出たら、<code>UnprocessedItems</code> の再試行です。</li></ul></div><!--/detail-->
 </section>
 <section data-case="1.1 ケース6" class="slide figfill mech" data-slug="43" data-section="ケース6 の続き ・ 構成と流れ" data-subj="1" data-part="1.1 データの取り込み">
     <h2>残った項目は、<span class="accent">待ち時間を倍</span>にしながら書き直す</h2>
@@ -965,7 +965,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>取り込みの関数は在庫の表に一度に大量に書きます。表は書き込みを拒否し、関数はすぐ投げ直すので、また拒否されていました。 関数 write_all は、在庫の表 inventory に BatchWriteItem でまとめて書きます。 書けなかった項目は、UnprocessedItems で返ってきます。 すぐに投げ直すとまた拒否されやすいので、50 ミリ秒から倍にしながら待ち、残った項目だけを再試行します。 同時に動く書き手が多いときは、待ち時間に揺らぎ（ジッター）を入れると早く成功しやすくなります。 1 分ほど再試行しても成功しないなら、リクエストの速さではなく、容量そのものが足りない可能性があります。</div>
     <aside class="notes">取り込みの関数は在庫の表に一度に大量に書きます。表は書き込みを拒否し、関数はすぐ投げ直すので、また拒否されていました。 関数 write_all は、在庫の表 inventory に BatchWriteItem でまとめて書きます。 書けなかった項目は、UnprocessedItems で返ってきます。 すぐに投げ直すとまた拒否されやすいので、50 ミリ秒から倍にしながら待ち、残った項目だけを再試行します。 同時に動く書き手が多いときは、待ち時間に揺らぎ（ジッター）を入れると早く成功しやすくなります。 1 分ほど再試行しても成功しないなら、リクエストの速さではなく、容量そのものが足りない可能性があります。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：取り込みの関数は在庫の表に一度に大量に書きます。表は書き込みを拒否し、関数はすぐ投げ直すので、また拒否されていました。 関数 write_all は、在庫の表 inventory に BatchWriteItem でまとめて書きます。 書けなかった項目は、UnprocessedItems で返ってきます。 すぐに投げ直すとまた拒否されやすいので、50 ミリ秒から倍にしながら待ち、残った項目だけを再試行します。 同時に動く書き手が多いときは、待ち時間に揺らぎ（ジッター）を入れると早く成功しやすくなります。 1 分ほど再試行しても成功しないなら、リクエストの速さではなく、容量そのものが足りない可能性があります。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>関数 write_all は、在庫の表 inventory に BatchWriteItem でまとめて書きます。</li><li>書けなかった項目は、UnprocessedItems で返ってきます。</li><li>すぐに投げ直すとまた拒否されやすいので、50 ミリ秒から倍にしながら待ち、残った項目だけを再試行します。</li><li>同時に動く書き手が多いときは、待ち時間に揺らぎ（ジッター）を入れると早く成功しやすくなります。</li><li>1 分ほど再試行しても成功しないなら、リクエストの速さではなく、容量そのものが足りない可能性があります。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li><code>BatchWriteItem</code> は、書けなかった項目を <code>UnprocessedItems</code> で返します。間隔を倍にしながら、残りだけを送り直します。</li></ul><h4>注意</h4><ul><li>続けて起きるなら、オンデマンドか、Auto Scaling の上限を見直します。</li></ul></div><!--/detail-->
 </section>
 <section data-case="1.1 ケース6" class="slide" data-slug="44" data-section="ケース6 の続き ・ Amazon DynamoDB ・ 指数バックオフで再試行する" data-subj="1" data-part="1.1 データの取り込み">
     <h2>残った項目は、<span class="accent">待ってから</span>書き直す</h2>
@@ -984,7 +984,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>AWS の SDK は、この2つの例外を自動で再試行します。1分ほど再試行しても成功しないなら、リクエストの速さではなく、容量そのものが足りない可能性があります。同時に動く書き手が多いときは、待ち時間に揺らぎ（ジッター）を入れると早く成功しやすくなります。</div>
     <aside class="notes">AWS の SDK は、この2つの例外を自動で再試行します。1分ほど再試行しても成功しないなら、リクエストの速さではなく、容量そのものが足りない可能性があります。同時に動く書き手が多いときは、待ち時間に揺らぎ（ジッター）を入れると早く成功しやすくなります。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：AWS の SDK は、この2つの例外を自動で再試行します。1分ほど再試行しても成功しないなら、リクエストの速さではなく、容量そのものが足りない可能性があります。同時に動く書き手が多いときは、待ち時間に揺らぎ（ジッター）を入れると早く成功しやすくなります。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>AWS の SDK は、この2つの例外を自動で再試行します。</li><li>1分ほど再試行しても成功しないなら、リクエストの速さではなく、容量そのものが足りない可能性があります。</li><li>同時に動く書き手が多いときは、待ち時間に揺らぎ（ジッター）を入れると早く成功しやすくなります。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>AWS の SDK は、この2つの例外を自動で再試行します。</li><li>1分ほど再試行しても成功しないなら、リクエストの速さではなく、容量そのものが足りない可能性があります。</li><li>同時に動く書き手が多いときは、待ち時間に揺らぎ（ジッター）を入れると早く成功しやすくなります。</li></ul><h4>試験での問われ方</h4><ul><li>「一括の書き込みで、一部の項目だけ入らない」と出たら、<code>UnprocessedItems</code> の再試行です。</li></ul></div><!--/detail-->
 </section>
 <section data-anchor="q11" data-case="1.1 ケース6" class="slide" data-slug="46" data-section="確認問題 11" data-part="1.1 データの取り込み">
     <h2>確認問題 11</h2>
@@ -1016,7 +1016,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>左がよくある間違い（1 つのシャードだけ詰まる）、右が正しい設計（キーを分散させる）です。店の端末は店の番号をパーティションキーにしていました。大きな店のシャードだけが上限を超え、全体の平均は上限よりずっと低いままでした。</div>
     <aside class="notes">左がよくある間違い（1 つのシャードだけ詰まる）、右が正しい設計（キーを分散させる）です。店の端末は店の番号をパーティションキーにしていました。大きな店のシャードだけが上限を超え、全体の平均は上限よりずっと低いままでした。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：左がよくある間違い（1 つのシャードだけ詰まる）、右が正しい設計（キーを分散させる）です。店の端末は店の番号をパーティションキーにしていました。大きな店のシャードだけが上限を超え、全体の平均は上限よりずっと低いままでした。">詳しく</span>
-  <div class="detail" hidden><h4>場面</h4><ul><li>店の端末は店の番号をパーティションキーにしていました。</li><li>大きな店のシャードだけが上限を超え、全体の平均は上限よりずっと低いままでした。</li></ul><h4>試験での問われ方</h4><ul><li>「書き込みを全部のシャードに広げる」→ キーを分散させる・シャードを増やす・オンデマンド</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>場面</h4><ul><li>店の端末は店の番号をパーティションキーにしていました。</li><li>大きな店のシャードだけが上限を超え、全体の平均は上限よりずっと低いままでした。</li></ul><h4>ほかの選択肢との違い</h4><ul><li>全体の量が足りないならシャードの追加かオンデマンド、1 つだけ詰まるならキーの見直しです。</li></ul><h4>試験での問われ方</h4><ul><li>「書き込みを全部のシャードに広げる」→ キーを分散させる・シャードを増やす・オンデマンド</li><li>「平均は上限より低いのに、<code>ProvisionedThroughputExceededException</code>」と出たら、ホットシャードです。</li></ul></div><!--/detail-->
 </section>
 <section data-case="1.1 ケース7" class="slide figfill mech" data-slug="49" data-section="ケース7 の続き ・ 構成と流れ" data-subj="1" data-part="1.1 データの取り込み">
     <h2>1 つだけ詰まるなら、<span class="accent">キーの偏り</span>を直す</h2>
@@ -1024,7 +1024,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>店の端末は店の番号をパーティションキーにしていました。大きな店のシャードだけが上限を超え、全体の平均は上限よりずっと低いままでした。 店の番号をキーにすると、大きな店の注文が 1 つのシャードに集まり、全体の平均が低くても、そのシャードだけが上限を超えます。 1 分ごとのメトリクスでは、1 秒の間の山が見えないことがあります。 注文番号のように、ばらつく値をパーティションキーにして、全部のシャードに分散させます。 プロビジョンドのままなら、update-shard-count でシャードを 8 つに増やします。 量が読めないならオンデマンドにします。過去 30 日の最大の書き込みの 2 倍まで自動で受けます。モードの切り替えは 24 時間に 2 回までです。</div>
     <aside class="notes">店の端末は店の番号をパーティションキーにしていました。大きな店のシャードだけが上限を超え、全体の平均は上限よりずっと低いままでした。 店の番号をキーにすると、大きな店の注文が 1 つのシャードに集まり、全体の平均が低くても、そのシャードだけが上限を超えます。 1 分ごとのメトリクスでは、1 秒の間の山が見えないことがあります。 注文番号のように、ばらつく値をパーティションキーにして、全部のシャードに分散させます。 プロビジョンドのままなら、update-shard-count でシャードを 8 つに増やします。 量が読めないならオンデマンドにします。過去 30 日の最大の書き込みの 2 倍まで自動で受けます。モードの切り替えは 24 時間に 2 回までです。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：店の端末は店の番号をパーティションキーにしていました。大きな店のシャードだけが上限を超え、全体の平均は上限よりずっと低いままでした。 店の番号をキーにすると、大きな店の注文が 1 つのシャードに集まり、全体の平均が低くても、そのシャードだけが上限を超えます。 1 分ごとのメトリクスでは、1 秒の間の山が見えないことがあります。 注文番号のように、ばらつく値をパーティションキーにして、全部のシャードに分散させます。 プロビジョンドのままなら、update-shard-count でシャードを 8 つに増やします。 量が読めないならオンデマンドにします。過去 30 日の最大の書き込みの 2 倍まで自動で受けます。モードの切り替えは 24 時間に 2 回までです。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>店の番号をキーにすると、大きな店の注文が 1 つのシャードに集まり、全体の平均が低くても、そのシャードだけが上限を超えます。</li><li>1 分ごとのメトリクスでは、1 秒の間の山が見えないことがあります。</li><li>注文番号のように、ばらつく値をパーティションキーにして、全部のシャードに分散させます。</li><li>プロビジョンドのままなら、update-shard-count でシャードを 8 つに増やします。</li><li>量が読めないならオンデマンドにします。</li><li>過去 30 日の最大の書き込みの 2 倍まで自動で受けます。</li><li>モードの切り替えは 24 時間に 2 回までです。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>パーティションキーの MD5 ハッシュで、シャードが決まります。値の種類が多いほど、均等になります。</li></ul><h4>注意</h4><ul><li>キーを変えると、順序が守られる単位も変わります。順序が必要な単位を、先に決めます。</li></ul></div><!--/detail-->
 </section>
 <section data-case="1.1 ケース7" class="slide" data-slug="50" data-section="ケース7 の続き ・ Amazon Kinesis Data Streams ・ ホットシャード" data-subj="1" data-part="1.1 データの取り込み">
     <h2>1 つだけ詰まるなら、<span class="accent">キーの偏り</span>を疑う</h2>
@@ -1032,7 +1032,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>ストリーム全体の平均が上限より低くても、パーティションキーが偏ると、1つのシャードだけが上限を超えます。1分ごとのメトリクスでは、1秒の間の山が見えないことがあります。店の番号ではなく注文番号のように、ばらつく値をキーにします。</div>
     <aside class="notes">ストリーム全体の平均が上限より低くても、パーティションキーが偏ると、1つのシャードだけが上限を超えます。1分ごとのメトリクスでは、1秒の間の山が見えないことがあります。店の番号ではなく注文番号のように、ばらつく値をキーにします。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：ストリーム全体の平均が上限より低くても、パーティションキーが偏ると、1つのシャードだけが上限を超えます。1分ごとのメトリクスでは、1秒の間の山が見えないことがあります。店の番号ではなく注文番号のように、ばらつく値をキーにします。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>ストリーム全体の平均が上限より低くても、パーティションキーが偏ると、1つのシャードだけが上限を超えます。</li><li>1分ごとのメトリクスでは、1秒の間の山が見えないことがあります。</li><li>店の番号ではなく注文番号のように、ばらつく値をキーにします。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>ストリーム全体の平均が上限より低くても、パーティションキーが偏ると、1つのシャードだけが上限を超えます。</li><li>1分ごとのメトリクスでは、1秒の間の山が見えないことがあります。</li><li>店の番号ではなく注文番号のように、ばらつく値をキーにします。</li></ul><h4>試験での問われ方</h4><ul><li>「平均は上限より低いのに、<code>ProvisionedThroughputExceededException</code>」と出たら、ホットシャードです。</li></ul></div><!--/detail-->
 </section>
 <section data-case="1.1 ケース7" class="slide" data-slug="51" data-section="ケース7 の続き ・ Amazon Kinesis Data Streams ・ シャードの数と容量のモード" data-subj="1" data-part="1.1 データの取り込み">
     <h2><span class="tip" tabindex="0" data-tip="シャード：Kinesis Data Streams のストリームを分けた単位。書き込みと読み取りの量を受け持つ">シャード</span>を増やすか、<span class="accent"><span class="tip" tabindex="0" data-tip="オンデマンド：ここでは、量に合わせて AWS が容量を増やし減らすモード">オンデマンド</span></span>にする</h2>
@@ -1075,7 +1075,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>左がよくある間違い（DB の接続が足りない）、右が正しい設計（Proxy でまとめる）です。セールで1,000個の関数が同時に動き、それぞれが在庫の DB へ接続を張りました。DB は too many connections を返しました。</div>
     <aside class="notes">左がよくある間違い（DB の接続が足りない）、右が正しい設計（Proxy でまとめる）です。セールで1,000個の関数が同時に動き、それぞれが在庫の DB へ接続を張りました。DB は too many connections を返しました。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：左がよくある間違い（DB の接続が足りない）、右が正しい設計（Proxy でまとめる）です。セールで1,000個の関数が同時に動き、それぞれが在庫の DB へ接続を張りました。DB は too many connections を返しました。">詳しく</span>
-  <div class="detail" hidden><h4>場面</h4><ul><li>セールで1,000個の関数が同時に動き、それぞれが在庫の DB へ接続を張りました。</li><li>DB は too many connections を返しました。</li></ul><h4>試験での問われ方</h4><ul><li>「関数が多くても、DB の接続を少なく保つ」→ RDS Proxy</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>場面</h4><ul><li>セールで1,000個の関数が同時に動き、それぞれが在庫の DB へ接続を張りました。</li><li>DB は too many connections を返しました。</li></ul><h4>ほかの選択肢との違い</h4><ul><li>接続の数は RDS Proxy、同じ読み取りの回数は ElastiCache、読み取りの分散はリードレプリカです。</li></ul><h4>試験での問われ方</h4><ul><li>「関数が多くても、DB の接続を少なく保つ」→ RDS Proxy</li><li>「Lambda の数が増えると、DB に接続できない」と出たら、RDS Proxy です。</li></ul></div><!--/detail-->
 </section>
 <section data-case="1.1 ケース8" class="slide figfill mech" data-slug="55" data-section="ケース8 の続き ・ 構成と流れ" data-subj="1" data-part="1.1 データの取り込み">
     <h2><span class="accent">RDS Proxy</span> が接続を受け、DB へは少ない接続で送る</h2>
@@ -1083,7 +1083,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>セールで1,000個の関数が同時に動き、それぞれが在庫の DB へ接続を張りました。DB は too many connections を返しました。 セールで 1,000 個の関数が同時に動き、在庫の DB の行を読み書きします。 関数は DB ではなく、RDS Proxy のプロキシに接続します。 プロキシは多くの関数からの接続を受け、DB へは少ない接続を再利用して送ります。 プロキシへの認証には、Secrets Manager のシークレットや IAM を使えます。 プロキシは複数の AZ に置かれ、DB とは別に動きます。</div>
     <aside class="notes">セールで1,000個の関数が同時に動き、それぞれが在庫の DB へ接続を張りました。DB は too many connections を返しました。 セールで 1,000 個の関数が同時に動き、在庫の DB の行を読み書きします。 関数は DB ではなく、RDS Proxy のプロキシに接続します。 プロキシは多くの関数からの接続を受け、DB へは少ない接続を再利用して送ります。 プロキシへの認証には、Secrets Manager のシークレットや IAM を使えます。 プロキシは複数の AZ に置かれ、DB とは別に動きます。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：セールで1,000個の関数が同時に動き、それぞれが在庫の DB へ接続を張りました。DB は too many connections を返しました。 セールで 1,000 個の関数が同時に動き、在庫の DB の行を読み書きします。 関数は DB ではなく、RDS Proxy のプロキシに接続します。 プロキシは多くの関数からの接続を受け、DB へは少ない接続を再利用して送ります。 プロキシへの認証には、Secrets Manager のシークレットや IAM を使えます。 プロキシは複数の AZ に置かれ、DB とは別に動きます。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>セールで 1,000 個の関数が同時に動き、在庫の DB の行を読み書きします。</li><li>関数は DB ではなく、RDS Proxy のプロキシに接続します。</li><li>プロキシは多くの関数からの接続を受け、DB へは少ない接続を再利用して送ります。</li><li>プロキシへの認証には、Secrets Manager のシークレットや IAM を使えます。</li><li>プロキシは複数の AZ に置かれ、DB とは別に動きます。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>プロキシが接続をまとめて持ち、関数の終わった接続をほかの関数に使い回します。</li></ul><h4>注意</h4><ul><li>同時実行の数を予約で抑える方法もあります。その場合は、処理の量も下がります。</li></ul></div><!--/detail-->
 </section>
 <section data-case="1.1 ケース8" class="slide" data-slug="56" data-section="ケース8 の続き ・ Amazon RDS ・ RDS Proxy" data-subj="1" data-part="1.1 データの取り込み">
     <h2>関数が多くても、<span class="accent"><span class="tip" tabindex="0" data-tip="RDS Proxy：データベースへの接続をまとめて再利用する、DB の前に置く中継役">RDS Proxy</span></span> で接続を再利用する</h2>
@@ -1091,7 +1091,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>Amazon RDS Proxy は、多くの関数からの接続を受け、DB へは少ない接続で送ります。認証には Secrets Manager のシークレットや IAM を使えます。プロキシは複数の AZ に置かれ、DB とは別に動きます。</div>
     <aside class="notes">Amazon RDS Proxy は、多くの関数からの接続を受け、DB へは少ない接続で送ります。認証には Secrets Manager のシークレットや IAM を使えます。プロキシは複数の AZ に置かれ、DB とは別に動きます。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：Amazon RDS Proxy は、多くの関数からの接続を受け、DB へは少ない接続で送ります。認証には Secrets Manager のシークレットや IAM を使えます。プロキシは複数の AZ に置かれ、DB とは別に動きます。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>Amazon RDS Proxy は、多くの関数からの接続を受け、DB へは少ない接続で送ります。</li><li>認証には Secrets Manager のシークレットや IAM を使えます。</li><li>プロキシは複数の AZ に置かれ、DB とは別に動きます。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>Amazon RDS Proxy は、多くの関数からの接続を受け、DB へは少ない接続で送ります。</li><li>認証には Secrets Manager のシークレットや IAM を使えます。</li><li>プロキシは複数の AZ に置かれ、DB とは別に動きます。</li></ul><h4>試験での問われ方</h4><ul><li>「Lambda の数が増えると、DB に接続できない」と出たら、RDS Proxy です。</li></ul></div><!--/detail-->
 </section>
 <section data-case="1.1 ケース8" class="slide" data-slug="57" data-section="ケース8 の続き ・ Amazon RDS ・ スロットリングの直し方のまとめ" data-subj="1" data-part="1.1 データの取り込み">
     <h2>上限の種類で、<span class="accent">直し方</span>が違う</h2>
@@ -1099,7 +1099,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>問題文で、どの上限を超えているかを読み分けます。拒否の例外なら待って再試行、1つのシャードだけなら偏り、接続の数ならプロキシです。</div>
     <aside class="notes">問題文で、どの上限を超えているかを読み分けます。拒否の例外なら待って再試行、1つのシャードだけなら偏り、接続の数ならプロキシです。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：問題文で、どの上限を超えているかを読み分けます。拒否の例外なら待って再試行、1つのシャードだけなら偏り、接続の数ならプロキシです。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>問題文で、どの上限を超えているかを読み分けます。</li><li>拒否の例外なら待って再試行、1つのシャードだけなら偏り、接続の数ならプロキシです。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>問題文で、どの上限を超えているかを読み分けます。</li><li>拒否の例外なら待って再試行、1つのシャードだけなら偏り、接続の数ならプロキシです。</li></ul><h4>試験での問われ方</h4><ul><li>「Lambda の数が増えると、DB に接続できない」と出たら、RDS Proxy です。</li></ul></div><!--/detail-->
 </section>
 <section data-anchor="q15" data-case="1.1 ケース8" class="slide" data-slug="58" data-section="確認問題 15" data-part="1.1 データの取り込み">
     <h2>確認問題 15</h2>
@@ -1131,7 +1131,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>左がよくある間違い（コンシューマーが増えて遅い）、右が正しい設計（専用の読み取り）です。minato-orders を読む仕組みが5つに増え、どの仕組みも1秒ほど遅れるようになりました。</div>
     <aside class="notes">左がよくある間違い（コンシューマーが増えて遅い）、右が正しい設計（専用の読み取り）です。minato-orders を読む仕組みが5つに増え、どの仕組みも1秒ほど遅れるようになりました。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：左がよくある間違い（コンシューマーが増えて遅い）、右が正しい設計（専用の読み取り）です。minato-orders を読む仕組みが5つに増え、どの仕組みも1秒ほど遅れるようになりました。">詳しく</span>
-  <div class="detail" hidden><h4>場面</h4><ul><li>minato-orders を読む仕組みが5つに増え、どの仕組みも1秒ほど遅れるようになりました。</li></ul><h4>試験での問われ方</h4><ul><li>「コンシューマーが増えても、それぞれが遅れずに読む」→ 拡張ファンアウト</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>場面</h4><ul><li>minato-orders を読む仕組みが5つに増え、どの仕組みも1秒ほど遅れるようになりました。</li></ul><h4>ほかの選択肢との違い</h4><ul><li>共有スループットは、シャードごとに全体で毎秒 2 MB、拡張ファンアウトはコンシューマーごとに毎秒 2 MB です。</li></ul><h4>試験での問われ方</h4><ul><li>「コンシューマーが増えても、それぞれが遅れずに読む」→ 拡張ファンアウト</li><li>「コンシューマーを追加したら、<code>ReadProvisionedThroughputExceeded</code>」と出たら、拡張ファンアウトです。</li></ul></div><!--/detail-->
 </section>
 <section data-case="1.1 ケース9" class="slide figfill mech" data-slug="61" data-section="ケース9 の続き ・ 構成と流れ" data-subj="1" data-part="1.1 データの取り込み">
     <h2><span class="accent">拡張ファンアウト</span>のコンシューマーは、専用の読み取りを持つ</h2>
@@ -1139,7 +1139,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>minato-orders を読む仕組みが5つに増え、どの仕組みも1秒ほど遅れるようになりました。 共有の読み取りでは、5 つのコンシューマーがシャードの 2 MB/秒を分け合い、それぞれ 1 秒ほど遅れていました。 register-stream-consumer で、集計の関数のためのコンシューマー order-agg を、拡張ファンアウトで登録します。 関数 order-agg のイベントソースマッピングは、ストリームではなく、コンシューマーの ARN から読みます。 拡張ファンアウトのコンシューマーは、専用の 2 MB/秒を使い、HTTP/2 でレコードが押し出されてきます（約 70 ms）。 ほかのコンシューマーが増えても、集計の関数の読み取りは減りません。登録できるコンシューマーは 20 までです。</div>
     <aside class="notes">minato-orders を読む仕組みが5つに増え、どの仕組みも1秒ほど遅れるようになりました。 共有の読み取りでは、5 つのコンシューマーがシャードの 2 MB/秒を分け合い、それぞれ 1 秒ほど遅れていました。 register-stream-consumer で、集計の関数のためのコンシューマー order-agg を、拡張ファンアウトで登録します。 関数 order-agg のイベントソースマッピングは、ストリームではなく、コンシューマーの ARN から読みます。 拡張ファンアウトのコンシューマーは、専用の 2 MB/秒を使い、HTTP/2 でレコードが押し出されてきます（約 70 ms）。 ほかのコンシューマーが増えても、集計の関数の読み取りは減りません。登録できるコンシューマーは 20 までです。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：minato-orders を読む仕組みが5つに増え、どの仕組みも1秒ほど遅れるようになりました。 共有の読み取りでは、5 つのコンシューマーがシャードの 2 MB/秒を分け合い、それぞれ 1 秒ほど遅れていました。 register-stream-consumer で、集計の関数のためのコンシューマー order-agg を、拡張ファンアウトで登録します。 関数 order-agg のイベントソースマッピングは、ストリームではなく、コンシューマーの ARN から読みます。 拡張ファンアウトのコンシューマーは、専用の 2 MB/秒を使い、HTTP/2 でレコードが押し出されてきます（約 70 ms）。 ほかのコンシューマーが増えても、集計の関数の読み取りは減りません。登録できるコンシューマーは 20 までです。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>共有の読み取りでは、5 つのコンシューマーがシャードの 2 MB/秒を分け合い、それぞれ 1 秒ほど遅れていました。</li><li>register-stream-consumer で、集計の関数のためのコンシューマー order-agg を、拡張ファンアウトで登録します。</li><li>関数 order-agg のイベントソースマッピングは、ストリームではなく、コンシューマーの ARN から読みます。</li><li>拡張ファンアウトのコンシューマーは、専用の 2 MB/秒を使い、HTTP/2 でレコードが押し出されてきます（約 70 ms）。</li><li>ほかのコンシューマーが増えても、集計の関数の読み取りは減りません。</li><li>登録できるコンシューマーは 20 までです。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li><code>RegisterStreamConsumer</code> で登録すると、シャードからのプッシュで届き、遅延は約 70 ミリ秒です。</li></ul><h4>注意</h4><ul><li>コンシューマーとシャードの時間、読んだ量に、追加料金がかかります。</li></ul></div><!--/detail-->
 </section>
 <section data-case="1.1 ケース9" class="slide" data-slug="62" data-section="ケース9 の続き ・ Amazon Kinesis Data Streams ・ 共有と拡張ファンアウト" data-subj="1" data-part="1.1 データの取り込み">
     <h2><span class="tip" tabindex="0" data-tip="拡張ファンアウト：コンシューマーごとに、シャードの読み取りの量を専用で使う機能">拡張ファンアウト</span>は、<span class="accent">コンシューマーごとに専用</span></h2>
@@ -1147,7 +1147,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>拡張ファンアウトのコンシューマーは、ほかのコンシューマーと読み取りを取り合いません。HTTP/2 で、レコードが押し出されてきます。</div>
     <aside class="notes">拡張ファンアウトのコンシューマーは、ほかのコンシューマーと読み取りを取り合いません。HTTP/2 で、レコードが押し出されてきます。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：拡張ファンアウトのコンシューマーは、ほかのコンシューマーと読み取りを取り合いません。HTTP/2 で、レコードが押し出されてきます。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>拡張ファンアウトのコンシューマーは、ほかのコンシューマーと読み取りを取り合いません。</li><li>HTTP/2 で、レコードが押し出されてきます。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>拡張ファンアウトのコンシューマーは、ほかのコンシューマーと読み取りを取り合いません。</li><li>HTTP/2 で、レコードが押し出されてきます。</li></ul><h4>試験での問われ方</h4><ul><li>「コンシューマーを追加したら、<code>ReadProvisionedThroughputExceeded</code>」と出たら、拡張ファンアウトです。</li></ul></div><!--/detail-->
 </section>
 <section data-case="1.1 ケース9" class="slide" data-slug="63" data-section="ケース9 の続き ・ Amazon Kinesis Data Streams ・ 拡張ファンアウトのコンシューマー" data-subj="1" data-part="1.1 データの取り込み">
     <h2>コンシューマーを、<span class="accent">専用の読み取り</span>で登録する</h2>
@@ -1190,7 +1190,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>左がよくある間違い（送信先ごとに送り直す）、右が正しい設計（SNS で分ける）です。注文の関数は、在庫・配送・ポイントの3つの仕組みへ順に送っていました。1つが止まると送れず、送信先が増えるたびにコードを直していました。</div>
     <aside class="notes">左がよくある間違い（送信先ごとに送り直す）、右が正しい設計（SNS で分ける）です。注文の関数は、在庫・配送・ポイントの3つの仕組みへ順に送っていました。1つが止まると送れず、送信先が増えるたびにコードを直していました。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：左がよくある間違い（送信先ごとに送り直す）、右が正しい設計（SNS で分ける）です。注文の関数は、在庫・配送・ポイントの3つの仕組みへ順に送っていました。1つが止まると送れず、送信先が増えるたびにコードを直していました。">詳しく</span>
-  <div class="detail" hidden><h4>場面</h4><ul><li>注文の関数は、在庫・配送・ポイントの3つの仕組みへ順に送っていました。</li><li>1つが止まると送れず、送信先が増えるたびにコードを直していました。</li></ul><h4>試験での問われ方</h4><ul><li>「1 回送るだけで、各仕組みが自分のペースで受ける」→ SNS のトピックから SQS のキューへ</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>場面</h4><ul><li>注文の関数は、在庫・配送・ポイントの3つの仕組みへ順に送っていました。</li><li>1つが止まると送れず、送信先が増えるたびにコードを直していました。</li></ul><h4>ほかの選択肢との違い</h4><ul><li>多くのソースを 1 つに集めるのがファンイン、1 つを多くに配るのがファンアウトです。</li></ul><h4>試験での問われ方</h4><ul><li>「1 回送るだけで、各仕組みが自分のペースで受ける」→ SNS のトピックから SQS のキューへ</li><li>「1 つのイベントを、複数のシステムが独立して処理」と出たら、SNS と SQS です。</li></ul></div><!--/detail-->
 </section>
 <section data-case="1.1 ケース10" class="slide figfill mech" data-slug="67" data-section="ケース10 の続き ・ 構成と流れ" data-subj="1" data-part="1.1 データの取り込み">
     <h2><span class="accent">トピック</span>に 1 回発行し、キューごとに受け取る</h2>
@@ -1198,7 +1198,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>注文の関数は、在庫・配送・ポイントの3つの仕組みへ順に送っていました。1つが止まると送れず、送信先が増えるたびにコードを直していました。 注文の関数は、注文のトピックに 1 回だけ発行します。 トピックには、在庫・配送・ポイントの 3 つの SQS のキューを登録してあります。 発行した知らせは各キューに届き、キューに残ります。 それぞれの仕組みは、自分のペースでキューから受け取ります。在庫の仕組みが止まっていても、知らせはキューに残ります。 送信先を足すときは、キューを登録するだけで、関数のコードは直しません。</div>
     <aside class="notes">注文の関数は、在庫・配送・ポイントの3つの仕組みへ順に送っていました。1つが止まると送れず、送信先が増えるたびにコードを直していました。 注文の関数は、注文のトピックに 1 回だけ発行します。 トピックには、在庫・配送・ポイントの 3 つの SQS のキューを登録してあります。 発行した知らせは各キューに届き、キューに残ります。 それぞれの仕組みは、自分のペースでキューから受け取ります。在庫の仕組みが止まっていても、知らせはキューに残ります。 送信先を足すときは、キューを登録するだけで、関数のコードは直しません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：注文の関数は、在庫・配送・ポイントの3つの仕組みへ順に送っていました。1つが止まると送れず、送信先が増えるたびにコードを直していました。 注文の関数は、注文のトピックに 1 回だけ発行します。 トピックには、在庫・配送・ポイントの 3 つの SQS のキューを登録してあります。 発行した知らせは各キューに届き、キューに残ります。 それぞれの仕組みは、自分のペースでキューから受け取ります。在庫の仕組みが止まっていても、知らせはキューに残ります。 送信先を足すときは、キューを登録するだけで、関数のコードは直しません。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>注文の関数は、注文のトピックに 1 回だけ発行します。</li><li>トピックには、在庫・配送・ポイントの 3 つの SQS のキューを登録してあります。</li><li>発行した知らせは各キューに届き、キューに残ります。</li><li>それぞれの仕組みは、自分のペースでキューから受け取ります。</li><li>在庫の仕組みが止まっていても、知らせはキューに残ります。</li><li>送信先を足すときは、キューを登録するだけで、関数のコードは直しません。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>キューごとに、処理の速さ、再試行、DLQ を別々に決められます。</li></ul><h4>注意</h4><ul><li>キューのポリシーで、SNS のトピックからの送信を許可します。</li></ul></div><!--/detail-->
 </section>
 <section data-case="1.1 ケース10" class="slide" data-slug="68" data-section="ケース10 の続き ・ Amazon SNS ・ ファンインとファンアウト" data-subj="1" data-part="1.1 データの取り込み">
     <h2>集めるのが<span class="accent"><span class="tip" tabindex="0" data-tip="ファンイン：多くの書き手のデータを、1 つの流れに集めること">ファンイン</span></span>、配るのが<span class="tip" tabindex="0" data-tip="ファンアウト：1 つのメッセージやレコードを、いくつもの受け取り手に届けること">ファンアウト</span></h2>
@@ -1206,7 +1206,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>ファンインでは、多くの書き手が同じストリームに書くので、パーティションキーでシャードに分散させます。Amazon SNS のトピックに Amazon SQS のキューを登録すると、トピックに発行した知らせが各キューに届き、キューに残るので、それぞれの仕組みがあとで処理できます。</div>
     <aside class="notes">ファンインでは、多くの書き手が同じストリームに書くので、パーティションキーでシャードに分散させます。Amazon SNS のトピックに Amazon SQS のキューを登録すると、トピックに発行した知らせが各キューに届き、キューに残るので、それぞれの仕組みがあとで処理できます。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：ファンインでは、多くの書き手が同じストリームに書くので、パーティションキーでシャードに分散させます。Amazon SNS のトピックに Amazon SQS のキューを登録すると、トピックに発行した知らせが各キューに届き、キューに残るので、それぞれの仕組みがあとで処理できます。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>ファンインでは、多くの書き手が同じストリームに書くので、パーティションキーでシャードに分散させます。</li><li>Amazon SNS のトピックに Amazon SQS のキューを登録すると、トピックに発行した知らせが各キューに届き、キューに残るので、それぞれの仕組みがあとで処理できます。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>ファンインでは、多くの書き手が同じストリームに書くので、パーティションキーでシャードに分散させます。</li><li>Amazon SNS のトピックに Amazon SQS のキューを登録すると、トピックに発行した知らせが各キューに届き、キューに残るので、それぞれの仕組みがあとで処理できます。</li></ul><h4>試験での問われ方</h4><ul><li>「1 つのイベントを、複数のシステムが独立して処理」と出たら、SNS と SQS です。</li></ul></div><!--/detail-->
 </section>
 <section data-case="1.1 ケース10" class="slide" data-slug="69" data-section="ケース10 の続き ・ Amazon SNS ・ SNS から SQS へのファンアウト" data-subj="1" data-part="1.1 データの取り込み">
     <h2>1 つの<span class="tip" tabindex="0" data-tip="トピック：SNS で、メッセージを配る宛先のまとまり">トピック</span>に、<span class="accent">3 つの<span class="tip" tabindex="0" data-tip="キュー：届いたメッセージをためておき、順に取り出させる仕組み">キュー</span></span>を登録する</h2>
@@ -1249,7 +1249,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>左がよくある間違い（取り込みをやり直せない）、右が正しい設計（残して再処理する）です。変換の関数が3日間、税を間違えていました。ストリームは24時間しか残さず、元の注文も残していなかったので、やり直せませんでした。</div>
     <aside class="notes">左がよくある間違い（取り込みをやり直せない）、右が正しい設計（残して再処理する）です。変換の関数が3日間、税を間違えていました。ストリームは24時間しか残さず、元の注文も残していなかったので、やり直せませんでした。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：左がよくある間違い（取り込みをやり直せない）、右が正しい設計（残して再処理する）です。変換の関数が3日間、税を間違えていました。ストリームは24時間しか残さず、元の注文も残していなかったので、やり直せませんでした。">詳しく</span>
-  <div class="detail" hidden><h4>場面</h4><ul><li>変換の関数が3日間、税を間違えていました。</li><li>ストリームは24時間しか残さず、元の注文も残していなかったので、やり直せませんでした。</li></ul><h4>試験での問われ方</h4><ul><li>「処理を直したあとで、同じデータを再処理する」→ 保持の期間・元データ・アーカイブとリプレイ</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>場面</h4><ul><li>変換の関数が3日間、税を間違えていました。</li><li>ストリームは24時間しか残さず、元の注文も残していなかったので、やり直せませんでした。</li></ul><h4>ほかの選択肢との違い</h4><ul><li>Kinesis は保持期間の中で位置を戻し、S3 は元のファイルから、EventBridge はアーカイブから再処理します。</li></ul><h4>試験での問われ方</h4><ul><li>「処理を直したあとで、同じデータを再処理する」→ 保持の期間・元データ・アーカイブとリプレイ</li><li>「処理の誤りを直した後、同じデータで再処理」と出たら、元データの保存とリプレイです。</li></ul></div><!--/detail-->
 </section>
 <section data-case="1.1 ケース11" class="slide figfill mech" data-slug="73" data-section="ケース11 の続き ・ 構成と流れ" data-subj="1" data-part="1.1 データの取り込み">
     <h2><span class="accent">アーカイブ</span>と元のデータから、直したあとに再処理する</h2>
@@ -1257,7 +1257,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>変換の関数が3日間、税を間違えていました。ストリームは24時間しか残さず、元の注文も残していなかったので、やり直せませんでした。 注文のイベントはイベントバスに届き、アーカイブ orders-archive に 30 日残します。保持の日数を決めないと、無期限に残ります。 税の計算を直したあと、start-replay で 12 月 1 日から 3 日分を再処理します。 リプレイできるのは元のイベントバスだけです。リプレイしても、アーカイブからイベントは消えません。 S3 に取り込んだ元のデータを残しておけば、Glue のジョブのブックマークを消して読み直せます。ストリームの保持は最大 365 日です。 同じデータがもう一度届くので、処理は何度流しても結果が同じになるように作ります。</div>
     <aside class="notes">変換の関数が3日間、税を間違えていました。ストリームは24時間しか残さず、元の注文も残していなかったので、やり直せませんでした。 注文のイベントはイベントバスに届き、アーカイブ orders-archive に 30 日残します。保持の日数を決めないと、無期限に残ります。 税の計算を直したあと、start-replay で 12 月 1 日から 3 日分を再処理します。 リプレイできるのは元のイベントバスだけです。リプレイしても、アーカイブからイベントは消えません。 S3 に取り込んだ元のデータを残しておけば、Glue のジョブのブックマークを消して読み直せます。ストリームの保持は最大 365 日です。 同じデータがもう一度届くので、処理は何度流しても結果が同じになるように作ります。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：変換の関数が3日間、税を間違えていました。ストリームは24時間しか残さず、元の注文も残していなかったので、やり直せませんでした。 注文のイベントはイベントバスに届き、アーカイブ orders-archive に 30 日残します。保持の日数を決めないと、無期限に残ります。 税の計算を直したあと、start-replay で 12 月 1 日から 3 日分を再処理します。 リプレイできるのは元のイベントバスだけです。リプレイしても、アーカイブからイベントは消えません。 S3 に取り込んだ元のデータを残しておけば、Glue のジョブのブックマークを消して読み直せます。ストリームの保持は最大 365 日です。 同じデータがもう一度届くので、処理は何度流しても結果が同じになるように作ります。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>注文のイベントはイベントバスに届き、アーカイブ orders-archive に 30 日残します。</li><li>保持の日数を決めないと、無期限に残ります。</li><li>税の計算を直したあと、start-replay で 12 月 1 日から 3 日分を再処理します。</li><li>リプレイできるのは元のイベントバスだけです。</li><li>リプレイしても、アーカイブからイベントは消えません。</li><li>S3 に取り込んだ元のデータを残しておけば、Glue のジョブのブックマークを消して読み直せます。</li><li>ストリームの保持は最大 365 日です。</li><li>同じデータがもう一度届くので、処理は何度流しても結果が同じになるように作ります。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>アーカイブは、パターンに合うイベントを決めた日数保持し、時間の範囲を指定してリプレイします。</li></ul><h4>注意</h4><ul><li>リプレイは元の順序を保証しません。二重の処理になっても困らないようにします。</li></ul></div><!--/detail-->
 </section>
 <section data-case="1.1 ケース11" class="slide" data-slug="74" data-section="ケース11 の続き ・ Amazon S3 ・ 取り込みを再処理するための材料" data-subj="1" data-part="1.1 データの取り込み">
     <h2>再処理するには、<span class="accent">元のデータ</span>を残しておく</h2>
@@ -1265,7 +1265,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>Kinesis Data Streams の保持の期間は最大365日です。Amazon S3 に取り込んだ元のデータを残しておけば、変換を直したあとに、Glue のジョブのブックマークを消して読み直せます。再処理すると同じデータがもう一度届くので、処理は何度流しても結果が同じになるように作ります。</div>
     <aside class="notes">Kinesis Data Streams の保持の期間は最大365日です。Amazon S3 に取り込んだ元のデータを残しておけば、変換を直したあとに、Glue のジョブのブックマークを消して読み直せます。再処理すると同じデータがもう一度届くので、処理は何度流しても結果が同じになるように作ります。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：Kinesis Data Streams の保持の期間は最大365日です。Amazon S3 に取り込んだ元のデータを残しておけば、変換を直したあとに、Glue のジョブのブックマークを消して読み直せます。再処理すると同じデータがもう一度届くので、処理は何度流しても結果が同じになるように作ります。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>Kinesis Data Streams の保持の期間は最大365日です。</li><li>Amazon S3 に取り込んだ元のデータを残しておけば、変換を直したあとに、Glue のジョブのブックマークを消して読み直せます。</li><li>再処理すると同じデータがもう一度届くので、処理は何度流しても結果が同じになるように作ります。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>Kinesis Data Streams の保持の期間は最大365日です。</li><li>Amazon S3 に取り込んだ元のデータを残しておけば、変換を直したあとに、Glue のジョブのブックマークを消して読み直せます。</li><li>再処理すると同じデータがもう一度届くので、処理は何度流しても結果が同じになるように作ります。</li></ul><h4>試験での問われ方</h4><ul><li>「処理の誤りを直した後、同じデータで再処理」と出たら、元データの保存とリプレイです。</li></ul></div><!--/detail-->
 </section>
 <section data-case="1.1 ケース11" class="slide" data-slug="75" data-section="ケース11 の続き ・ Amazon EventBridge ・ アーカイブとリプレイ" data-subj="1" data-part="1.1 データの取り込み">
     <h2><span class="tip" tabindex="0" data-tip="アーカイブ：ここでは、EventBridge のイベントバスに届いたイベントを保存しておくもの">アーカイブ</span>から、<span class="accent">3 日分</span>を再処理する</h2>
@@ -1284,7 +1284,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>リプレイしても、アーカイブからイベントは消えません。同時に動かせるリプレイは、アカウントとリージョンごとに10までです。アーカイブには料金がかかります。</div>
     <aside class="notes">リプレイしても、アーカイブからイベントは消えません。同時に動かせるリプレイは、アカウントとリージョンごとに10までです。アーカイブには料金がかかります。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：リプレイしても、アーカイブからイベントは消えません。同時に動かせるリプレイは、アカウントとリージョンごとに10までです。アーカイブには料金がかかります。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>リプレイしても、アーカイブからイベントは消えません。</li><li>同時に動かせるリプレイは、アカウントとリージョンごとに10までです。</li><li>アーカイブには料金がかかります。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>リプレイしても、アーカイブからイベントは消えません。</li><li>同時に動かせるリプレイは、アカウントとリージョンごとに10までです。</li><li>アーカイブには料金がかかります。</li></ul><h4>試験での問われ方</h4><ul><li>「処理の誤りを直した後、同じデータで再処理」と出たら、元データの保存とリプレイです。</li></ul></div><!--/detail-->
 </section>
 <section data-anchor="q21" data-case="1.1 ケース11" class="slide" data-slug="77" data-section="確認問題 21" data-part="1.1 データの取り込み">
     <h2>確認問題 21</h2>
@@ -1316,7 +1316,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>左がよくある間違い（関数ごとに集計がずれる）、右が正しい設計（状態を持たせる）です。5分ごとの売上を Lambda の関数で数えていましたが、呼び出しは前の合計を覚えていません。画面の5分の合計が合いませんでした。</div>
     <aside class="notes">左がよくある間違い（関数ごとに集計がずれる）、右が正しい設計（状態を持たせる）です。5分ごとの売上を Lambda の関数で数えていましたが、呼び出しは前の合計を覚えていません。画面の5分の合計が合いませんでした。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：左がよくある間違い（関数ごとに集計がずれる）、右が正しい設計（状態を持たせる）です。5分ごとの売上を Lambda の関数で数えていましたが、呼び出しは前の合計を覚えていません。画面の5分の合計が合いませんでした。">詳しく</span>
-  <div class="detail" hidden><h4>場面</h4><ul><li>5分ごとの売上を Lambda の関数で数えていましたが、呼び出しは前の合計を覚えていません。</li><li>画面の5分の合計が合いませんでした。</li></ul><h4>試験での問われ方</h4><ul><li>「呼び出しをまたいで合計を持つ」→ タンブリングウィンドウ・Flink のチェックポイント</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>場面</h4><ul><li>5分ごとの売上を Lambda の関数で数えていましたが、呼び出しは前の合計を覚えていません。</li><li>画面の5分の合計が合いませんでした。</li></ul><h4>ほかの選択肢との違い</h4><ul><li>単純な集計は Lambda のウィンドウ、結合や長い状態は Managed Service for Apache Flink です。</li></ul><h4>試験での問われ方</h4><ul><li>「呼び出しをまたいで合計を持つ」→ タンブリングウィンドウ・Flink のチェックポイント</li><li>「ステートフルな処理」「時間の範囲で集計」と出たら、ウィンドウです。</li></ul></div><!--/detail-->
 </section>
 <section data-case="1.1 ケース12" class="slide figfill mech" data-slug="80" data-section="ケース12 の続き ・ 構成と流れ" data-subj="1" data-part="1.1 データの取り込み">
     <h2 style="font-size:60px"><span class="accent">タンブリングウィンドウ</span>で、呼び出しをまたいで合計を渡す</h2>
@@ -1324,7 +1324,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>5分ごとの売上を Lambda の関数で数えていましたが、呼び出しは前の合計を覚えていません。画面の5分の合計が合いませんでした。 イベントソースマッピングに --tumbling-window-in-seconds 300 を付けて、5 分のウィンドウを決めます。 Lambda は、前の呼び出しが返した state を次に渡します。state を返さないと失敗と見なされます。 ウィンドウの最後の呼び出しでは isFinalInvokeForWindow が true になるので、そこで 5 分の合計を保存します。 state が 1 MB を超えると窓は早く終わり、isWindowTerminatedEarly が true になります。 Managed Service for Apache Flink は、チェックポイントで状態を残し、失敗しても続きから処理します。</div>
     <aside class="notes">5分ごとの売上を Lambda の関数で数えていましたが、呼び出しは前の合計を覚えていません。画面の5分の合計が合いませんでした。 イベントソースマッピングに --tumbling-window-in-seconds 300 を付けて、5 分のウィンドウを決めます。 Lambda は、前の呼び出しが返した state を次に渡します。state を返さないと失敗と見なされます。 ウィンドウの最後の呼び出しでは isFinalInvokeForWindow が true になるので、そこで 5 分の合計を保存します。 state が 1 MB を超えると窓は早く終わり、isWindowTerminatedEarly が true になります。 Managed Service for Apache Flink は、チェックポイントで状態を残し、失敗しても続きから処理します。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：5分ごとの売上を Lambda の関数で数えていましたが、呼び出しは前の合計を覚えていません。画面の5分の合計が合いませんでした。 イベントソースマッピングに --tumbling-window-in-seconds 300 を付けて、5 分のウィンドウを決めます。 Lambda は、前の呼び出しが返した state を次に渡します。state を返さないと失敗と見なされます。 ウィンドウの最後の呼び出しでは isFinalInvokeForWindow が true になるので、そこで 5 分の合計を保存します。 state が 1 MB を超えると窓は早く終わり、isWindowTerminatedEarly が true になります。 Managed Service for Apache Flink は、チェックポイントで状態を残し、失敗しても続きから処理します。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>イベントソースマッピングに --tumbling-window-in-seconds 300 を付けて、5 分のウィンドウを決めます。</li><li>Lambda は、前の呼び出しが返した state を次に渡します。</li><li>state を返さないと失敗と見なされます。</li><li>ウィンドウの最後の呼び出しでは isFinalInvokeForWindow が true になるので、そこで 5 分の合計を保存します。</li><li>state が 1 MB を超えると窓は早く終わり、isWindowTerminatedEarly が true になります。</li><li>Managed Service for Apache Flink は、チェックポイントで状態を残し、失敗しても続きから処理します。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>関数は <code>state</code> を受け取り、更新して返します。最後の呼び出しでは <code>isFinalInvokeForWindow</code> が <code>true</code> です。</li></ul><h4>注意</h4><ul><li>Lambda のウィンドウは最長 15 分で、状態は 1 MB までです。</li></ul></div><!--/detail-->
 </section>
 <section data-case="1.1 ケース12" class="slide" data-slug="81" data-section="ケース12 の続き ・ AWS Lambda ・ ステートレスとステートフル" data-subj="1" data-part="1.1 データの取り込み">
     <h2>前を覚えないのが<span class="accent"><span class="tip" tabindex="0" data-tip="ステートレス：ここでは、処理が前の呼び出しの結果を覚えず、1 件ずつ処理すること">ステートレス</span></span></h2>
@@ -1332,7 +1332,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>Lambda の呼び出しは、既定ではステートレスで、前の呼び出しの合計を覚えていません。合計のように前の値が必要な処理はステートフルで、状態をどこに持ち、失敗したときにどこから戻るかを決めます。</div>
     <aside class="notes">Lambda の呼び出しは、既定ではステートレスで、前の呼び出しの合計を覚えていません。合計のように前の値が必要な処理はステートフルで、状態をどこに持ち、失敗したときにどこから戻るかを決めます。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：Lambda の呼び出しは、既定ではステートレスで、前の呼び出しの合計を覚えていません。合計のように前の値が必要な処理はステートフルで、状態をどこに持ち、失敗したときにどこから戻るかを決めます。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>Lambda の呼び出しは、既定ではステートレスで、前の呼び出しの合計を覚えていません。</li><li>合計のように前の値が必要な処理はステートフルで、状態をどこに持ち、失敗したときにどこから戻るかを決めます。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>Lambda の呼び出しは、既定ではステートレスで、前の呼び出しの合計を覚えていません。</li><li>合計のように前の値が必要な処理はステートフルで、状態をどこに持ち、失敗したときにどこから戻るかを決めます。</li></ul><h4>試験での問われ方</h4><ul><li>「ステートフルな処理」「時間の範囲で集計」と出たら、ウィンドウです。</li></ul></div><!--/detail-->
 </section>
 <section data-case="1.1 ケース12" class="slide" data-slug="82" data-section="ケース12 の続き ・ AWS Lambda ・ タンブリングウィンドウ" data-subj="1" data-part="1.1 データの取り込み">
     <h2><span class="tip" tabindex="0" data-tip="タンブリングウィンドウ：重ならない一定の長さの時間の区切り。Lambda では最大 900 秒">タンブリングウィンドウ</span>で、<span class="accent">合計を渡す</span></h2>
@@ -1351,7 +1351,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>Lambda の state が1 MB を超えると、窓は早く終わり、isWindowTerminatedEarly が true になります。Amazon Managed Service for Apache Flink は、チェックポイントで状態を残し、失敗しても状態を失わずに続きから処理します。スナップショットを使うと、更新やスケールのときに正確に1回の処理になります。</div>
     <aside class="notes">Lambda の state が1 MB を超えると、窓は早く終わり、isWindowTerminatedEarly が true になります。Amazon Managed Service for Apache Flink は、チェックポイントで状態を残し、失敗しても状態を失わずに続きから処理します。スナップショットを使うと、更新やスケールのときに正確に1回の処理になります。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：Lambda の state が1 MB を超えると、窓は早く終わり、isWindowTerminatedEarly が true になります。Amazon Managed Service for Apache Flink は、チェックポイントで状態を残し、失敗しても状態を失わずに続きから処理します。スナップショットを使うと、更新やスケールのときに正確に1回の処理になります。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>Lambda の state が1 MB を超えると、窓は早く終わり、isWindowTerminatedEarly が true になります。</li><li>Amazon Managed Service for Apache Flink は、チェックポイントで状態を残し、失敗しても状態を失わずに続きから処理します。</li><li>スナップショットを使うと、更新やスケールのときに正確に1回の処理になります。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>Lambda の state が1 MB を超えると、窓は早く終わり、isWindowTerminatedEarly が true になります。</li><li>Amazon Managed Service for Apache Flink は、チェックポイントで状態を残し、失敗しても状態を失わずに続きから処理します。</li><li>スナップショットを使うと、更新やスケールのときに正確に1回の処理になります。</li></ul><h4>試験での問われ方</h4><ul><li>「ステートフルな処理」「時間の範囲で集計」と出たら、ウィンドウです。</li></ul></div><!--/detail-->
 </section>
 <section data-anchor="q23" data-case="1.1 ケース12" class="slide" data-slug="84" data-section="確認問題 23" data-part="1.1 データの取り込み">
     <h2>確認問題 23</h2>

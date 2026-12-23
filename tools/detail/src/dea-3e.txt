@@ -1,0 +1,161 @@
+@ 5 3.4 の完成図：**品質の検査と偏りの対策**
+g 5 品質の検査と偏りの対策
+| s=s3:届いたデータ | b=databrew:プロファイルとレシピ#4,6,8,9,11 | g=glue:DQDL の検査#1,2,3,5,7 | r=redshift:分散スタイル#14 | .
+| . | a=athena:TABLESAMPLE#10 | q=s3:悪い行の保存先#2 | j=glue:AQE とソルティング#12,13 | .
+| . | . | n=sns:品質の失敗を通知#4 | . | u=users:担当者
+| [cloud] s b g r a q n j
+| s>b; b>g; g>r 良い行; g>q 悪い行; q>n; n>u; s>a; j>r
+# 3.4-1 Glue Data Quality でジョブの中で空の値を検査する
+! 確かめずに書き込む
+| s=s3:取引先の注文 | q+=gluedq:IsComplete | r=redshift:注文の表
+| . | g-=glue:そのまま書き込む | .
+| [region] *
+| - s>g; g>r bad 空の値が入る
+| + s>q 評価; q>r 合格なら
+m ジョブに `EvaluateDataQuality` の変換を入れ、`IsComplete "order_id"` のようなルールを書きます。
+d ジョブの中の検査は書き込む前、Data Catalog の表の検査は保存した後です。
+e 「ETL のパイプラインの中で、品質を検査」と出たら、Glue Data Quality です。
+w 失敗したときに、ジョブを止めるか、続けるかを選びます。
+# 3.4-2 行ごとの結果で良い行と悪い行を分ける
+! 悪い行が 1 つでもあれば止める
+| s=s3:注文のデータ | q+=gluedq:rowLevelOutcomes | r=redshift:良い行
+| . | x-=glue:ジョブを停止 | b+=s3:悪い行を隔離
+| [region] *
+| - s>x; x>r bad 良い行も入らない
+| + s>q; q>r 合格; q>b 不合格
+m `rowLevelOutcomes` の `DataQualityEvaluationResult` の列（`Passed` か `Failed`）で、行を分けます。
+d 全体の合否は `ruleOutcomes`、行ごとの合否は `rowLevelOutcomes` です。
+e 「不正なレコードだけを隔離し、残りは処理を続ける」と出たら、行の単位の結果です。
+w 行の数や平均のように、全体を見るルールには、行ごとの結果がありません。
+# 3.4-3 DQDL で品質のルールを定義して残す
+! ルールを担当者だけが知っている
+| c=gluecatalog:会員の表 | r+=gluedq:DQDL のルールセット | w=cloudwatch:品質のスコア
+| . | u-=users:担当者の記憶 | .
+| [region] c r w
+| - c>u bad 結果が残らない; u>w dash
+| + c>r 評価; r>w スコア
+m `Rules = [ IsComplete "id", IsUnique "id", ColumnValues "age" between 0 and 120 ]` のように書きます。
+d 表に付けると保存済みのデータ、ジョブに付けると流れるデータを検査します。推奨のルールの自動作成もあります。
+e 「宣言的なルールで、データ品質を継続して検査」と出たら、DQDL です。
+w `Completeness "mail" > 0.95` のように、しきい値を付けられます。
+# 3.4-4 DataBrew のルールセットでコードなしに品質を検査する
+! 表計算で手作業で確かめる
+| s=s3:会員のデータ | b+=databrew:ルールとプロファイル | e+=eventbridge:検証の失敗 | u=users:担当者
+| . | x-=tag:表計算で確認 | n+=sns:通知 | .
+| [cloud] s b e x n
+| - s>x; x>u bad 誰にも伝わらない
+| + s>b 欠け 5% 未満; b>e; e>n; n>u
+m ルールセットをプロファイルジョブに付けると、合否が検証のレポートに出ます。
+d 画面で決めるなら DataBrew、コードと ETL の中なら Glue Data Quality です。
+e 「コードを書かない担当者が、品質のルールを作る」と出たら、DataBrew です。
+w 1 つのルールが失敗すると、ルールセットの全体が失敗になります。
+# 3.4-5 動的ルールで前回までの件数と比べる
+! 1 件以上なら合格にする
+| s=s3:毎日の注文 | d+=gluedq:avg(last(3)) と比較 | r=redshift:注文の表
+| . | f-=gluedq:RowCount > 0 | .
+| [region] *
+| - s>f; f>r bad 半減しても合格
+| + s>d; d>r 正常なら
+m `RowCount > avg(last(3)) * 0.8` のように、過去の結果を使ってしきい値を決めます。
+d 固定のしきい値は静的ルール、過去との比較は動的ルール、季節の変化も学ぶのは異常検出です。
+e 「件数の急な減少を見つける」「しきい値を手で直したくない」と出たら、動的ルールか異常検出です。
+w 過去の結果が必要なので、最初の数回は判定が安定しません。
+# 3.4-6 DataBrew のプロファイルで重複・欠け・外れ値を調べる
+! 先頭の数行だけを見る
+| s=s3:会員のデータ | p+=databrew:プロファイルジョブ | a=quick:会員の分析
+| . | h-=tag:先頭の数行 | r+=s3:統計のレポート
+| [region] *
+| - s>h; h>a bad 後で気づく
+| + s>p; p>r; p>a 直した後
+m 重複の行の数、列ごとの欠損、固有の値の数、外れ値（既定は標準偏差の 3 倍）を出します。
+d 調べるのがプロファイル、直すのがレシピ、合否を決めるのがルールです。
+e 「データの偏り、欠損、外れ値を、まとめて把握」と出たら、プロファイルジョブです。
+w 個人情報の検出は、設定で有効にします。
+# 3.4-7 ReferentialIntegrity で 2 つの表の整合性を確かめる
+! 注文の表だけを検査する
+| o=gluecatalog:注文の表 | r+=gluedq:ReferentialIntegrity | m=gluecatalog:会員の表
+| . | s=redshift:会員別の売上 | .
+| [region] *
+| - o>s bad 会員のない注文; m>s
+| + o>r; r>m 番号を照合; o>s
+m `ReferentialIntegrity "member_id" "members.id" = 1.0` と書き、一致する割合を調べます。
+d 値の存在は `ReferentialIntegrity`、行の数は `RowCountMatch`、合計は `AggregateMatch`、全体は `DatasetMatch` です。
+e 「外部キーの整合性」「参照先にない値」と出たら、`ReferentialIntegrity` です。
+w Redshift の外部キーの制約は、情報だけで、守られているかを確かめません。
+# 3.4-8 DataBrew のレシピで重複した行を消す
+! 毎月表計算で重複を消す
+| s=s3:会員のデータ | b+=databrew:DELETE_DUPLICATE_ROWS | o=s3:重複のないデータ
+| . | x-=tag:表計算で削除 | .
+| [region] *
+| - s>x; x>o bad 手順が残らない
+| + s>b; b>o 同じ手順
+m 手順をレシピとして公開し、ジョブのスケジュールで毎月動かします。バージョンも残ります。
+d 消す、印を付ける（`FLAG_DUPLICATE_ROWS`）、埋める（平均や中央値）から、目的に合わせて選びます。
+e 「コードなしで、毎回同じ手順で重複を消す」と出たら、レシピのジョブです。
+w 表記の違う同じ人は、完全一致では見つかりません。Glue の `FindMatches` か AWS Entity Resolution を使います。
+# 3.4-9 ランダムなサンプルでデータ全体の様子を見る
+! 先頭の 500 行で判断する
+| s=s3:全期間のデータ | r+=databrew:ランダムに 5,000 行 | u=users:分析の担当者
+| . | f-=databrew:先頭の 500 行 | .
+| [cloud] s r f
+| - s>f; f>u bad 古い月だけ
+| + s>r; r>u 全体の傾向
+m プロジェクトのサンプルは、先頭、末尾、ランダムから選び、最大 5,000 行です。
+d 並び順に意味があるデータでは、先頭のサンプルが偏ります。ランダムか、層ごとの抽出にします。
+e 「サンプルが全体を代表していない」と出たら、ランダムサンプリングです。
+w まれな値はサンプルに入らないことがあります。最後の判断は、全件で行います。
+# 3.4-10 Athena の TABLESAMPLE で一部の行だけを試す
+! 試すたびに全件を集計する
+| u=users:分析の担当者 | a=athena:SQL を試す | s=s3:大きな注文の表
+| . | t+=tag:TABLESAMPLE SYSTEM(10) | .
+| [cloud] a s t
+| - u>a; a>s bad 毎回全件を読む
+| + u>a; a>t; t>s =10% だけ読む
+m `SELECT … FROM orders TABLESAMPLE SYSTEM (10)` と書きます。結果は実行のたびに変わります。
+d `BERNOULLI` は行ごとに選び、すべての行を読みます。`SYSTEM` はファイルのまとまりごとに選び、読む量も減ります。
+e 「少ないデータで SQL を試す」と出たら、`TABLESAMPLE` か、パーティションの条件です。
+w `LIMIT` は、返す行を減らすだけで、集計や並べ替えでは読む量が減りません。
+# 3.4-11 DataBrew のプロファイルを全件で実行する
+! 既定の 2 万行で判断する
+| s=s3:3,000 万行 | f+=databrew:FULL_DATASET | r=s3:統計のレポート
+| . | d-=databrew:先頭の 2 万行 | .
+| [region] *
+| - s>d; d>r bad まれな値を見落とす
+| + s>f; f>r 全件の統計
+m プロファイルジョブの設定で、`CUSTOM_ROWS`（行の数）か `FULL_DATASET`（全件）を選びます。
+d 画面のサンプルは最大 5,000 行、プロファイルは既定 20,000 行、全件も選べます。
+e 「プロファイルに、まれな値が出てこない」と出たら、対象の行の数です。
+w 全件では、時間と費用が増えます。ノードの数を増やせます。
+# 3.4-12 Spark の AQE で偏った結合を自動で分割する
+! 偏りをワーカーの追加で直す
+| s=s3:店に偏った注文 | g=glue:結合のジョブ | o=s3:結合の結果
+| . | q+=tag:AQE の skewJoin | w-=tag:ワーカーを追加
+| [region] *
+| - s>g; w>g dash; g>o bad 1 つだけ遅い
+| + s>g; q>g dash; g>o 均等に終わる
+m `spark.sql.adaptive.skewJoin.enabled` で、大きすぎるパーティションを、実行中に分けます。
+d 小さい表との結合ならブロードキャスト結合、大きい表どうしの偏りは AQE か、キーの工夫です。
+e 「タスクの 1 つだけが、ほかの何倍も長い」と出たら、データの偏りです。
+w AQE は、Spark 3.2（Glue 4.0）以降で既定で有効です。集計の偏りには、ソルティングも使います。
+# 3.4-13 ソルティングで偏ったキーを複数に分ける
+! 本店の番号だけで分ける
+| s=s3:半分が本店の注文 | k+=tag:本店_0〜9 | g=glue:分けて集計
+| . | h-=tag:本店のキー 1 つ | o=s3:店ごとの合計
+| [region] *
+| - s>h; h>g bad 1 か所に集中; g>o
+| + s>k ランダムな値; k>g; g>o もう一度合計
+m 偏ったキーに乱数を付けて分け、1 回目は分けた単位で、2 回目は元のキーで集計します。
+d 結合では、相手の表のほうを、接尾辞の数だけ複製します。
+e 「1 つのキーに値が集中」「ホットパーティション」と出たら、ソルティングです。
+w 分ける数を増やしすぎると、2 回目の集計と、読むときの手間が増えます。
+# 3.4-14 SVV_TABLE_INFO で偏りを見て Redshift の分散を変える
+! 地域の列で KEY 分散にする
+| o=tag:売上の表 | k-=tag:KEY（地域） | r=redshift:スライスごとの処理
+| . | e+=tag:EVEN か 会員番号 | i+=tag:skew_rows を確認
+| [region] *
+| - o>k; k>r bad 1 つに集中
+| + o>e; e>r 均等; i>r dash
+m `SVV_TABLE_INFO` の `skew_rows` は、最も多いスライスと、最も少ないスライスの行の数の比です。
+d `ALTER TABLE … ALTER DISTSTYLE EVEN` か `ALTER DISTKEY` で変えます。値の種類が多く、結合に使う列が分散キーに向きます。
+e 「一部のノードだけ使用率が高い」と出たら、分散キーの偏りです。
+w 大きな表の変更は、時間がかかります。`AUTO` にすると、Redshift が使い方を見て変えます。

@@ -600,7 +600,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>タスク1.3、データのパイプラインをオーケストレーションする、です。</div>
     <aside class="notes">タスク1.3、データのパイプラインをオーケストレーションする、です。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：タスク1.3、データのパイプラインをオーケストレーションする、です。">詳しく</span>
-  <div class="detail" hidden><h4>この章で学ぶこと</h4><ul><li>ケース1：終わったら次へ</li><li>ケース2：まとめて起動</li><li>ケース3：ステートマシンで</li><li>ケース4：MWAA で</li><li>ケース5：届いたら起動</li><li>ケース6：Retry で待つ</li><li>ケース7：Catch で次へ</li><li>ケース8：失敗から再開</li><li>ケース9：分散 Map で並列</li><li>ケース10：Express で</li><li>ケース11：失敗時の送信先</li><li>ケース12：SNS で知らせる</li></ul><h4>読み方</h4><ul><li>タスク1.3、データのパイプラインをオーケストレーションする、です。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>この章で学ぶこと</h4><ul><li>ケース1：Glue のワークフローで取り込みの後に変換を動かす</li><li>ケース2：バッチ条件で届いたファイルをまとめて処理する</li><li>ケース3：Step Functions でジョブの順番と待ちを管理する</li><li>ケース4：Amazon MWAA で Airflow の DAG を動かす</li><li>ケース5：EventBridge のルールでファイルの到着から処理を始める</li><li>ケース6：Step Functions の Retry で一時的な失敗を再試行する</li><li>ケース7：Step Functions の Catch で失敗した後の処理に進む</li><li>ケース8：Step Functions の redrive で失敗した手順から再開する</li><li>ケース9：Step Functions の分散 Map で大量のファイルを並列処理する</li><li>ケース10：Express ワークフローで短く大量の処理を動かす</li><li>ケース11：Lambda の失敗時の送信先にイベントを残す</li><li>ケース12：EventBridge と SNS でジョブの失敗を通知する</li></ul><h4>読み方</h4><ul><li>タスク1.3、データのパイプラインをオーケストレーションする、です。</li></ul></div><!--/detail-->
 </section>
 <section data-case="1.3 ゴール" class="slide episode big" data-slug="05" data-section="みなと商店の完成図（タスク 1.3）" data-subj="1" data-part="1.3 パイプラインのオーケストレーション">
     <h2>1.3 の完成図：<span class="accent">イベントから始まるワークフロー</span></h2>
@@ -664,7 +664,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>左がよくある間違い（時刻をずらして並べる）、右が正しい設計（終わったら次へ）です。みなと商店の夜のジョブは、取り込みが 1 時、変換が 2 時と、時刻をずらして並べてありました。取り込みが遅れた日は、変換が先に動き、担当者が朝にやり直していました。</div>
     <aside class="notes">左がよくある間違い（時刻をずらして並べる）、右が正しい設計（終わったら次へ）です。みなと商店の夜のジョブは、取り込みが 1 時、変換が 2 時と、時刻をずらして並べてありました。取り込みが遅れた日は、変換が先に動き、担当者が朝にやり直していました。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：左がよくある間違い（時刻をずらして並べる）、右が正しい設計（終わったら次へ）です。みなと商店の夜のジョブは、取り込みが 1 時、変換が 2 時と、時刻をずらして並べてありました。取り込みが遅れた日は、変換が先に動き、担当者が朝にやり直していました。">詳しく</span>
-  <div class="detail" hidden><h4>場面</h4><ul><li>みなと商店の夜のジョブは、取り込みが 1 時、変換が 2 時と、時刻をずらして並べてありました。</li><li>取り込みが遅れた日は、変換が先に動き、担当者が朝にやり直していました。</li></ul><h4>試験での問われ方</h4><ul><li>「前のジョブが終わったら次を動かす」→ Glue のワークフローと条件のトリガー</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>場面</h4><ul><li>みなと商店の夜のジョブは、取り込みが 1 時、変換が 2 時と、時刻をずらして並べてありました。</li><li>取り込みが遅れた日は、変換が先に動き、担当者が朝にやり直していました。</li></ul><h4>ほかの選択肢との違い</h4><ul><li>Glue だけの処理は Glue のワークフロー、ほかのサービスも含むなら Step Functions か MWAA です。</li></ul><h4>試験での問われ方</h4><ul><li>「前のジョブが終わったら次を動かす」→ Glue のワークフローと条件のトリガー</li><li>「前のジョブの成功を条件に、次のジョブ」と出たら、条件付きトリガーです。</li></ul></div><!--/detail-->
 </section>
 <section data-case="1.3 ケース1" class="slide figfill mech" data-slug="13" data-section="ケース1 の続き ・ 構成と流れ" data-subj="1" data-part="1.3 パイプラインのオーケストレーション">
     <h2><span class="accent">条件のトリガー</span>で、取り込みが成功したら変換を動かす</h2>
@@ -672,7 +672,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>みなと商店の夜のジョブは、取り込みが 1 時、変換が 2 時と、時刻をずらして並べてありました。取り込みが遅れた日は、変換が先に動き、担当者が朝にやり直していました。 ワークフロー nightly-sales の開始のトリガーは 1 つで、cron の式か手動で始めます。 条件のトリガー after-ingest は、ingest-pos が SUCCEEDED になったら transform-sales を動かします。 条件に使えるのは SUCCEEDED・STOPPED・FAILED・TIMEOUT です。2 つ以上なら Logical に AND か ANY を書きます。 ワークフローは、実行ごとの進み具合と状態を記録します。 ワークフローは、Glue のブループリントから作ることもできます。</div>
     <aside class="notes">みなと商店の夜のジョブは、取り込みが 1 時、変換が 2 時と、時刻をずらして並べてありました。取り込みが遅れた日は、変換が先に動き、担当者が朝にやり直していました。 ワークフロー nightly-sales の開始のトリガーは 1 つで、cron の式か手動で始めます。 条件のトリガー after-ingest は、ingest-pos が SUCCEEDED になったら transform-sales を動かします。 条件に使えるのは SUCCEEDED・STOPPED・FAILED・TIMEOUT です。2 つ以上なら Logical に AND か ANY を書きます。 ワークフローは、実行ごとの進み具合と状態を記録します。 ワークフローは、Glue のブループリントから作ることもできます。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：みなと商店の夜のジョブは、取り込みが 1 時、変換が 2 時と、時刻をずらして並べてありました。取り込みが遅れた日は、変換が先に動き、担当者が朝にやり直していました。 ワークフロー nightly-sales の開始のトリガーは 1 つで、cron の式か手動で始めます。 条件のトリガー after-ingest は、ingest-pos が SUCCEEDED になったら transform-sales を動かします。 条件に使えるのは SUCCEEDED・STOPPED・FAILED・TIMEOUT です。2 つ以上なら Logical に AND か ANY を書きます。 ワークフローは、実行ごとの進み具合と状態を記録します。 ワークフローは、Glue のブループリントから作ることもできます。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>ワークフロー nightly-sales の開始のトリガーは 1 つで、cron の式か手動で始めます。</li><li>条件のトリガー after-ingest は、ingest-pos が SUCCEEDED になったら transform-sales を動かします。</li><li>条件に使えるのは SUCCEEDED・STOPPED・FAILED・TIMEOUT です。</li><li>2 つ以上なら Logical に AND か ANY を書きます。</li><li>ワークフローは、実行ごとの進み具合と状態を記録します。</li><li>ワークフローは、Glue のブループリントから作ることもできます。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>ワークフローは、クローラー、ジョブ、トリガーをまとめ、実行ごとの状態を 1 つの画面で示します。</li></ul><h4>注意</h4><ul><li>1 つのワークフローの最初のトリガーは、1 つだけです。</li></ul></div><!--/detail-->
 </section>
 <section data-case="1.3 ケース1" class="slide" data-slug="14" data-section="ケース1 の続き ・ AWS Glue ・ 条件のトリガー" data-subj="1" data-part="1.3 パイプラインのオーケストレーション">
     <h2>取り込みが<span class="accent">成功したら</span>、変換を動かす</h2>
@@ -691,7 +691,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>AWS Glue のワークフローは、クローラー・ジョブ・トリガーをまとめて動かし、実行ごとの進み具合と状態を記録します。開始のトリガーは 1 つで、cron の式も使えます。ワークフローは、Glue のブループリントから作ることもできます。</div>
     <aside class="notes">AWS Glue のワークフローは、クローラー・ジョブ・トリガーをまとめて動かし、実行ごとの進み具合と状態を記録します。開始のトリガーは 1 つで、cron の式も使えます。ワークフローは、Glue のブループリントから作ることもできます。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：AWS Glue のワークフローは、クローラー・ジョブ・トリガーをまとめて動かし、実行ごとの進み具合と状態を記録します。開始のトリガーは 1 つで、cron の式も使えます。ワークフローは、Glue のブループリントから作ることもできます。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>AWS Glue のワークフローは、クローラー・ジョブ・トリガーをまとめて動かし、実行ごとの進み具合と状態を記録します。</li><li>開始のトリガーは 1 つで、cron の式も使えます。</li><li>ワークフローは、Glue のブループリントから作ることもできます。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>AWS Glue のワークフローは、クローラー・ジョブ・トリガーをまとめて動かし、実行ごとの進み具合と状態を記録します。</li><li>開始のトリガーは 1 つで、cron の式も使えます。</li><li>ワークフローは、Glue のブループリントから作ることもできます。</li></ul><h4>試験での問われ方</h4><ul><li>「前のジョブの成功を条件に、次のジョブ」と出たら、条件付きトリガーです。</li></ul></div><!--/detail-->
 </section>
 <section data-anchor="q1" data-case="1.3 ケース1" class="slide" data-slug="16" data-section="確認問題 1" data-part="1.3 パイプラインのオーケストレーション">
     <h2>確認問題 1</h2>
@@ -723,7 +723,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>左がよくある間違い（ファイルごとに起動）、右が正しい設計（まとめて起動）です。店の POS は、1 日に 2,000 のファイルを S3 に置きます。Glue のワークフローは、ファイルが 1 つ届くたびに動き、とても少ない量の処理を 2,000 回くり返していました。</div>
     <aside class="notes">左がよくある間違い（ファイルごとに起動）、右が正しい設計（まとめて起動）です。店の POS は、1 日に 2,000 のファイルを S3 に置きます。Glue のワークフローは、ファイルが 1 つ届くたびに動き、とても少ない量の処理を 2,000 回くり返していました。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：左がよくある間違い（ファイルごとに起動）、右が正しい設計（まとめて起動）です。店の POS は、1 日に 2,000 のファイルを S3 に置きます。Glue のワークフローは、ファイルが 1 つ届くたびに動き、とても少ない量の処理を 2,000 回くり返していました。">詳しく</span>
-  <div class="detail" hidden><h4>場面</h4><ul><li>店の POS は、1 日に 2,000 のファイルを S3 に置きます。</li><li>Glue のワークフローは、ファイルが 1 つ届くたびに動き、とても少ない量の処理を 2,000 回くり返していました。</li></ul><h4>試験での問われ方</h4><ul><li>「届いたファイルを、数か時間でまとめて処理する」→ イベントのトリガーのバッチの条件</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>場面</h4><ul><li>店の POS は、1 日に 2,000 のファイルを S3 に置きます。</li><li>Glue のワークフローは、ファイルが 1 つ届くたびに動き、とても少ない量の処理を 2,000 回くり返していました。</li></ul><h4>ほかの選択肢との違い</h4><ul><li>すぐに処理するなら 1 件ごと、小さいファイルが多いならまとめて処理します。</li></ul><h4>試験での問われ方</h4><ul><li>「届いたファイルを、数か時間でまとめて処理する」→ イベントのトリガーのバッチの条件</li><li>「同時に多くのファイルが届き、起動の数が上限」と出たら、バッチ条件です。</li></ul></div><!--/detail-->
 </section>
 <section data-case="1.3 ケース2" class="slide figfill mech" data-slug="19" data-section="ケース2 の続き ・ 構成と流れ" data-subj="1" data-part="1.3 パイプラインのオーケストレーション">
     <h2 style="font-size:60px"><span class="accent">イベントのトリガー</span>で、まとめてからワークフローを動かす</h2>
@@ -731,7 +731,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>店の POS は、1 日に 2,000 のファイルを S3 に置きます。Glue のワークフローは、ファイルが 1 つ届くたびに動き、とても少ない量の処理を 2,000 回くり返していました。 S3 にファイルが届いたイベントは、EventBridge のルールから、ターゲットのワークフロー pos-load に届きます。 EVENT のトリガー on-pos-files は、BatchSize 100 で、イベントが 100 件たまるのを待ちます。 BatchWindow 900 で、最初のイベントから 900 秒たったら、100 件に届かなくても動きます。 イベントで始まった実行が失敗すると、そのイベントやバッチは二度と使われません。 届く数に合わせて、ワークフロー・ジョブ・クローラーの同時実行の上限を決めます。</div>
     <aside class="notes">店の POS は、1 日に 2,000 のファイルを S3 に置きます。Glue のワークフローは、ファイルが 1 つ届くたびに動き、とても少ない量の処理を 2,000 回くり返していました。 S3 にファイルが届いたイベントは、EventBridge のルールから、ターゲットのワークフロー pos-load に届きます。 EVENT のトリガー on-pos-files は、BatchSize 100 で、イベントが 100 件たまるのを待ちます。 BatchWindow 900 で、最初のイベントから 900 秒たったら、100 件に届かなくても動きます。 イベントで始まった実行が失敗すると、そのイベントやバッチは二度と使われません。 届く数に合わせて、ワークフロー・ジョブ・クローラーの同時実行の上限を決めます。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：店の POS は、1 日に 2,000 のファイルを S3 に置きます。Glue のワークフローは、ファイルが 1 つ届くたびに動き、とても少ない量の処理を 2,000 回くり返していました。 S3 にファイルが届いたイベントは、EventBridge のルールから、ターゲットのワークフロー pos-load に届きます。 EVENT のトリガー on-pos-files は、BatchSize 100 で、イベントが 100 件たまるのを待ちます。 BatchWindow 900 で、最初のイベントから 900 秒たったら、100 件に届かなくても動きます。 イベントで始まった実行が失敗すると、そのイベントやバッチは二度と使われません。 届く数に合わせて、ワークフロー・ジョブ・クローラーの同時実行の上限を決めます。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>S3 にファイルが届いたイベントは、EventBridge のルールから、ターゲットのワークフロー pos-load に届きます。</li><li>EVENT のトリガー on-pos-files は、BatchSize 100 で、イベントが 100 件たまるのを待ちます。</li><li>BatchWindow 900 で、最初のイベントから 900 秒たったら、100 件に届かなくても動きます。</li><li>イベントで始まった実行が失敗すると、そのイベントやバッチは二度と使われません。</li><li>届く数に合わせて、ワークフロー・ジョブ・クローラーの同時実行の上限を決めます。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li><code>BatchSize</code> はイベントの数、<code>BatchWindow</code> は待つ秒数です。どちらかに達すると、起動します。</li></ul><h4>注意</h4><ul><li>ウィンドウを指定しないと、件数がそろうまで待ちます（最大 900 秒の既定）。</li></ul></div><!--/detail-->
 </section>
 <section data-case="1.3 ケース2" class="slide" data-slug="20" data-section="ケース2 の続き ・ AWS Glue ・ イベントのトリガー" data-subj="1" data-part="1.3 パイプラインのオーケストレーション">
     <h2><span class="tip" tabindex="0" data-tip="イベント・イベント駆動：「注文が確定した」のような出来事。出来事をきっかけに処理が動く作りをイベント駆動という">イベント</span>を<span class="accent">まとめてから</span>、<span class="tip" tabindex="0" data-tip="ワークフロー：複数の処理を、順番と条件でつないだもの">ワークフロー</span>を動かす</h2>
@@ -750,7 +750,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>イベントで始まった実行が失敗すると、そのイベントやバッチは二度と使われません。次のイベントかバッチが届いたときに、新しい実行が始まります。届く数に合わせて、ワークフロー・ジョブ・クローラーの同時実行の上限を決めます。</div>
     <aside class="notes">イベントで始まった実行が失敗すると、そのイベントやバッチは二度と使われません。次のイベントかバッチが届いたときに、新しい実行が始まります。届く数に合わせて、ワークフロー・ジョブ・クローラーの同時実行の上限を決めます。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：イベントで始まった実行が失敗すると、そのイベントやバッチは二度と使われません。次のイベントかバッチが届いたときに、新しい実行が始まります。届く数に合わせて、ワークフロー・ジョブ・クローラーの同時実行の上限を決めます。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>イベントで始まった実行が失敗すると、そのイベントやバッチは二度と使われません。</li><li>次のイベントかバッチが届いたときに、新しい実行が始まります。</li><li>届く数に合わせて、ワークフロー・ジョブ・クローラーの同時実行の上限を決めます。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>イベントで始まった実行が失敗すると、そのイベントやバッチは二度と使われません。</li><li>次のイベントかバッチが届いたときに、新しい実行が始まります。</li><li>届く数に合わせて、ワークフロー・ジョブ・クローラーの同時実行の上限を決めます。</li></ul><h4>試験での問われ方</h4><ul><li>「同時に多くのファイルが届き、起動の数が上限」と出たら、バッチ条件です。</li></ul></div><!--/detail-->
 </section>
 <section data-anchor="q3" data-case="1.3 ケース2" class="slide" data-slug="22" data-section="確認問題 3" data-part="1.3 パイプラインのオーケストレーション">
     <h2>確認問題 3</h2>
@@ -782,7 +782,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>左がよくある間違い（関数が関数を呼ぶ）、右が正しい設計（ステートマシンで）です。Lambda の関数が Glue のジョブを始め、別の関数が何度もジョブの状態を見て、終わったら次の関数を呼んでいました。どこで止まったかは、ログを探さないと分かりませんでした。</div>
     <aside class="notes">左がよくある間違い（関数が関数を呼ぶ）、右が正しい設計（ステートマシンで）です。Lambda の関数が Glue のジョブを始め、別の関数が何度もジョブの状態を見て、終わったら次の関数を呼んでいました。どこで止まったかは、ログを探さないと分かりませんでした。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：左がよくある間違い（関数が関数を呼ぶ）、右が正しい設計（ステートマシンで）です。Lambda の関数が Glue のジョブを始め、別の関数が何度もジョブの状態を見て、終わったら次の関数を呼んでいました。どこで止まったかは、ログを探さないと分かりませんでした。">詳しく</span>
-  <div class="detail" hidden><h4>場面</h4><ul><li>Lambda の関数が Glue のジョブを始め、別の関数が何度もジョブの状態を見て、終わったら次の関数を呼んでいました。</li><li>どこで止まったかは、ログを探さないと分かりませんでした。</li></ul><h4>試験での問われ方</h4><ul><li>「手順と待ちを、ワークフローとして持つ」→ Step Functions と .sync</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>場面</h4><ul><li>Lambda の関数が Glue のジョブを始め、別の関数が何度もジョブの状態を見て、終わったら次の関数を呼んでいました。</li><li>どこで止まったかは、ログを探さないと分かりませんでした。</li></ul><h4>ほかの選択肢との違い</h4><ul><li><code>.sync</code> はジョブの完了を待つ、<code>.waitForTaskToken</code> は人や外部のシステムの返事を待つ統合です。</li></ul><h4>試験での問われ方</h4><ul><li>「手順と待ちを、ワークフローとして持つ」→ Step Functions と .sync</li><li>「複数のサービスの順番、分岐、再試行」と出たら、Step Functions です。</li></ul></div><!--/detail-->
 </section>
 <section data-case="1.3 ケース3" class="slide figfill mech" data-slug="25" data-section="ケース3 の続き ・ 構成と流れ" data-subj="1" data-part="1.3 パイプラインのオーケストレーション">
     <h2><span class="accent">.sync</span> で、ジョブの終わりを待ってから次へ進む</h2>
@@ -790,7 +790,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>Lambda の関数が Glue のジョブを始め、別の関数が何度もジョブの状態を見て、終わったら次の関数を呼んでいました。どこで止まったかは、ログを探さないと分かりませんでした。 ステート Transform は、Resource に glue:startJobRun.sync を書いた Task です。 .sync を付けると、Glue のジョブ transform-sales の実行が終わるまで、そこで待ちます。 ジョブが終わると、Next に書いた LoadDWH へ進み、DWH に読み込みます。 ロールには、図の 4 つの glue: の権限が必要です。 定義には、手順と待ち、再試行、分かれ道を書きます。実行ごとの履歴も残ります。</div>
     <aside class="notes">Lambda の関数が Glue のジョブを始め、別の関数が何度もジョブの状態を見て、終わったら次の関数を呼んでいました。どこで止まったかは、ログを探さないと分かりませんでした。 ステート Transform は、Resource に glue:startJobRun.sync を書いた Task です。 .sync を付けると、Glue のジョブ transform-sales の実行が終わるまで、そこで待ちます。 ジョブが終わると、Next に書いた LoadDWH へ進み、DWH に読み込みます。 ロールには、図の 4 つの glue: の権限が必要です。 定義には、手順と待ち、再試行、分かれ道を書きます。実行ごとの履歴も残ります。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：Lambda の関数が Glue のジョブを始め、別の関数が何度もジョブの状態を見て、終わったら次の関数を呼んでいました。どこで止まったかは、ログを探さないと分かりませんでした。 ステート Transform は、Resource に glue:startJobRun.sync を書いた Task です。 .sync を付けると、Glue のジョブ transform-sales の実行が終わるまで、そこで待ちます。 ジョブが終わると、Next に書いた LoadDWH へ進み、DWH に読み込みます。 ロールには、図の 4 つの glue: の権限が必要です。 定義には、手順と待ち、再試行、分かれ道を書きます。実行ごとの履歴も残ります。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>ステート Transform は、Resource に glue:startJobRun.sync を書いた Task です。</li><li>.sync を付けると、Glue のジョブ transform-sales の実行が終わるまで、そこで待ちます。</li><li>ジョブが終わると、Next に書いた LoadDWH へ進み、DWH に読み込みます。</li><li>ロールには、図の 4 つの glue: の権限が必要です。</li><li>定義には、手順と待ち、再試行、分かれ道を書きます。</li><li>実行ごとの履歴も残ります。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li><code>.sync</code> を付けると、Glue や EMR のジョブが終わるまで待ちます。待つ間の料金はかかりません（Standard）。</li></ul><h4>注意</h4><ul><li>状態の間で渡せるデータは 256 KB までです。大きなデータは S3 に置き、場所だけを渡します。</li></ul></div><!--/detail-->
 </section>
 <section data-case="1.3 ケース3" class="slide" data-slug="26" data-section="ケース3 の続き ・ AWS Step Functions ・ Glue のジョブを待つ" data-subj="1" data-part="1.3 パイプラインのオーケストレーション">
     <h2>ジョブの<span class="accent">終わりを待って</span>、次へ進む</h2>
@@ -809,7 +809,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>左の列は、関数どうしをコードでつないだときの、この資料のまとめです。Step Functions は、ステートマシンの定義に手順・待ち・再試行・分かれ道を書き、実行ごとの履歴を残します。</div>
     <aside class="notes">左の列は、関数どうしをコードでつないだときの、この資料のまとめです。Step Functions は、ステートマシンの定義に手順・待ち・再試行・分かれ道を書き、実行ごとの履歴を残します。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：左の列は、関数どうしをコードでつないだときの、この資料のまとめです。Step Functions は、ステートマシンの定義に手順・待ち・再試行・分かれ道を書き、実行ごとの履歴を残します。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>左の列は、関数どうしをコードでつないだときの、この資料のまとめです。</li><li>Step Functions は、ステートマシンの定義に手順・待ち・再試行・分かれ道を書き、実行ごとの履歴を残します。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>左の列は、関数どうしをコードでつないだときの、この資料のまとめです。</li><li>Step Functions は、ステートマシンの定義に手順・待ち・再試行・分かれ道を書き、実行ごとの履歴を残します。</li></ul><h4>試験での問われ方</h4><ul><li>「複数のサービスの順番、分岐、再試行」と出たら、Step Functions です。</li></ul></div><!--/detail-->
 </section>
 <section data-anchor="q5" data-case="1.3 ケース3" class="slide" data-slug="28" data-section="確認問題 5" data-part="1.3 パイプラインのオーケストレーション">
     <h2>確認問題 5</h2>
@@ -841,7 +841,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>左がよくある間違い（Airflow を自前で動かす）、右が正しい設計（MWAA で）です。分析チームは Apache Airflow の DAG を Python で書いています。Airflow は EC2 のサーバーで動き、更新も増設も担当者の手作業で、止まると夜中に直していました。</div>
     <aside class="notes">左がよくある間違い（Airflow を自前で動かす）、右が正しい設計（MWAA で）です。分析チームは Apache Airflow の DAG を Python で書いています。Airflow は EC2 のサーバーで動き、更新も増設も担当者の手作業で、止まると夜中に直していました。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：左がよくある間違い（Airflow を自前で動かす）、右が正しい設計（MWAA で）です。分析チームは Apache Airflow の DAG を Python で書いています。Airflow は EC2 のサーバーで動き、更新も増設も担当者の手作業で、止まると夜中に直していました。">詳しく</span>
-  <div class="detail" hidden><h4>場面</h4><ul><li>分析チームは Apache Airflow の DAG を Python で書いています。</li><li>Airflow は EC2 のサーバーで動き、更新も増設も担当者の手作業で、止まると夜中に直していました。</li></ul><h4>試験での問われ方</h4><ul><li>「Python の DAG はそのままに、Airflow の保守を減らす」→ Amazon MWAA</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>場面</h4><ul><li>分析チームは Apache Airflow の DAG を Python で書いています。</li><li>Airflow は EC2 のサーバーで動き、更新も増設も担当者の手作業で、止まると夜中に直していました。</li></ul><h4>ほかの選択肢との違い</h4><ul><li>Python の DAG と多くの外部連携なら MWAA、AWS のサービスだけのサーバーレスの流れなら Step Functions です。</li></ul><h4>試験での問われ方</h4><ul><li>「Python の DAG はそのままに、Airflow の保守を減らす」→ Amazon MWAA</li><li>「既存の Airflow の DAG を変えずに、運用を減らす」と出たら、MWAA です。</li></ul></div><!--/detail-->
 </section>
 <section data-case="1.3 ケース4" class="slide figfill mech" data-slug="31" data-section="ケース4 の続き ・ 構成と流れ" data-subj="1" data-part="1.3 パイプラインのオーケストレーション">
     <h2><span class="accent">MWAA</span> の環境のバケットに、DAG を置くだけ</h2>
@@ -849,7 +849,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>分析チームは Apache Airflow の DAG を Python で書いています。Airflow は EC2 のサーバーで動き、更新も増設も担当者の手作業で、止まると夜中に直していました。 DAG のファイル nightly_sales.py を、環境のバケット s3://minato-airflow/ の dags/ に置きます。 依存のパッケージは requirements.txt に書いて、同じバケットに置きます。 MWAA は、dags の新しいファイルと変わったファイルを、30 秒ごとにスケジューラーとワーカーに同期します。 スケジューラーとワーカーは Fargate のコンテナで動き、メタデータの DB も AWS が管理します。 すでにある Airflow の DAG は、書き直さずに MWAA に移せます。</div>
     <aside class="notes">分析チームは Apache Airflow の DAG を Python で書いています。Airflow は EC2 のサーバーで動き、更新も増設も担当者の手作業で、止まると夜中に直していました。 DAG のファイル nightly_sales.py を、環境のバケット s3://minato-airflow/ の dags/ に置きます。 依存のパッケージは requirements.txt に書いて、同じバケットに置きます。 MWAA は、dags の新しいファイルと変わったファイルを、30 秒ごとにスケジューラーとワーカーに同期します。 スケジューラーとワーカーは Fargate のコンテナで動き、メタデータの DB も AWS が管理します。 すでにある Airflow の DAG は、書き直さずに MWAA に移せます。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：分析チームは Apache Airflow の DAG を Python で書いています。Airflow は EC2 のサーバーで動き、更新も増設も担当者の手作業で、止まると夜中に直していました。 DAG のファイル nightly_sales.py を、環境のバケット s3://minato-airflow/ の dags/ に置きます。 依存のパッケージは requirements.txt に書いて、同じバケットに置きます。 MWAA は、dags の新しいファイルと変わったファイルを、30 秒ごとにスケジューラーとワーカーに同期します。 スケジューラーとワーカーは Fargate のコンテナで動き、メタデータの DB も AWS が管理します。 すでにある Airflow の DAG は、書き直さずに MWAA に移せます。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>DAG のファイル nightly_sales.py を、環境のバケット s3://minato-airflow/ の dags/ に置きます。</li><li>依存のパッケージは requirements.txt に書いて、同じバケットに置きます。</li><li>MWAA は、dags の新しいファイルと変わったファイルを、30 秒ごとにスケジューラーとワーカーに同期します。</li><li>スケジューラーとワーカーは Fargate のコンテナで動き、メタデータの DB も AWS が管理します。</li><li>すでにある Airflow の DAG は、書き直さずに MWAA に移せます。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>DAG、<code>requirements.txt</code>、プラグインを S3 に置くと、環境に反映されます。ワーカーは自動で増減します。</li></ul><h4>注意</h4><ul><li>環境は、使わない間も時間で課金されます。小さな処理だけなら、Step Functions のほうが安くなります。</li></ul></div><!--/detail-->
 </section>
 <section data-case="1.3 ケース4" class="slide" data-slug="32" data-section="ケース4 の続き ・ Amazon MWAA ・ DAG の置き方" data-subj="1" data-part="1.3 パイプラインのオーケストレーション">
     <h2><span class="tip" tabindex="0" data-tip="DAG：Airflow で、タスクとその順番を Python で書いたワークフロー">DAG</span> は、<span class="tip" tabindex="0" data-tip="S3：ファイルを置いておくサービス。容量を気にせず置ける">S3</span> の <span class="accent">dags/</span> に置く</h2>
@@ -868,7 +868,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>Amazon MWAA は、Apache Airflow のマネージドサービスです。スケジューラーとワーカーは AWS Fargate のコンテナで動き、メタデータの DB も AWS が管理します。すでに Airflow の DAG があるなら、書き直さずに MWAA に移せます。</div>
     <aside class="notes">Amazon MWAA は、Apache Airflow のマネージドサービスです。スケジューラーとワーカーは AWS Fargate のコンテナで動き、メタデータの DB も AWS が管理します。すでに Airflow の DAG があるなら、書き直さずに MWAA に移せます。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：Amazon MWAA は、Apache Airflow のマネージドサービスです。スケジューラーとワーカーは AWS Fargate のコンテナで動き、メタデータの DB も AWS が管理します。すでに Airflow の DAG があるなら、書き直さずに MWAA に移せます。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>Amazon MWAA は、Apache Airflow のマネージドサービスです。</li><li>スケジューラーとワーカーは AWS Fargate のコンテナで動き、メタデータの DB も AWS が管理します。</li><li>すでに Airflow の DAG があるなら、書き直さずに MWAA に移せます。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>Amazon MWAA は、Apache Airflow のマネージドサービスです。</li><li>スケジューラーとワーカーは AWS Fargate のコンテナで動き、メタデータの DB も AWS が管理します。</li><li>すでに Airflow の DAG があるなら、書き直さずに MWAA に移せます。</li></ul><h4>試験での問われ方</h4><ul><li>「既存の Airflow の DAG を変えずに、運用を減らす」と出たら、MWAA です。</li></ul></div><!--/detail-->
 </section>
 <section data-anchor="q7" data-case="1.3 ケース4" class="slide" data-slug="34" data-section="確認問題 7" data-part="1.3 パイプラインのオーケストレーション">
     <h2>確認問題 7</h2>
@@ -900,7 +900,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>左がよくある間違い（定期的に見に行く）、右が正しい設計（届いたら起動）です。取引先のファイルは、いつ届くか決まっていません。関数が 5 分ごとに S3 を見に行き、無ければ空振りし、あっても最大 5 分遅れてワークフローが始まっていました。</div>
     <aside class="notes">左がよくある間違い（定期的に見に行く）、右が正しい設計（届いたら起動）です。取引先のファイルは、いつ届くか決まっていません。関数が 5 分ごとに S3 を見に行き、無ければ空振りし、あっても最大 5 分遅れてワークフローが始まっていました。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：左がよくある間違い（定期的に見に行く）、右が正しい設計（届いたら起動）です。取引先のファイルは、いつ届くか決まっていません。関数が 5 分ごとに S3 を見に行き、無ければ空振りし、あっても最大 5 分遅れてワークフローが始まっていました。">詳しく</span>
-  <div class="detail" hidden><h4>場面</h4><ul><li>取引先のファイルは、いつ届くか決まっていません。</li><li>関数が 5 分ごとに S3 を見に行き、無ければ空振りし、あっても最大 5 分遅れてワークフローが始まっていました。</li></ul><h4>試験での問われ方</h4><ul><li>「ファイルが届いたらすぐ始める」→ S3 から EventBridge のルールへ</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>場面</h4><ul><li>取引先のファイルは、いつ届くか決まっていません。</li><li>関数が 5 分ごとに S3 を見に行き、無ければ空振りし、あっても最大 5 分遅れてワークフローが始まっていました。</li></ul><h4>ほかの選択肢との違い</h4><ul><li>S3 イベント通知は Lambda、SQS、SNS へ直接、EventBridge は 20 種類以上のターゲットに送れます。</li></ul><h4>試験での問われ方</h4><ul><li>「ファイルが届いたらすぐ始める」→ S3 から EventBridge のルールへ</li><li>「ファイルの到着で、Step Functions を起動」と出たら、S3 から EventBridge です。</li></ul></div><!--/detail-->
 </section>
 <section data-case="1.3 ケース5" class="slide figfill mech" data-slug="37" data-section="ケース5 の続き ・ 構成と流れ" data-subj="1" data-part="1.3 パイプラインのオーケストレーション">
     <h2>S3 の<span class="accent">イベント</span>を EventBridge のルールで選んで始める</h2>
@@ -908,7 +908,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>取引先のファイルは、いつ届くか決まっていません。関数が 5 分ごとに S3 を見に行き、無ければ空振りし、あっても最大 5 分遅れてワークフローが始まっていました。 バケット minato-pos で EventBridgeConfiguration を有効にすると、Object Created などの全部のイベントが送られます。 ルールのイベントパターンで、source が aws.s3、detail-type が Object Created のものを選びます。 bucket の name を minato-pos に、key を prefix daily/ に絞ります。反映には 5 分ほどかかります。 ルールのターゲットのステートマシンが、ファイルが届いたらすぐに始まります。 AWS のサービスのイベントは既定のイベントバスにだけ届き、カスタムのバスのルールでは受け取れません。</div>
     <aside class="notes">取引先のファイルは、いつ届くか決まっていません。関数が 5 分ごとに S3 を見に行き、無ければ空振りし、あっても最大 5 分遅れてワークフローが始まっていました。 バケット minato-pos で EventBridgeConfiguration を有効にすると、Object Created などの全部のイベントが送られます。 ルールのイベントパターンで、source が aws.s3、detail-type が Object Created のものを選びます。 bucket の name を minato-pos に、key を prefix daily/ に絞ります。反映には 5 分ほどかかります。 ルールのターゲットのステートマシンが、ファイルが届いたらすぐに始まります。 AWS のサービスのイベントは既定のイベントバスにだけ届き、カスタムのバスのルールでは受け取れません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：取引先のファイルは、いつ届くか決まっていません。関数が 5 分ごとに S3 を見に行き、無ければ空振りし、あっても最大 5 分遅れてワークフローが始まっていました。 バケット minato-pos で EventBridgeConfiguration を有効にすると、Object Created などの全部のイベントが送られます。 ルールのイベントパターンで、source が aws.s3、detail-type が Object Created のものを選びます。 bucket の name を minato-pos に、key を prefix daily/ に絞ります。反映には 5 分ほどかかります。 ルールのターゲットのステートマシンが、ファイルが届いたらすぐに始まります。 AWS のサービスのイベントは既定のイベントバスにだけ届き、カスタムのバスのルールでは受け取れません。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>バケット minato-pos で EventBridgeConfiguration を有効にすると、Object Created などの全部のイベントが送られます。</li><li>ルールのイベントパターンで、source が aws.s3、detail-type が Object Created のものを選びます。</li><li>bucket の name を minato-pos に、key を prefix daily/ に絞ります。</li><li>反映には 5 分ほどかかります。</li><li>ルールのターゲットのステートマシンが、ファイルが届いたらすぐに始まります。</li><li>AWS のサービスのイベントは既定のイベントバスにだけ届き、カスタムのバスのルールでは受け取れません。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>バケットの EventBridge への通知を有効にし、パターンで、バケット名とキーのプレフィックスを指定します。</li></ul><h4>注意</h4><ul><li>ルールの条件が広いと、処理の結果のファイルでも起動し、ループになります。</li></ul></div><!--/detail-->
 </section>
 <section data-case="1.3 ケース5" class="slide" data-slug="38" data-section="ケース5 の続き ・ Amazon S3 ・ EventBridge への送信" data-subj="1" data-part="1.3 パイプラインのオーケストレーション">
     <h2><span class="tip" tabindex="0" data-tip="バケット：S3 の中の、ファイルを入れる箱">バケット</span>の<span class="tip" tabindex="0" data-tip="イベント・イベント駆動：「注文が確定した」のような出来事。出来事をきっかけに処理が動く作りをイベント駆動という">イベント</span>を、<span class="accent"><span class="tip" tabindex="0" data-tip="EventBridge：Amazon EventBridge。イベントを受けて、ルールに合う相手へ届けるサービス">EventBridge</span></span> に送る</h2>
@@ -938,7 +938,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>EventBridge Scheduler の at() は、決まった日時に 1 回だけ動かします。cron は 6 つの欄で書きます。AWS のサービスのイベントは既定のイベントバスにだけ届くので、カスタムのバスのルールでは受け取れません。</div>
     <aside class="notes">EventBridge Scheduler の at() は、決まった日時に 1 回だけ動かします。cron は 6 つの欄で書きます。AWS のサービスのイベントは既定のイベントバスにだけ届くので、カスタムのバスのルールでは受け取れません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：EventBridge Scheduler の at() は、決まった日時に 1 回だけ動かします。cron は 6 つの欄で書きます。AWS のサービスのイベントは既定のイベントバスにだけ届くので、カスタムのバスのルールでは受け取れません。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>EventBridge Scheduler の at() は、決まった日時に 1 回だけ動かします。</li><li>cron は 6 つの欄で書きます。</li><li>AWS のサービスのイベントは既定のイベントバスにだけ届くので、カスタムのバスのルールでは受け取れません。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>EventBridge Scheduler の at() は、決まった日時に 1 回だけ動かします。</li><li>cron は 6 つの欄で書きます。</li><li>AWS のサービスのイベントは既定のイベントバスにだけ届くので、カスタムのバスのルールでは受け取れません。</li></ul><h4>試験での問われ方</h4><ul><li>「ファイルの到着で、Step Functions を起動」と出たら、S3 から EventBridge です。</li></ul></div><!--/detail-->
 </section>
 <section data-anchor="q9" data-case="1.3 ケース5" class="slide" data-slug="41" data-section="確認問題 9" data-part="1.3 パイプラインのオーケストレーション">
     <h2>確認問題 9</h2>
@@ -970,7 +970,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>左がよくある間違い（一度の失敗で止まる）、右が正しい設計（Retry で待つ）です。夜のワークフローは、最後に Redshift に読み込みます。DWH が一時的に混んでいると読み込みが 1 回失敗し、それだけでワークフロー全体が止まっていました。</div>
     <aside class="notes">左がよくある間違い（一度の失敗で止まる）、右が正しい設計（Retry で待つ）です。夜のワークフローは、最後に Redshift に読み込みます。DWH が一時的に混んでいると読み込みが 1 回失敗し、それだけでワークフロー全体が止まっていました。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：左がよくある間違い（一度の失敗で止まる）、右が正しい設計（Retry で待つ）です。夜のワークフローは、最後に Redshift に読み込みます。DWH が一時的に混んでいると読み込みが 1 回失敗し、それだけでワークフロー全体が止まっていました。">詳しく</span>
-  <div class="detail" hidden><h4>場面</h4><ul><li>夜のワークフローは、最後に Redshift に読み込みます。</li><li>DWH が一時的に混んでいると読み込みが 1 回失敗し、それだけでワークフロー全体が止まっていました。</li></ul><h4>試験での問われ方</h4><ul><li>「一時的な失敗は、待って自動でやり直す」→ Step Functions の Retry</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>場面</h4><ul><li>夜のワークフローは、最後に Redshift に読み込みます。</li><li>DWH が一時的に混んでいると読み込みが 1 回失敗し、それだけでワークフロー全体が止まっていました。</li></ul><h4>ほかの選択肢との違い</h4><ul><li>スロットリングやタイムアウトは再試行、入力の誤りや権限の不足は Catch で別の処理に進めます。</li></ul><h4>試験での問われ方</h4><ul><li>「一時的な失敗は、待って自動でやり直す」→ Step Functions の Retry</li><li>「一時的なネットワークのエラーから自動で回復」と出たら、Retry です。</li></ul></div><!--/detail-->
 </section>
 <section data-case="1.3 ケース6" class="slide figfill mech" data-slug="44" data-section="ケース6 の続き ・ 構成と流れ" data-subj="1" data-part="1.3 パイプラインのオーケストレーション">
     <h2><span class="accent">Retry</span> で、待ちを倍にしながら自動でやり直す</h2>
@@ -978,7 +978,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>夜のワークフローは、最後に Redshift に読み込みます。DWH が一時的に混んでいると読み込みが 1 回失敗し、それだけでワークフロー全体が止まっていました。 LoadDWH の Retry は、エラーが States.TaskFailed のときだけ再試行します。 IntervalSeconds 2・BackoffRate 2.0 で、待ちを 2・4・8・16 秒と倍にし、4 回まで再試行します。 DWH が一時的に混んでいるような失敗は、待ってやり直すと通ることがあります。 JitterStrategy FULL は、待ちを 0 から計算値の間でばらつかせ、再試行が集まるのを避けます。 既定は 1 秒待ちで 3 回までです。Retry は Task・Parallel・Map に付けます。</div>
     <aside class="notes">夜のワークフローは、最後に Redshift に読み込みます。DWH が一時的に混んでいると読み込みが 1 回失敗し、それだけでワークフロー全体が止まっていました。 LoadDWH の Retry は、エラーが States.TaskFailed のときだけ再試行します。 IntervalSeconds 2・BackoffRate 2.0 で、待ちを 2・4・8・16 秒と倍にし、4 回まで再試行します。 DWH が一時的に混んでいるような失敗は、待ってやり直すと通ることがあります。 JitterStrategy FULL は、待ちを 0 から計算値の間でばらつかせ、再試行が集まるのを避けます。 既定は 1 秒待ちで 3 回までです。Retry は Task・Parallel・Map に付けます。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：夜のワークフローは、最後に Redshift に読み込みます。DWH が一時的に混んでいると読み込みが 1 回失敗し、それだけでワークフロー全体が止まっていました。 LoadDWH の Retry は、エラーが States.TaskFailed のときだけ再試行します。 IntervalSeconds 2・BackoffRate 2.0 で、待ちを 2・4・8・16 秒と倍にし、4 回まで再試行します。 DWH が一時的に混んでいるような失敗は、待ってやり直すと通ることがあります。 JitterStrategy FULL は、待ちを 0 から計算値の間でばらつかせ、再試行が集まるのを避けます。 既定は 1 秒待ちで 3 回までです。Retry は Task・Parallel・Map に付けます。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>LoadDWH の Retry は、エラーが States.TaskFailed のときだけ再試行します。</li><li>IntervalSeconds 2・BackoffRate 2.0 で、待ちを 2・4・8・16 秒と倍にし、4 回まで再試行します。</li><li>DWH が一時的に混んでいるような失敗は、待ってやり直すと通ることがあります。</li><li>JitterStrategy FULL は、待ちを 0 から計算値の間でばらつかせ、再試行が集まるのを避けます。</li><li>既定は 1 秒待ちで 3 回までです。</li><li>Retry は Task・Parallel・Map に付けます。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li><code>ErrorEquals</code>、<code>IntervalSeconds</code>、<code>MaxAttempts</code>、<code>BackoffRate</code> を設定します。既定は 3 回、間隔は 2 倍です。</li></ul><h4>注意</h4><ul><li><code>JitterStrategy</code> を <code>FULL</code> にすると、多くの実行の再試行が、同時に集中しなくなります。</li></ul></div><!--/detail-->
 </section>
 <section data-case="1.3 ケース6" class="slide" data-slug="45" data-section="ケース6 の続き ・ AWS Step Functions ・ Retry" data-subj="1" data-part="1.3 パイプラインのオーケストレーション">
     <h2>一時的な失敗は、<span class="accent">待って</span>やり直す</h2>
@@ -997,7 +997,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>Retry は Task・Parallel・Map のステートに付けます。ErrorEquals に合うエラーのときだけ再試行します。DWH が一時的に混んでいるような失敗は、待ってやり直すと通ることがあります。</div>
     <aside class="notes">Retry は Task・Parallel・Map のステートに付けます。ErrorEquals に合うエラーのときだけ再試行します。DWH が一時的に混んでいるような失敗は、待ってやり直すと通ることがあります。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：Retry は Task・Parallel・Map のステートに付けます。ErrorEquals に合うエラーのときだけ再試行します。DWH が一時的に混んでいるような失敗は、待ってやり直すと通ることがあります。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>Retry は Task・Parallel・Map のステートに付けます。</li><li>ErrorEquals に合うエラーのときだけ再試行します。</li><li>DWH が一時的に混んでいるような失敗は、待ってやり直すと通ることがあります。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>Retry は Task・Parallel・Map のステートに付けます。</li><li>ErrorEquals に合うエラーのときだけ再試行します。</li><li>DWH が一時的に混んでいるような失敗は、待ってやり直すと通ることがあります。</li></ul><h4>試験での問われ方</h4><ul><li>「一時的なネットワークのエラーから自動で回復」と出たら、Retry です。</li></ul></div><!--/detail-->
 </section>
 <section data-anchor="q11" data-case="1.3 ケース6" class="slide" data-slug="47" data-section="確認問題 11" data-part="1.3 パイプラインのオーケストレーション">
     <h2>確認問題 11</h2>
@@ -1029,7 +1029,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>左がよくある間違い（失敗が黙って終わる）、右が正しい設計（Catch で次へ）です。ワークフローが途中で失敗すると、そのまま終わっていました。S3 には書きかけのファイルが残り、翌朝の会議では古い数が使われていました。</div>
     <aside class="notes">左がよくある間違い（失敗が黙って終わる）、右が正しい設計（Catch で次へ）です。ワークフローが途中で失敗すると、そのまま終わっていました。S3 には書きかけのファイルが残り、翌朝の会議では古い数が使われていました。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：左がよくある間違い（失敗が黙って終わる）、右が正しい設計（Catch で次へ）です。ワークフローが途中で失敗すると、そのまま終わっていました。S3 には書きかけのファイルが残り、翌朝の会議では古い数が使われていました。">詳しく</span>
-  <div class="detail" hidden><h4>場面</h4><ul><li>ワークフローが途中で失敗すると、そのまま終わっていました。</li><li>S3 には書きかけのファイルが残り、翌朝の会議では古い数が使われていました。</li></ul><h4>試験での問われ方</h4><ul><li>「再試行が尽きたら、後片付けと知らせに進む」→ Step Functions の Catch</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>場面</h4><ul><li>ワークフローが途中で失敗すると、そのまま終わっていました。</li><li>S3 には書きかけのファイルが残り、翌朝の会議では古い数が使われていました。</li></ul><h4>ほかの選択肢との違い</h4><ul><li>先に <code>Retry</code>、尽きたら <code>Catch</code> の順に動きます。</li></ul><h4>試験での問われ方</h4><ul><li>「再試行が尽きたら、後片付けと知らせに進む」→ Step Functions の Catch</li><li>「再試行しても失敗したら、一時ファイルを消して通知」と出たら、Catch です。</li></ul></div><!--/detail-->
 </section>
 <section data-case="1.3 ケース7" class="slide figfill mech" data-slug="50" data-section="ケース7 の続き ・ 構成と流れ" data-subj="1" data-part="1.3 パイプラインのオーケストレーション">
     <h2><span class="accent">Catch</span> で、再試行が尽きたら片付けと知らせに進む</h2>
@@ -1037,7 +1037,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>ワークフローが途中で失敗すると、そのまま終わっていました。S3 には書きかけのファイルが残り、翌朝の会議では古い数が使われていました。 ステート LoadDWH では、まず Retry が再試行します。 再試行が尽きると、Catch の ErrorEquals States.ALL に合い、ResultPath $.error でエラーを入力に足します。 Next の CleanUp で書きかけのファイルを消し、そのあと NotifyTeam でチームに知らせます。 Retry と Catch のどちらにも合わないエラーが起きると、実行全体が失敗になります。 States.DataLimitExceeded は States.ALL では捕まえないので、捕まえるなら名前を書きます。</div>
     <aside class="notes">ワークフローが途中で失敗すると、そのまま終わっていました。S3 には書きかけのファイルが残り、翌朝の会議では古い数が使われていました。 ステート LoadDWH では、まず Retry が再試行します。 再試行が尽きると、Catch の ErrorEquals States.ALL に合い、ResultPath $.error でエラーを入力に足します。 Next の CleanUp で書きかけのファイルを消し、そのあと NotifyTeam でチームに知らせます。 Retry と Catch のどちらにも合わないエラーが起きると、実行全体が失敗になります。 States.DataLimitExceeded は States.ALL では捕まえないので、捕まえるなら名前を書きます。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：ワークフローが途中で失敗すると、そのまま終わっていました。S3 には書きかけのファイルが残り、翌朝の会議では古い数が使われていました。 ステート LoadDWH では、まず Retry が再試行します。 再試行が尽きると、Catch の ErrorEquals States.ALL に合い、ResultPath $.error でエラーを入力に足します。 Next の CleanUp で書きかけのファイルを消し、そのあと NotifyTeam でチームに知らせます。 Retry と Catch のどちらにも合わないエラーが起きると、実行全体が失敗になります。 States.DataLimitExceeded は States.ALL では捕まえないので、捕まえるなら名前を書きます。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>ステート LoadDWH では、まず Retry が再試行します。</li><li>再試行が尽きると、Catch の ErrorEquals States.ALL に合い、ResultPath $.error でエラーを入力に足します。</li><li>Next の CleanUp で書きかけのファイルを消し、そのあと NotifyTeam でチームに知らせます。</li><li>Retry と Catch のどちらにも合わないエラーが起きると、実行全体が失敗になります。</li><li>States.DataLimitExceeded は States.ALL では捕まえないので、捕まえるなら名前を書きます。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li><code>Catch</code> に、受け取るエラーの名前と、次の状態を書きます。<code>ResultPath</code> で、エラーの内容を元の入力に加えられます。</li></ul><h4>注意</h4><ul><li><code>States.ALL</code> は、ほとんどのエラーを受け取ります。最後に 1 つだけ書きます。</li></ul></div><!--/detail-->
 </section>
 <section data-case="1.3 ケース7" class="slide" data-slug="51" data-section="ケース7 の続き ・ AWS Step Functions ・ Catch" data-subj="1" data-part="1.3 パイプラインのオーケストレーション">
     <h2>やり直しが尽きたら、<span class="accent">片付けて知らせる</span></h2>
@@ -1056,7 +1056,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>Retry と Catch のどちらにも合わないエラーが起きると、Step Functions は実行全体を失敗にします。States.DataLimitExceeded も States.ALL では捕まえないので、捕まえるなら名前を書きます。</div>
     <aside class="notes">Retry と Catch のどちらにも合わないエラーが起きると、Step Functions は実行全体を失敗にします。States.DataLimitExceeded も States.ALL では捕まえないので、捕まえるなら名前を書きます。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：Retry と Catch のどちらにも合わないエラーが起きると、Step Functions は実行全体を失敗にします。States.DataLimitExceeded も States.ALL では捕まえないので、捕まえるなら名前を書きます。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>Retry と Catch のどちらにも合わないエラーが起きると、Step Functions は実行全体を失敗にします。</li><li>States.DataLimitExceeded も States.ALL では捕まえないので、捕まえるなら名前を書きます。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>Retry と Catch のどちらにも合わないエラーが起きると、Step Functions は実行全体を失敗にします。</li><li>States.DataLimitExceeded も States.ALL では捕まえないので、捕まえるなら名前を書きます。</li></ul><h4>試験での問われ方</h4><ul><li>「再試行しても失敗したら、一時ファイルを消して通知」と出たら、Catch です。</li></ul></div><!--/detail-->
 </section>
 <section data-anchor="q13" data-case="1.3 ケース7" class="slide" data-slug="53" data-section="確認問題 13" data-part="1.3 パイプラインのオーケストレーション">
     <h2>確認問題 13</h2>
@@ -1088,7 +1088,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>左がよくある間違い（最初からやり直す）、右が正しい設計（失敗から再開）です。夜のワークフローには 6 つのジョブがあります。5 つ目で失敗すると、担当者は最初から動かし直し、済んだ 4 つのジョブにも 3 時間かけていました。</div>
     <aside class="notes">左がよくある間違い（最初からやり直す）、右が正しい設計（失敗から再開）です。夜のワークフローには 6 つのジョブがあります。5 つ目で失敗すると、担当者は最初から動かし直し、済んだ 4 つのジョブにも 3 時間かけていました。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：左がよくある間違い（最初からやり直す）、右が正しい設計（失敗から再開）です。夜のワークフローには 6 つのジョブがあります。5 つ目で失敗すると、担当者は最初から動かし直し、済んだ 4 つのジョブにも 3 時間かけていました。">詳しく</span>
-  <div class="detail" hidden><h4>場面</h4><ul><li>夜のワークフローには 6 つのジョブがあります。</li><li>5 つ目で失敗すると、担当者は最初から動かし直し、済んだ 4 つのジョブにも 3 時間かけていました。</li></ul><h4>試験での問われ方</h4><ul><li>「失敗した手順から、続きだけを動かす」→ Step Functions の redrive</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>場面</h4><ul><li>夜のワークフローには 6 つのジョブがあります。</li><li>5 つ目で失敗すると、担当者は最初から動かし直し、済んだ 4 つのジョブにも 3 時間かけていました。</li></ul><h4>ほかの選択肢との違い</h4><ul><li>新しい実行は最初から、redrive は失敗した所から始まります。</li></ul><h4>試験での問われ方</h4><ul><li>「失敗した手順から、続きだけを動かす」→ Step Functions の redrive</li><li>「長い処理の最後で失敗した」と出たら、redrive です。</li></ul></div><!--/detail-->
 </section>
 <section data-case="1.3 ケース8" class="slide figfill mech" data-slug="56" data-section="ケース8 の続き ・ 構成と流れ" data-subj="1" data-part="1.3 パイプラインのオーケストレーション">
     <h2><span class="accent">redrive</span> で、失敗したステップから再開する</h2>
@@ -1096,7 +1096,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>夜のワークフローには 6 つのジョブがあります。5 つ目で失敗すると、担当者は最初から動かし直し、済んだ 4 つのジョブにも 3 時間かけていました。 夜のワークフローは 6 つのジョブを順に動かし、5 つ目で失敗しました。 redrive すると、成功した 4 つは動かず、結果と履歴がそのまま使われます。実行の ARN は元と同じです。 redrive-execution で再開し、describe-execution で様子を見ます。states:RedriveExecution の権限が必要です。 Retry の回数とタイムアウトの時間はリセットされ、元のバージョンとエイリアスのままです。 使えるのは終わって 14 日以内の失敗です。直した定義で動かすなら、新しい実行を始めます。</div>
     <aside class="notes">夜のワークフローには 6 つのジョブがあります。5 つ目で失敗すると、担当者は最初から動かし直し、済んだ 4 つのジョブにも 3 時間かけていました。 夜のワークフローは 6 つのジョブを順に動かし、5 つ目で失敗しました。 redrive すると、成功した 4 つは動かず、結果と履歴がそのまま使われます。実行の ARN は元と同じです。 redrive-execution で再開し、describe-execution で様子を見ます。states:RedriveExecution の権限が必要です。 Retry の回数とタイムアウトの時間はリセットされ、元のバージョンとエイリアスのままです。 使えるのは終わって 14 日以内の失敗です。直した定義で動かすなら、新しい実行を始めます。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：夜のワークフローには 6 つのジョブがあります。5 つ目で失敗すると、担当者は最初から動かし直し、済んだ 4 つのジョブにも 3 時間かけていました。 夜のワークフローは 6 つのジョブを順に動かし、5 つ目で失敗しました。 redrive すると、成功した 4 つは動かず、結果と履歴がそのまま使われます。実行の ARN は元と同じです。 redrive-execution で再開し、describe-execution で様子を見ます。states:RedriveExecution の権限が必要です。 Retry の回数とタイムアウトの時間はリセットされ、元のバージョンとエイリアスのままです。 使えるのは終わって 14 日以内の失敗です。直した定義で動かすなら、新しい実行を始めます。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>夜のワークフローは 6 つのジョブを順に動かし、5 つ目で失敗しました。</li><li>redrive すると、成功した 4 つは動かず、結果と履歴がそのまま使われます。</li><li>実行の ARN は元と同じです。</li><li>redrive-execution で再開し、describe-execution で様子を見ます。</li><li>states:RedriveExecution の権限が必要です。</li><li>Retry の回数とタイムアウトの時間はリセットされ、元のバージョンとエイリアスのままです。</li><li>使えるのは終わって 14 日以内の失敗です。</li><li>直した定義で動かすなら、新しい実行を始めます。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>成功した状態の結果はそのまま使い、失敗した状態から、同じ入力と定義で続けます。</li></ul><h4>注意</h4><ul><li>Standard ワークフローだけで、実行の終わりから 14 日以内に使えます。定義を直しても、redrive には反映されません。</li></ul></div><!--/detail-->
 </section>
 <section data-case="1.3 ケース8" class="slide" data-slug="57" data-section="ケース8 の続き ・ AWS Step Functions ・ redrive" data-subj="1" data-part="1.3 パイプラインのオーケストレーション">
     <h2>失敗した実行を、<span class="accent">失敗した所</span>から再開する</h2>
@@ -1115,7 +1115,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>redrive では、Retry の回数とタイムアウトの時間がリセットされます。redrive した実行は、元のバージョンとエイリアスのままです。直した定義で動かしたいときは、新しい実行を始めます。</div>
     <aside class="notes">redrive では、Retry の回数とタイムアウトの時間がリセットされます。redrive した実行は、元のバージョンとエイリアスのままです。直した定義で動かしたいときは、新しい実行を始めます。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：redrive では、Retry の回数とタイムアウトの時間がリセットされます。redrive した実行は、元のバージョンとエイリアスのままです。直した定義で動かしたいときは、新しい実行を始めます。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>redrive では、Retry の回数とタイムアウトの時間がリセットされます。</li><li>redrive した実行は、元のバージョンとエイリアスのままです。</li><li>直した定義で動かしたいときは、新しい実行を始めます。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>redrive では、Retry の回数とタイムアウトの時間がリセットされます。</li><li>redrive した実行は、元のバージョンとエイリアスのままです。</li><li>直した定義で動かしたいときは、新しい実行を始めます。</li></ul><h4>試験での問われ方</h4><ul><li>「長い処理の最後で失敗した」と出たら、redrive です。</li></ul></div><!--/detail-->
 </section>
 <section data-anchor="q15" data-case="1.3 ケース8" class="slide" data-slug="59" data-section="確認問題 15" data-part="1.3 パイプラインのオーケストレーション">
     <h2>確認問題 15</h2>
@@ -1147,7 +1147,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>左がよくある間違い（1 件ずつ順に処理）、右が正しい設計（分散 Map で並列）です。S3 には、きれいにしたい 10 万のファイルがあります。ワークフローは 1 つずつ順に処理し、1 つでも失敗すると全体が止まり、終わるのは翌日の昼でした。</div>
     <aside class="notes">左がよくある間違い（1 件ずつ順に処理）、右が正しい設計（分散 Map で並列）です。S3 には、きれいにしたい 10 万のファイルがあります。ワークフローは 1 つずつ順に処理し、1 つでも失敗すると全体が止まり、終わるのは翌日の昼でした。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：左がよくある間違い（1 件ずつ順に処理）、右が正しい設計（分散 Map で並列）です。S3 には、きれいにしたい 10 万のファイルがあります。ワークフローは 1 つずつ順に処理し、1 つでも失敗すると全体が止まり、終わるのは翌日の昼でした。">詳しく</span>
-  <div class="detail" hidden><h4>場面</h4><ul><li>S3 には、きれいにしたい 10 万のファイルがあります。</li><li>ワークフローは 1 つずつ順に処理し、1 つでも失敗すると全体が止まり、終わるのは翌日の昼でした。</li></ul><h4>試験での問われ方</h4><ul><li>「大量の項目を並列に処理し、少しの失敗は許す」→ Step Functions の分散 Map</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>場面</h4><ul><li>S3 には、きれいにしたい 10 万のファイルがあります。</li><li>ワークフローは 1 つずつ順に処理し、1 つでも失敗すると全体が止まり、終わるのは翌日の昼でした。</li></ul><h4>ほかの選択肢との違い</h4><ul><li>インライン Map は最大 40 の並列と 256 KB までの入力、分散 Map は大量の項目です。</li></ul><h4>試験での問われ方</h4><ul><li>「大量の項目を並列に処理し、少しの失敗は許す」→ Step Functions の分散 Map</li><li>「S3 の数百万のオブジェクトを並列に処理」と出たら、分散 Map です。</li></ul></div><!--/detail-->
 </section>
 <section data-case="1.3 ケース9" class="slide figfill mech" data-slug="62" data-section="ケース9 の続き ・ 構成と流れ" data-subj="1" data-part="1.3 パイプラインのオーケストレーション">
     <h2><span class="accent">分散 Map</span> で、大量のファイルを並列に処理する</h2>
@@ -1155,7 +1155,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>S3 には、きれいにしたい 10 万のファイルがあります。ワークフローは 1 つずつ順に処理し、1 つでも失敗すると全体が止まり、終わるのは翌日の昼でした。 ItemReader で、S3 に置いたファイルの一覧 lists/files.csv を 1 行ずつ読みます。 Mode を DISTRIBUTED にすると、行ごとに子のワークフローを EXPRESS で並列に動かします。 ToleratedFailurePercentage 5 で、子の 5% までが失敗しても Map 全体は失敗にしません。 最大 10,000 を並列に動かします。呼ぶ先の能力を超えないよう、MaxConcurrency で絞れます。 割合を超えると、Map はエラーになります。分散 Map は Standard の中で使い、Express の中では使えません。</div>
     <aside class="notes">S3 には、きれいにしたい 10 万のファイルがあります。ワークフローは 1 つずつ順に処理し、1 つでも失敗すると全体が止まり、終わるのは翌日の昼でした。 ItemReader で、S3 に置いたファイルの一覧 lists/files.csv を 1 行ずつ読みます。 Mode を DISTRIBUTED にすると、行ごとに子のワークフローを EXPRESS で並列に動かします。 ToleratedFailurePercentage 5 で、子の 5% までが失敗しても Map 全体は失敗にしません。 最大 10,000 を並列に動かします。呼ぶ先の能力を超えないよう、MaxConcurrency で絞れます。 割合を超えると、Map はエラーになります。分散 Map は Standard の中で使い、Express の中では使えません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：S3 には、きれいにしたい 10 万のファイルがあります。ワークフローは 1 つずつ順に処理し、1 つでも失敗すると全体が止まり、終わるのは翌日の昼でした。 ItemReader で、S3 に置いたファイルの一覧 lists/files.csv を 1 行ずつ読みます。 Mode を DISTRIBUTED にすると、行ごとに子のワークフローを EXPRESS で並列に動かします。 ToleratedFailurePercentage 5 で、子の 5% までが失敗しても Map 全体は失敗にしません。 最大 10,000 を並列に動かします。呼ぶ先の能力を超えないよう、MaxConcurrency で絞れます。 割合を超えると、Map はエラーになります。分散 Map は Standard の中で使い、Express の中では使えません。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>ItemReader で、S3 に置いたファイルの一覧 lists/files.csv を 1 行ずつ読みます。</li><li>Mode を DISTRIBUTED にすると、行ごとに子のワークフローを EXPRESS で並列に動かします。</li><li>ToleratedFailurePercentage 5 で、子の 5% までが失敗しても Map 全体は失敗にしません。</li><li>最大 10,000 を並列に動かします。</li><li>呼ぶ先の能力を超えないよう、MaxConcurrency で絞れます。</li><li>割合を超えると、Map はエラーになります。</li><li>分散 Map は Standard の中で使い、Express の中では使えません。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>S3 の一覧、CSV、JSON、インベントリを入力にし、子の実行を最大 10,000 まで並列に動かします。</li></ul><h4>注意</h4><ul><li><code>ToleratedFailurePercentage</code> で、許す失敗の割合を決めます。Lambda の同時実行の上限にも注意します。</li></ul></div><!--/detail-->
 </section>
 <section data-case="1.3 ケース9" class="slide" data-slug="63" data-section="ケース9 の続き ・ AWS Step Functions ・ 分散 Map" data-subj="1" data-part="1.3 パイプラインのオーケストレーション">
     <h2>大量の項目は、<span class="accent">分散 <span class="tip" tabindex="0" data-tip="Map：Step Functions で、配列や大量の項目の 1 つずつに同じ手順を動かすステート">Map</span></span> で並列に</h2>
@@ -1174,7 +1174,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>MaxConcurrency で並列の数を絞れます。呼び出す先の Lambda などの能力を超えないようにします。分散 Map は Standard のワークフローの中で使い、Express の中では使えません。</div>
     <aside class="notes">MaxConcurrency で並列の数を絞れます。呼び出す先の Lambda などの能力を超えないようにします。分散 Map は Standard のワークフローの中で使い、Express の中では使えません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：MaxConcurrency で並列の数を絞れます。呼び出す先の Lambda などの能力を超えないようにします。分散 Map は Standard のワークフローの中で使い、Express の中では使えません。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>MaxConcurrency で並列の数を絞れます。</li><li>呼び出す先の Lambda などの能力を超えないようにします。</li><li>分散 Map は Standard のワークフローの中で使い、Express の中では使えません。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>MaxConcurrency で並列の数を絞れます。</li><li>呼び出す先の Lambda などの能力を超えないようにします。</li><li>分散 Map は Standard のワークフローの中で使い、Express の中では使えません。</li></ul><h4>試験での問われ方</h4><ul><li>「S3 の数百万のオブジェクトを並列に処理」と出たら、分散 Map です。</li></ul></div><!--/detail-->
 </section>
 <section data-anchor="q17" data-case="1.3 ケース9" class="slide" data-slug="65" data-section="確認問題 17" data-part="1.3 パイプラインのオーケストレーション">
     <h2>確認問題 17</h2>
@@ -1206,7 +1206,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>左がよくある間違い（数秒の処理を大量に）、右が正しい設計（Express で）です。サイトのクリックは 1 秒に数百件届き、1 件ごとに Standard のワークフローで数秒の処理をしていました。請求は状態遷移の数で増えていました。</div>
     <aside class="notes">左がよくある間違い（数秒の処理を大量に）、右が正しい設計（Express で）です。サイトのクリックは 1 秒に数百件届き、1 件ごとに Standard のワークフローで数秒の処理をしていました。請求は状態遷移の数で増えていました。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：左がよくある間違い（数秒の処理を大量に）、右が正しい設計（Express で）です。サイトのクリックは 1 秒に数百件届き、1 件ごとに Standard のワークフローで数秒の処理をしていました。請求は状態遷移の数で増えていました。">詳しく</span>
-  <div class="detail" hidden><h4>場面</h4><ul><li>サイトのクリックは 1 秒に数百件届き、1 件ごとに Standard のワークフローで数秒の処理をしていました。</li><li>請求は状態遷移の数で増えていました。</li></ul><h4>試験での問われ方</h4><ul><li>「短く大量の処理を、合った型で動かす」→ Express ワークフロー</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>場面</h4><ul><li>サイトのクリックは 1 秒に数百件届き、1 件ごとに Standard のワークフローで数秒の処理をしていました。</li><li>請求は状態遷移の数で増えていました。</li></ul><h4>ほかの選択肢との違い</h4><ul><li>Standard は最長 1 年で厳密に 1 回、非同期の Express は少なくとも 1 回の実行です。</li></ul><h4>試験での問われ方</h4><ul><li>「短く大量の処理を、合った型で動かす」→ Express ワークフロー</li><li>「IoT やストリームの、短く大量の処理」と出たら、Express です。</li></ul></div><!--/detail-->
 </section>
 <section data-case="1.3 ケース10" class="slide figfill mech" data-slug="68" data-section="ケース10 の続き ・ 構成と流れ" data-subj="1" data-part="1.3 パイプラインのオーケストレーション">
     <h2>短く大量なら <span class="accent">Express</span>、長く確実なら Standard</h2>
@@ -1214,7 +1214,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>サイトのクリックは 1 秒に数百件届き、1 件ごとに Standard のワークフローで数秒の処理をしていました。請求は状態遷移の数で増えていました。 クリックの 1 件ごとに、数秒で終わる Standard の実行を動かし、請求は状態遷移の数で増えていました。 create-state-machine の --type EXPRESS で、ステートマシン click-enrich を作ります。最長 5 分です。 Express の実行の履歴は Step Functions に残らないので、CloudWatch Logs へのログを設定します。 非同期の Express は 2 回以上動くことがあるので冪等にします。同期は最大 1 回で、やり直しません。 ワークフローの型はあとから変えられないので、変えるときは作り直します。</div>
     <aside class="notes">サイトのクリックは 1 秒に数百件届き、1 件ごとに Standard のワークフローで数秒の処理をしていました。請求は状態遷移の数で増えていました。 クリックの 1 件ごとに、数秒で終わる Standard の実行を動かし、請求は状態遷移の数で増えていました。 create-state-machine の --type EXPRESS で、ステートマシン click-enrich を作ります。最長 5 分です。 Express の実行の履歴は Step Functions に残らないので、CloudWatch Logs へのログを設定します。 非同期の Express は 2 回以上動くことがあるので冪等にします。同期は最大 1 回で、やり直しません。 ワークフローの型はあとから変えられないので、変えるときは作り直します。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：サイトのクリックは 1 秒に数百件届き、1 件ごとに Standard のワークフローで数秒の処理をしていました。請求は状態遷移の数で増えていました。 クリックの 1 件ごとに、数秒で終わる Standard の実行を動かし、請求は状態遷移の数で増えていました。 create-state-machine の --type EXPRESS で、ステートマシン click-enrich を作ります。最長 5 分です。 Express の実行の履歴は Step Functions に残らないので、CloudWatch Logs へのログを設定します。 非同期の Express は 2 回以上動くことがあるので冪等にします。同期は最大 1 回で、やり直しません。 ワークフローの型はあとから変えられないので、変えるときは作り直します。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>クリックの 1 件ごとに、数秒で終わる Standard の実行を動かし、請求は状態遷移の数で増えていました。</li><li>create-state-machine の --type EXPRESS で、ステートマシン click-enrich を作ります。</li><li>最長 5 分です。</li><li>Express の実行の履歴は Step Functions に残らないので、CloudWatch Logs へのログを設定します。</li><li>非同期の Express は 2 回以上動くことがあるので冪等にします。</li><li>同期は最大 1 回で、やり直しません。</li><li>ワークフローの型はあとから変えられないので、変えるときは作り直します。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>Express は最長 5 分で、毎秒 10 万回以上の開始に対応します。料金は、実行の数、時間、メモリです。</li></ul><h4>注意</h4><ul><li>作った後に、種類は変えられません。Express は <code>.sync</code> を使えず、履歴は CloudWatch Logs で見ます。</li></ul></div><!--/detail-->
 </section>
 <section data-case="1.3 ケース10" class="slide" data-slug="69" data-section="ケース10 の続き ・ AWS Step Functions ・ Standard と Express" data-subj="1" data-part="1.3 パイプラインのオーケストレーション">
     <h2>短く大量なら <span class="accent"><span class="tip" tabindex="0" data-tip="Step Functions：処理の手順を図のようにつないで動かすサービス。Task は1つの処理、Retry は失敗時のやり直し、Express は短い処理向けの方式">Express</span></span>、長く確実なら <span class="tip" tabindex="0" data-tip="Standard：Step Functions の標準ワークフロー。最長 1 年、ちょうど 1 回の実行">Standard</span></h2>
@@ -1222,7 +1222,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>Express の非同期の実行は 2 回以上動くことがあるので、処理を冪等にします。同期の Express は最大 1 回で、例外が起きてもやり直しません。ワークフローの型は、作ったあとで変えられません。</div>
     <aside class="notes">Express の非同期の実行は 2 回以上動くことがあるので、処理を冪等にします。同期の Express は最大 1 回で、例外が起きてもやり直しません。ワークフローの型は、作ったあとで変えられません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：Express の非同期の実行は 2 回以上動くことがあるので、処理を冪等にします。同期の Express は最大 1 回で、例外が起きてもやり直しません。ワークフローの型は、作ったあとで変えられません。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>Express の非同期の実行は 2 回以上動くことがあるので、処理を冪等にします。</li><li>同期の Express は最大 1 回で、例外が起きてもやり直しません。</li><li>ワークフローの型は、作ったあとで変えられません。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>Express の非同期の実行は 2 回以上動くことがあるので、処理を冪等にします。</li><li>同期の Express は最大 1 回で、例外が起きてもやり直しません。</li><li>ワークフローの型は、作ったあとで変えられません。</li></ul><h4>試験での問われ方</h4><ul><li>「IoT やストリームの、短く大量の処理」と出たら、Express です。</li></ul></div><!--/detail-->
 </section>
 <section data-case="1.3 ケース10" class="slide" data-slug="70" data-section="ケース10 の続き ・ AWS Step Functions ・ Express を作る" data-subj="1" data-part="1.3 パイプラインのオーケストレーション">
     <h2>型は、<span class="accent">作るときに</span>決める</h2>
@@ -1265,7 +1265,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>左がよくある間違い（非同期の失敗が消える）、右が正しい設計（失敗時の送信先）です。イベントで非同期に呼ばれる関数は、失敗すると既定の 2 回の再試行のあと、イベントを捨てていました。担当者は、どのイベントが消えたか分かりませんでした。</div>
     <aside class="notes">左がよくある間違い（非同期の失敗が消える）、右が正しい設計（失敗時の送信先）です。イベントで非同期に呼ばれる関数は、失敗すると既定の 2 回の再試行のあと、イベントを捨てていました。担当者は、どのイベントが消えたか分かりませんでした。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：左がよくある間違い（非同期の失敗が消える）、右が正しい設計（失敗時の送信先）です。イベントで非同期に呼ばれる関数は、失敗すると既定の 2 回の再試行のあと、イベントを捨てていました。担当者は、どのイベントが消えたか分かりませんでした。">詳しく</span>
-  <div class="detail" hidden><h4>場面</h4><ul><li>イベントで非同期に呼ばれる関数は、失敗すると既定の 2 回の再試行のあと、イベントを捨てていました。</li><li>担当者は、どのイベントが消えたか分かりませんでした。</li></ul><h4>試験での問われ方</h4><ul><li>「再試行が尽きたイベントを残す」→ Lambda の失敗時の送信先</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>場面</h4><ul><li>イベントで非同期に呼ばれる関数は、失敗すると既定の 2 回の再試行のあと、イベントを捨てていました。</li><li>担当者は、どのイベントが消えたか分かりませんでした。</li></ul><h4>ほかの選択肢との違い</h4><ul><li>DLQ には元のイベントだけ、送信先には失敗の理由も入ります。</li></ul><h4>試験での問われ方</h4><ul><li>「再試行が尽きたイベントを残す」→ Lambda の失敗時の送信先</li><li>「失敗したイベントを調べて、後で再処理」と出たら、失敗時の送信先です。</li></ul></div><!--/detail-->
 </section>
 <section data-case="1.3 ケース11" class="slide figfill mech" data-slug="74" data-section="ケース11 の続き ・ 構成と流れ" data-subj="1" data-part="1.3 パイプラインのオーケストレーション">
     <h2><span class="accent">失敗時の送信先</span>に、再試行が尽きたイベントを残す</h2>
@@ -1273,7 +1273,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>イベントで非同期に呼ばれる関数は、失敗すると既定の 2 回の再試行のあと、イベントを捨てていました。担当者は、どのイベントが消えたか分かりませんでした。 関数のエラーのとき、Lambda は既定で 2 回、1 分と 2 分待ってやり直します。 enrich-click に、再試行を 2 回まで、イベントの古さを 3,600 秒（1 時間）までと設定します。 OnFailure の Destination に SQS のキューの ARN を書くと、失敗した呼び出しの記録全体が送られます。 イベントの最大の古さは 6 時間までで、超えたものや再試行が尽きたものは捨てられます。 同じイベントが 2 回以上届くこともあるので、関数は重複に耐えるように書きます。</div>
     <aside class="notes">イベントで非同期に呼ばれる関数は、失敗すると既定の 2 回の再試行のあと、イベントを捨てていました。担当者は、どのイベントが消えたか分かりませんでした。 関数のエラーのとき、Lambda は既定で 2 回、1 分と 2 分待ってやり直します。 enrich-click に、再試行を 2 回まで、イベントの古さを 3,600 秒（1 時間）までと設定します。 OnFailure の Destination に SQS のキューの ARN を書くと、失敗した呼び出しの記録全体が送られます。 イベントの最大の古さは 6 時間までで、超えたものや再試行が尽きたものは捨てられます。 同じイベントが 2 回以上届くこともあるので、関数は重複に耐えるように書きます。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：イベントで非同期に呼ばれる関数は、失敗すると既定の 2 回の再試行のあと、イベントを捨てていました。担当者は、どのイベントが消えたか分かりませんでした。 関数のエラーのとき、Lambda は既定で 2 回、1 分と 2 分待ってやり直します。 enrich-click に、再試行を 2 回まで、イベントの古さを 3,600 秒（1 時間）までと設定します。 OnFailure の Destination に SQS のキューの ARN を書くと、失敗した呼び出しの記録全体が送られます。 イベントの最大の古さは 6 時間までで、超えたものや再試行が尽きたものは捨てられます。 同じイベントが 2 回以上届くこともあるので、関数は重複に耐えるように書きます。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>関数のエラーのとき、Lambda は既定で 2 回、1 分と 2 分待ってやり直します。</li><li>enrich-click に、再試行を 2 回まで、イベントの古さを 3,600 秒（1 時間）までと設定します。</li><li>OnFailure の Destination に SQS のキューの ARN を書くと、失敗した呼び出しの記録全体が送られます。</li><li>イベントの最大の古さは 6 時間までで、超えたものや再試行が尽きたものは捨てられます。</li><li>同じイベントが 2 回以上届くこともあるので、関数は重複に耐えるように書きます。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>非同期呼び出しは、失敗すると 2 回まで再試行します。送信先には、入力、エラー、試した回数が入ります。</li></ul><h4>注意</h4><ul><li>実行ロールに、送信先への書き込みの権限が必要です。</li></ul></div><!--/detail-->
 </section>
 <section data-case="1.3 ケース11" class="slide" data-slug="75" data-section="ケース11 の続き ・ AWS Lambda ・ 失敗時の送信先" data-subj="1" data-part="1.3 パイプラインのオーケストレーション">
     <h2><span class="tip" tabindex="0" data-tip="再試行：失敗したときに、もう一度やり直すこと">再試行</span>が尽きたら、<span class="accent">送信先</span>に残す</h2>
@@ -1292,7 +1292,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>イベントの最大の古さは 6 時間までで、超えたイベントや、再試行が尽きたイベントは捨てられます。同じイベントが 2 回以上届くこともあるので、関数は重複に耐えるように書きます。</div>
     <aside class="notes">イベントの最大の古さは 6 時間までで、超えたイベントや、再試行が尽きたイベントは捨てられます。同じイベントが 2 回以上届くこともあるので、関数は重複に耐えるように書きます。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：イベントの最大の古さは 6 時間までで、超えたイベントや、再試行が尽きたイベントは捨てられます。同じイベントが 2 回以上届くこともあるので、関数は重複に耐えるように書きます。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>イベントの最大の古さは 6 時間までで、超えたイベントや、再試行が尽きたイベントは捨てられます。</li><li>同じイベントが 2 回以上届くこともあるので、関数は重複に耐えるように書きます。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>イベントの最大の古さは 6 時間までで、超えたイベントや、再試行が尽きたイベントは捨てられます。</li><li>同じイベントが 2 回以上届くこともあるので、関数は重複に耐えるように書きます。</li></ul><h4>試験での問われ方</h4><ul><li>「失敗したイベントを調べて、後で再処理」と出たら、失敗時の送信先です。</li></ul></div><!--/detail-->
 </section>
 <section data-anchor="q21" data-case="1.3 ケース11" class="slide" data-slug="77" data-section="確認問題 21" data-part="1.3 パイプラインのオーケストレーション">
     <h2>確認問題 21</h2>
@@ -1324,7 +1324,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>左がよくある間違い（失敗に人が気づかない）、右が正しい設計（SNS で知らせる）です。夜の Glue のジョブが失敗しても、ログに残るだけでした。担当者は翌朝の会議の前に気づき、そのあいだにほかの処理は古いデータのまま進んでいました。</div>
     <aside class="notes">左がよくある間違い（失敗に人が気づかない）、右が正しい設計（SNS で知らせる）です。夜の Glue のジョブが失敗しても、ログに残るだけでした。担当者は翌朝の会議の前に気づき、そのあいだにほかの処理は古いデータのまま進んでいました。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：左がよくある間違い（失敗に人が気づかない）、右が正しい設計（SNS で知らせる）です。夜の Glue のジョブが失敗しても、ログに残るだけでした。担当者は翌朝の会議の前に気づき、そのあいだにほかの処理は古いデータのまま進んでいました。">詳しく</span>
-  <div class="detail" hidden><h4>場面</h4><ul><li>夜の Glue のジョブが失敗しても、ログに残るだけでした。</li><li>担当者は翌朝の会議の前に気づき、そのあいだにほかの処理は古いデータのまま進んでいました。</li></ul><h4>試験での問われ方</h4><ul><li>「失敗したらすぐ人とほかの処理に知らせる」→ EventBridge から SNS、SQS</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>場面</h4><ul><li>夜の Glue のジョブが失敗しても、ログに残るだけでした。</li><li>担当者は翌朝の会議の前に気づき、そのあいだにほかの処理は古いデータのまま進んでいました。</li></ul><h4>ほかの選択肢との違い</h4><ul><li>CloudWatch アラームはメトリクスのしきい値、EventBridge は状態の変化をきっかけにします。</li></ul><h4>試験での問われ方</h4><ul><li>「失敗したらすぐ人とほかの処理に知らせる」→ EventBridge から SNS、SQS</li><li>「ジョブが失敗したら、すぐにメールと再処理のキューへ」と出たら、EventBridge と SNS です。</li></ul></div><!--/detail-->
 </section>
 <section data-case="1.3 ケース12" class="slide figfill mech" data-slug="80" data-section="ケース12 の続き ・ 構成と流れ" data-subj="1" data-part="1.3 パイプラインのオーケストレーション">
     <h2 style="font-size:58px">ジョブの失敗を、<span class="accent">ルール</span>で受けて SNS で人とキューに届ける</h2>
@@ -1332,7 +1332,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>夜の Glue のジョブが失敗しても、ログに残るだけでした。担当者は翌朝の会議の前に気づき、そのあいだにほかの処理は古いデータのまま進んでいました。 ルールのイベントパターンで、Glue Job State Change の state が FAILED か TIMEOUT のものを選びます。 ターゲットは SNS のトピックです。トピックのアクセスポリシーで、EventBridge からの発行を許可します。 トピックに、担当者の email と立て直しの SQS のキューを購読させます。メールは確認するまで有効になりません。 DLQ は、元のキューと同じアカウントとリージョンに作ります。 DLQ のメッセージの数にアラームを付けると、処理できないメッセージに気づけます。</div>
     <aside class="notes">夜の Glue のジョブが失敗しても、ログに残るだけでした。担当者は翌朝の会議の前に気づき、そのあいだにほかの処理は古いデータのまま進んでいました。 ルールのイベントパターンで、Glue Job State Change の state が FAILED か TIMEOUT のものを選びます。 ターゲットは SNS のトピックです。トピックのアクセスポリシーで、EventBridge からの発行を許可します。 トピックに、担当者の email と立て直しの SQS のキューを購読させます。メールは確認するまで有効になりません。 DLQ は、元のキューと同じアカウントとリージョンに作ります。 DLQ のメッセージの数にアラームを付けると、処理できないメッセージに気づけます。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：夜の Glue のジョブが失敗しても、ログに残るだけでした。担当者は翌朝の会議の前に気づき、そのあいだにほかの処理は古いデータのまま進んでいました。 ルールのイベントパターンで、Glue Job State Change の state が FAILED か TIMEOUT のものを選びます。 ターゲットは SNS のトピックです。トピックのアクセスポリシーで、EventBridge からの発行を許可します。 トピックに、担当者の email と立て直しの SQS のキューを購読させます。メールは確認するまで有効になりません。 DLQ は、元のキューと同じアカウントとリージョンに作ります。 DLQ のメッセージの数にアラームを付けると、処理できないメッセージに気づけます。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>ルールのイベントパターンで、Glue Job State Change の state が FAILED か TIMEOUT のものを選びます。</li><li>ターゲットは SNS のトピックです。</li><li>トピックのアクセスポリシーで、EventBridge からの発行を許可します。</li><li>トピックに、担当者の email と立て直しの SQS のキューを購読させます。</li><li>メールは確認するまで有効になりません。</li><li>DLQ は、元のキューと同じアカウントとリージョンに作ります。</li><li>DLQ のメッセージの数にアラームを付けると、処理できないメッセージに気づけます。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>Glue の <code>Glue Job State Change</code> イベントを、<code>FAILED</code> と <code>TIMEOUT</code> で絞ります。</li></ul><h4>注意</h4><ul><li>SNS のトピックポリシーで、EventBridge からの発行を許可します。</li></ul></div><!--/detail-->
 </section>
 <section data-case="1.3 ケース12" class="slide" data-slug="81" data-section="ケース12 の続き ・ Amazon EventBridge ・ Glue の失敗のパターン" data-subj="1" data-part="1.3 パイプラインのオーケストレーション">
     <h2>ジョブが<span class="accent">失敗したら</span>、<span class="tip" tabindex="0" data-tip="ルール：ここでは、EventBridge で、イベントのパターンに合うものをターゲットに送るルール">ルール</span>で受ける</h2>
@@ -1362,7 +1362,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>DLQ は、元のキューと同じアカウントとリージョンに作ります。CloudWatch のアラームは OK・ALARM・INSUFFICIENT_DATA の状態を持ち、状態が変わったときだけアクションを動かします。DLQ のメッセージの数にアラームを付けると、処理できないメッセージに気づけます。</div>
     <aside class="notes">DLQ は、元のキューと同じアカウントとリージョンに作ります。CloudWatch のアラームは OK・ALARM・INSUFFICIENT_DATA の状態を持ち、状態が変わったときだけアクションを動かします。DLQ のメッセージの数にアラームを付けると、処理できないメッセージに気づけます。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：DLQ は、元のキューと同じアカウントとリージョンに作ります。CloudWatch のアラームは OK・ALARM・INSUFFICIENT_DATA の状態を持ち、状態が変わったときだけアクションを動かします。DLQ のメッセージの数にアラームを付けると、処理できないメッセージに気づけます。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>DLQ は、元のキューと同じアカウントとリージョンに作ります。</li><li>CloudWatch のアラームは OK・ALARM・INSUFFICIENT_DATA の状態を持ち、状態が変わったときだけアクションを動かします。</li><li>DLQ のメッセージの数にアラームを付けると、処理できないメッセージに気づけます。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>DLQ は、元のキューと同じアカウントとリージョンに作ります。</li><li>CloudWatch のアラームは OK・ALARM・INSUFFICIENT_DATA の状態を持ち、状態が変わったときだけアクションを動かします。</li><li>DLQ のメッセージの数にアラームを付けると、処理できないメッセージに気づけます。</li></ul><h4>試験での問われ方</h4><ul><li>「ジョブが失敗したら、すぐにメールと再処理のキューへ」と出たら、EventBridge と SNS です。</li></ul></div><!--/detail-->
 </section>
 <section data-anchor="q23" data-case="1.3 ケース12" class="slide" data-slug="84" data-section="確認問題 23" data-part="1.3 パイプラインのオーケストレーション">
     <h2>確認問題 23</h2>

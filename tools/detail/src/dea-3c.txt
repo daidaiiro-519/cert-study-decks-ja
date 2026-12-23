@@ -1,0 +1,168 @@
+@ 5 3.2 の完成図：**確認・集計・可視化の流れ**
+g 5 確認・集計・可視化の流れ
+| s=s3:届いたデータ | l=lambda:到着時の確認#6 | b=databrew:プロファイル#3 | q=quick:SPICE とダッシュボード#1,2,4 | u=users:店長
+| . | w=smcanvas:Data Wrangler#7 | a=athena:ビューと SQL・Spark#5,8,11,14,15 | . | .
+| . | e=emr:EMR Serverless#13 | r=redshift:Serverless とビュー#9,10,12 | . | .
+| [cloud] s l b q w a e r
+| s>l; l>b; b>q; s>w; s>a; s>e; a>q; r>q; q>u; e>r
+# 3.2-1 Quick Sight の SPICE でダッシュボードを速く表示する
+! CSV を毎朝表計算に貼る
+| a=athena:売上の集計 | q+=quick:SPICE に取り込む | u=users:店長
+| . | x-=tag:表計算に貼り付け | .
+| [cloud] a q x
+| - a>x; x>u bad 毎朝の手作業
+| + a>q 毎朝更新; q>u
+m SPICE はメモリの上のエンジンです。取り込んだデータで表示するので、元の DB に負荷をかけません。
+d 速さと元の負荷の軽減なら SPICE、常に最新の値なら直接のクエリです。
+e 「サーバーレスの BI」「多くの利用者」と出たら、Amazon Quick（旧 QuickSight）です。
+w SPICE の容量は、リージョンごとに購入します。行や列の単位の表示の制限も設定できます。
+# 3.2-2 SPICE の増分更新で直近の行だけを取り込む
+! 毎時すべてを取り込み直す
+| r=redshift:3 年分の売上 | i+=tag:増分更新／直近 1 日 | q=quick:SPICE
+| . | f-=tag:完全更新 | .
+| [region] *
+| - r>f; f>q bad 終わらない
+| + r>i; i>q 変わった分だけ
+m 日付の列とウィンドウの長さを決めると、その範囲の行だけを消して取り込み直します。
+d 完全更新はすべての行、増分更新は直近の範囲です。過去の行も変わるなら、週に 1 回の完全更新を組み合わせます。
+e 「SPICE の更新が終わらない」「15 分ごとに更新」と出たら、増分更新です。
+w Enterprise エディションで、SQL のデータソースに使えます。
+# 3.2-3 DataBrew で列の統計を見てからグラフを作る
+! 中身を見ずにグラフを作る
+| s=s3:会員のデータ | b+=databrew:SCHEMA と PROFILE | q=quick:年代別のグラフ
+| [region] *
+| - s>q bad 年齢 999 が混ざる
+| + s>b 分布を確認; b>q
+m プロジェクトの画面は、GRID（行）、SCHEMA（列の型と統計）、PROFILE（全体の統計）の 3 つです。
+d 可視化の前の確認は DataBrew、可視化は Quick、統計の自由な計算はノートブックです。
+e 「コードなしで、分布と欠損を確認」と出たら、DataBrew のプロファイルです。
+w グラフは目的で選びます。比較は棒、推移は折れ線、分布はヒストグラム、関係は散布図です。
+# 3.2-4 Quick のデータの準備で型と空の値を整える
+! 空の値と文字の金額を合計する
+| s=redshift:注文の表 | p+=quick:データの準備 | d=quick:売上の画面
+| [region] *
+| - s>d bad 合計が合わない
+| + s>p 型・空・除外; p>d
+m フィルター、結合、型の変換、計算フィールド（`ifelse(isNull({amount}), 0, {amount})`）を設定します。
+d 1 つの画面だけならデータの準備、ほかのサービスでも使うなら、Glue か DataBrew で先に整えます。
+e 「BI の利用者が、取り込みの前に整形」と出たら、Quick のデータの準備です。
+w 空の値を 0 に変えると平均が変わります。除くか、印を付けるかを決めます。
+# 3.2-5 Athena の SQL で重複と空の値を数える
+! 確かめずに合計する
+| g=glue:取り込みのジョブ | s=s3:注文のデータ | a=athena:売上の合計
+| . | c+=athena:重複と空の値の数 | .
+| [region] *
+| - g>s; s>a bad 2 回分を合計
+| + g>s; s>c 先に確認; c>a =0 件なら
+m 重複は `GROUP BY order_id HAVING COUNT(*) > 1`、空は `COUNT_IF(amount IS NULL)` で数えます。
+d その場の確認は SQL、毎日の確認は Glue Data Quality です。
+e 「重複したレコードを SQL で見つける」と出たら、`GROUP BY` と `HAVING` か、`ROW_NUMBER()` です。
+w `SELECT DISTINCT` は、すべての列が同じ行だけをまとめます。
+# 3.2-6 S3 のイベントと Lambda で届いたファイルを確認する
+! 壊れたファイルをそのまま処理する
+| p=users:取引先 | s=s3:受け取り | l+=lambda:列と行の数を確認 | g=glue:夜のジョブ
+| . | . | b+=s3:隔離の場所 | n+=sns:担当者に通知
+| [cloud] s l g b n
+| - p>s; s>g bad 途中で落ちる
+| + p>s; s>l; l>g 正しい; l>b 不正; l>n
+m `ObjectCreated` のイベントで起動し、ヘッダー、列の数、文字コード、サイズを確かめます。
+d 届いた直後の形の確認は Lambda、変換の中での値の確認は Glue Data Quality です。
+e 「届いたらすぐに検証し、不正なファイルを隔離」と出たら、S3 のイベントと Lambda です。
+w 隔離の場所は別のバケットか、イベントの対象から外したプレフィックスにします。同じ場所に書くとループします。
+# 3.2-7 SageMaker Data Wrangler で ML 用データの品質を調べる
+! 数行を目で見て判断する
+| s=s3:学習用のデータ | w+=smcanvas:Data Wrangler | t=sagemaker:学習ジョブ
+| . | r+=tag:品質と洞察のレポート | .
+| [region] *
+| - s>t bad 目標の漏れに気づかない
+| + s>w; w>r; w>t 直した後
+m レポートは、欠損、重複、外れ値、目標の変数の漏れ、簡単なモデルでの精度の目安を示します。
+d Data Wrangler は ML の特徴量の準備、DataBrew は分析のデータの整形、Glue Data Quality はパイプラインの検査です。
+e 「学習データの品質と、目標の漏れを調べる」と出たら、Data Wrangler です。
+w 今は SageMaker Canvas の中の機能です。使い終わったら、セッションを終了します。
+# 3.2-8 Athena のビューで集計の定義を共有する
+! SELECT をチャットで配る
+| u=users:分析の担当者 | v+=athena:売上のビュー | s=s3:注文と店舗の表
+| . | c-=tag:各自の SELECT | .
+| [cloud] v s c
+| - u>c; c>s bad 数字が合わない
+| + u>v; v>s 同じ定義
+m `CREATE OR REPLACE VIEW` で定義を保存し、表と同じように `SELECT` します。Glue Data Catalog に登録されます。
+d ビューは SQL だけを保存、CTAS は結果を S3 に保存、マテリアライズドビューは結果を保存して更新します。
+e 「複雑な SQL を、再利用しやすく」と出たら、ビューです。
+w ビューは、呼ぶたびに元の表を読みます。読む量は減りません。
+# 3.2-9 Redshift の遅延バインドビューで元の表を作り直せるようにする
+! 通常のビューが表の削除を止める
+| t=redshift:売上の表 | v-=tag:通常のビュー | b=quick:売上の画面
+| s=s3:外部表の古い売上 | l+=tag:遅延バインドビュー | .
+| [region] *
+| - t>v bad DROP できない; v>b; s>b dash
+| + t>l; s>l; l>b
+m `CREATE VIEW … WITH NO SCHEMA BINDING` と書きます。表の名前には、スキーマ名を付けます。
+d 通常のビューは元の表に依存し、`DROP TABLE` に `CASCADE` が必要です。遅延バインドは、実行のときに表を確かめます。
+e 「Spectrum の外部表を含むビュー」「表の作り直しでビューが消える」と出たら、遅延バインドです。
+w 元の表や列がなくなっても、ビューを使うまでエラーが出ません。
+# 3.2-10 Redshift のマテリアライズドビューで重い集計を速くする
+! 開くたびに 3 つの表を結合する
+| b=quick:売上の画面 | m+=tag:マテリアライズドビュー | r=redshift:3 つの大きな表
+| [region] *
+| - b>r bad 毎回結合する
+| + b>m 結果を読む; r>m 変更分を反映
+m `AUTO REFRESH YES` で自動の更新にします。自動クエリ書き換えで、元の表への SQL にも結果が使われます。
+d 保存した SQL がビュー、保存した結果がマテリアライズドビュー、まったく同じ SQL の再実行は結果キャッシュです。
+e 「予測できる、繰り返しの重い集計」と出たら、マテリアライズドビューです。
+w 元の表の変更から更新までは、古い結果です。`STV_MV_INFO` の `is_stale` で確かめます。
+# 3.2-11 Athena for Apache Spark でクラスターなしに分析する
+! 分析のたびに EMR を立てる
+| u=users:分析の担当者 | n+=athena:Spark のノートブック | s=s3:注文のデータ
+| . | e-=emr:手動のクラスター | .
+| [cloud] n e s
+| - u>e; e>s bad 消し忘れ
+| + u>n; n>s すぐに開始
+m Spark 用のワークグループを作り、ノートブックのセッションで PySpark を実行します。DPU の時間で課金されます。
+d SQL だけなら Athena SQL、Python での対話的な分析なら Athena for Spark、本番の大きな処理なら EMR か Glue です。
+e 「サーバーレスで、すぐに Spark のノートブック」と出たら、Athena for Apache Spark です。
+w 使わないセッションは、アイドルのタイムアウトで終わらせます。
+# 3.2-12 Redshift Serverless で短い時間だけの分析を安くする
+! 1 日 2 時間のために常時稼働する
+| q=quick:夜の集計 | p-=redshift:プロビジョンド | s=s3:データレイク
+| . | v+=redshift:Serverless | l+=tag:RPU の上限
+| [region] *
+| - q>p; p>s bad 22 時間が無駄
+| + q>v; v>s 使う間だけ; l>v dash
+m ワークグループ（計算）と名前空間（データ）に分かれます。基本の容量は RPU で決めます。
+d 予測できない、または短い利用は Serverless、一日中の安定した利用はプロビジョンドです。
+e 「断続的」「容量の管理をなくす」と出たら、Redshift Serverless です。
+w 使用量の上限を付け、超えたら通知か停止にします。保存の料金は、使わない間もかかります。
+# 3.2-13 EMR Serverless でジョブのときだけ Spark を動かす
+! 月 1 回のためにクラスターを置く
+| s=s3:1 か月分の注文 | c-=emr:常時のクラスター | o=s3:月次の集計
+| . | v+=emr:EMR Serverless | .
+| [region] *
+| - s>c; c>o bad 空き時間も課金
+| + s>v; v>o =3 時間だけ
+m アプリケーション（Spark か Hive）を作り、ジョブを送信します。ワーカーは自動で増減し、vCPU、メモリ、ストレージの時間で課金されます。
+d EC2 は細かい制御、EKS は既存の Kubernetes、Serverless は管理なしです。
+e 「たまに動く Spark を、クラスターの管理なしで」と出たら、EMR Serverless です。
+w 初期化済みの容量を設定すると、開始は速くなりますが、待つ間も課金されます。
+# 3.2-14 ウィンドウ関数の移動平均で売上の傾向を見る
+! 日ごとの値だけで判断する
+| s=s3:日別の売上 | w+=athena:直近 7 日の平均 | q=quick:折れ線のグラフ
+| [region] *
+| - s>q bad 土日の上下だけ
+| + s>w AVG OVER; w>q 傾向
+m `AVG(sales) OVER (ORDER BY day ROWS BETWEEN 6 PRECEDING AND CURRENT ROW)` と書きます。
+d `GROUP BY` は行をまとめ、ウィンドウ関数は行を残したまま、前後の行で計算します。
+e 「7 日間の移動平均」「前日との差」と出たら、ウィンドウ関数（`AVG OVER`、`LAG`）です。
+w 日付が抜けていると、7 行が 7 日になりません。暦の表と結合して、0 の日を補います。
+# 3.2-15 Redshift の PIVOT で月を列にした表を作る
+! 毎月表計算で並べ直す
+| r=redshift:縦長の売上 | p+=tag:PIVOT | u=users:店長
+| . | x-=tag:表計算で並べ直し | .
+| [cloud] r p x
+| - r>x; x>u bad 写し間違い
+| + r>p; p>u 店舗 × 月
+m `SELECT * FROM t PIVOT (SUM(sales) FOR month IN ('2026-10', '2026-11'))` と書きます。
+d 縦を横にするのが `PIVOT`、横を縦に戻すのが `UNPIVOT` です。Athena では、`SUM(CASE WHEN …)` で書きます。
+e 「行の値を列にする」と出たら、`PIVOT` です。
+w `IN` には、値を直接書きます。月が増えたら、SQL も直します。

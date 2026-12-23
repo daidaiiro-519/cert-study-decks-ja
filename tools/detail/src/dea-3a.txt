@@ -1,0 +1,116 @@
+@ 5 3.1 前半の完成図：**データ処理の自動化と再試行**
+g 5 データ処理の自動化と再試行
+| c=eventbridge:毎日 2 時 | f=sfn:.sync・分散 Map・redrive#1,3,4 | g=glue:ジョブのブックマーク#9 | s=s3:データレイク
+| . | m=mwaa:Airflow の DAG#2,5 | e=emr:ステップの失敗時の動作#8 | r=redshift:予約した SQL#10
+| . | w=cwlogs:DAG のログ#5 | l=lambda:SDK で S3 を読む#6,7 | .
+| [region] *
+| c>f; f>g .sync; g>s; m>e; e>s; s>r COPY; m>w dash; l>s; f>l 並列
+# 3.1-1 Step Functions の .sync でジョブの完了を待つ
+! 時刻をずらして順番を作る
+| a=glue:取り込みのジョブ | f+=sfn:.sync で完了を待つ | b=glue:集計のジョブ
+| . | c-=eventbridge:1 時と 2 時に起動 | .
+| [region] *
+| - c>a; c>b bad 未完了でも開始
+| + f>a 起動して待つ; f>b 完了後
+m `arn:aws:states:::glue:startJobRun.sync` のように書くと、ジョブの終わりまで次の状態に進みません。
+d 要求だけを送る「リクエストとレスポンス」、完了を待つ `.sync`、外部の返事を待つ `.waitForTaskToken` の 3 つです。
+e 「前のジョブの成功を確かめてから次へ」と出たら、Step Functions の `.sync` です。
+w Express ワークフローでは、`.sync` を使えません。
+# 3.1-2 Amazon MWAA で既存の Airflow の DAG を動かす
+! EC2 の 1 台に Airflow を入れる
+| u=users:開発者 | s+=s3:DAG と requirements | m+=mwaa:Airflow の環境
+| . | e-=ec2:1 台の Airflow | g=emr:集計の処理
+| [cloud] s m e g
+| - u>e bad 障害で全部停止; e>g
+| + u>s; s>m 自動で反映; m>g
+m バージョニングを有効にした S3 のバケットの `dags/` を読みます。`requirements.txt` の更新は、環境の更新が必要です。
+d Python の DAG と多くの外部の連携なら MWAA、AWS のサービスをつなぐサーバーレスの処理なら Step Functions です。
+e 「既存の Airflow」「運用の負担を減らす」と出たら、MWAA です。
+w 環境は、VPC のプライベートサブネット 2 つに置きます。使わない間も課金されます。
+# 3.1-3 Step Functions の分散 Map で 8 万件を並列に処理する
+! 1 つの関数で順番に処理する
+| s=s3:8 万件のファイル | f+=sfn:分散 Map | l=lambda:1 件ずつ変換
+| . | o-=lambda:1 つの関数で全件 | r+=s3:結果をまとめる
+| [region] *
+| - s>o bad 15 分で時間切れ; o>l dash
+| + s>f; f>l 並列; l>r
+m 子のワークフローに分けて実行し、`ItemBatcher` で、1 回に渡す件数をまとめられます。
+d 入力が 256 KiB、履歴が 25,000 イベント、並列が 40 を超えるなら、分散 Map です。
+e 「S3 の大量のオブジェクト」「一部の失敗は許す」と出たら、分散 Map と `ToleratedFailurePercentage` です。
+w `MaxConcurrency` で、Lambda や DB にかかる負荷を抑えます。
+# 3.1-4 Step Functions の redrive で失敗した所から再開する
+! 失敗のたびに最初から実行する
+| f=sfn:6 つのステップ | a=glue:1〜4 番目（成功） | b=glue:5 番目（失敗）
+| . | r+=tag:redrive | .
+| [region] *
+| - f>a bad 全部をやり直す; a>b
+| + f>r; r>b 失敗した所から; a>b dash
+m コンソールの「Redrive」か、`RedriveExecution` の API を使います。同じ実行の ID のまま続きます。
+d 一時的なエラーは `Retry`、人が原因を直した後の再開は redrive です。
+e 「成功したステップは動かさずに、失敗したステップから」と出たら、redrive です。
+w 対象は、14 日以内に終わった Standard の実行です。履歴が 24,999 イベントを超えると使えません。
+# 3.1-5 MWAA のログでタスクが進まない原因を調べる
+! ログを無効のまま原因を推測する
+| u=users:担当者 | w+=cwlogs:5 つのロググループ | m=mwaa:進まないタスク
+| . | x-=tag:ログが無効 | c+=tag:最小ワーカー数を増やす
+| [cloud] m w c x
+| - m>x; x>u bad 原因が不明
+| + m>w 記録; w>u; c>m dash
+m DAG の処理、スケジューラー、タスク、Web サーバー、ワーカーのログを、別々に有効にします。
+d タスクが `queued` のままなら、ワーカーの不足か、同時実行の上限です。DAG が画面に出ないなら、DAG の処理のログを見ます。
+e 「MWAA のタスクが進まない」と出たら、CloudWatch Logs とワーカーの数です。
+w ログのレベルを `DEBUG` にすると量が増え、CloudWatch Logs の費用が上がります。
+# 3.1-6 SDK のページネーターで 1,000 件を超える一覧を取得する
+! 一覧を 1 回だけ取得する
+| l=lambda:一覧を読む関数 | p+=sdk:ページネーター | s=s3:8 万件のキー
+| [region] *
+| - l>s bad 1,000 件で終わる
+| + l>p; p>s 続きも取得
+m `client.get_paginator('list_objects_v2')` は、`NextContinuationToken` があるかぎり、次のページを取得します。
+d 件数が多く、毎日使う一覧なら、S3 インベントリのほうが速く安くなります。
+e 「一覧の途中までしか処理されない」と出たら、ページネーションです。
+w 大きなバケットを何度も一覧すると、LIST のリクエストの料金がかかります。`Prefix` で絞ります。
+# 3.1-7 SDK の再試行モードでスロットリングに対応する
+! 1 秒おきに無制限に再試行する
+| l=lambda:運用のスクリプト | r+=sdk:standard モード | g=glue:Glue の API
+| . | w-=tag:自作の無限ループ | .
+| [region] *
+| - l>w; w>g bad さらに混む
+| + l>r; r>g 間隔をのばす
+m `Config(retries={'mode': 'standard', 'max_attempts': 5})` で設定します。指数バックオフとジッターで間隔をのばします。
+d `standard` は共通の動き、`adaptive` は送る速さも自動で調整、`legacy` は古い動きです。
+e 「ThrottlingException」と出たら、指数バックオフの再試行です。
+w `AccessDenied` のような恒久的なエラーは、再試行しても直りません。
+# 3.1-8 EMR のステップに失敗時の動作を設定する
+! すべて CONTINUE にする
+| a=emr:整形（失敗） | c+=tag:CANCEL_AND_WAIT | b=emr:集計のステップ
+| . | k-=tag:CONTINUE | .
+| [region] *
+| - a>k; k>b bad 誤った集計
+| + a>c; c>b dash 動かさない
+m `ActionOnFailure` に、`CONTINUE`、`CANCEL_AND_WAIT`、`TERMINATE_CLUSTER` などを指定します。
+d 常に動くクラスターは `CANCEL_AND_WAIT`、処理の後に終わるクラスターは `TERMINATE_CLUSTER` です。
+e 「前のステップが失敗したら、後のステップを実行しない」と出たら、`ActionOnFailure` です。
+w ステップを並列に動かす設定（同時実行が 2 以上）では、`CONTINUE` 以外を使えません。
+# 3.1-9 Glue のジョブのブックマークで新しいデータだけを処理する
+! 毎時すべてのファイルを読む
+| s=s3:3 年分のファイル | g=glue:毎時のジョブ | r=redshift:分析の DWH
+| . | b+=tag:ジョブのブックマーク | .
+| [region] *
+| - s>g bad 毎回 3 年分; g>r
+| + s>g 新しい分だけ; g>r; b>g dash
+m ソースごとの `transformation_ctx` で処理した位置を記録し、`job.commit()` で保存します。
+d 有効、無効、一時停止の 3 つです。一時停止は、読むのは続きからで、位置を進めません。
+e 「処理済みのファイルをもう一度処理しない」と出たら、ジョブのブックマークです。
+w 既定は無効です。同時実行を 1 にし、やり直すときはブックマークをリセットします。
+# 3.1-10 Redshift の SQL をスケジュールで自動実行する
+! 毎朝手作業で SQL を実行する
+| u=users:担当者 | c+=eventbridge:毎朝 7 時 | r=redshift:集計の SQL
+| . | . | n+=sns:結果の通知
+| [cloud] c r n
+| - u>r bad 忘れる日がある
+| + u>c 1 回だけ設定; c>r Data API; r>n
+m クエリエディタ v2 のスケジュールは、EventBridge と Data API で動きます。履歴は Schedule history で見られます。
+d SQL だけならクエリのスケジュール、前後に処理があるなら Step Functions か MWAA です。
+e 「Redshift の SQL を、毎日決まった時刻に」と出たら、クエリのスケジュールです。
+w スケジュールに使う IAM ロールに、Data API と一時的な認証情報の権限が必要です。

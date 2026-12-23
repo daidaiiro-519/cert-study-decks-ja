@@ -21,7 +21,7 @@ w 同じ表に複数の COPY を同時に実行すると、順番待ちになり
 | s=s3:年月で分けた売上 | g=glue:月次の集計 | o=s3:集計の結果
 | . | p+=tag:push_down_predicate／year=2026, month=11 | .
 | [region] *
-| - s>g bad 3 年分を読む; g>o
+| - s>g bad 5 年分を読む; g>o
 | + s>g 1 か月分だけ; g>o; p>g dash
 m ファイルを読む前に、Data Catalog のパーティションの情報だけで絞り込みます。
 d `push_down_predicate` は読む前、`Filter` は読んだ後の絞り込みです。`catalogPartitionPredicate` は、パーティションインデックスも使います。
@@ -72,11 +72,11 @@ d 15 分以内なら Lambda、それより長い小さな処理は Python シェ
 e 「Spark が不要な小さなデータ」「15 分を超える」と出たら、Python シェルです。
 w 1 台で動くので、データがメモリに入る大きさまでです。
 # 1.4-7 Glue の Git 連携でジョブのバージョンを管理する
-! スクリプトを手作業で配る
+! コンソールで直接直す
 | u=users:開発者 | g=glue:変換のジョブ | r+=git:ジョブの定義と履歴
-| . | f-=tag:手元のファイル | .
+| . | f-=tag:上書きで保存 | .
 | [cloud] g r
-| - u>f; f>g bad どれが最新か不明
+| - u>f; f>g bad 履歴が残らない
 | + u>g 編集; g>r コミット
 m ジョブごとに、リポジトリとブランチを設定し、送る操作と取り込む操作を行います。GitHub や CodeCommit などに対応します。
 d Git 連携は 1 つのジョブの履歴、CloudFormation や CDK は環境の全体の定義です。
@@ -129,7 +129,7 @@ e 「Lambda、Step Functions、DynamoDB をまとめてデプロイ」と出た�
 w `SimpleTable` は、パーティションキーだけの表です。ソートキーが必要なら `AWS::DynamoDB::Table` です。
 # 1.4-12 エフェメラルストレージか EFS で Lambda の容量を増やす
 ! 512 MB の /tmp に大きなファイルを置く
-| s=s3:3 GB のファイル | l=lambda:変換の関数 | t-=tag:/tmp 512 MB
+| s=s3:2 GB のファイル | l=lambda:変換の関数 | t-=tag:/tmp 512 MB
 | . | e+=tag:/tmp を 10 GB に | f+=efs:関数の間で共有
 | [region] *
 | - s>l; l>t bad 容量が不足

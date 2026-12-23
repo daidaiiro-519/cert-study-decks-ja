@@ -1,0 +1,139 @@
+@ 5 2.4 の完成図：**データモデルとスキーマの変化への対応**
+g 5 データモデルとスキーマの変化への対応
+| p=lambda:注文のアプリ | k=kinesis:注文のイベント | s=s3:区切った Parquet#6,11 | r=redshift:分散キーとソートキー#1,2,8
+| d=dynamodb:注文の表と GSI#3,4 | g=glue:Schema Registry#7 | l=lakeformation:LF-Tag#5 | m=sagemaker:データと学習の系譜#9,10
+| . | . | b=bedrock:ナレッジベース#12 | .
+| [region] *
+| [cloud] *
+| p>k; p>d; g>k dash; k>s; s>r COPY; l>s dash; r>m dash; s>b both
+# 2.4-1 Redshift の KEY と ALL で結合する行を同じノードに置く
+! すべての表を EVEN で配る
+| o=tag:注文の表 | k+=tag:KEY（order_id） | r=redshift:結合の SQL
+| d=tag:明細の表 | e-=tag:EVEN | .
+| [region] *
+| - o>e; d>e; e>r bad 行が移動する
+| + o>k; d>k; k>r 移動なしで結合
+m 結合の列を両方の表の分散キーにすると、同じ値の行が同じスライスに集まります。
+d 大きな表どうしは `KEY`、小さく更新の少ないマスターは `ALL`、結合しない表は `EVEN`、迷うなら `AUTO` です。
+e 「ノードの間のデータの移動を減らす」と出たら、分散キーです。
+w `ALL` は、ノードの数だけ容量と更新の時間が増えます。
+# 2.4-2 Redshift のソートキーで読むブロックを減らす
+! 並べずに保存する
+| q=quick:直近 7 日の売上 | s+=tag:SORTKEY(order_date) | r=redshift:3 年分の注文
+| [region] *
+| - q>r bad 全ブロックを読む
+| + q>s; s>r 7 日分だけ
+m ブロックごとの最小と最大の値（ゾーンマップ）を使い、条件に合わない 1 MB のブロックを飛ばします。
+d `COMPOUND` は先頭の列からの絞り込み、`INTERLEAVED` は複数の列を同じ重みで使います。ふつうは `COMPOUND` か `AUTO` です。
+e 「日付の範囲で絞る検索が遅い」と出たら、日付の列のソートキーです。
+w 並べていない行が増えると効果が下がります。`VACUUM` で並べ直します（自動でも動きます）。
+# 2.4-3 DynamoDB のパーティションキーで書き込みを分散する
+! 日付をパーティションキーにする
+| a=lambda:注文の関数 | k+=tag:2026-12-22#1〜10 | d=dynamodb:注文の表
+| . | h-=tag:2026-12-22 だけ | .
+| [region] *
+| - a>h; h>d bad 1 か所に集中
+| + a>k; k>d 10 に分散
+m 1 つのパーティションの上限は、毎秒 3,000 RCU と 1,000 WCU です。接尾辞を付けると、その数だけ分かれます。
+d 値の多いキー（注文番号、会員番号）が基本で、日付のように偏るキーには接尾辞を使います。
+e 「ProvisionedThroughputExceeded」「ホットパーティション」と出たら、キーの設計です。
+w 読むときは、すべての接尾辞に問い合わせてまとめます。
+# 2.4-4 DynamoDB の GSI で別のキーから検索する
+! 検索ごとに別の表を作る
+| a=lambda:注文の関数 | d=dynamodb:注文番号の表 | s=lambda:店舗の画面
+| . | t-=dynamodb:店舗別の表 | g+=dynamodb:GSI（店舗番号）
+| [region] *
+| - a>d; a>t bad 2 回書く; t>s
+| + a>d; d>g 自動で反映; g>s 検索
+m GSI は、別のパーティションキーとソートキーを持ちます。射影する属性を選び、容量は表と別です。
+d GSI は後から追加でき、結果整合性だけ。LSI は表を作るときだけで、強い整合性でも読めます。
+e 「別の属性で検索」「Scan を避ける」と出たら、GSI です。
+w GSI の書き込みの容量が足りないと、元の表の書き込みもスロットリングされます。
+# 2.4-5 Lake Formation の LF-Tag で表の権限をまとめて管理する
+! 表ごとに権限を付ける
+| m=users:データの管理者 | t+=lakeformation:LF-Tag／部署=営業 | d=gluecatalog:300 以上の表
+| a=users:営業の担当者 | e-=tag:表ごとの許可 | .
+| [cloud] t d e
+| - m>e; e>d bad 漏れが出る; a>e dash
+| + m>t; t>d 継承; a>t 自動で許可
+m LF-Tag をデータベースに付けると、中の表と列に継承されます。権限は「部署=営業 の表を SELECT」のように、式で付けます。
+d 名前付きリソースの許可は少数の表、LF-Tag は多く増え続ける表に向きます。
+e 「表が増えるたびの権限の作業をなくす」と出たら、LF-Tag（LF-TBAC）です。
+w タグのキーと値を、先に決めておきます。表や列の値で、継承した値を上書きできます。
+# 2.4-6 Parquet と Iceberg で列の追加に対応する
+! CSV の途中に列を足す
+| p=onprem:取引先 | c-=s3:CSV（位置で読む） | a=athena:売上の表
+| . | i+=s3:Iceberg（ID で読む） | .
+| [region] c a i
+| - p>c; c>a bad 列がずれる
+| + p>i; i>a 列が増えても読める
+m Iceberg は列に ID を付けるので、追加、削除、名前の変更、並べ替え、型の拡大が、定義の変更だけでできます。
+d CSV は位置、Parquet は既定で名前、Iceberg は ID で列を対応させます。
+e 「スキーマの進化」「列の名前を変えても古いデータを読む」と出たら、Iceberg です。
+w CSV では、列を最後に足せば、古いファイルも読めます。
+# 2.4-7 Glue Schema Registry の互換性でスキーマの変更を制限する
+! 送信側が自由に形を変える
+| p=lambda:注文のアプリ | r+=glue:Schema Registry | k=kinesis:注文のイベント
+| . | . | c=lambda:受信側の関数
+| [region] *
+| - p>k bad 項目を削除; k>c 停止する
+| + p>r 検証; r>k 互換だけ; k>c
+m Avro、JSON Schema、Protobuf のスキーマを登録し、新しい版を、前の版との互換性で確かめます。
+d `BACKWARD` は新しい受信側が古いデータを読める、`FORWARD` は古い受信側が新しいデータを読める、`FULL` は両方です。
+e 「プロデューサーの変更で、コンシューマーが壊れるのを防ぐ」と出たら、Schema Registry です。
+w 受信側を先に更新するのが、`BACKWARD` の順番です。
+# 2.4-8 AWS SCT と DMS Schema Conversion でスキーマを変換する
+! SQL を手作業で書き直す
+| o=server:Oracle の DWH | s+=dms:Schema Conversion | r=redshift:新しい DWH
+| . | m-=tag:手作業で書き直し | .
+| [region] s r m
+| - o>m; m>r bad 数か月かかる
+| + o>s 表と手続き; s>r
+m 評価レポートで、自動で変換できる割合と、手作業が必要な物が分かります。
+d SCT は自分の PC で動かすアプリ、DMS Schema Conversion はマネージドです。データの移行は、AWS DMS か SCT の抽出エージェントで行います。
+e 「別の種類の DB に移行」と出たら、スキーマの変換と、データの移行の 2 段階です。
+w 同じ種類の DB の移行なら、スキーマの変換は不要です。
+# 2.4-9 SageMaker Catalog の系譜でデータの元をたどる
+! 誰も作り方を知らない表を使う
+| s=s3:元の注文 | g=glue:集計のジョブ | r=redshift:売上の表
+| . | l+=smcatalog:データの系譜 | .
+| [region] *
+| - s>g; g>r bad 出どころが不明
+| + s>g; g>r; g>l 入力と出力
+m Glue、Redshift、Spark のジョブが、OpenLineage の形で入力と出力を送り、図で表示されます。
+d 系譜はデータの流れ、CloudTrail は操作の記録、Data Catalog は表の定義です。
+e 「数字の出どころ」「変更の影響の範囲」と出たら、データの系譜です。
+w ジョブの設定で系譜の送信を有効にします。列の単位の系譜は、対応する処理だけです。
+# 2.4-10 SageMaker ML Lineage Tracking で学習データをたどる
+! 学習の記録を表計算に書く
+| d=s3:学習データ | t=sagemaker:学習ジョブ | e=sagemaker:エンドポイント
+| . | l+=sagemaker:ML Lineage Tracking | x-=tag:手作業の表
+| [region] *
+| - d>t; t>e; t>x bad 記録の漏れ
+| + d>t; t>e; t>l 自動で記録
+m 成果物（データ、モデル）、アクション（登録、デプロイ）、試行をエンティティとし、関連でつなぎます。
+d データの表の系譜は SageMaker Catalog、モデルの作成の系譜は ML Lineage Tracking です。
+e 「どのデータで学習したモデルか、監査で示す」と出たら、ML Lineage Tracking です。
+w SageMaker の外で作ったものは、API で自分で登録します。
+# 2.4-11 パーティションと圧縮で Athena の読む量を減らす
+! 小さな CSV をそのまま検索する
+| f=firehose:毎分の CSV | c+=athena:CTAS で変換 | p+=s3:日別の Parquet
+| s=s3:数百万のファイル | . | a=athena:売上の検索
+| [region] *
+| - f>s; s>a bad 全部を読む
+| + f>s; s>c; c>p; p>a 必要な分だけ
+m 日付などのよく絞る列で区切り、Parquet と Snappy か ZSTD で圧縮し、128 MB 以上にまとめます。
+d 区切りはファイルを飛ばす、列指向は列を飛ばす、圧縮は読む量を減らす工夫です。
+e 「Athena の費用を下げる」と出たら、この 3 つの組み合わせです。
+w 細かく区切りすぎると、小さなファイルが増えて遅くなります。
+# 2.4-12 Bedrock のナレッジベースで文書を意味で検索する
+! キーワードの一致だけで探す
+| u=users:店員 | b+=bedrock:ナレッジベース | s=s3:社内の手順書
+| . | k-=opensearch:全文検索 | v+=opensearch:ベクトルの索引
+| [cloud] s b v k
+| - u>k bad 0 件になる; s>k
+| + u>b 質問; s>b 埋め込み; b>v
+m 文書をチャンクに分け、埋め込みモデルでベクトルにして、ベクトルストアに保存します。
+d チャンクの分け方は、既定、固定サイズ、階層、意味、分割なしです。独自の分け方は Lambda で行います。
+e 「社内の文書を根拠に回答」と出たら、ナレッジベース（RAG）です。
+w 埋め込みモデルと次元の数は、後から変えられません。変えるなら、索引を作り直します。

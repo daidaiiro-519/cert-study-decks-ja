@@ -28,6 +28,8 @@ CSS = '''
 def expand(f):
     """枠の * に、文字だけの札（tag）も入れる"""
     t = re.sub(r'(>[\w,]+(?: (?:bad|dash|x|both))*) (\d+) (?=[^;\s])', r'\1 =\2 ', '\n'.join(f)); ids = re.findall(r'(?:^|\|)\s*(\w+)[-+]?=tag:', t, re.M)
+    L = t.split('\n'); c = [x for x in L if re.match(r'\|? *\[cloud', x)]; k = next((n for n, x in enumerate(L) if re.match(r'\|? *\[', x)), 0)   # 枠は AWS Cloud を先に（中身が同じとき、リージョンを内側にする）
+    if c: L = L[:k] + c + [x for x in L[k:] if x not in c]; t = '\n'.join(L)
     return re.sub(r'(\[[^\]]+\] )\*(?= |$)', lambda m: m[1] + ' '.join(['*'] + ids), t, flags=re.M) if ids else t
 def drawn(text, make, where):
     """線の文が図に入らないときは、その文だけを外して描き直す"""

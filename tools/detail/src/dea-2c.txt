@@ -1,0 +1,118 @@
+@ 5 2.2 の完成図：**1 つの Glue Data Catalog を全サービスで使う**
+g 5 1 つの Glue Data Catalog を全サービスで使う
+| s=s3:データレイク | w=glue:クローラー#5,6,7 | c=gluecatalog:表とパーティション#1,4,8 | a=athena:分析の SQL#3 | u=users:分析の担当者
+| d=rds:注文の DB | n=glue:JDBC の接続#9 | g=glue:変換のジョブ#4 | e=emr:Hive と Spark#2 | .
+| . | . | m=smcatalog:業務のカタログ#10 | . | p=users:店長
+| [cloud] s w c a d n g e m
+| s>w; w>c 表を登録; c>a; u>a; d>n; n>g; c>g dash; g>e dash; c>m 取り込む; p>m
+# 2.2-1 Glue Data Catalog で表の定義を 1 つにまとめる
+! サービスごとに表を定義する
+| s=s3:注文の Parquet | c+=gluecatalog:共通の表の定義 | a=athena:SQL の分析
+| . | h-=tag:別々の CREATE TABLE | e=emr:Spark の処理
+| [region] *
+| - s>h; h>a; h>e bad 列がずれる
+| + s>c; c>a; c>e 同じ定義
+m カタログは、データベース、表、列の型、パーティション、S3 の場所を持ちます。リージョンとアカウントごとに 1 つです。
+d Athena、EMR、Redshift Spectrum、Glue、Lake Formation が、同じカタログを参照します。
+e 「複数の分析のサービスで、同じメタデータ」と出たら、Glue Data Catalog です。
+w カタログにあるのは、メタデータだけです。表を消しても、S3 のデータは残ります。
+# 2.2-2 EMR の Hive のメタストアに Glue Data Catalog を使う
+! クラスターの中のメタストアに表を作る
+| e=emr:Hive と Spark | c+=gluecatalog:外部のメタストア | s=s3:注文のデータ
+| . | m-=tag:クラスター内の MySQL | .
+| [region] *
+| - e>m; m>s bad 終了で消える
+| + e>c; c>s
+m クラスターを作るときの設定（`hive.metastore.client.factory.class`）で、Glue Data Catalog を指定します。
+d 複数のクラスターや Athena と共有するなら Glue Data Catalog、独自の Hive の機能が必要なら、外部の RDS のメタストアです。
+e 「一時的なクラスター」「メタデータを残す」と出たら、Glue Data Catalog です。
+w EMR の EC2 のロールに、Glue の権限が必要です。
+# 2.2-3 Athena から自前の Hive メタストアに接続する
+! メタデータをすべて移してから読む
+| h=server:自前の Hive メタストア | l+=lambda:コネクタの関数 | a=athena:分析の SQL
+| . | g-=glue:メタデータの移行 | s=s3:注文のデータ
+| [region] l a g s
+| - h>g; g>a bad 二重に管理; a>s
+| + h>l; l>a 表の定義; a>s
+m Athena のデータソースに、Hive メタストアのコネクタ（Lambda）を登録します。
+d メタデータだけを外から読むのがこのコネクタ、データも S3 の外から読むのが連携クエリです。
+e 「Hive メタストアを残したまま、Athena で検索」と出たら、このコネクタです。
+w 関数は、メタストアに届く VPC のサブネットで動かします。
+# 2.2-4 カタログのパーティションで読む範囲を絞る
+! すべて読んでから絞り込む
+| s=s3:3 年分の注文 | g=glue:前日の集計 | r=redshift:DWH
+| . | c=gluecatalog:year・month・day | .
+| [region] *
+| - s>g bad 3 年分を読む; g>r; c>g dash
+| + s>g 1 日分だけ; g>r; c>g push_down
+m `push_down_predicate` は、一覧の取得の後にパーティションを絞ります。`catalogPartitionPredicate` は、サーバー側でパーティションインデックスを使います。
+d パーティションが数百万あるなら、パーティションインデックスを作って `catalogPartitionPredicate` を使います。
+e 「パーティションの一覧の取得に時間がかかる」と出たら、パーティションインデックスです。
+w 1 つの表に作れるパーティションインデックスは 3 つまでです。
+# 2.2-5 Glue のクローラーでスキーマを検出して表を作る
+! 手作業で CREATE TABLE を書く
+| s=s3:届いたファイル | w+=glue:クローラー | c=gluecatalog:注文の表
+| . | u-=tag:手作業の DDL | .
+| [region] *
+| - s>u; u>c bad 列の漏れ
+| + s>w 読んで判定; w>c 作成と更新
+m 分類子が、形式と列の型を判定します。変化したときの動き（更新、新しい列だけ追加、無視）と、消えたときの動きを決めます。
+d スキーマが不明か変わるならクローラー、決まっているなら DDL かジョブの中での更新です。
+e 「届くファイルのスキーマを、自動で見つける」と出たら、クローラーです。
+w 同じ場所に形の違うファイルが混ざると、多くの表ができます。1 つの表のファイルは、同じプレフィックスに置きます。
+# 2.2-6 新しいフォルダーだけをクロールする
+! 毎回すべてのファイルを見る
+| s=s3:数百万のファイル | f-=glue:全体をクロール | c=gluecatalog:注文の表
+| . | n+=glue:新しい場所だけ | .
+| [region] *
+| - s>f; f>c bad 数時間かかる
+| + s>n; n>c 数分
+m 再クロールのポリシーは、全体（`CRAWL_EVERYTHING`）、新しいフォルダーだけ（`CRAWL_NEW_FOLDERS_ONLY`）、S3 のイベント（`CRAWL_EVENT_MODE`）の 3 つです。
+d フォルダーが増えるだけなら新しいフォルダーだけ、同じフォルダーの中も変わるならイベントです。
+e 「クローラーの時間と費用を減らす」と出たら、増分のクロールです。
+w 新しいフォルダーだけの設定では、変化したスキーマを更新しません。
+# 2.2-7 増えたパーティションをカタログに登録する
+! S3 にフォルダーを足すだけにする
+| g=glue:取り込みのジョブ | s=s3:新しい日のフォルダー | a=athena:昨日の売上
+| . | c=gluecatalog:パーティション | .
+| [region] *
+| - g>s; s>a bad 0 件になる; c>a dash
+| + g>s; g>c 登録; c>a; s>a
+m Glue のジョブは `enableUpdateCatalog` で、Athena は `ALTER TABLE ADD PARTITION` か `MSCK REPAIR TABLE` で登録します。
+d `ADD PARTITION` は決まった 1 つ、`MSCK REPAIR` は Hive 形式（`day=01`）のフォルダーをまとめて探します。
+e 「新しいデータが、Athena の結果に出ない」と出たら、パーティションの登録です。
+w `MSCK REPAIR` は、フォルダーが増えるほど遅くなります。
+# 2.2-8 パーティション射影で登録なしに検索する
+! 毎日 MSCK REPAIR TABLE を実行する
+| s=s3:数万の時間別フォルダー | m-=tag:MSCK REPAIR | a=athena:今日のログ
+| . | p+=tag:パーティション射影 | .
+| [region] *
+| - s>m; m>a bad 時間切れ
+| + p>a 場所を計算; s>a
+m テーブルのプロパティに、`projection.enabled`、型（`date`、`integer`、`enum`、`injected`）、範囲を書きます。
+d 規則的に増える日付や番号は射影、不規則な値はカタログへの登録です。
+e 「パーティションが多く、検索の計画に時間がかかる」と出たら、パーティション射影です。
+w 射影は Athena だけが使います。EMR や Spectrum から読むなら、登録も必要です。
+# 2.2-9 Glue の接続で VPC の中の DB をクロールする
+! 接続を作らずにクロールする
+| c=gluecatalog:注文の表 | w=glue:クローラー | d=rds:プライベートの DB
+| . | n+=tag:JDBC の接続 | .
+| [vpc] d
+| [region] *
+| - w>d bad 届かない; w>c dash
+| + w>n; n>d ENI; w>c
+m 接続のサブネットに Glue が ENI を作ります。セキュリティグループには、自分自身を送信元にする受信のルールを付けます。
+d 接続は、クローラーとジョブの両方で使えます。S3 だけを読むなら、接続は不要です。
+e 「Glue から DB への接続が失敗」と出たら、自己参照のルール、サブネット、S3 への経路を確認します。
+w 接続を付けたジョブは、VPC の経路だけを使います。S3 のゲートウェイエンドポイントを用意します。
+# 2.2-10 SageMaker Catalog で業務の言葉からデータを探す
+! 表の名前だけで探す
+| u=users:店長 | b+=smcatalog:業務のカタログ | c=gluecatalog:t_ord_d
+| . | o+=users:所有者が承認 | .
+| [cloud] b c
+| - u>c bad 意味が分からない
+| + u>b 「日別の注文」; b>c; b>o 申請
+m 用語集、説明、メタデータのフォームを付けて公開し、利用者は検索して購読を申請します。Amazon DataZone の機能を土台にしています。
+d Glue Data Catalog は技術のメタデータ、SageMaker Catalog は業務のメタデータと承認です。
+e 「業務の利用者が、データを探して申請」と出たら、SageMaker Catalog です。
+w 承認されると、Lake Formation などの権限が自動で付きます。

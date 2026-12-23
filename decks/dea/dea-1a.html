@@ -601,7 +601,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>タスク1.1、データの取り込みを行う、のスキル1から6です。</div>
     <aside class="notes">タスク1.1、データの取り込みを行う、のスキル1から6です。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：タスク1.1、データの取り込みを行う、のスキル1から6です。">詳しく</span>
-  <div class="detail" hidden><h4>この章で学ぶこと</h4><ul><li>ケース1：ストリームで流す</li><li>ケース2：CDC で変更だけ</li><li>ケース3：Streams で受ける</li><li>ケース4：ストリームから直接</li><li>ケース5：Glue で流して読む</li><li>ケース6：AppFlow で移す</li><li>ケース7：ブックマークで差分</li><li>ケース8：まとめて読む</li><li>ケース9：Data API で呼ぶ</li><li>ケース10：サーバーなしで動かす</li><li>ケース11：トリガーでつなぐ</li><li>ケース12：イベントで動かす</li></ul><h4>読み方</h4><ul><li>タスク1.1、データの取り込みを行う、のスキル1から6です。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>この章で学ぶこと</h4><ul><li>ケース1：Kinesis Data Streams で注文を数秒で分析に届ける</li><li>ケース2：DMS の全ロードと CDC で変更だけを複製する</li><li>ケース3：DynamoDB Streams で項目の変更だけを処理する</li><li>ケース4：Redshift のストリーミング取り込みで数秒後に集計する</li><li>ケース5：Glue のストリーミング ETL で Kafka を変換して保存する</li><li>ケース6：AppFlow で SaaS のデータを増分で取り込む</li><li>ケース7：Glue のジョブのブックマークで増えたファイルだけを読む</li><li>ケース8：groupFiles で小さなファイルをまとめて読む</li><li>ケース9：Redshift Data API で接続を張らずに SQL を実行する</li><li>ケース10：EventBridge Scheduler で決まった時刻にジョブを起動する</li><li>ケース11：Glue の条件付きトリガーでクローラーの後にジョブを動かす</li><li>ケース12：S3 イベント通知でファイルの到着と同時に処理する</li></ul><h4>読み方</h4><ul><li>タスク1.1、データの取り込みを行う、のスキル1から6です。</li></ul></div><!--/detail-->
 </section>
 <section data-case="1.1 ゴール" class="slide episode big" data-slug="05" data-section="みなと商店の完成図（タスク 1.1）" data-subj="1" data-part="1.1 データの取り込み">
     <h2 style="font-size:61px">1.1 前半の完成図：<span class="accent">ストリーム・CDC・バッチの取り込み</span></h2>
@@ -665,7 +665,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>左がよくある間違い（注文が翌朝まで見えない）、右が正しい設計（ストリームで流す）です。みなと商店の注文は夜に1回、ファイルで S3 に届いていました。売上の画面には、昼の注文が翌朝まで出ませんでした。</div>
     <aside class="notes">左がよくある間違い（注文が翌朝まで見えない）、右が正しい設計（ストリームで流す）です。みなと商店の注文は夜に1回、ファイルで S3 に届いていました。売上の画面には、昼の注文が翌朝まで出ませんでした。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：左がよくある間違い（注文が翌朝まで見えない）、右が正しい設計（ストリームで流す）です。みなと商店の注文は夜に1回、ファイルで S3 に届いていました。売上の画面には、昼の注文が翌朝まで出ませんでした。">詳しく</span>
-  <div class="detail" hidden><h4>場面</h4><ul><li>みなと商店の注文は夜に1回、ファイルで S3 に届いていました。</li><li>売上の画面には、昼の注文が翌朝まで出ませんでした。</li></ul><h4>試験での問われ方</h4><ul><li>「注文を数秒で分析に届ける」→ Kinesis Data Streams</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>場面</h4><ul><li>みなと商店の注文は夜に1回、ファイルで S3 に届いていました。</li><li>売上の画面には、昼の注文が翌朝まで出ませんでした。</li></ul><h4>ほかの選択肢との違い</h4><ul><li>Data Streams は複数のコンシューマーと再処理、Data Firehose は S3 や Redshift への配信だけを行います。</li></ul><h4>試験での問われ方</h4><ul><li>「注文を数秒で分析に届ける」→ Kinesis Data Streams</li><li>「数秒以内」「複数のアプリが同じデータを読む」と出たら、Kinesis Data Streams です。</li></ul></div><!--/detail-->
 </section>
 <section data-case="1.1 ケース1" class="slide figfill mech" data-slug="13" data-section="ケース1 の続き ・ 構成と流れ" data-subj="1" data-part="1.1 データの取り込み">
     <h2>注文は<span class="accent">シャード</span>に並び、数秒で読まれる</h2>
@@ -673,7 +673,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>みなと商店の注文は夜に1回、ファイルで S3 に届いていました。売上の画面には、昼の注文が翌朝まで出ませんでした。 お客様が注文すると、店のアプリは注文を 1 件ずつ、ストリームの minato-orders に書き込みます。 パーティションキー（注文番号）で入るシャードが決まり、同じ注文のレコードは同じシャードに順に並びます。 書き込みはシャードごとに 1 MB/秒か 1,000 件/秒です。量が読めないときは、オンデマンドにすると AWS がシャードを増やし減らします。 コンシューマーの Lambda の関数は、数秒のうちにレコードを読みます。拡張ファンアウトでは、コンシューマーごとに専用の 2 MB/秒を使えます。 レコードは既定で 24 時間、最大 365 日保たれるので、コンシューマーが止まっても続きから読めます。</div>
     <aside class="notes">みなと商店の注文は夜に1回、ファイルで S3 に届いていました。売上の画面には、昼の注文が翌朝まで出ませんでした。 お客様が注文すると、店のアプリは注文を 1 件ずつ、ストリームの minato-orders に書き込みます。 パーティションキー（注文番号）で入るシャードが決まり、同じ注文のレコードは同じシャードに順に並びます。 書き込みはシャードごとに 1 MB/秒か 1,000 件/秒です。量が読めないときは、オンデマンドにすると AWS がシャードを増やし減らします。 コンシューマーの Lambda の関数は、数秒のうちにレコードを読みます。拡張ファンアウトでは、コンシューマーごとに専用の 2 MB/秒を使えます。 レコードは既定で 24 時間、最大 365 日保たれるので、コンシューマーが止まっても続きから読めます。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：みなと商店の注文は夜に1回、ファイルで S3 に届いていました。売上の画面には、昼の注文が翌朝まで出ませんでした。 お客様が注文すると、店のアプリは注文を 1 件ずつ、ストリームの minato-orders に書き込みます。 パーティションキー（注文番号）で入るシャードが決まり、同じ注文のレコードは同じシャードに順に並びます。 書き込みはシャードごとに 1 MB/秒か 1,000 件/秒です。量が読めないときは、オンデマンドにすると AWS がシャードを増やし減らします。 コンシューマーの Lambda の関数は、数秒のうちにレコードを読みます。拡張ファンアウトでは、コンシューマーごとに専用の 2 MB/秒を使えます。 レコードは既定で 24 時間、最大 365 日保たれるので、コンシューマーが止まっても続きから読めます。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>お客様が注文すると、店のアプリは注文を 1 件ずつ、ストリームの minato-orders に書き込みます。</li><li>パーティションキー（注文番号）で入るシャードが決まり、同じ注文のレコードは同じシャードに順に並びます。</li><li>書き込みはシャードごとに 1 MB/秒か 1,000 件/秒です。</li><li>量が読めないときは、オンデマンドにすると AWS がシャードを増やし減らします。</li><li>コンシューマーの Lambda の関数は、数秒のうちにレコードを読みます。</li><li>拡張ファンアウトでは、コンシューマーごとに専用の 2 MB/秒を使えます。</li><li>レコードは既定で 24 時間、最大 365 日保たれるので、コンシューマーが止まっても続きから読めます。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>1 シャードは、書き込みが毎秒 1 MB か 1,000 レコードまでです。保持期間は既定で 24 時間、最長 365 日です。</li></ul><h4>注意</h4><ul><li>同じパーティションキーのレコードは同じシャードに入り、その中で順序が守られます。</li></ul></div><!--/detail-->
 </section>
 <section data-case="1.1 ケース1" class="slide" data-slug="14" data-section="ケース1 の続き ・ Amazon Kinesis Data Streams ・ シャードと保つ期間" data-subj="1" data-part="1.1 データの取り込み">
     <h2>注文は、<span class="accent"><span class="tip" tabindex="0" data-tip="シャード：Kinesis Data Streams のストリームを分けた単位。書き込みと読み取りの量を受け持つ">シャード</span></span>に分けて流す</h2>
@@ -681,7 +681,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>Kinesis Data Streams は、レコードを受けた順にシャードに並べ、決めた期間保ちます。パーティションキーで、どのシャードに入るかが決まります。同じ注文番号を同じキーにすれば、その注文のレコードは同じシャードに順に並びます。保持の期間は24時間から8,760時間（365日）までです。</div>
     <aside class="notes">Kinesis Data Streams は、レコードを受けた順にシャードに並べ、決めた期間保ちます。パーティションキーで、どのシャードに入るかが決まります。同じ注文番号を同じキーにすれば、その注文のレコードは同じシャードに順に並びます。保持の期間は24時間から8,760時間（365日）までです。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：Kinesis Data Streams は、レコードを受けた順にシャードに並べ、決めた期間保ちます。パーティションキーで、どのシャードに入るかが決まります。同じ注文番号を同じキーにすれば、その注文のレコードは同じシャードに順に並びます。保持の期間は24時間から8,760時間（365日）までです。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>Kinesis Data Streams は、レコードを受けた順にシャードに並べ、決めた期間保ちます。</li><li>パーティションキーで、どのシャードに入るかが決まります。</li><li>同じ注文番号を同じキーにすれば、その注文のレコードは同じシャードに順に並びます。</li><li>保持の期間は24時間から8,760時間（365日）までです。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>Kinesis Data Streams は、レコードを受けた順にシャードに並べ、決めた期間保ちます。</li><li>パーティションキーで、どのシャードに入るかが決まります。</li><li>同じ注文番号を同じキーにすれば、その注文のレコードは同じシャードに順に並びます。</li><li>保持の期間は24時間から8,760時間（365日）までです。</li></ul><h4>試験での問われ方</h4><ul><li>「数秒以内」「複数のアプリが同じデータを読む」と出たら、Kinesis Data Streams です。</li></ul></div><!--/detail-->
 </section>
 <section data-case="1.1 ケース1" class="slide" data-slug="15" data-section="ケース1 の続き ・ Amazon Kinesis Data Streams ・ 容量のモード" data-subj="1" data-part="1.1 データの取り込み">
     <h2>量が読めないなら、<span class="accent"><span class="tip" tabindex="0" data-tip="オンデマンド：ここでは、量に合わせて AWS が容量を増やし減らすモード">オンデマンド</span></span>にする</h2>
@@ -689,7 +689,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>新しく作るオンデマンドのストリームは、書き込み4 MB/秒、読み取り8 MB/秒から始まり、量に合わせて増えます。拡張ファンアウトでは、登録したコンシューマーごとに、シャードあたり2 MB/秒の読み取りを専用で使えます。登録できるのはストリームあたり20までです。</div>
     <aside class="notes">新しく作るオンデマンドのストリームは、書き込み4 MB/秒、読み取り8 MB/秒から始まり、量に合わせて増えます。拡張ファンアウトでは、登録したコンシューマーごとに、シャードあたり2 MB/秒の読み取りを専用で使えます。登録できるのはストリームあたり20までです。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：新しく作るオンデマンドのストリームは、書き込み4 MB/秒、読み取り8 MB/秒から始まり、量に合わせて増えます。拡張ファンアウトでは、登録したコンシューマーごとに、シャードあたり2 MB/秒の読み取りを専用で使えます。登録できるのはストリームあたり20までです。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>新しく作るオンデマンドのストリームは、書き込み4 MB/秒、読み取り8 MB/秒から始まり、量に合わせて増えます。</li><li>拡張ファンアウトでは、登録したコンシューマーごとに、シャードあたり2 MB/秒の読み取りを専用で使えます。</li><li>登録できるのはストリームあたり20までです。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>新しく作るオンデマンドのストリームは、書き込み4 MB/秒、読み取り8 MB/秒から始まり、量に合わせて増えます。</li><li>拡張ファンアウトでは、登録したコンシューマーごとに、シャードあたり2 MB/秒の読み取りを専用で使えます。</li><li>登録できるのはストリームあたり20までです。</li></ul><h4>試験での問われ方</h4><ul><li>「数秒以内」「複数のアプリが同じデータを読む」と出たら、Kinesis Data Streams です。</li></ul></div><!--/detail-->
 </section>
 <section data-anchor="q1" data-case="1.1 ケース1" class="slide" data-slug="16" data-section="確認問題 1" data-part="1.1 データの取り込み">
     <h2>確認問題 1</h2>
@@ -721,7 +721,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>左がよくある間違い（毎晩 DB を丸ごと複製する）、右が正しい設計（CDC で変更だけ）です。注文の DB の orders-db を毎晩全部書き出していて、3時間かかり、分析の表は1日遅れていました。</div>
     <aside class="notes">左がよくある間違い（毎晩 DB を丸ごと複製する）、右が正しい設計（CDC で変更だけ）です。注文の DB の orders-db を毎晩全部書き出していて、3時間かかり、分析の表は1日遅れていました。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：左がよくある間違い（毎晩 DB を丸ごと複製する）、右が正しい設計（CDC で変更だけ）です。注文の DB の orders-db を毎晩全部書き出していて、3時間かかり、分析の表は1日遅れていました。">詳しく</span>
-  <div class="detail" hidden><h4>場面</h4><ul><li>注文の DB の orders-db を毎晩全部書き出していて、3時間かかり、分析の表は1日遅れていました。</li></ul><h4>試験での問われ方</h4><ul><li>「最初に全部、そのあと変更だけを複製し続ける」→ DMS の全ロード＋CDC</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>場面</h4><ul><li>注文の DB の orders-db を毎晩全部書き出していて、3時間かかり、分析の表は1日遅れていました。</li></ul><h4>ほかの選択肢との違い</h4><ul><li>移行タイプは、全ロードだけ、全ロードと CDC、CDC だけの 3 つです。DWH への複製だけなら、ゼロ ETL 統合もあります。</li></ul><h4>試験での問われ方</h4><ul><li>「最初に全部、そのあと変更だけを複製し続ける」→ DMS の全ロード＋CDC</li><li>「移行の間も DB を止めない」「変更を続けて複製」と出たら、全ロードと CDC です。</li></ul></div><!--/detail-->
 </section>
 <section data-case="1.1 ケース2" class="slide figfill mech" data-slug="19" data-section="ケース2 の続き ・ 構成と流れ" data-subj="1" data-part="1.1 データの取り込み">
     <h2>DMS は全ロードのあと、<span class="accent">binlog</span> から変更を読む</h2>
@@ -729,7 +729,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>注文の DB の orders-db を毎晩全部書き出していて、3時間かかり、分析の表は1日遅れていました。 ソースエンドポイントは orders-db を、ターゲットエンドポイントは S3 の minato-raw を指します。 タスク orders-cdc は、migration-type に full-load-and-cdc を指定し、レプリケーションインスタンスの上で動きます。 はじめに全ロードで、今ある行を全部 minato-raw に複製します。 そのあとは CDC で、MySQL の行ベースの binlog から変更だけを読み、複製し続けます。 DMS の CDC はリアルタイムを約束するものではなく、遅れの SLA はありません。</div>
     <aside class="notes">注文の DB の orders-db を毎晩全部書き出していて、3時間かかり、分析の表は1日遅れていました。 ソースエンドポイントは orders-db を、ターゲットエンドポイントは S3 の minato-raw を指します。 タスク orders-cdc は、migration-type に full-load-and-cdc を指定し、レプリケーションインスタンスの上で動きます。 はじめに全ロードで、今ある行を全部 minato-raw に複製します。 そのあとは CDC で、MySQL の行ベースの binlog から変更だけを読み、複製し続けます。 DMS の CDC はリアルタイムを約束するものではなく、遅れの SLA はありません。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：注文の DB の orders-db を毎晩全部書き出していて、3時間かかり、分析の表は1日遅れていました。 ソースエンドポイントは orders-db を、ターゲットエンドポイントは S3 の minato-raw を指します。 タスク orders-cdc は、migration-type に full-load-and-cdc を指定し、レプリケーションインスタンスの上で動きます。 はじめに全ロードで、今ある行を全部 minato-raw に複製します。 そのあとは CDC で、MySQL の行ベースの binlog から変更だけを読み、複製し続けます。 DMS の CDC はリアルタイムを約束するものではなく、遅れの SLA はありません。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>ソースエンドポイントは orders-db を、ターゲットエンドポイントは S3 の minato-raw を指します。</li><li>タスク orders-cdc は、migration-type に full-load-and-cdc を指定し、レプリケーションインスタンスの上で動きます。</li><li>はじめに全ロードで、今ある行を全部 minato-raw に複製します。</li><li>そのあとは CDC で、MySQL の行ベースの binlog から変更だけを読み、複製し続けます。</li><li>DMS の CDC はリアルタイムを約束するものではなく、遅れの SLA はありません。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>CDC は DB のトランザクションログを読みます。MySQL なら、バイナリログの形式を <code>ROW</code> にします。</li></ul><h4>注意</h4><ul><li>ログの保持期間が短いと、CDC が追いつく前に消えて、失敗します。</li></ul></div><!--/detail-->
 </section>
 <section data-case="1.1 ケース2" class="slide" data-slug="20" data-section="ケース2 の続き ・ AWS Database Migration Service ・ 全ロードと CDC" data-subj="1" data-part="1.1 データの取り込み">
     <h2><span class="tip" tabindex="0" data-tip="全ロード：DMS で、今ある行を全部複製すること">全ロード</span>のあとに、<span class="accent">変更だけ</span>を複製し続ける</h2>
@@ -748,7 +748,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>CDC は、DB エンジンのトランザクションのログから変更を読みます。DMS の CDC はリアルタイムを約束するものではなく、遅れの SLA はありません。バッチの元としても、full-load で一度だけ複製する使い方ができます。</div>
     <aside class="notes">CDC は、DB エンジンのトランザクションのログから変更を読みます。DMS の CDC はリアルタイムを約束するものではなく、遅れの SLA はありません。バッチの元としても、full-load で一度だけ複製する使い方ができます。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：CDC は、DB エンジンのトランザクションのログから変更を読みます。DMS の CDC はリアルタイムを約束するものではなく、遅れの SLA はありません。バッチの元としても、full-load で一度だけ複製する使い方ができます。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>CDC は、DB エンジンのトランザクションのログから変更を読みます。</li><li>DMS の CDC はリアルタイムを約束するものではなく、遅れの SLA はありません。</li><li>バッチの元としても、full-load で一度だけ複製する使い方ができます。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>CDC は、DB エンジンのトランザクションのログから変更を読みます。</li><li>DMS の CDC はリアルタイムを約束するものではなく、遅れの SLA はありません。</li><li>バッチの元としても、full-load で一度だけ複製する使い方ができます。</li></ul><h4>試験での問われ方</h4><ul><li>「移行の間も DB を止めない」「変更を続けて複製」と出たら、全ロードと CDC です。</li></ul></div><!--/detail-->
 </section>
 <section data-anchor="q3" data-case="1.1 ケース2" class="slide" data-slug="22" data-section="確認問題 3" data-part="1.1 データの取り込み">
     <h2>確認問題 3</h2>
@@ -780,7 +780,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>左がよくある間違い（カートの変更を読み直す）、右が正しい設計（Streams で受ける）です。カートの表の carts を1時間ごとに全部読み直していて、読み込みの容量を使い、どの項目が変わったかも分かりませんでした。</div>
     <aside class="notes">左がよくある間違い（カートの変更を読み直す）、右が正しい設計（Streams で受ける）です。カートの表の carts を1時間ごとに全部読み直していて、読み込みの容量を使い、どの項目が変わったかも分かりませんでした。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：左がよくある間違い（カートの変更を読み直す）、右が正しい設計（Streams で受ける）です。カートの表の carts を1時間ごとに全部読み直していて、読み込みの容量を使い、どの項目が変わったかも分かりませんでした。">詳しく</span>
-  <div class="detail" hidden><h4>場面</h4><ul><li>カートの表の carts を1時間ごとに全部読み直していて、読み込みの容量を使い、どの項目が変わったかも分かりませんでした。</li></ul><h4>試験での問われ方</h4><ul><li>「表の項目が変わるたびに、変更だけを受ける」→ DynamoDB Streams</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>場面</h4><ul><li>カートの表の carts を1時間ごとに全部読み直していて、読み込みの容量を使い、どの項目が変わったかも分かりませんでした。</li></ul><h4>ほかの選択肢との違い</h4><ul><li>24 時間より長い保持や、多くのコンシューマーが必要なら、Kinesis Data Streams for DynamoDB を使います。</li></ul><h4>試験での問われ方</h4><ul><li>「表の項目が変わるたびに、変更だけを受ける」→ DynamoDB Streams</li><li>「項目の変更をきっかけに処理」「変更の前と後を比べる」と出たら、DynamoDB Streams です。</li></ul></div><!--/detail-->
 </section>
 <section data-case="1.1 ケース3" class="slide figfill mech" data-slug="25" data-section="ケース3 の続き ・ 構成と流れ" data-subj="1" data-part="1.1 データの取り込み">
     <h2>項目が変わるたびに、<span class="accent">Streams</span> が関数を起動する</h2>
@@ -788,7 +788,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>カートの表の carts を1時間ごとに全部読み直していて、読み込みの容量を使い、どの項目が変わったかも分かりませんでした。 お客様がカートを変えると、carts の項目が追加・更新・削除されます。 ストリームを有効にした表では、その変更が DynamoDB Streams に 1 回だけ、変わった順に入ります。 StreamViewType を NEW_AND_OLD_IMAGES にしたので、レコードには変わる前と後の値が入ります。種類はあとから変えられません。 Lambda はイベントソースマッピングでストリームを読み、関数 cart-changes を起動します。 レコードは 24 時間保たれます。1 つのシャードを同時に読むのは 2 つまでが勧められています。</div>
     <aside class="notes">カートの表の carts を1時間ごとに全部読み直していて、読み込みの容量を使い、どの項目が変わったかも分かりませんでした。 お客様がカートを変えると、carts の項目が追加・更新・削除されます。 ストリームを有効にした表では、その変更が DynamoDB Streams に 1 回だけ、変わった順に入ります。 StreamViewType を NEW_AND_OLD_IMAGES にしたので、レコードには変わる前と後の値が入ります。種類はあとから変えられません。 Lambda はイベントソースマッピングでストリームを読み、関数 cart-changes を起動します。 レコードは 24 時間保たれます。1 つのシャードを同時に読むのは 2 つまでが勧められています。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：カートの表の carts を1時間ごとに全部読み直していて、読み込みの容量を使い、どの項目が変わったかも分かりませんでした。 お客様がカートを変えると、carts の項目が追加・更新・削除されます。 ストリームを有効にした表では、その変更が DynamoDB Streams に 1 回だけ、変わった順に入ります。 StreamViewType を NEW_AND_OLD_IMAGES にしたので、レコードには変わる前と後の値が入ります。種類はあとから変えられません。 Lambda はイベントソースマッピングでストリームを読み、関数 cart-changes を起動します。 レコードは 24 時間保たれます。1 つのシャードを同時に読むのは 2 つまでが勧められています。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>お客様がカートを変えると、carts の項目が追加・更新・削除されます。</li><li>ストリームを有効にした表では、その変更が DynamoDB Streams に 1 回だけ、変わった順に入ります。</li><li>StreamViewType を NEW_AND_OLD_IMAGES にしたので、レコードには変わる前と後の値が入ります。</li><li>種類はあとから変えられません。</li><li>Lambda はイベントソースマッピングでストリームを読み、関数 cart-changes を起動します。</li><li>レコードは 24 時間保たれます。</li><li>1 つのシャードを同時に読むのは 2 つまでが勧められています。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>ストリームのレコードは 24 時間保持されます。値は <code>KEYS_ONLY</code>、<code>NEW_IMAGE</code>、<code>OLD_IMAGE</code>、<code>NEW_AND_OLD_IMAGES</code> から選びます。</li></ul><h4>注意</h4><ul><li>ストリームには、有効にした後の変更だけが入ります。既存の項目は、S3 へのエクスポートで取り出します。</li></ul></div><!--/detail-->
 </section>
 <section data-case="1.1 ケース3" class="slide" data-slug="26" data-section="ケース3 の続き ・ Amazon DynamoDB ・ DynamoDB Streams を有効にする" data-subj="1" data-part="1.1 データの取り込み">
     <h2>carts の表で、<span class="accent"><span class="tip" tabindex="0" data-tip="ストリーム・ストリーミング：途切れずに流れてくるデータと、それを流れたまま処理すること">ストリーム</span></span>を有効にする</h2>
@@ -807,7 +807,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>ストリームのレコードは24時間保たれます。各レコードはストリームに1回だけ入り、同じ項目の変更は変わった順に並びます。1つのシャードを同時に読むのは2つまでが勧められています。入れる値の種類は、あとから変えられません。変えるときは、ストリームを無効にしてから作り直します。</div>
     <aside class="notes">ストリームのレコードは24時間保たれます。各レコードはストリームに1回だけ入り、同じ項目の変更は変わった順に並びます。1つのシャードを同時に読むのは2つまでが勧められています。入れる値の種類は、あとから変えられません。変えるときは、ストリームを無効にしてから作り直します。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：ストリームのレコードは24時間保たれます。各レコードはストリームに1回だけ入り、同じ項目の変更は変わった順に並びます。1つのシャードを同時に読むのは2つまでが勧められています。入れる値の種類は、あとから変えられません。変えるときは、ストリームを無効にしてから作り直します。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>ストリームのレコードは24時間保たれます。</li><li>各レコードはストリームに1回だけ入り、同じ項目の変更は変わった順に並びます。</li><li>1つのシャードを同時に読むのは2つまでが勧められています。</li><li>入れる値の種類は、あとから変えられません。</li><li>変えるときは、ストリームを無効にしてから作り直します。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>ストリームのレコードは24時間保たれます。</li><li>各レコードはストリームに1回だけ入り、同じ項目の変更は変わった順に並びます。</li><li>1つのシャードを同時に読むのは2つまでが勧められています。</li><li>入れる値の種類は、あとから変えられません。</li><li>変えるときは、ストリームを無効にしてから作り直します。</li></ul><h4>試験での問われ方</h4><ul><li>「項目の変更をきっかけに処理」「変更の前と後を比べる」と出たら、DynamoDB Streams です。</li></ul></div><!--/detail-->
 </section>
 <section data-anchor="q5" data-case="1.1 ケース3" class="slide" data-slug="28" data-section="確認問題 5" data-part="1.1 データの取り込み">
     <h2>確認問題 5</h2>
@@ -839,7 +839,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>左がよくある間違い（S3 を経て DWH が遅れる）、右が正しい設計（ストリームから直接）です。注文はストリームに流れていましたが、DWH へはいったん S3 のファイルにしてから入れていたので、5分以上遅れていました。</div>
     <aside class="notes">左がよくある間違い（S3 を経て DWH が遅れる）、右が正しい設計（ストリームから直接）です。注文はストリームに流れていましたが、DWH へはいったん S3 のファイルにしてから入れていたので、5分以上遅れていました。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：左がよくある間違い（S3 を経て DWH が遅れる）、右が正しい設計（ストリームから直接）です。注文はストリームに流れていましたが、DWH へはいったん S3 のファイルにしてから入れていたので、5分以上遅れていました。">詳しく</span>
-  <div class="detail" hidden><h4>場面</h4><ul><li>注文はストリームに流れていましたが、DWH へはいったん S3 のファイルにしてから入れていたので、5分以上遅れていました。</li></ul><h4>試験での問われ方</h4><ul><li>「ストリームを DWH で数秒後に読む」→ Redshift のストリーミング取り込み</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>場面</h4><ul><li>注文はストリームに流れていましたが、DWH へはいったん S3 のファイルにしてから入れていたので、5分以上遅れていました。</li></ul><h4>ほかの選択肢との違い</h4><ul><li>COPY は S3 のファイルのまとまった読み込み、ストリーミング取り込みは Kinesis と MSK から直接の読み込みです。</li></ul><h4>試験での問われ方</h4><ul><li>「ストリームを DWH で数秒後に読む」→ Redshift のストリーミング取り込み</li><li>「S3 を経由しない」「Redshift で低いレイテンシー」と出たら、ストリーミング取り込みです。</li></ul></div><!--/detail-->
 </section>
 <section data-case="1.1 ケース4" class="slide figfill mech" data-slug="31" data-section="ケース4 の続き ・ 構成と流れ" data-subj="1" data-part="1.1 データの取り込み">
     <h2>外部スキーマで見せ、<span class="accent">ビュー</span>に取り込む</h2>
@@ -847,7 +847,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>注文はストリームに流れていましたが、DWH へはいったん S3 のファイルにしてから入れていたので、5分以上遅れていました。 CREATE EXTERNAL SCHEMA kds FROM KINESIS で、ストリームの minato-orders を外部スキーマとして見せます。 Redshift は、IAM_ROLE に指定した IAM ロール rs-kds の権限で、ストリームを読みます。 マテリアライズドビュー orders_mv に、レコードが直接取り込まれます。S3 のファイルも COPY も使いません。 既定の更新は手動なので、AUTO REFRESH YES を付けて自動で取り込みます。 担当者は orders_mv を SQL で読みます。ビューの定義は単純にし、細かい変換はコンシューマーで行います。</div>
     <aside class="notes">注文はストリームに流れていましたが、DWH へはいったん S3 のファイルにしてから入れていたので、5分以上遅れていました。 CREATE EXTERNAL SCHEMA kds FROM KINESIS で、ストリームの minato-orders を外部スキーマとして見せます。 Redshift は、IAM_ROLE に指定した IAM ロール rs-kds の権限で、ストリームを読みます。 マテリアライズドビュー orders_mv に、レコードが直接取り込まれます。S3 のファイルも COPY も使いません。 既定の更新は手動なので、AUTO REFRESH YES を付けて自動で取り込みます。 担当者は orders_mv を SQL で読みます。ビューの定義は単純にし、細かい変換はコンシューマーで行います。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：注文はストリームに流れていましたが、DWH へはいったん S3 のファイルにしてから入れていたので、5分以上遅れていました。 CREATE EXTERNAL SCHEMA kds FROM KINESIS で、ストリームの minato-orders を外部スキーマとして見せます。 Redshift は、IAM_ROLE に指定した IAM ロール rs-kds の権限で、ストリームを読みます。 マテリアライズドビュー orders_mv に、レコードが直接取り込まれます。S3 のファイルも COPY も使いません。 既定の更新は手動なので、AUTO REFRESH YES を付けて自動で取り込みます。 担当者は orders_mv を SQL で読みます。ビューの定義は単純にし、細かい変換はコンシューマーで行います。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>CREATE EXTERNAL SCHEMA kds FROM KINESIS で、ストリームの minato-orders を外部スキーマとして見せます。</li><li>Redshift は、IAM_ROLE に指定した IAM ロール rs-kds の権限で、ストリームを読みます。</li><li>マテリアライズドビュー orders_mv に、レコードが直接取り込まれます。</li><li>S3 のファイルも COPY も使いません。</li><li>既定の更新は手動なので、AUTO REFRESH YES を付けて自動で取り込みます。</li><li>担当者は orders_mv を SQL で読みます。</li><li>ビューの定義は単純にし、細かい変換はコンシューマーで行います。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>外部スキーマでストリームを参照し、マテリアライズドビューに取り込みます。<code>AUTO REFRESH YES</code> で自動で更新されます。</li></ul><h4>注意</h4><ul><li>ストリームとクラスターは、同じリージョンに置きます。</li></ul></div><!--/detail-->
 </section>
 <section data-case="1.1 ケース4" class="slide" data-slug="32" data-section="ケース4 の続き ・ Amazon Redshift ・ ストリーミング取り込み" data-subj="1" data-part="1.1 データの取り込み">
     <h2><span class="tip" tabindex="0" data-tip="ストリーム・ストリーミング：途切れずに流れてくるデータと、それを流れたまま処理すること">ストリーム</span>を、<span class="accent"><span class="tip" tabindex="0" data-tip="マテリアライズドビュー：SELECT の結果を保存しておくビュー">マテリアライズドビュー</span></span>で読む</h2>
@@ -866,7 +866,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>ビューには、approximate_arrival_timestamp・partition_key・shard_id・sequence_number・refresh_time・kinesis_data（VARBYTE）の列が入ります。ストリームの名前は大文字と小文字を区別します。ビューの定義は単純にし、細かい変換はビューからコンシューマーで行います。</div>
     <aside class="notes">ビューには、approximate_arrival_timestamp・partition_key・shard_id・sequence_number・refresh_time・kinesis_data（VARBYTE）の列が入ります。ストリームの名前は大文字と小文字を区別します。ビューの定義は単純にし、細かい変換はビューからコンシューマーで行います。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：ビューには、approximate_arrival_timestamp・partition_key・shard_id・sequence_number・refresh_time・kinesis_data（VARBYTE）の列が入ります。ストリームの名前は大文字と小文字を区別します。ビューの定義は単純にし、細かい変換はビューからコンシューマーで行います。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>ビューには、approximate_arrival_timestamp・partition_key・shard_id・sequence_number・refresh_time・kinesis_data（VARBYTE）の列が入ります。</li><li>ストリームの名前は大文字と小文字を区別します。</li><li>ビューの定義は単純にし、細かい変換はビューからコンシューマーで行います。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>ビューには、approximate_arrival_timestamp・partition_key・shard_id・sequence_number・refresh_time・kinesis_data（VARBYTE）の列が入ります。</li><li>ストリームの名前は大文字と小文字を区別します。</li><li>ビューの定義は単純にし、細かい変換はビューからコンシューマーで行います。</li></ul><h4>試験での問われ方</h4><ul><li>「S3 を経由しない」「Redshift で低いレイテンシー」と出たら、ストリーミング取り込みです。</li></ul></div><!--/detail-->
 </section>
 <section data-anchor="q7" data-case="1.1 ケース4" class="slide" data-slug="34" data-section="確認問題 7" data-part="1.1 データの取り込み">
     <h2>確認問題 7</h2>
@@ -898,7 +898,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>左がよくある間違い（Kafka のデータを読めない）、右が正しい設計（Glue で流して読む）です。配送の会社は配送の状況を Kafka のトピックに流していますが、データチームは夜のバッチしか作っておらず、お客さんに見せる配送の状況は1日古いままでした。</div>
     <aside class="notes">左がよくある間違い（Kafka のデータを読めない）、右が正しい設計（Glue で流して読む）です。配送の会社は配送の状況を Kafka のトピックに流していますが、データチームは夜のバッチしか作っておらず、お客さんに見せる配送の状況は1日古いままでした。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：左がよくある間違い（Kafka のデータを読めない）、右が正しい設計（Glue で流して読む）です。配送の会社は配送の状況を Kafka のトピックに流していますが、データチームは夜のバッチしか作っておらず、お客さんに見せる配送の状況は1日古いままでした。">詳しく</span>
-  <div class="detail" hidden><h4>場面</h4><ul><li>配送の会社は配送の状況を Kafka のトピックに流していますが、データチームは夜のバッチしか作っておらず、お客さんに見せる配送の状況は1日古いままでした。</li></ul><h4>試験での問われ方</h4><ul><li>「Kafka のトピックを続けて読み、変換して置く」→ Glue のストリーミング ETL</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>場面</h4><ul><li>配送の会社は配送の状況を Kafka のトピックに流していますが、データチームは夜のバッチしか作っておらず、お客さんに見せる配送の状況は1日古いままでした。</li></ul><h4>ほかの選択肢との違い</h4><ul><li>ミリ秒単位の集計や複雑な状態は Managed Service for Apache Flink、変換なしの配信は Data Firehose です。</li></ul><h4>試験での問われ方</h4><ul><li>「Kafka のトピックを続けて読み、変換して置く」→ Glue のストリーミング ETL</li><li>「Spark の経験がある」「サーバーレスで Kafka を変換」と出たら、Glue のストリーミング ETL です。</li></ul></div><!--/detail-->
 </section>
 <section data-case="1.1 ケース5" class="slide figfill mech" data-slug="37" data-section="ケース5 の続き ・ 構成と流れ" data-subj="1" data-part="1.1 データの取り込み">
     <h2>ジョブは止まらず、<span class="accent">100 秒ごと</span>にまとめて処理する</h2>
@@ -906,7 +906,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>配送の会社は配送の状況を Kafka のトピックに流していますが、データチームは夜のバッチしか作っておらず、お客さんに見せる配送の状況は1日古いままでした。 配送の会社は、配送の状況を Amazon MSK のトピックに流し続けます。 Glue のストリーミング ETL のジョブは、止めずに動き続けてトピックを読みます。読める元は Kinesis Data Streams・Apache Kafka・MSK です。 windowSize（既定 100 秒）ごとに、受けたレコードをまとめて process_batch で変換します。 変換したデータを S3 の minato-raw に置きます。データカタログの表にも置けます。 読んだ位置をチェックポイントに残すので、ジョブを動かし直しても続きから読めます。</div>
     <aside class="notes">配送の会社は配送の状況を Kafka のトピックに流していますが、データチームは夜のバッチしか作っておらず、お客さんに見せる配送の状況は1日古いままでした。 配送の会社は、配送の状況を Amazon MSK のトピックに流し続けます。 Glue のストリーミング ETL のジョブは、止めずに動き続けてトピックを読みます。読める元は Kinesis Data Streams・Apache Kafka・MSK です。 windowSize（既定 100 秒）ごとに、受けたレコードをまとめて process_batch で変換します。 変換したデータを S3 の minato-raw に置きます。データカタログの表にも置けます。 読んだ位置をチェックポイントに残すので、ジョブを動かし直しても続きから読めます。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：配送の会社は配送の状況を Kafka のトピックに流していますが、データチームは夜のバッチしか作っておらず、お客さんに見せる配送の状況は1日古いままでした。 配送の会社は、配送の状況を Amazon MSK のトピックに流し続けます。 Glue のストリーミング ETL のジョブは、止めずに動き続けてトピックを読みます。読める元は Kinesis Data Streams・Apache Kafka・MSK です。 windowSize（既定 100 秒）ごとに、受けたレコードをまとめて process_batch で変換します。 変換したデータを S3 の minato-raw に置きます。データカタログの表にも置けます。 読んだ位置をチェックポイントに残すので、ジョブを動かし直しても続きから読めます。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>配送の会社は、配送の状況を Amazon MSK のトピックに流し続けます。</li><li>Glue のストリーミング ETL のジョブは、止めずに動き続けてトピックを読みます。</li><li>読める元は Kinesis Data Streams・Apache Kafka・MSK です。</li><li>windowSize（既定 100 秒）ごとに、受けたレコードをまとめて process_batch で変換します。</li><li>変換したデータを S3 の minato-raw に置きます。</li><li>データカタログの表にも置けます。</li><li>読んだ位置をチェックポイントに残すので、ジョブを動かし直しても続きから読めます。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>Spark Structured Streaming で、既定では 100 秒ごとのマイクロバッチを処理します。チェックポイントで、読んだ位置を保存します。</li></ul><h4>注意</h4><ul><li>ジョブは止めるまで動き続けます。料金も、その間かかります。</li></ul></div><!--/detail-->
 </section>
 <section data-case="1.1 ケース5" class="slide" data-slug="38" data-section="ケース5 の続き ・ AWS Glue ・ ストリーミング ETL のジョブ" data-subj="1" data-part="1.1 データの取り込み">
     <h2><span class="tip" tabindex="0" data-tip="Kafka：Apache Kafka。トピックにレコードを流すオープンソースの仕組み">Kafka</span> の<span class="tip" tabindex="0" data-tip="トピック：SNS で、メッセージを配る宛先のまとまり">トピック</span>を、<span class="accent">100 秒ごと</span>に処理する</h2>
@@ -925,7 +925,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>Amazon MSK は、Apache Kafka を AWS が管理して動かすサービスです。Kafka のコンシューマーとして、Glue のストリーミング ETL のほか、Lambda や Redshift のストリーミング取り込みも使えます。</div>
     <aside class="notes">Amazon MSK は、Apache Kafka を AWS が管理して動かすサービスです。Kafka のコンシューマーとして、Glue のストリーミング ETL のほか、Lambda や Redshift のストリーミング取り込みも使えます。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：Amazon MSK は、Apache Kafka を AWS が管理して動かすサービスです。Kafka のコンシューマーとして、Glue のストリーミング ETL のほか、Lambda や Redshift のストリーミング取り込みも使えます。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>Amazon MSK は、Apache Kafka を AWS が管理して動かすサービスです。</li><li>Kafka のコンシューマーとして、Glue のストリーミング ETL のほか、Lambda や Redshift のストリーミング取り込みも使えます。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>Amazon MSK は、Apache Kafka を AWS が管理して動かすサービスです。</li><li>Kafka のコンシューマーとして、Glue のストリーミング ETL のほか、Lambda や Redshift のストリーミング取り込みも使えます。</li></ul><h4>試験での問われ方</h4><ul><li>「Spark の経験がある」「サーバーレスで Kafka を変換」と出たら、Glue のストリーミング ETL です。</li></ul></div><!--/detail-->
 </section>
 <section data-anchor="q9" data-case="1.1 ケース5" class="slide" data-slug="40" data-section="確認問題 9" data-part="1.1 データの取り込み">
     <h2>確認問題 9</h2>
@@ -957,7 +957,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>左がよくある間違い（SaaS のデータを手作業で移す）、右が正しい設計（AppFlow で移す）です。営業の SaaS にある商談のデータを、担当者が毎週 CSV で手作業で落とし、バケットに置いていました。休みの週は抜けていました。</div>
     <aside class="notes">左がよくある間違い（SaaS のデータを手作業で移す）、右が正しい設計（AppFlow で移す）です。営業の SaaS にある商談のデータを、担当者が毎週 CSV で手作業で落とし、バケットに置いていました。休みの週は抜けていました。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：左がよくある間違い（SaaS のデータを手作業で移す）、右が正しい設計（AppFlow で移す）です。営業の SaaS にある商談のデータを、担当者が毎週 CSV で手作業で落とし、バケットに置いていました。休みの週は抜けていました。">詳しく</span>
-  <div class="detail" hidden><h4>場面</h4><ul><li>営業の SaaS にある商談のデータを、担当者が毎週 CSV で手作業で落とし、バケットに置いていました。</li><li>休みの週は抜けていました。</li></ul><h4>試験での問われ方</h4><ul><li>「SaaS のデータをコードなしで定期的に移す」→ AppFlow のスケジュールと増分</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>場面</h4><ul><li>営業の SaaS にある商談のデータを、担当者が毎週 CSV で手作業で落とし、バケットに置いていました。</li><li>休みの週は抜けていました。</li></ul><h4>ほかの選択肢との違い</h4><ul><li>DMS は DB、DataSync はファイル、AppFlow は Salesforce などの SaaS からの転送です。</li></ul><h4>試験での問われ方</h4><ul><li>「SaaS のデータをコードなしで定期的に移す」→ AppFlow のスケジュールと増分</li><li>「Salesforce」「コードを書かずに」「定期的に S3 へ」と出たら、AppFlow です。</li></ul></div><!--/detail-->
 </section>
 <section data-case="1.1 ケース6" class="slide figfill mech" data-slug="43" data-section="ケース6 の続き ・ 構成と流れ" data-subj="1" data-part="1.1 データの取り込み">
     <h2>スケジュールのフローで、<span class="accent">増分</span>だけを移す</h2>
@@ -965,7 +965,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>営業の SaaS にある商談のデータを、担当者が毎週 CSV で手作業で落とし、バケットに置いていました。休みの週は抜けていました。 AppFlow のフローは、営業の SaaS の商談のデータを、コードを書かずに S3 の minato-raw に移します。 トリガーはオンデマンド・イベント・スケジュールの 3 つです。毎週移すので、スケジュールを選びます。 スケジュールのフローでは増分を選び、前回から追加・変更されたレコードだけを移します。 移したデータは minato-raw に置かれます。最初の増分には、過去 30 日までの分を含められます。 イベントで動かせるのは、イベントを送れる SaaS のアプリだけです。</div>
     <aside class="notes">営業の SaaS にある商談のデータを、担当者が毎週 CSV で手作業で落とし、バケットに置いていました。休みの週は抜けていました。 AppFlow のフローは、営業の SaaS の商談のデータを、コードを書かずに S3 の minato-raw に移します。 トリガーはオンデマンド・イベント・スケジュールの 3 つです。毎週移すので、スケジュールを選びます。 スケジュールのフローでは増分を選び、前回から追加・変更されたレコードだけを移します。 移したデータは minato-raw に置かれます。最初の増分には、過去 30 日までの分を含められます。 イベントで動かせるのは、イベントを送れる SaaS のアプリだけです。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：営業の SaaS にある商談のデータを、担当者が毎週 CSV で手作業で落とし、バケットに置いていました。休みの週は抜けていました。 AppFlow のフローは、営業の SaaS の商談のデータを、コードを書かずに S3 の minato-raw に移します。 トリガーはオンデマンド・イベント・スケジュールの 3 つです。毎週移すので、スケジュールを選びます。 スケジュールのフローでは増分を選び、前回から追加・変更されたレコードだけを移します。 移したデータは minato-raw に置かれます。最初の増分には、過去 30 日までの分を含められます。 イベントで動かせるのは、イベントを送れる SaaS のアプリだけです。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>AppFlow のフローは、営業の SaaS の商談のデータを、コードを書かずに S3 の minato-raw に移します。</li><li>トリガーはオンデマンド・イベント・スケジュールの 3 つです。</li><li>毎週移すので、スケジュールを選びます。</li><li>スケジュールのフローでは増分を選び、前回から追加・変更されたレコードだけを移します。</li><li>移したデータは minato-raw に置かれます。</li><li>最初の増分には、過去 30 日までの分を含められます。</li><li>イベントで動かせるのは、イベントを送れる SaaS のアプリだけです。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>フローのトリガーは、オンデマンド、スケジュール、イベントの 3 つです。途中でのマスク、絞り込み、検証もできます。</li></ul><h4>注意</h4><ul><li>増分の転送には、更新日時の列が必要です。</li></ul></div><!--/detail-->
 </section>
 <section data-case="1.1 ケース6" class="slide" data-slug="44" data-section="ケース6 の続き ・ Amazon AppFlow ・ フローのトリガー" data-subj="1" data-part="1.1 データの取り込み">
     <h2><span class="tip" tabindex="0" data-tip="フロー：AppFlow で、移す元・先・トリガーを決めたもの">フロー</span>は、<span class="accent">3 つの<span class="tip" tabindex="0" data-tip="トリガー：ここでは、Glue のジョブやクローラーを起動する設定">トリガー</span></span>で動く</h2>
@@ -973,7 +973,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>Amazon AppFlow は、コードを書かずに、SaaS のアプリと AWS のサービスの間でデータを移します。イベントで動かせるのは、イベントを送れる SaaS のアプリだけです。</div>
     <aside class="notes">Amazon AppFlow は、コードを書かずに、SaaS のアプリと AWS のサービスの間でデータを移します。イベントで動かせるのは、イベントを送れる SaaS のアプリだけです。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：Amazon AppFlow は、コードを書かずに、SaaS のアプリと AWS のサービスの間でデータを移します。イベントで動かせるのは、イベントを送れる SaaS のアプリだけです。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>Amazon AppFlow は、コードを書かずに、SaaS のアプリと AWS のサービスの間でデータを移します。</li><li>イベントで動かせるのは、イベントを送れる SaaS のアプリだけです。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>Amazon AppFlow は、コードを書かずに、SaaS のアプリと AWS のサービスの間でデータを移します。</li><li>イベントで動かせるのは、イベントを送れる SaaS のアプリだけです。</li></ul><h4>試験での問われ方</h4><ul><li>「Salesforce」「コードを書かずに」「定期的に S3 へ」と出たら、AppFlow です。</li></ul></div><!--/detail-->
 </section>
 <section data-case="1.1 ケース6" class="slide" data-slug="45" data-section="ケース6 の続き ・ Amazon AppFlow ・ スケジュールの仕様" data-subj="1" data-part="1.1 データの取り込み">
     <h2><span class="tip" tabindex="0" data-tip="スケジュール：決めた時刻や間隔に処理を動かす設定">スケジュール</span>では、<span class="accent"><span class="tip" tabindex="0" data-tip="増分：前回から変わったレコードだけを移すこと">増分</span></span>で移せる</h2>
@@ -981,7 +981,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>スケジュールのフローでは、毎回全部を移すか、増分だけを移すかを選べます。増分を選ぶと、前回から追加・変更されたレコードだけを移します。</div>
     <aside class="notes">スケジュールのフローでは、毎回全部を移すか、増分だけを移すかを選べます。増分を選ぶと、前回から追加・変更されたレコードだけを移します。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：スケジュールのフローでは、毎回全部を移すか、増分だけを移すかを選べます。増分を選ぶと、前回から追加・変更されたレコードだけを移します。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>スケジュールのフローでは、毎回全部を移すか、増分だけを移すかを選べます。</li><li>増分を選ぶと、前回から追加・変更されたレコードだけを移します。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>スケジュールのフローでは、毎回全部を移すか、増分だけを移すかを選べます。</li><li>増分を選ぶと、前回から追加・変更されたレコードだけを移します。</li></ul><h4>試験での問われ方</h4><ul><li>「Salesforce」「コードを書かずに」「定期的に S3 へ」と出たら、AppFlow です。</li></ul></div><!--/detail-->
 </section>
 <section data-anchor="q11" data-case="1.1 ケース6" class="slide" data-slug="46" data-section="確認問題 11" data-part="1.1 データの取り込み">
     <h2>確認問題 11</h2>
@@ -1013,7 +1013,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>左がよくある間違い（同じファイルを毎回読む）、右が正しい設計（ブックマークで差分）です。夜の ETL のジョブが、毎回 minato-raw の全部のファイルを読むので、時間が毎日のび、DWH には同じ行が何度も入っていました。</div>
     <aside class="notes">左がよくある間違い（同じファイルを毎回読む）、右が正しい設計（ブックマークで差分）です。夜の ETL のジョブが、毎回 minato-raw の全部のファイルを読むので、時間が毎日のび、DWH には同じ行が何度も入っていました。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：左がよくある間違い（同じファイルを毎回読む）、右が正しい設計（ブックマークで差分）です。夜の ETL のジョブが、毎回 minato-raw の全部のファイルを読むので、時間が毎日のび、DWH には同じ行が何度も入っていました。">詳しく</span>
-  <div class="detail" hidden><h4>場面</h4><ul><li>夜の ETL のジョブが、毎回 minato-raw の全部のファイルを読むので、時間が毎日のび、DWH には同じ行が何度も入っていました。</li></ul><h4>試験での問われ方</h4><ul><li>「前回のあとに増えたファイルだけを読む」→ Glue のジョブのブックマーク</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>場面</h4><ul><li>夜の ETL のジョブが、毎回 minato-raw の全部のファイルを読むので、時間が毎日のび、DWH には同じ行が何度も入っていました。</li></ul><h4>ほかの選択肢との違い</h4><ul><li>S3 ではファイルの更新日時、JDBC では主キーなどの増える列で、処理した範囲を記録します。</li></ul><h4>試験での問われ方</h4><ul><li>「前回のあとに増えたファイルだけを読む」→ Glue のジョブのブックマーク</li><li>「処理済みのデータを、もう一度処理しない」と出たら、ジョブのブックマークです。</li></ul></div><!--/detail-->
 </section>
 <section data-case="1.1 ケース7" class="slide figfill mech" data-slug="49" data-section="ケース7 の続き ・ 構成と流れ" data-subj="1" data-part="1.1 データの取り込み">
     <h2><span class="accent">ブックマーク</span>が前回の位置を残し、新しい分だけ読む</h2>
@@ -1021,7 +1021,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>夜の ETL のジョブが、毎回 minato-raw の全部のファイルを読むので、時間が毎日のび、DWH には同じ行が何度も入っていました。 ジョブの引数に --job-bookmark-option job-bookmark-enable を付けて、ブックマークを有効にします。既定は無効です。 読む処理に transformation_ctx を付けると、その名前で、どこまで読んだかが記録されます。 前回読んだ 1 日目のファイルは飛ばし、新しく増えた 2 日目のファイルだけを読みます。 最後に job.commit() を呼ぶと、今回読んだ位置がブックマークに残ります。 最初から読み直すときは、aws glue reset-job-bookmark でブックマークを消します。</div>
     <aside class="notes">夜の ETL のジョブが、毎回 minato-raw の全部のファイルを読むので、時間が毎日のび、DWH には同じ行が何度も入っていました。 ジョブの引数に --job-bookmark-option job-bookmark-enable を付けて、ブックマークを有効にします。既定は無効です。 読む処理に transformation_ctx を付けると、その名前で、どこまで読んだかが記録されます。 前回読んだ 1 日目のファイルは飛ばし、新しく増えた 2 日目のファイルだけを読みます。 最後に job.commit() を呼ぶと、今回読んだ位置がブックマークに残ります。 最初から読み直すときは、aws glue reset-job-bookmark でブックマークを消します。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：夜の ETL のジョブが、毎回 minato-raw の全部のファイルを読むので、時間が毎日のび、DWH には同じ行が何度も入っていました。 ジョブの引数に --job-bookmark-option job-bookmark-enable を付けて、ブックマークを有効にします。既定は無効です。 読む処理に transformation_ctx を付けると、その名前で、どこまで読んだかが記録されます。 前回読んだ 1 日目のファイルは飛ばし、新しく増えた 2 日目のファイルだけを読みます。 最後に job.commit() を呼ぶと、今回読んだ位置がブックマークに残ります。 最初から読み直すときは、aws glue reset-job-bookmark でブックマークを消します。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>ジョブの引数に --job-bookmark-option job-bookmark-enable を付けて、ブックマークを有効にします。</li><li>既定は無効です。</li><li>読む処理に transformation_ctx を付けると、その名前で、どこまで読んだかが記録されます。</li><li>前回読んだ 1 日目のファイルは飛ばし、新しく増えた 2 日目のファイルだけを読みます。</li><li>最後に job.commit() を呼ぶと、今回読んだ位置がブックマークに残ります。</li><li>最初から読み直すときは、aws glue reset-job-bookmark でブックマークを消します。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li><code>--job-bookmark-option job-bookmark-enable</code> を指定し、スクリプトで <code>job.init</code> と <code>job.commit</code> を呼びます。</li></ul><h4>注意</h4><ul><li><code>transformation_ctx</code> を書き忘れると、記録されません。やり直すときは、ブックマークをリセットします。</li></ul></div><!--/detail-->
 </section>
 <section data-case="1.1 ケース7" class="slide" data-slug="50" data-section="ケース7 の続き ・ AWS Glue ・ ジョブのブックマーク" data-subj="1" data-part="1.1 データの取り込み">
     <h2>ジョブの<span class="accent"><span class="tip" tabindex="0" data-tip="ブックマーク：Glue のジョブが前回どこまで読んだかを残す機能">ブックマーク</span></span>を有効にする</h2>
@@ -1040,7 +1040,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>ブックマークは、S3 の JSON・CSV・Avro・XML・Parquet・ORC と、JDBC の元で使えます。同じデータを最初から読み直したいときは、aws glue reset-job-bookmark でブックマークを消します。</div>
     <aside class="notes">ブックマークは、S3 の JSON・CSV・Avro・XML・Parquet・ORC と、JDBC の元で使えます。同じデータを最初から読み直したいときは、aws glue reset-job-bookmark でブックマークを消します。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：ブックマークは、S3 の JSON・CSV・Avro・XML・Parquet・ORC と、JDBC の元で使えます。同じデータを最初から読み直したいときは、aws glue reset-job-bookmark でブックマークを消します。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>ブックマークは、S3 の JSON・CSV・Avro・XML・Parquet・ORC と、JDBC の元で使えます。</li><li>同じデータを最初から読み直したいときは、aws glue reset-job-bookmark でブックマークを消します。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>ブックマークは、S3 の JSON・CSV・Avro・XML・Parquet・ORC と、JDBC の元で使えます。</li><li>同じデータを最初から読み直したいときは、aws glue reset-job-bookmark でブックマークを消します。</li></ul><h4>試験での問われ方</h4><ul><li>「処理済みのデータを、もう一度処理しない」と出たら、ジョブのブックマークです。</li></ul></div><!--/detail-->
 </section>
 <section data-anchor="q13" data-case="1.1 ケース7" class="slide" data-slug="52" data-section="確認問題 13" data-part="1.1 データの取り込み">
     <h2>確認問題 13</h2>
@@ -1072,7 +1072,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>左がよくある間違い（小さいファイルで遅い）、右が正しい設計（まとめて読む）です。店の端末が数 KB のファイルを1日10万個置き、ETL のジョブはファイルごとにタスクを作るので、メモリが足りずに落ちていました。</div>
     <aside class="notes">左がよくある間違い（小さいファイルで遅い）、右が正しい設計（まとめて読む）です。店の端末が数 KB のファイルを1日10万個置き、ETL のジョブはファイルごとにタスクを作るので、メモリが足りずに落ちていました。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：左がよくある間違い（小さいファイルで遅い）、右が正しい設計（まとめて読む）です。店の端末が数 KB のファイルを1日10万個置き、ETL のジョブはファイルごとにタスクを作るので、メモリが足りずに落ちていました。">詳しく</span>
-  <div class="detail" hidden><h4>場面</h4><ul><li>店の端末が数 KB のファイルを1日10万個置き、ETL のジョブはファイルごとにタスクを作るので、メモリが足りずに落ちていました。</li></ul><h4>試験での問われ方</h4><ul><li>「小さいファイルをまとめて読む」→ groupFiles と groupSize</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>場面</h4><ul><li>店の端末が数 KB のファイルを1日10万個置き、ETL のジョブはファイルごとにタスクを作るので、メモリが足りずに落ちていました。</li></ul><h4>ほかの選択肢との違い</h4><ul><li>読むときの工夫が <code>groupFiles</code>、保存した後にまとめるのがコンパクションです。</li></ul><h4>試験での問われ方</h4><ul><li>「小さいファイルをまとめて読む」→ groupFiles と groupSize</li><li>「小さなファイルが多く、ジョブが遅い」「ドライバーのメモリ不足」と出たら、グループ化です。</li></ul></div><!--/detail-->
 </section>
 <section data-case="1.1 ケース8" class="slide figfill mech" data-slug="55" data-section="ケース8 の続き ・ 構成と流れ" data-subj="1" data-part="1.1 データの取り込み">
     <h2 style="font-size:62px">小さいファイルを、<span class="accent">groupSize</span> ごとに 1 つのタスクで読む</h2>
@@ -1080,7 +1080,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>店の端末が数 KB のファイルを1日10万個置き、ETL のジョブはファイルごとにタスクを作るので、メモリが足りずに落ちていました。 店の端末は、数 KB の JSON のファイルを minato-raw の pos/ に 1 日 10 万個置きます。 groupFiles を 'inPartition' にすると、同じパーティションの中の小さいファイルをまとめて読みます。 groupSize（例：1048576 バイト）を目安にグループを作り、1 つのグループを 1 つのタスクで読むので、タスクの数が減ります。 ファイルが 50,000 個を超えると、指定しなくても自動でまとめます。 Redshift の COPY で読むときは、ファイルを圧縮後 1 MB〜1 GB のほぼ同じサイズに分けると、並列で速く読めます。</div>
     <aside class="notes">店の端末が数 KB のファイルを1日10万個置き、ETL のジョブはファイルごとにタスクを作るので、メモリが足りずに落ちていました。 店の端末は、数 KB の JSON のファイルを minato-raw の pos/ に 1 日 10 万個置きます。 groupFiles を 'inPartition' にすると、同じパーティションの中の小さいファイルをまとめて読みます。 groupSize（例：1048576 バイト）を目安にグループを作り、1 つのグループを 1 つのタスクで読むので、タスクの数が減ります。 ファイルが 50,000 個を超えると、指定しなくても自動でまとめます。 Redshift の COPY で読むときは、ファイルを圧縮後 1 MB〜1 GB のほぼ同じサイズに分けると、並列で速く読めます。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：店の端末が数 KB のファイルを1日10万個置き、ETL のジョブはファイルごとにタスクを作るので、メモリが足りずに落ちていました。 店の端末は、数 KB の JSON のファイルを minato-raw の pos/ に 1 日 10 万個置きます。 groupFiles を 'inPartition' にすると、同じパーティションの中の小さいファイルをまとめて読みます。 groupSize（例：1048576 バイト）を目安にグループを作り、1 つのグループを 1 つのタスクで読むので、タスクの数が減ります。 ファイルが 50,000 個を超えると、指定しなくても自動でまとめます。 Redshift の COPY で読むときは、ファイルを圧縮後 1 MB〜1 GB のほぼ同じサイズに分けると、並列で速く読めます。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>店の端末は、数 KB の JSON のファイルを minato-raw の pos/ に 1 日 10 万個置きます。</li><li>groupFiles を 'inPartition' にすると、同じパーティションの中の小さいファイルをまとめて読みます。</li><li>groupSize（例：1048576 バイト）を目安にグループを作り、1 つのグループを 1 つのタスクで読むので、タスクの数が減ります。</li><li>ファイルが 50,000 個を超えると、指定しなくても自動でまとめます。</li><li>Redshift の COPY で読むときは、ファイルを圧縮後 1 MB〜1 GB のほぼ同じサイズに分けると、並列で速く読めます。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li><code>groupFiles</code> を <code>inPartition</code>、<code>groupSize</code> をバイト数で指定すると、複数のファイルを 1 つのタスクで読みます。</li></ul><h4>注意</h4><ul><li>Parquet などの列指向の形式では使えません。書き出すときに、大きさをそろえます。</li></ul></div><!--/detail-->
 </section>
 <section data-case="1.1 ケース8" class="slide" data-slug="56" data-section="ケース8 の続き ・ AWS Glue ・ 入力ファイルをまとめる" data-subj="1" data-part="1.1 データの取り込み">
     <h2>小さいファイルを、<span class="accent">まとめて</span>読む</h2>
@@ -1099,7 +1099,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>Amazon Redshift の COPY は、S3 のファイルを並列で読みます。ファイルをクラスターのスライスの数の倍数に分け、圧縮後1 MB から1 GB のほぼ同じサイズにすると速く読めます。認可には IAM_ROLE が勧められています。Amazon EMR のクラスターは、EMRFS か S3A で、S3 のファイルを直接読み書きします。</div>
     <aside class="notes">Amazon Redshift の COPY は、S3 のファイルを並列で読みます。ファイルをクラスターのスライスの数の倍数に分け、圧縮後1 MB から1 GB のほぼ同じサイズにすると速く読めます。認可には IAM_ROLE が勧められています。Amazon EMR のクラスターは、EMRFS か S3A で、S3 のファイルを直接読み書きします。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：Amazon Redshift の COPY は、S3 のファイルを並列で読みます。ファイルをクラスターのスライスの数の倍数に分け、圧縮後1 MB から1 GB のほぼ同じサイズにすると速く読めます。認可には IAM_ROLE が勧められています。Amazon EMR のクラスターは、EMRFS か S3A で、S3 のファイルを直接読み書きします。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>Amazon Redshift の COPY は、S3 のファイルを並列で読みます。</li><li>ファイルをクラスターのスライスの数の倍数に分け、圧縮後1 MB から1 GB のほぼ同じサイズにすると速く読めます。</li><li>認可には IAM_ROLE が勧められています。</li><li>Amazon EMR のクラスターは、EMRFS か S3A で、S3 のファイルを直接読み書きします。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>Amazon Redshift の COPY は、S3 のファイルを並列で読みます。</li><li>ファイルをクラスターのスライスの数の倍数に分け、圧縮後1 MB から1 GB のほぼ同じサイズにすると速く読めます。</li><li>認可には IAM_ROLE が勧められています。</li><li>Amazon EMR のクラスターは、EMRFS か S3A で、S3 のファイルを直接読み書きします。</li></ul><h4>試験での問われ方</h4><ul><li>「小さなファイルが多く、ジョブが遅い」「ドライバーのメモリ不足」と出たら、グループ化です。</li></ul></div><!--/detail-->
 </section>
 <section data-anchor="q15" data-case="1.1 ケース8" class="slide" data-slug="58" data-section="確認問題 15" data-part="1.1 データの取り込み">
     <h2>確認問題 15</h2>
@@ -1131,7 +1131,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>左がよくある間違い（DWH に接続を張り続ける）、右が正しい設計（Data API で呼ぶ）です。Lambda の関数が呼ばれるたびに DWH へ接続を張るので、接続が増え続け、関数は SQL が終わるまで待ち続けていました。</div>
     <aside class="notes">左がよくある間違い（DWH に接続を張り続ける）、右が正しい設計（Data API で呼ぶ）です。Lambda の関数が呼ばれるたびに DWH へ接続を張るので、接続が増え続け、関数は SQL が終わるまで待ち続けていました。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：左がよくある間違い（DWH に接続を張り続ける）、右が正しい設計（Data API で呼ぶ）です。Lambda の関数が呼ばれるたびに DWH へ接続を張るので、接続が増え続け、関数は SQL が終わるまで待ち続けていました。">詳しく</span>
-  <div class="detail" hidden><h4>場面</h4><ul><li>Lambda の関数が呼ばれるたびに DWH へ接続を張るので、接続が増え続け、関数は SQL が終わるまで待ち続けていました。</li></ul><h4>試験での問われ方</h4><ul><li>「接続を張らずに SQL を送る」→ Redshift Data API</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>場面</h4><ul><li>Lambda の関数が呼ばれるたびに DWH へ接続を張るので、接続が増え続け、関数は SQL が終わるまで待ち続けていました。</li></ul><h4>ほかの選択肢との違い</h4><ul><li>対話的な BI ツールは JDBC と ODBC、Lambda や Step Functions からは Data API が向きます。</li></ul><h4>試験での問われ方</h4><ul><li>「接続を張らずに SQL を送る」→ Redshift Data API</li><li>「ドライバーと接続の管理をなくす」「サーバーレスから Redshift」と出たら、Data API です。</li></ul></div><!--/detail-->
 </section>
 <section data-case="1.1 ケース9" class="slide figfill mech" data-slug="61" data-section="ケース9 の続き ・ 構成と流れ" data-subj="1" data-part="1.1 データの取り込み">
     <h2>SQL を送るとすぐ <span class="accent">ID</span> が返り、あとで結果を取る</h2>
@@ -1139,7 +1139,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>Lambda の関数が呼ばれるたびに DWH へ接続を張るので、接続が増え続け、関数は SQL が終わるまで待ち続けていました。 関数は execute-statement に、ワークグループ名・データベース・SQL と、シークレットの ARN を付けて HTTP で送ります。 Data API は Secrets Manager のシークレットの認証情報で、minato-dwh に SQL を流します。関数にドライバーは不要です。 SQL は非同期で動き、すぐに文の ID が返るので、関数は待ち続けません。describe-statement で状態を見ます。 終わったら get-statement-result で結果を受け取ります。結果は 24 時間まで取り出せます。</div>
     <aside class="notes">Lambda の関数が呼ばれるたびに DWH へ接続を張るので、接続が増え続け、関数は SQL が終わるまで待ち続けていました。 関数は execute-statement に、ワークグループ名・データベース・SQL と、シークレットの ARN を付けて HTTP で送ります。 Data API は Secrets Manager のシークレットの認証情報で、minato-dwh に SQL を流します。関数にドライバーは不要です。 SQL は非同期で動き、すぐに文の ID が返るので、関数は待ち続けません。describe-statement で状態を見ます。 終わったら get-statement-result で結果を受け取ります。結果は 24 時間まで取り出せます。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：Lambda の関数が呼ばれるたびに DWH へ接続を張るので、接続が増え続け、関数は SQL が終わるまで待ち続けていました。 関数は execute-statement に、ワークグループ名・データベース・SQL と、シークレットの ARN を付けて HTTP で送ります。 Data API は Secrets Manager のシークレットの認証情報で、minato-dwh に SQL を流します。関数にドライバーは不要です。 SQL は非同期で動き、すぐに文の ID が返るので、関数は待ち続けません。describe-statement で状態を見ます。 終わったら get-statement-result で結果を受け取ります。結果は 24 時間まで取り出せます。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>関数は execute-statement に、ワークグループ名・データベース・SQL と、シークレットの ARN を付けて HTTP で送ります。</li><li>Data API は Secrets Manager のシークレットの認証情報で、minato-dwh に SQL を流します。</li><li>関数にドライバーは不要です。</li><li>SQL は非同期で動き、すぐに文の ID が返るので、関数は待ち続けません。</li><li>describe-statement で状態を見ます。</li><li>終わったら get-statement-result で結果を受け取ります。</li><li>結果は 24 時間まで取り出せます。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li><code>ExecuteStatement</code> は ID をすぐに返し、<code>DescribeStatement</code> で状態、<code>GetStatementResult</code> で結果を取得します。</li></ul><h4>注意</h4><ul><li>結果は 24 時間保持され、1 つの結果は 100 MB までです。大きな結果は UNLOAD で S3 に出します。</li></ul></div><!--/detail-->
 </section>
 <section data-case="1.1 ケース9" class="slide" data-slug="62" data-section="ケース9 の続き ・ Amazon Redshift ・ Redshift Data API" data-subj="1" data-part="1.1 データの取り込み">
     <h2>接続を張らずに、<span class="accent"><span class="tip" tabindex="0" data-tip="Data API：接続を張らずに、HTTP で Redshift に SQL を送る API">Data API</span></span> で <span class="tip" tabindex="0" data-tip="SQL：データベースに問い合わせるための言葉">SQL</span> を送る</h2>
@@ -1158,7 +1158,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>Data API の認証には、Secrets Manager のシークレット、一時的な認証情報、IAM Identity Center が使えます。結果は24時間まで取り出せます。</div>
     <aside class="notes">Data API の認証には、Secrets Manager のシークレット、一時的な認証情報、IAM Identity Center が使えます。結果は24時間まで取り出せます。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：Data API の認証には、Secrets Manager のシークレット、一時的な認証情報、IAM Identity Center が使えます。結果は24時間まで取り出せます。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>Data API の認証には、Secrets Manager のシークレット、一時的な認証情報、IAM Identity Center が使えます。</li><li>結果は24時間まで取り出せます。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>Data API の認証には、Secrets Manager のシークレット、一時的な認証情報、IAM Identity Center が使えます。</li><li>結果は24時間まで取り出せます。</li></ul><h4>試験での問われ方</h4><ul><li>「ドライバーと接続の管理をなくす」「サーバーレスから Redshift」と出たら、Data API です。</li></ul></div><!--/detail-->
 </section>
 <section data-anchor="q17" data-case="1.1 ケース9" class="slide" data-slug="64" data-section="確認問題 17" data-part="1.1 データの取り込み">
     <h2>確認問題 17</h2>
@@ -1190,7 +1190,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>左がよくある間違い（cron のサーバーが止まった）、右が正しい設計（サーバーなしで動かす）です。1台のサーバーの cron で夜の取り込みを起動していましたが、ある夜そのサーバーが止まり、担当者は朝まで気づきませんでした。</div>
     <aside class="notes">左がよくある間違い（cron のサーバーが止まった）、右が正しい設計（サーバーなしで動かす）です。1台のサーバーの cron で夜の取り込みを起動していましたが、ある夜そのサーバーが止まり、担当者は朝まで気づきませんでした。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：左がよくある間違い（cron のサーバーが止まった）、右が正しい設計（サーバーなしで動かす）です。1台のサーバーの cron で夜の取り込みを起動していましたが、ある夜そのサーバーが止まり、担当者は朝まで気づきませんでした。">詳しく</span>
-  <div class="detail" hidden><h4>場面</h4><ul><li>1台のサーバーの cron で夜の取り込みを起動していましたが、ある夜そのサーバーが止まり、担当者は朝まで気づきませんでした。</li></ul><h4>試験での問われ方</h4><ul><li>「サーバーを持たずに、決まった時刻に動かす」→ EventBridge Scheduler</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>場面</h4><ul><li>1台のサーバーの cron で夜の取り込みを起動していましたが、ある夜そのサーバーが止まり、担当者は朝まで気づきませんでした。</li></ul><h4>ほかの選択肢との違い</h4><ul><li>EventBridge のルールの cron は UTC だけです。Scheduler はタイムゾーン、再試行、DLQ に対応します。</li></ul><h4>試験での問われ方</h4><ul><li>「サーバーを持たずに、決まった時刻に動かす」→ EventBridge Scheduler</li><li>「サーバーを管理せずに、決まった時刻」と出たら、EventBridge Scheduler です。</li></ul></div><!--/detail-->
 </section>
 <section data-case="1.1 ケース10" class="slide figfill mech" data-slug="67" data-section="ケース10 の続き ・ 構成と流れ" data-subj="1" data-part="1.1 データの取り込み">
     <h2><span class="accent">Scheduler</span> が日本の時刻の毎晩 2 時にジョブを起動する</h2>
@@ -1198,7 +1198,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>1台のサーバーの cron で夜の取り込みを起動していましたが、ある夜そのサーバーが止まり、担当者は朝まで気づきませんでした。 スケジュール minato-nightly を作り、ターゲットに Glue の StartJobRun と、その実行ロールを指定します。 式は cron(0 2 * * ? *)、タイムゾーンは Asia/Tokyo です。flexible-time-window を OFF にすると、決めた時刻ちょうどに動きます。 その時刻になると、Scheduler が実行ロールの権限で、夜の取り込みのジョブを起動します。 サーバーを持たないので、cron を動かす 1 台が止まる心配がありません。式は cron・rate・at の 3 種類です。</div>
     <aside class="notes">1台のサーバーの cron で夜の取り込みを起動していましたが、ある夜そのサーバーが止まり、担当者は朝まで気づきませんでした。 スケジュール minato-nightly を作り、ターゲットに Glue の StartJobRun と、その実行ロールを指定します。 式は cron(0 2 * * ? *)、タイムゾーンは Asia/Tokyo です。flexible-time-window を OFF にすると、決めた時刻ちょうどに動きます。 その時刻になると、Scheduler が実行ロールの権限で、夜の取り込みのジョブを起動します。 サーバーを持たないので、cron を動かす 1 台が止まる心配がありません。式は cron・rate・at の 3 種類です。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：1台のサーバーの cron で夜の取り込みを起動していましたが、ある夜そのサーバーが止まり、担当者は朝まで気づきませんでした。 スケジュール minato-nightly を作り、ターゲットに Glue の StartJobRun と、その実行ロールを指定します。 式は cron(0 2 * * ? *)、タイムゾーンは Asia/Tokyo です。flexible-time-window を OFF にすると、決めた時刻ちょうどに動きます。 その時刻になると、Scheduler が実行ロールの権限で、夜の取り込みのジョブを起動します。 サーバーを持たないので、cron を動かす 1 台が止まる心配がありません。式は cron・rate・at の 3 種類です。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>スケジュール minato-nightly を作り、ターゲットに Glue の StartJobRun と、その実行ロールを指定します。</li><li>式は cron(0 2 * * ? *)、タイムゾーンは Asia/Tokyo です。</li><li>flexible-time-window を OFF にすると、決めた時刻ちょうどに動きます。</li><li>その時刻になると、Scheduler が実行ロールの権限で、夜の取り込みのジョブを起動します。</li><li>サーバーを持たないので、cron を動かす 1 台が止まる心配がありません。</li><li>式は cron・rate・at の 3 種類です。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>式は、1 回だけの <code>at</code>、間隔の <code>rate</code>、日時の <code>cron</code> の 3 種類です。タイムゾーンも指定できます。</li></ul><h4>注意</h4><ul><li>Scheduler の実行ロールに、ジョブを開始する権限が必要です。</li></ul></div><!--/detail-->
 </section>
 <section data-case="1.1 ケース10" class="slide" data-slug="68" data-section="ケース10 の続き ・ Amazon EventBridge ・ EventBridge Scheduler" data-subj="1" data-part="1.1 データの取り込み">
     <h2>日本の時刻で、<span class="accent">毎晩 2 時</span>に起動する</h2>
@@ -1217,7 +1217,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>cron と at の式には、IANA のタイムゾーン（Asia/Tokyo など）を指定できます。flexible-time-window を OFF にすると、決めた時刻ちょうどに動かします。</div>
     <aside class="notes">cron と at の式には、IANA のタイムゾーン（Asia/Tokyo など）を指定できます。flexible-time-window を OFF にすると、決めた時刻ちょうどに動かします。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：cron と at の式には、IANA のタイムゾーン（Asia/Tokyo など）を指定できます。flexible-time-window を OFF にすると、決めた時刻ちょうどに動かします。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>cron と at の式には、IANA のタイムゾーン（Asia/Tokyo など）を指定できます。</li><li>flexible-time-window を OFF にすると、決めた時刻ちょうどに動かします。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>cron と at の式には、IANA のタイムゾーン（Asia/Tokyo など）を指定できます。</li><li>flexible-time-window を OFF にすると、決めた時刻ちょうどに動かします。</li></ul><h4>試験での問われ方</h4><ul><li>「サーバーを管理せずに、決まった時刻」と出たら、EventBridge Scheduler です。</li></ul></div><!--/detail-->
 </section>
 <section data-anchor="q19" data-case="1.1 ケース10" class="slide" data-slug="70" data-section="確認問題 19" data-part="1.1 データの取り込み">
     <h2>確認問題 19</h2>
@@ -1249,7 +1249,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>左がよくある間違い（クローラーを手作業で回す）、右が正しい設計（トリガーでつなぐ）です。担当者が朝にクローラーを回し、終わったら ETL のジョブを手作業で起動していました。休みの日は何も動きませんでした。</div>
     <aside class="notes">左がよくある間違い（クローラーを手作業で回す）、右が正しい設計（トリガーでつなぐ）です。担当者が朝にクローラーを回し、終わったら ETL のジョブを手作業で起動していました。休みの日は何も動きませんでした。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：左がよくある間違い（クローラーを手作業で回す）、右が正しい設計（トリガーでつなぐ）です。担当者が朝にクローラーを回し、終わったら ETL のジョブを手作業で起動していました。休みの日は何も動きませんでした。">詳しく</span>
-  <div class="detail" hidden><h4>場面</h4><ul><li>担当者が朝にクローラーを回し、終わったら ETL のジョブを手作業で起動していました。</li><li>休みの日は何も動きませんでした。</li></ul><h4>試験での問われ方</h4><ul><li>「クローラーが終わったらジョブを起動する」→ Glue の条件トリガー。多くの処理なら MWAA</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>場面</h4><ul><li>担当者が朝にクローラーを回し、終わったら ETL のジョブを手作業で起動していました。</li><li>休みの日は何も動きませんでした。</li></ul><h4>ほかの選択肢との違い</h4><ul><li>Glue だけの流れなら Glue のワークフロー、複数のサービスなら Step Functions、多くの DAG なら MWAA です。</li></ul><h4>試験での問われ方</h4><ul><li>「クローラーが終わったらジョブを起動する」→ Glue の条件トリガー。多くの処理なら MWAA</li><li>「クローラーが成功したら、次のジョブ」と出たら、条件付きトリガーです。</li></ul></div><!--/detail-->
 </section>
 <section data-case="1.1 ケース11" class="slide figfill mech" data-slug="73" data-section="ケース11 の続き ・ 構成と流れ" data-subj="1" data-part="1.1 データの取り込み">
     <h2 style="font-size:62px">クローラーが成功したら、<span class="accent">条件トリガー</span>がジョブを起動する</h2>
@@ -1257,7 +1257,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>担当者が朝にクローラーを回し、終わったら ETL のジョブを手作業で起動していました。休みの日は何も動きませんでした。 スケジュールのトリガーが、毎朝クローラー raw-crawler を起動します。cron は UTC で書き、間隔は 5 分より短くできません。 クローラーは minato-raw を調べ、データカタログの表を更新します。 条件トリガー after-raw-crawl は、クローラーの状態が SUCCEEDED になったら、ジョブ orders-etl を起動します。 条件には、ジョブの SUCCEEDED・STOPPED・FAILED・TIMEOUT や、クローラーの FAILED・CANCELLED も使えます。 多くの処理の順番と時刻は、Amazon MWAA の DAG（Python）で書きます。DAG は S3 に置き、ログは CloudWatch Logs で見ます。</div>
     <aside class="notes">担当者が朝にクローラーを回し、終わったら ETL のジョブを手作業で起動していました。休みの日は何も動きませんでした。 スケジュールのトリガーが、毎朝クローラー raw-crawler を起動します。cron は UTC で書き、間隔は 5 分より短くできません。 クローラーは minato-raw を調べ、データカタログの表を更新します。 条件トリガー after-raw-crawl は、クローラーの状態が SUCCEEDED になったら、ジョブ orders-etl を起動します。 条件には、ジョブの SUCCEEDED・STOPPED・FAILED・TIMEOUT や、クローラーの FAILED・CANCELLED も使えます。 多くの処理の順番と時刻は、Amazon MWAA の DAG（Python）で書きます。DAG は S3 に置き、ログは CloudWatch Logs で見ます。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：担当者が朝にクローラーを回し、終わったら ETL のジョブを手作業で起動していました。休みの日は何も動きませんでした。 スケジュールのトリガーが、毎朝クローラー raw-crawler を起動します。cron は UTC で書き、間隔は 5 分より短くできません。 クローラーは minato-raw を調べ、データカタログの表を更新します。 条件トリガー after-raw-crawl は、クローラーの状態が SUCCEEDED になったら、ジョブ orders-etl を起動します。 条件には、ジョブの SUCCEEDED・STOPPED・FAILED・TIMEOUT や、クローラーの FAILED・CANCELLED も使えます。 多くの処理の順番と時刻は、Amazon MWAA の DAG（Python）で書きます。DAG は S3 に置き、ログは CloudWatch Logs で見ます。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>スケジュールのトリガーが、毎朝クローラー raw-crawler を起動します。</li><li>cron は UTC で書き、間隔は 5 分より短くできません。</li><li>クローラーは minato-raw を調べ、データカタログの表を更新します。</li><li>条件トリガー after-raw-crawl は、クローラーの状態が SUCCEEDED になったら、ジョブ orders-etl を起動します。</li><li>条件には、ジョブの SUCCEEDED・STOPPED・FAILED・TIMEOUT や、クローラーの FAILED・CANCELLED も使えます。</li><li>多くの処理の順番と時刻は、Amazon MWAA の DAG（Python）で書きます。</li><li>DAG は S3 に置き、ログは CloudWatch Logs で見ます。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>トリガーは、スケジュール、条件付き、オンデマンド、EventBridge のイベントで動きます。</li></ul><h4>注意</h4><ul><li>トリガーは、有効（アクティブ）にしないと動きません。</li></ul></div><!--/detail-->
 </section>
 <section data-case="1.1 ケース11" class="slide" data-slug="74" data-section="ケース11 の続き ・ AWS Glue ・ 条件トリガー" data-subj="1" data-part="1.1 データの取り込み">
     <h2><span class="tip" tabindex="0" data-tip="Glue：データの変換をするサービス。クローラーがデータを調べ、データカタログにどんなデータかを記録する">クローラー</span>が終わったら、<span class="accent">ジョブ</span>を起動する</h2>
@@ -1276,7 +1276,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>Glue のスケジュールのトリガーの cron は UTC で書き、間隔は5分より短くできません。条件トリガーでは、ジョブの SUCCEEDED・STOPPED・FAILED・TIMEOUT、クローラーの SUCCEEDED・FAILED・CANCELLED を条件にできます。クローラーそのものにも、スケジュールを付けられます。</div>
     <aside class="notes">Glue のスケジュールのトリガーの cron は UTC で書き、間隔は5分より短くできません。条件トリガーでは、ジョブの SUCCEEDED・STOPPED・FAILED・TIMEOUT、クローラーの SUCCEEDED・FAILED・CANCELLED を条件にできます。クローラーそのものにも、スケジュールを付けられます。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：Glue のスケジュールのトリガーの cron は UTC で書き、間隔は5分より短くできません。条件トリガーでは、ジョブの SUCCEEDED・STOPPED・FAILED・TIMEOUT、クローラーの SUCCEEDED・FAILED・CANCELLED を条件にできます。クローラーそのものにも、スケジュールを付けられます。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>Glue のスケジュールのトリガーの cron は UTC で書き、間隔は5分より短くできません。</li><li>条件トリガーでは、ジョブの SUCCEEDED・STOPPED・FAILED・TIMEOUT、クローラーの SUCCEEDED・FAILED・CANCELLED を条件にできます。</li><li>クローラーそのものにも、スケジュールを付けられます。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>Glue のスケジュールのトリガーの cron は UTC で書き、間隔は5分より短くできません。</li><li>条件トリガーでは、ジョブの SUCCEEDED・STOPPED・FAILED・TIMEOUT、クローラーの SUCCEEDED・FAILED・CANCELLED を条件にできます。</li><li>クローラーそのものにも、スケジュールを付けられます。</li></ul><h4>試験での問われ方</h4><ul><li>「クローラーが成功したら、次のジョブ」と出たら、条件付きトリガーです。</li></ul></div><!--/detail-->
 </section>
 <section data-case="1.1 ケース11" class="slide" data-slug="76" data-section="ケース11 の続き ・ Amazon MWAA ・ Apache Airflow のスケジュール" data-subj="1" data-part="1.1 データの取り込み">
     <h2>多くの処理の順番は、<span class="accent"><span class="tip" tabindex="0" data-tip="Airflow：処理の順番と時刻を Python で書いて動かすオープンソースの仕組み">Airflow</span> の <span class="tip" tabindex="0" data-tip="DAG：Airflow で、処理の順番を書いたもの">DAG</span></span> で書く</h2>
@@ -1284,7 +1284,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>Amazon MWAA（Amazon Managed Workflows for Apache Airflow）では、Python で書いた DAG で、いくつもの処理の順番と時刻を決めて動かします。DAG のファイルは S3 のバケットに置き、ログは CloudWatch Logs で見ます。</div>
     <aside class="notes">Amazon MWAA（Amazon Managed Workflows for Apache Airflow）では、Python で書いた DAG で、いくつもの処理の順番と時刻を決めて動かします。DAG のファイルは S3 のバケットに置き、ログは CloudWatch Logs で見ます。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：Amazon MWAA（Amazon Managed Workflows for Apache Airflow）では、Python で書いた DAG で、いくつもの処理の順番と時刻を決めて動かします。DAG のファイルは S3 のバケットに置き、ログは CloudWatch Logs で見ます。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>Amazon MWAA（Amazon Managed Workflows for Apache Airflow）では、Python で書いた DAG で、いくつもの処理の順番と時刻を決めて動かします。</li><li>DAG のファイルは S3 のバケットに置き、ログは CloudWatch Logs で見ます。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>Amazon MWAA（Amazon Managed Workflows for Apache Airflow）では、Python で書いた DAG で、いくつもの処理の順番と時刻を決めて動かします。</li><li>DAG のファイルは S3 のバケットに置き、ログは CloudWatch Logs で見ます。</li></ul><h4>試験での問われ方</h4><ul><li>「クローラーが成功したら、次のジョブ」と出たら、条件付きトリガーです。</li></ul></div><!--/detail-->
 </section>
 <section data-anchor="q21" data-case="1.1 ケース11" class="slide" data-slug="77" data-section="確認問題 21" data-part="1.1 データの取り込み">
     <h2>確認問題 21</h2>
@@ -1316,7 +1316,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>左がよくある間違い（ファイルを定時に探す）、右が正しい設計（イベントで動かす）です。取引先は好きな時刻にファイルを置きます。Lambda の関数が15分ごとにバケットを探していたので、処理は最大15分遅れ、空振りも多くありました。</div>
     <aside class="notes">左がよくある間違い（ファイルを定時に探す）、右が正しい設計（イベントで動かす）です。取引先は好きな時刻にファイルを置きます。Lambda の関数が15分ごとにバケットを探していたので、処理は最大15分遅れ、空振りも多くありました。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：左がよくある間違い（ファイルを定時に探す）、右が正しい設計（イベントで動かす）です。取引先は好きな時刻にファイルを置きます。Lambda の関数が15分ごとにバケットを探していたので、処理は最大15分遅れ、空振りも多くありました。">詳しく</span>
-  <div class="detail" hidden><h4>場面</h4><ul><li>取引先は好きな時刻にファイルを置きます。</li><li>Lambda の関数が15分ごとにバケットを探していたので、処理は最大15分遅れ、空振りも多くありました。</li></ul><h4>試験での問われ方</h4><ul><li>「ファイルが置かれたら、すぐ処理を起動する」→ S3 のイベント通知・EventBridge</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>場面</h4><ul><li>取引先は好きな時刻にファイルを置きます。</li><li>Lambda の関数が15分ごとにバケットを探していたので、処理は最大15分遅れ、空振りも多くありました。</li></ul><h4>ほかの選択肢との違い</h4><ul><li>直接の宛先は Lambda、SQS、SNS です。Glue のワークフローや Step Functions を起動するなら、EventBridge を通します。</li></ul><h4>試験での問われ方</h4><ul><li>「ファイルが置かれたら、すぐ処理を起動する」→ S3 のイベント通知・EventBridge</li><li>「ファイルが届いたら、すぐに処理」と出たら、イベント通知です。</li></ul></div><!--/detail-->
 </section>
 <section data-case="1.1 ケース12" class="slide figfill mech" data-slug="80" data-section="ケース12 の続き ・ 構成と流れ" data-subj="1" data-part="1.1 データの取り込み">
     <h2>置かれたら、<span class="accent">イベント通知</span>が関数をすぐに起動する</h2>
@@ -1324,7 +1324,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>取引先は好きな時刻にファイルを置きます。Lambda の関数が15分ごとにバケットを探していたので、処理は最大15分遅れ、空振りも多くありました。 取引先が、好きな時刻に partner/ の下に CSV のファイルを置きます。 バケットのイベント通知は、s3:ObjectCreated:* のうち、prefix が partner/、suffix が .csv のものだけを選びます。 イベント通知は Lambda の関数 ingest をすぐに起動します。送信先は SQS・SNS・Lambda・EventBridge から選べます。 通知は少なくとも 1 回届き、まれに重なり、順番は保証されません。同じファイルが 2 回届いても困らないように処理します。 バケットで EventBridge を有効にすると、ルールのイベントパターンで振り分け、1 つのイベントを多くの送信先に送れます。</div>
     <aside class="notes">取引先は好きな時刻にファイルを置きます。Lambda の関数が15分ごとにバケットを探していたので、処理は最大15分遅れ、空振りも多くありました。 取引先が、好きな時刻に partner/ の下に CSV のファイルを置きます。 バケットのイベント通知は、s3:ObjectCreated:* のうち、prefix が partner/、suffix が .csv のものだけを選びます。 イベント通知は Lambda の関数 ingest をすぐに起動します。送信先は SQS・SNS・Lambda・EventBridge から選べます。 通知は少なくとも 1 回届き、まれに重なり、順番は保証されません。同じファイルが 2 回届いても困らないように処理します。 バケットで EventBridge を有効にすると、ルールのイベントパターンで振り分け、1 つのイベントを多くの送信先に送れます。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：取引先は好きな時刻にファイルを置きます。Lambda の関数が15分ごとにバケットを探していたので、処理は最大15分遅れ、空振りも多くありました。 取引先が、好きな時刻に partner/ の下に CSV のファイルを置きます。 バケットのイベント通知は、s3:ObjectCreated:* のうち、prefix が partner/、suffix が .csv のものだけを選びます。 イベント通知は Lambda の関数 ingest をすぐに起動します。送信先は SQS・SNS・Lambda・EventBridge から選べます。 通知は少なくとも 1 回届き、まれに重なり、順番は保証されません。同じファイルが 2 回届いても困らないように処理します。 バケットで EventBridge を有効にすると、ルールのイベントパターンで振り分け、1 つのイベントを多くの送信先に送れます。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>取引先が、好きな時刻に partner/ の下に CSV のファイルを置きます。</li><li>バケットのイベント通知は、s3:ObjectCreated:* のうち、prefix が partner/、suffix が .csv のものだけを選びます。</li><li>イベント通知は Lambda の関数 ingest をすぐに起動します。</li><li>送信先は SQS・SNS・Lambda・EventBridge から選べます。</li><li>通知は少なくとも 1 回届き、まれに重なり、順番は保証されません。</li><li>同じファイルが 2 回届いても困らないように処理します。</li><li>バケットで EventBridge を有効にすると、ルールのイベントパターンで振り分け、1 つのイベントを多くの送信先に送れます。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>イベントは <code>s3:ObjectCreated:*</code> などで、プレフィックスとサフィックスで絞れます。</li></ul><h4>注意</h4><ul><li>通知は少なくとも 1 回届きます。同じファイルを 2 回処理しても、結果が変わらないようにします。</li></ul></div><!--/detail-->
 </section>
 <section data-case="1.1 ケース12" class="slide" data-slug="81" data-section="ケース12 の続き ・ Amazon S3 ・ イベント通知" data-subj="1" data-part="1.1 データの取り込み">
     <h2>ファイルが置かれたら、<span class="accent">関数</span>を起動する</h2>
@@ -1343,7 +1343,7 @@ body.export .dpanel,body.export .detail{display:none}
     <div class="explain"><b>解説</b>バケットで EventBridge を有効にすると、S3 はすべてのイベントを EventBridge に送り、ルールのイベントパターンで、Object Created などを振り分けます。1つのイベントを、ルールごとに、Lambda・SQS・Step Functions など多くの送信先へ送れます。</div>
     <aside class="notes">バケットで EventBridge を有効にすると、S3 はすべてのイベントを EventBridge に送り、ルールのイベントパターンで、Object Created などを振り分けます。1つのイベントを、ルールごとに、Lambda・SQS・Step Functions など多くの送信先へ送れます。</aside>
       <span class="tip more" tabindex="0" data-tip="解説：バケットで EventBridge を有効にすると、S3 はすべてのイベントを EventBridge に送り、ルールのイベントパターンで、Object Created などを振り分けます。1つのイベントを、ルールごとに、Lambda・SQS・Step Functions など多くの送信先へ送れます。">詳しく</span>
-  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>バケットで EventBridge を有効にすると、S3 はすべてのイベントを EventBridge に送り、ルールのイベントパターンで、Object Created などを振り分けます。</li><li>1つのイベントを、ルールごとに、Lambda・SQS・Step Functions など多くの送信先へ送れます。</li></ul></div><!--/detail-->
+  <div class="detail" hidden><h4>しくみと設定</h4><ul><li>バケットで EventBridge を有効にすると、S3 はすべてのイベントを EventBridge に送り、ルールのイベントパターンで、Object Created などを振り分けます。</li><li>1つのイベントを、ルールごとに、Lambda・SQS・Step Functions など多くの送信先へ送れます。</li></ul><h4>試験での問われ方</h4><ul><li>「ファイルが届いたら、すぐに処理」と出たら、イベント通知です。</li></ul></div><!--/detail-->
 </section>
 <section data-anchor="q23" data-case="1.1 ケース12" class="slide" data-slug="83" data-section="確認問題 23" data-part="1.1 データの取り込み">
     <h2>確認問題 23</h2>

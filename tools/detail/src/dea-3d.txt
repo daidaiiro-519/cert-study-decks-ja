@@ -1,0 +1,173 @@
+@ 5 3.3 の完成図：**操作の記録とジョブの監視**
+g 5 操作の記録とジョブの監視
+| u=users:担当者 | t=cloudtrail:証跡とデータイベント#1,2,4 | s=s3:ログのバケット#4,12,15 | a=athena:監査の SQL#3
+| . | g=glue:ジョブと Spark UI#9,10,11 | e=eventbridge:失敗のルール#7 | n=sns:担当者に通知#7,8
+| . | l=ec2:エージェントで送る#5 | w=cwlogs:保持期間とクエリ#6,8,13 | f=firehose:S3 に配信#15
+| . | m=emr:ログを S3 に保存#12 | o=opensearch:全文検索と画面#14 | .
+| [cloud] t s a g e n l w f m o
+| u>t; t>s; s>a; g>e; e>n; l>w; w>f; w>o; m>s dash
+# 3.3-1 CloudTrail の証跡で API の操作を 90 日を超えて残す
+! イベント履歴だけで監査に答える
+| u=users:担当者 | t=cloudtrail:すべての API 操作 | s+=s3:証跡のバケット
+| . | h-=tag:イベント履歴 90 日 | a=users:監査の担当者
+| [cloud] t s h
+| - u>t; t>h; h>a bad 去年の操作がない
+| + u>t; t>s 証跡; s>a 数年分
+m 証跡を作ると、管理イベントが S3 に届きます。すべてのリージョンと、組織のすべてのアカウントを対象にできます。
+d CloudTrail は誰が API を呼んだか、Config は設定の変化、CloudWatch Logs はアプリのログです。
+e 「誰が削除したか」「1 年以上保管」と出たら、CloudTrail の証跡です。
+w 最初の証跡の管理イベントは無料で、S3 の保存の料金だけかかります。CloudTrail Lake は、新規の受付が終わりました。
+# 3.3-2 CloudTrail のデータイベントで S3 の読み取りを記録する
+! 管理イベントだけを記録する
+| u=users:担当者 | s=s3:会員のファイル | t=cloudtrail:証跡
+| . | . | d+=tag:データイベント／GetObject
+| [cloud] s t d
+| - u>s 読み取り; s>t bad 記録されない
+| + u>s 読み取り; s>t 誰がいつ; t>d dash
+m 高度なイベントセレクターで、バケットの ARN、プレフィックス、読み取りか書き込みかを絞ります。
+d バケットの作成や設定の変更は管理イベント、オブジェクトの読み書きや Lambda の実行はデータイベントです。
+e 「どの利用者がオブジェクトを読んだか」と出たら、データイベントです。
+w 既定では無効で、イベントの数で課金されます。ログのバケット自身を対象にすると、記録が増え続けます。
+# 3.3-3 Athena のパーティション射影で CloudTrail のログを検索する
+! 日付のフォルダーを 1 つずつ開く
+| s=s3:CloudTrail のログ | a+=athena:日付で絞る SQL | u=users:監査の担当者
+| . | m-=tag:フォルダーを手作業で開く | .
+| [cloud] s a m
+| - s>m; m>u bad 数日かかる
+| + s>a 射影; a>u 数分
+m CloudTrail のコンソールか DDL で表を作り、日付をパーティション射影にします。
+d 直近 90 日の簡単な検索はイベント履歴、長い期間の SQL は Athena です。
+e 「S3 の CloudTrail のログを、サーバーなしで SQL で」と出たら、Athena です。
+w 日付で絞らないと、すべてのログを読みます。`eventsource` や `eventname` の条件だけでは、読む量は減りません。
+# 3.3-4 CloudTrail のログの整合性を検証して改ざんを見つける
+! バケットに置くだけにする
+| t=cloudtrail:証跡 | s=s3:ログのファイル | . | u=users:監査の担当者
+| . | d+=tag:署名つきの ダイジェスト | v+=tag:validate-logs | .
+| [cloud] t s d v
+| - t>s; s>u bad 本物と示せない
+| + t>s; t>d 1 時間ごと; d>v; v>u 改ざんなし
+m 1 時間ごとに、ログのハッシュを書いたダイジェストに署名します。`aws cloudtrail validate-logs` で確かめます。
+d 整合性の検証は変更の発見、Object Lock は変更と削除の防止です。両方を使います。
+e 「ログが改ざんされていないことを証明」と出たら、ログファイルの整合性の検証です。
+w ファイルを別の場所に動かすと、CLI では検証できません。
+# 3.3-5 CloudWatch エージェントでサーバーのログを集める
+! ログをサーバーの中だけに置く
+| e=ec2:取り込みのアプリ | a+=tag:CloudWatch エージェント | w+=cwlogs:ロググループ | u=users:担当者
+| . | f-=ebs:サーバーの中だけ | . | .
+| [cloud] e a w f
+| - e>f; f>u bad 入れ替えで消える
+| + e>a; a>w 続けて送る; w>u
+m 設定の `collect_list` に、ファイルのパス、ロググループ、ログストリームの名前を書きます。設定は Parameter Store で配れます。
+d Lambda と Glue のログは自動で届きます。EC2 と社内のサーバーには、エージェントが必要です。
+e 「EC2 のファイルのログと、メモリの使用率」と出たら、CloudWatch エージェントです。
+w インスタンスのロールに `CloudWatchAgentServerPolicy` を付けます。
+# 3.3-6 CloudWatch Logs の保持期間でログの費用を下げる
+! 既定の無期限のままにする
+| l=lambda:取り込みの関数 | w=cwlogs:ロググループ | r+=tag:保持期間 90 日
+| . | . | n-=tag:無期限
+| [region] *
+| - l>w; w>n bad 費用が増え続ける
+| + l>w; w>r 自動で削除
+m 1 日〜10 年か、無期限を選びます。アカウントの単位のポリシーでも設定できます。
+d すぐに検索するログは CloudWatch Logs、長く保管するログは S3 と Glacier です。
+e 「CloudWatch Logs の保存の費用を下げる」と出たら、保持期間です。
+w 期限を過ぎてから実際に消えるまで、最大 72 時間かかります。
+# 3.3-7 EventBridge と SNS で Glue ジョブの失敗を通知する
+! 朝に画面を見て気づく
+| g=glue:夜のジョブ | e+=eventbridge:FAILED・TIMEOUT | n+=sns:失敗のトピック | u=users:担当者
+| . | c-=tag:コンソールの画面 | . | .
+| [cloud] g e n c
+| - g>c; c>u bad 朝まで気づかない
+| + g>e; e>n; n>u すぐに
+m パターンに `"detail-type": ["Glue Job State Change"]` と `"state": ["FAILED", "TIMEOUT"]` を書きます。
+d 状態の変化は EventBridge、数値のしきい値は CloudWatch アラームです。
+e 「ジョブが失敗したら、メールで通知」と出たら、EventBridge と SNS です。
+w 入力トランスフォーマーで、ジョブの名前とエラーだけの読みやすい文にできます。
+# 3.3-8 メトリクスフィルターとアラームでログのエラーを数える
+! 週に 1 回ログを読む
+| l=lambda:取り込みの関数 | w=cwlogs:ERROR のログ | m+=cloudwatch:フィルターとアラーム | u=users:担当者
+| . | . | n+=sns:通知 | .
+| [cloud] l w m n
+| - l>w; w>u bad 1 週間後に気づく
+| + l>w; w>m =5 回以上; m>n; n>u
+m フィルターのパターン（`ERROR` や `{ $.level = "ERROR" }`）に合うログを、メトリクスとして数えます。
+d 数えて知らせるのはメトリクスフィルター、その場で調べるのは Logs Insights、別の場所に送るのはサブスクリプションフィルターです。
+e 「ログに特定の文字が出たら通知」と出たら、メトリクスフィルターとアラームです。
+w 作る前のログは数えません。データがない期間の扱い（`notBreaching` など）も決めます。
+# 3.3-9 Glue のジョブのタイムアウトで止まらない処理を止める
+! 既定のタイムアウトのままにする
+| g=glue:ふだんは 60 分 | t+=tag:タイムアウト 120 分 | n+=sns:TIMEOUT を通知
+| . | d-=tag:既定の長い時間 | .
+| [region] *
+| - g>d bad 2 日間課金が続く
+| + g>t; t>n
+m ジョブの設定の `Timeout` に、分で指定します。ふだんの実行時間の 2 倍ほどを目安にします。
+d タイムアウトは上限で停止、`NotifyDelayAfter` は予定より長いときの通知です。
+e 「ジョブが終わらず、費用が増えた」と出たら、タイムアウトの設定です。
+w 既定は、Glue 5.0 以降が 480 分、それより前が 2,880 分です。
+# 3.3-10 Glue のメトリクスを見て groupFiles でメモリ不足を直す
+! ワーカーだけを増やす
+| s=s3:100 万の小さなファイル | g=glue:ジョブのドライバー | w+=cloudwatch:メモリ 90%
+| . | f+=tag:groupFiles | k-=tag:ワーカーを追加
+| [region] *
+| - s>g bad メモリ不足; k>g dash
+| + s>g まとめて読む; f>g dash; g>w dash
+m `glue.driver.jvm.heap.usage` と、エグゼキューターごとの同じメトリクスで、どちらの不足かを見分けます。
+d ドライバーの不足は `groupFiles`、エグゼキューターの不足は大きいワーカーの種類か、パーティションの数で直します。
+e 「ドライバーの OOM」「小さなファイル」と出たら、`groupFiles` です。
+w メトリクスは、ジョブの設定で有効にします。50% を超え続けたら、対策を始めます。
+# 3.3-11 Spark UI で遅い段階とタスクを見つける
+! 全体の時間だけを見る
+| g=glue:3 倍遅いジョブ | s+=s3:イベントログ | h+=tag:Spark UI
+| . | t-=tag:全体の時間だけ | u=users:開発者
+| [cloud] g s h t
+| - g>t; t>u bad 原因が不明
+| + g>s; s>h; h>u 遅いタスク
+m `--enable-spark-ui` と `--spark-event-logs-path` を設定します。Glue のコンソールか、履歴サーバーで開きます。
+d Spark UI は段階とタスクの時間、CloudWatch はメモリと CPU、ログはエラーの内容です。
+e 「どのステージが遅いか」「データの偏り」と出たら、Spark UI です。
+w 実行の後からは記録できません。先に有効にしておきます。
+# 3.3-12 EMR のログを S3 に保存して終了後も残す
+! 保存先を指定せずに作る
+| e=emr:クラスター | s+=s3:--log-uri の場所 | u=users:担当者
+| . | l-=tag:ノードの中だけ | .
+| [cloud] e s l
+| - e>l; l>u bad 終了で消える
+| + e>s =5 分ごと; s>u
+m ステップのログは、`controller`、`stderr`、`stdout`、`syslog` に分かれます。失敗したら、`controller` と `stderr` から見ます。
+d コンソールで作ると既定で保存先が付き、CLI では自分で指定します。
+e 「終了したクラスターのログを調べる」と出たら、S3 へのログの保存です。
+w 動いているクラスターには、後から付けられません。
+# 3.3-13 CloudWatch Logs Insights でエラーを絞って数える
+! ログストリームを 1 つずつ開く
+| w=cwlogs:多数のログストリーム | q+=tag:Logs Insights | u=users:担当者
+| . | m-=tag:目で数える | .
+| [cloud] w q m
+| - w>m; m>u bad 数時間
+| + w>q; q>u 件数と原因
+m `filter @message like /ERROR/ | stats count(*) by bin(5m)` のように、コマンドを `|` でつなぎます。
+d すぐに調べるなら Logs Insights、S3 の長い期間のログは Athena、全文検索と画面は OpenSearch です。
+e 「CloudWatch Logs を、対話的に検索と集計」と出たら、Logs Insights です。
+w 読んだ量で課金されます。期間とロググループを絞ります。
+# 3.3-14 OpenSearch Service でログを全文検索する
+! コンソールで順番に開く
+| w=cwlogs:複数のログ | f+=lambda:転送の関数 | o+=opensearch:検索と画面 | u=users:運用の担当者
+| . | c-=tag:コンソールで開く | . | .
+| [cloud] w f o c
+| - w>c; c>u bad 見つからない
+| + w>f; f>o ほぼ即時; o>u
+m サブスクリプションフィルターが、Lambda か Data Firehose を通して、索引に入れます。
+d たまの調査は Logs Insights、常に見る画面と全文検索は OpenSearch Service です。
+e 「ログをほぼリアルタイムで検索し、可視化」と出たら、OpenSearch Service です。
+w ドメインは動いている間、課金されます。古い索引は UltraWarm やコールドストレージに移します。
+# 3.3-15 サブスクリプションフィルターでログを S3 に送り続ける
+! 毎日手作業で書き出す
+| w=cwlogs:ロググループ | f+=firehose:Data Firehose | s=s3:ログのバケット
+| . | e-=tag:手作業の書き出し | a=athena:ログの分析
+| [region] *
+| - w>e; e>s bad 1 日遅れ; s>a
+| + w>f 続けて送る; f>s; s>a
+m ロググループにサブスクリプションフィルターを付け、Data Firehose がまとめて S3 に書きます。
+d 一度だけなら書き出しのタスク、続けて送るならサブスクリプションです。
+e 「ログを、ほぼリアルタイムで S3 に」と出たら、Data Firehose へのサブスクリプションです。
+w 届くデータは gzip で圧縮されています。Data Firehose の展開の設定を使うと、そのまま分析できます。

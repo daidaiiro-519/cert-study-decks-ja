@@ -61,10 +61,10 @@ e 「ALTER TABLE や COPY が進まない」と出たら、開いたままのト
 w 終わらせると、その変更は取り消されます。持ち主を確認してから行います。
 # 2.1-6 lock_timeout と NOWAIT でロックの待ち時間を制限する
 ! ロックを取れるまで待ち続ける
-| l=lambda:在庫の更新 | t+=tag:NOWAIT／すぐにエラー | d=aurora:在庫の表
+| l=lambda:列を足す DDL | t+=tag:lock_timeout／NOWAIT | d=aurora:注文の表
 | . | q+=sqs:後で再試行 | .
 | [region] *
-| - l>d bad 関数が時間切れ
+| - l>d bad 後ろに処理が並ぶ
 | + l>t; t>d; l>q 取れないとき
 m `SET lock_timeout = '3s'` で待つ時間、`SELECT … FOR UPDATE NOWAIT` で待たない取得を指定します。
 d `lock_timeout` はロックを待つ時間、`statement_timeout` は SQL の全体の時間の上限です。
