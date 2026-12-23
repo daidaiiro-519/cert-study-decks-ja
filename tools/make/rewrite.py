@@ -19,6 +19,10 @@ def main(name, patch):
     old = HERE + '/%s.py' % name; src0 = subprocess.run(['git', 'show', '%s:tools/make/%s.py' % (BASE, name)], cwd=HERE, capture_output=True, text=True, check=True).stdout   # 何度でも、見直しの前の原稿から作り直す
     tmp = tempfile.mkdtemp() + '/%s.py' % name; open(tmp, 'w', encoding='utf-8').write(src0)
     doc = re.search(r'"""(.*?)"""', src0, re.S)[1]; a, b = load(tmp), load(patch); f = lambda t: t
+    if os.path.exists(patch[:-3] + '_b.py'):                        # ケースの多いデッキを 2 人で書くとき：後半のケースと用語は、名前_b.py に書く
+        b2 = load(patch[:-3] + '_b.py'); b.CASES = b.CASES + b2.CASES; b.SOURCES = list(dict.fromkeys(getattr(b, 'SOURCES', a.SOURCES) + getattr(b2, 'SOURCES', []))); M2 = getattr(b2, 'META', {})
+        for k in ('terms', 'names'): b.META[k] = {**M2.get(k, {}), **b.META.get(k, {})}
+        b.META['no'] = tuple(b.META.get('no', ())) + tuple(M2.get('no', ()))
     if hasattr(b, 'W'):
         def f(t):
             for x, y in b.W: t = t.replace(x, y)
