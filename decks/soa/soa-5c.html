@@ -489,10 +489,14 @@ ol.numlist li{margin:0;padding:0;font-size:21px;line-height:1.3;color:inherit}ol
 ol.numlist a{display:flex;gap:10px;align-items:flex-start;color:var(--text)!important;text-decoration:none!important;border:0}ol.numlist a:hover{text-decoration:underline}
 ol.numlist b{flex:none;min-width:28px;height:28px;border-radius:14px;background:var(--accent);color:#fff;font-size:18px;line-height:28px;text-align:center}
 .slide.episode.big:has(ol.numlist) .ep{gap:0}
-.slide.episode.big .ep.withnum{flex-direction:row!important;gap:28px!important;align-items:center}
-.slide.episode.big .ep.withnum svg{flex:1 1 0;width:0;height:100%;max-height:none}
+.slide .ep.withnum.withnum.withnum{display:flex;align-self:stretch;width:100%;max-width:1664px;margin:0;flex:1 1 0;min-height:0;flex-direction:row!important;gap:28px!important;align-items:center}
+.slide .ep.withnum.withnum.withnum > svg{margin:0;flex:1 1 0!important;width:0!important;height:auto!important;align-self:stretch;max-height:752px}
 .ep.withnum ol.numlist{flex:none;width:430px;margin:0;grid-template-columns:1fr;gap:8px}.ep.withnum ol.numlist li{font-size:20px;line-height:1.22}
 .ep.withnum ol.numlist.many{gap:3px}.ep.withnum ol.numlist.many li{font-size:18px;line-height:1.2}.ep.withnum ol.numlist.many b{height:24px;line-height:24px;font-size:16px}
+.plan{display:grid;grid-template-columns:1fr 1fr;gap:26px;flex:1 1 0;align-content:stretch;max-width:1664px;margin-top:8px}.plan.n3{grid-template-columns:repeat(3,1fr)}
+.plan>div{background:var(--surface);border:1px solid var(--line);border-top:8px solid var(--accent);border-radius:16px;padding:24px 28px}
+.plan h3{font-size:30px;line-height:1.35;margin:0 0 16px;color:var(--text)}.plan ol.numlist{display:flex;flex-direction:column;gap:12px;margin:0}.plan ol.numlist::before{content:none}.plan ol.numlist li{font-size:24px;line-height:1.3}
+.plan ol.numlist b{min-width:32px;height:32px;line-height:32px;font-size:19px;border-radius:16px}
 /*hover-end*/
 </style>
 <style>.episode.big.awsmerged .ep svg.awscmp{width:100%;height:100%;max-height:none}</style><style>

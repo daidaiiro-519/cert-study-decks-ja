@@ -16,10 +16,14 @@ ol.numlist li{margin:0;padding:0;font-size:21px;line-height:1.3;color:inherit}ol
 ol.numlist a{display:flex;gap:10px;align-items:flex-start;color:var(--text)!important;text-decoration:none!important;border:0}ol.numlist a:hover{text-decoration:underline}
 ol.numlist b{flex:none;min-width:28px;height:28px;border-radius:14px;background:var(--accent);color:#fff;font-size:18px;line-height:28px;text-align:center}
 .slide.episode.big:has(ol.numlist) .ep{gap:0}
-.slide.episode.big .ep.withnum{flex-direction:row!important;gap:28px!important;align-items:center}
-.slide.episode.big .ep.withnum svg{flex:1 1 0;width:0;height:100%;max-height:none}
+.slide .ep.withnum.withnum.withnum{display:flex;align-self:stretch;width:100%;max-width:1664px;margin:0;flex:1 1 0;min-height:0;flex-direction:row!important;gap:28px!important;align-items:center}
+.slide .ep.withnum.withnum.withnum > svg{margin:0;flex:1 1 0!important;width:0!important;height:auto!important;align-self:stretch;max-height:752px}
 .ep.withnum ol.numlist{flex:none;width:430px;margin:0;grid-template-columns:1fr;gap:8px}.ep.withnum ol.numlist li{font-size:20px;line-height:1.22}
 .ep.withnum ol.numlist.many{gap:3px}.ep.withnum ol.numlist.many li{font-size:18px;line-height:1.2}.ep.withnum ol.numlist.many b{height:24px;line-height:24px;font-size:16px}
+.plan{display:grid;grid-template-columns:1fr 1fr;gap:26px;flex:1 1 0;align-content:stretch;max-width:1664px;margin-top:8px}.plan.n3{grid-template-columns:repeat(3,1fr)}
+.plan>div{background:var(--surface);border:1px solid var(--line);border-top:8px solid var(--accent);border-radius:16px;padding:24px 28px}
+.plan h3{font-size:30px;line-height:1.35;margin:0 0 16px;color:var(--text)}.plan ol.numlist{display:flex;flex-direction:column;gap:12px;margin:0}.plan ol.numlist::before{content:none}.plan ol.numlist li{font-size:24px;line-height:1.3}
+.plan ol.numlist b{min-width:32px;height:32px;line-height:32px;font-size:19px;border-radius:16px}
 /*hover-end*/'''
 JS = '''/*svc-hover*/{let T;const over=e=>e.target.closest&&e.target.closest('.svc'),fine=matchMedia('(hover:hover)');
 document.addEventListener('mouseover',e=>{if(!fine.matches||document.body.classList.contains('export'))return;const g=over(e);if(g){clearTimeout(T);show(g);}else if(e.target.closest&&e.target.closest('.svpop'))clearTimeout(T);});
@@ -81,8 +85,10 @@ def legend(sec, cases, hit, task):
     if not hit: return sec
     li = ''.join('<li><a href="#c%s"><b>%d</b><span>%s</span></a></li>' % (cases[(task, n)][0].replace('.', '-'), n, E(cases[(task, n)][1])) for n in sorted(hit))
     sec = re.sub(r'\s*<p class="caption">(?:赤い枠は|色の枠は|試験ガイドの).*?</p>', '', sec, flags=re.S)
-    if 'viewBox="0 0 1240 ' in sec:   # 右に置く
-        return re.sub(r'<div class="ep(?: withnum)?">(<svg.*?</svg>)\s*</div>', lambda m: '<div class="ep withnum">%s<ol class="numlist%s">%s</ol></div>' % (m[1], ' many' if len(hit) > 12 else '', li), sec, count=1, flags=re.S)
+    w, h = map(float, re.search(r'viewBox="0 [\d.]+ (1[1-9]\d\d) ([\d.]+)"', sec).groups()); rows = -(-len(hit) // 3)
+    if w == 1240 or min(752, 1206 * h / w) >= min(700 - 46 * rows, 1664 * h / w):   # 図が大きく見えるほうに置く（右か、下）
+        if '<div class="ep' not in sec: sec = re.sub(r'<svg\b(?=[^>]*viewBox="0 [\d.]+ 1[1-9]\d\d).*?</svg>', lambda m: '<div class="ep">%s</div>' % m[0], sec, count=1, flags=re.S)
+        return re.sub(r'<div class="ep(?: withnum)?">(<svg.*?</svg>)\s*(?:<ol.*?</ol>)?\s*</div>', lambda m: '<div class="ep withnum">%s<ol class="numlist%s">%s</ol></div>' % (m[1], ' many' if len(hit) > 12 else '', li), sec, count=1, flags=re.S)
     return re.sub(r'(\s*<div class="explain">)', lambda m: '\n    <ol class="numlist">%s</ol>%s' % (li, m[1]), sec, count=1)
 
 
@@ -102,9 +108,10 @@ def run(s, cs):
         a = re.sub(r'<svg\b(?=[^>]*viewBox="0 [\d.]+ 1[1-9]\d\d).*?</svg>', fig, a, flags=re.S)
         if i < first and ('class="ep' in a or i == 3) and 'layout-section' not in a[:200]:
             sv = re.search(r'<svg\b(?=[^>]*viewBox="0 [\d.]+ 1[1-9]\d\d).*?</svg>', a, re.S)
-            if sv:
+            if sv and 'class="plan' not in a:
                 v, hit = nums(sv[0], cases)
-                if len(hit) >= 4: a = a[:sv.start()] + v + a[sv.end():]; a = legend(a, cases, hit, *tasks) if len(tasks) == 1 else a
+                own = 'この構成で直' in v   # 図の中に、番号の説明がもうある
+                if len(hit) >= 4: a = a[:sv.start()] + v + a[sv.end():]; a = legend(a, cases, () if own else hit, *tasks) if len(tasks) == 1 else a
         P[i] = a + z + r
     s = ''.join(P); d = {k: SVC[k] for k in sorted(used) if k in SVC}
     s = re.sub(r'(<script[^>]*id="svcdata"[^>]*>).*?(</script>)', lambda m: m[1] + json.dumps(d, ensure_ascii=False).replace('</', '<\\/') + m[2], s, count=1, flags=re.S)

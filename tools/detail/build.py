@@ -69,6 +69,12 @@ def goal(b, f, accent, i, n, used):
     else: print(i, n, '完成図：', err); return b
     if size == 'goal': print(i, n, '完成図は横いっぱいで描いた')
     used.update(arch.icons_of(v)); return re.sub(r'<div class="ep(?: withnum)?">.*?(</div>\s*(?:<ol class="numlist[^"]*">.*?</ol>\s*)?<div class="(?:explain|notes|tip|detail))', lambda m: '<div class="ep">' + v + m[1], b, count=1, flags=re.S)
+def groups(b, plan, cases, titles):
+    """3 ページ目：試験で問われることのまとまりごとに、ケースの番号と題を並べる"""
+    c = {int(x['id'].split('-')[-1]): x['id'] for x in cases}; got = sorted(n for _, r in plan for n in r)
+    if got != sorted(c): raise SystemExit('ケースのまとまりに、足りないか余った番号がある：%s' % got)
+    v = ''.join('<section-card><h3>%s</h3><ol class="numlist">%s</ol></section-card>' % (html.escape(h), ''.join('<li><a href="#c%s"><b>%d</b><span>%s</span></a></li>' % (c[n].replace('.', '-'), n, html.escape(titles[c[n]], quote=False)) for n in r)) for h, r in plan).replace('section-card', 'div')
+    return re.sub(r'(</h2>).*?(\s*<div class="explain">)', lambda m: '%s\n    <div class="plan n%d">%s</div>%s' % (m[1], len(plan), v, m[2]), b, count=1, flags=re.S)
 BAR = re.compile(r'<rect x="0" y="[\d.]+" width="1664" height="44"[^>]*/><text[^>]*>この章で直すこと（番号＝図の番号＝ケースの番号）</text>')
 def common(s):
     """全部のデッキに同じ直しをする。くり返しても結果は同じ"""
@@ -79,12 +85,13 @@ def common(s):
         return re.sub(r'(<svg class="carded[^"]*" width="1664" height=")[\d.]+(" viewBox="0 0 1664 )[\d.]+', lambda k: '%s%g%s%g' % (k[1], h, k[2], h), BAR.sub('', m[0]), count=1)
     return SEC.sub(one, s)
 def build(i):
-    data, titles, pages, subs, cur, figs = {}, {}, {}, [], None, {}
+    data, titles, pages, subs, cur, figs, plan = {}, {}, {}, [], None, {}, []
     for l in open('%s/src/%s.txt' % (HERE, i), encoding='utf-8'):
         l = l.rstrip('\n'); k, _, v = l.partition(' ')
         if not l.strip(): continue
         if k == '#': cur, _, t = v.partition(' '); data[cur] = {}; titles[cur] = t.strip()
         elif k == '@': n, _, t = v.partition(' '); pages[0 if n == 'C' else int(n)] = t   # @ C は、表紙（1行目／2行目）
+        elif k == 'p': h, _, r = v.rpartition(':'); plan.append((h, [n for x in r.split(',') for a, _, b in [x.partition('-')] for n in range(int(a), int(b or a) + 1)]))   # 3 ページ目：ケースのまとまり
         elif k == 'g': n, _, t = v.partition(' '); cur = 'g' + n; figs[cur] = {'t': t}
         elif k == '|': figs.setdefault(cur, {}).setdefault('fig', []).append(v)
         elif k in '!?b' and len(k) == 1: figs.setdefault(cur, {})[k] = v
@@ -109,6 +116,7 @@ def build(i):
         if c and titles.get(c['id']): t = titles[c['id']]; b = head(b, 'ケース%s：<span class="accent">%s</span>' % (c['id'].split('-')[-1], html.escape(t, quote=False)), 'ケース00：' + t)
         if c and figs.get(c['id'], {}).get('fig'): b = redraw(b, c, figs[c['id']], titles[c['id']] or c['title'], accent, i, used)
         if figs.get('g%d' % n[0]): b = goal(b, figs['g%d' % n[0]], accent, i, n[0], used)
+        if n[0] == 3 and plan: b = groups(b, plan, d['cases'], titles)
         if n[0] in pages and not c: t = html.escape(pages[n[0]], quote=False); b = head(b, re.sub(r'\*\*(.+?)\*\*', r'<span class="accent">\1</span>', t), t.replace('**', ''))
         a = m[1]
         if 'class="carded cmp2"' in b and 'eptext' in b and 'episode' in a and 'cmpslide' not in a and 'cmpnew' not in a: a = a.replace('slide episode', 'slide episode cmpnew', 1)
