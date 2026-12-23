@@ -453,6 +453,7 @@ def parse(text, side='', case=False):
                 i, sd, cc, rr, ic, t, n, st, tn = m.groups(); st, _, z = (st or '').partition('→'); _z = z; add = st[:1] == '+'; st = (z or st if side != '-' else st).strip().lstrip('+=')
                 if i in P or i in hide: raise ArchError(f'id が重なる：{i}')
                 if sd and side and sd != side: hide.add(i); continue
+                ic = {'logs': 'cwlogs'}.get(ic, ic)
                 nm, _, ro = t.strip().partition('／')
                 if not _ and ic not in PLAIN and not ic.startswith('ci-'): nm, ro = '', nm
                 n = [int(v) if v.isdigit() else v for v in n.split(',')] if n else []; o = dict(n=[] if case else n, cs=n if case else [], st=st, add=add and side == '-', tone={'!': 'bad', '*': 'key'}.get(tn, ('bad' if sd == '-' else 'key') if sd and side and not case else 'bad' if case and side == '-' and n else {'-': 'bad', '+': 'key'}.get(side, '') if _z and not case else ''))
@@ -466,7 +467,7 @@ def parse(text, side='', case=False):
             continue
         n, k, t = '', [], []
         for w in rest.split(' '):
-            if w.isdigit() and not n and not t: n = int(w)
+            if w.isdigit() and not n and not t and not side and int(w) <= 12: n = int(w)      # 比較の図の「3 回失敗」と、流れの図の「302 で転送」は、番号でなく文
             elif w in ('bad', 'dash', 'x', 'both'): k.append(w)
             elif w: t.append(w.lstrip('='))
         z = [v.split(',') for v in ids.split('>')]; first = True

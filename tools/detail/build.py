@@ -82,6 +82,8 @@ def flow(b, f, accent, i, n, used):
     """構成と流れの図。左に構成図、右に番号ごとの説明"""
     sys.path.insert(0, ROOT + '/tools/make'); import arch, archfig, figs; figs.A[0] = accent
     st = [tuple(x.split('：', 1)) if '：' in x[:24] else x for x in f.get('s', [])]; t = expand(f['fig'], True)
+    for x in f.get('s', []):
+        if 23 < x.find('：') < 45: print(i, n, '説明の見出しが長くて、本文になった（22 字までにする）：', x[:30])
     try: v = drawn(t, lambda x: archfig.MECH(x, f['t'], st, accent), '%s %d' % (i, n))
     except Exception as e: print(i, n, '流れの図：', e); return b
     got = {int(x) for x in re.findall(r'<path data-n="(\d+)"', v)}

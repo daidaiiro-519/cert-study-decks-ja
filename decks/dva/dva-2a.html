@@ -522,7 +522,6 @@ body{--nb:clamp(24px,calc(54px * var(--scale,1)),48px)}
 .toc .tocall{display:block;padding:14px 18px;border-top:1px solid #EEF0F2;background:#F6F8FA;color:var(--accent);font-weight:700;text-align:center}
 @media(min-width:900px){.toc{width:560px;max-height:min(80vh,820px)}}
 pre,code,.codebox pre *{font-variant-ligatures:none}
-
 /* 詳しく：どのスライドでも、画面の右下、「目次・検索」のすぐ左 */
 .has-more .slide > .tip.more{display:none}
 .nav .morebtn{display:inline-flex;align-items:center;white-space:nowrap;border-radius:999px;width:auto;padding:0 calc(var(--nb) * .42);font-size:clamp(11px,calc(var(--nb) * .36),15px);font-weight:700;gap:.45em;background:var(--accent);color:#fff;border-color:#fff;box-shadow:0 0 0 1px #fff,0 2px 8px rgba(0,0,0,.22)}
@@ -1534,7 +1533,7 @@ body.export .dpanel,body.export .detail{display:none}
 
   <!-- 84 -->
   <section class="slide" data-slug="85" data-section="用語集" data-part="まとめ">
-    <h2>用語集（8/15）：<span class="accent">アイデンティティベース〜インストーラー</span></h2>
+    <h2 style="font-size:60px">用語集（8/15）：<span class="accent">アイデンティティベース〜インストーラー</span></h2>
     <div class="glcols"><dl class="gl"><div><dt>アイデンティティベース</dt><dd>アイデンティティベースのポリシー。IAM ユーザー・グループ・ロールにアタッチし、実行できる操作を定義するポリシー</dd></div><div><dt>アカウント</dt><dd>AWS アカウント。リソース・アクセス許可・請求を管理する単位。ほかのアカウントのリソースとは既定で分離される</dd></div><div><dt>アクセスキー</dt><dd>IAM ユーザーなどの長期的な認証情報。アクセスキー ID とシークレットアクセスキーの組で、API リクエストの署名に使う</dd></div><div><dt>アクセスコントロール</dt><dd>アクセス制御。誰が、どのリソースに、どの操作を行えるかを制御すること。DynamoDB では、項目や属性の単位でも制御できる</dd></div><div><dt>アクセストークン</dt><dd>Cognito ユーザープールが発行する JWT の 1 つ。スコープなどを含み、API へのアクセスの認可に使う</dd></div></dl><dl class="gl"><div><dt>アクセス許可の境界</dt><dd>Permissions Boundary。アイデンティティベースのポリシーが IAM ユーザーやロールに付与できる、アクセス許可の上限を設定する機能</dd></div><div><dt>インスタンス</dt><dd>AWS で起動する仮想サーバーの 1 台。EC2 インスタンスのほか、RDS の DB インスタンス、SageMaker AI の ML インスタンスなどがある</dd></div><div><dt>インスタンスプロファイル</dt><dd>IAM ロールを EC2 インスタンスに関連付けるための IAM のリソース。インスタンス上のアプリケーションがロールの権限を使える</dd></div><div><dt>インストーラー</dt><dd>ソフトウェアをコンピューターにインストールするためのプログラムやファイル</dd></div></dl></div>
     <div class="explain"><b>解説</b>本文の下線の言葉の意味を、まとめて引けるようにした一覧です。印刷や PDF ではツールチップが出ないので、ここで確かめます。</div>
     <aside class="notes">本文の下線の言葉の意味を、まとめて引けるようにした一覧です。印刷や PDF ではツールチップが出ないので、ここで確かめます。</aside>
