@@ -48,14 +48,20 @@ def pages(s):
             return c
         lo, hi = max(H), sum(H)
         while hi - lo > 2: mid = (lo + hi) / 2; lo, hi = (lo, mid) if len(cut(mid)) <= N else (mid, hi)
-        if hi <= 686: break
+        if hi <= 680: break
     C = cut(hi)
     while len(C) < N and max(map(len, C)) > 1: j = max(range(len(C)), key=lambda j: (len(C[j]) > 1, sum(H[i] for i in C[j]))); c = C[j]; z = -(-len(c) // 2); C[j:j + 1] = [c[:z], c[z:]]
     C += [[] for _ in range(N - len(C))]; nm = lambda i: re.split('（|・', html.unescape(T[i][0]))[0] or html.unescape(T[i][0]); out, at = [], 0
     for j, m in enumerate(S):
         a, b = C[2 * j], C[2 * j + 1]; x = m[0]; e = a + b
         x = re.sub(r'<div class="glcols"[^>]*>.*?</dl></div>', lambda _: '<div class="glcols"%s><dl class="gl">%s</dl><dl class="gl">%s</dl></div>' % (' style="--gk:%g"' % k if k < 1 else '', ''.join(E[i] for i in a), ''.join(E[i] for i in b)), x, count=1, flags=re.S)
-        if e: x = re.sub(r'<h2\b[^>]*>\s*用語集（(\d+)/(\d+)）.*?</h2>', lambda q: '<h2>用語集（%s/%s）：<span class="accent">%s〜%s</span></h2>' % (q[1], q[2], html.escape(nm(e[0]), quote=False), html.escape(nm(e[-1]), quote=False)), x, count=1, flags=re.S)
+        if e:                                                                               # 題が 2 行になると表がはみ出すので、長い語は途中で切る
+            em = lambda t: sum(.55 if ord(c) < 256 else 1 for c in t); p, q2 = nm(e[0]), nm(e[-1]); room = 20.5
+            for _ in range(40):
+                if em(p) + em(q2) <= room: break
+                if em(p) >= em(q2): p = p.rstrip('…')[:-1].rstrip() + '…'
+                else: q2 = q2.rstrip('…')[:-1].rstrip() + '…'
+            x = re.sub(r'<h2\b[^>]*>\s*用語集（(\d+)/(\d+)）.*?</h2>', lambda q: '<h2>用語集（%s/%s）：<span class="accent">%s〜%s</span></h2>' % (q[1], q[2], html.escape(p, quote=False), html.escape(q2, quote=False)), x, count=1, flags=re.S)
         out += [s[at:m.start()], x]; at = m.end()
     return ''.join(out) + s[at:]
 if __name__ == '__main__':
