@@ -10,7 +10,7 @@ AWS 認定資格の試験対策として作った、1ファイルで開ける HT
 
 ## まとめてダウンロード
 
-すべてのデッキを1つにまとめた zip があります：[dist/cert-study-decks-ja.zip](dist/cert-study-decks-ja.zip)（70本）。開いたページの「Download raw file」（↓のボタン）で保存し、展開して `index.html` を開いてください。
+すべてのデッキを1つにまとめた zip があります：[dist/cert-study-decks-ja.zip](dist/cert-study-decks-ja.zip)（86本）。開いたページの「Download raw file」（↓のボタン）で保存し、展開して `index.html` を開いてください。
 
 ## デッキの一覧
 
@@ -116,13 +116,35 @@ AWS 認定資格の試験対策として作った、1ファイルで開ける HT
 | [decks/mla/mla-4b.html](decks/mla/mla-4b.html) | 分野4 その2・コストとパフォーマンス（物語つき網羅版） |
 | [decks/mla/mla-4c.html](decks/mla/mla-4c.html) | 分野4 その3・セキュリティ（物語つき網羅版） |
 
+### AWS Certified Security – Specialty（SCS-C03）（16本）
+
+| ファイル | 内容 |
+|---|---|
+| [decks/scs/scs-1a.html](decks/scs/scs-1a.html) | 分野1 その1・モニタリングとアラート（物語つき網羅版） |
+| [decks/scs/scs-1b.html](decks/scs/scs-1b.html) | 分野1 その2・ロギング（物語つき網羅版） |
+| [decks/scs/scs-1c.html](decks/scs/scs-1c.html) | 分野1 その3・監視とログのトラブルシューティング（物語つき網羅版） |
+| [decks/scs/scs-2a.html](decks/scs/scs-2a.html) | 分野2 その1・インシデント対応計画の策定とテスト（物語つき網羅版） |
+| [decks/scs/scs-2b.html](decks/scs/scs-2b.html) | 分野2 その2・セキュリティイベントへの対応（物語つき網羅版） |
+| [decks/scs/scs-3a.html](decks/scs/scs-3a.html) | 分野3 その1・ネットワークエッジの保護（物語つき網羅版） |
+| [decks/scs/scs-3b.html](decks/scs/scs-3b.html) | 分野3 その2・コンピューティングワークロードの保護（物語つき網羅版） |
+| [decks/scs/scs-3c.html](decks/scs/scs-3c.html) | 分野3 その3・ネットワークセキュリティコントロール（物語つき網羅版） |
+| [decks/scs/scs-4a.html](decks/scs/scs-4a.html) | 分野4 その1・認証の戦略（物語つき網羅版） |
+| [decks/scs/scs-4b.html](decks/scs/scs-4b.html) | 分野4 その2・認可の戦略（物語つき網羅版） |
+| [decks/scs/scs-5a.html](decks/scs/scs-5a.html) | 分野5 その1・転送中のデータの保護（物語つき網羅版） |
+| [decks/scs/scs-5b.html](decks/scs/scs-5b.html) | 分野5 その2・保管中のデータの保護（物語つき網羅版） |
+| [decks/scs/scs-5c.html](decks/scs/scs-5c.html) | 分野5 その3・機密データ・認証情報・キーの保護（物語つき網羅版） |
+| [decks/scs/scs-6a.html](decks/scs/scs-6a.html) | 分野6 その1・AWS アカウントの一元的なデプロイと管理（物語つき網羅版） |
+| [decks/scs/scs-6b.html](decks/scs/scs-6b.html) | 分野6 その2・クラウドリソースの安全で一貫したデプロイ（物語つき網羅版） |
+| [decks/scs/scs-6c.html](decks/scs/scs-6c.html) | 分野6 その3・AWS リソースのコンプライアンスの評価（物語つき網羅版） |
+
 公式の試験ガイド：
 [CLF-C02](https://docs.aws.amazon.com/pdfs/aws-certification/latest/cloud-practitioner-02/cloud-practitioner-02.pdf)・
 [SAA-C03](https://docs.aws.amazon.com/pdfs/aws-certification/latest/solutions-architect-associate-03/solutions-architect-associate-03.pdf)・
 [DVA-C03](https://docs.aws.amazon.com/pdfs/aws-certification/latest/developer-associate-03/developer-associate-03.pdf)・
 [SOA-C03](https://docs.aws.amazon.com/pdfs/aws-certification/latest/sysops-administrator-associate-03/sysops-administrator-associate-03.pdf)・
 [DEA-C01](https://docs.aws.amazon.com/pdfs/aws-certification/latest/data-engineer-associate-01/data-engineer-associate-01.pdf)・
-[MLA-C02](https://docs.aws.amazon.com/pdfs/aws-certification/latest/machine-learning-engineer-associate-02/machine-learning-engineer-associate-02.pdf)
+[MLA-C02](https://docs.aws.amazon.com/pdfs/aws-certification/latest/machine-learning-engineer-associate-02/machine-learning-engineer-associate-02.pdf)・
+[SCS-C03](https://docs.aws.amazon.com/pdfs/aws-certification/latest/security-specialty-03/security-specialty-03.pdf)
 
 ## フォルダの構成
 
