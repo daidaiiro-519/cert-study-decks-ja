@@ -63,13 +63,13 @@ a=users:管理者 | . | o=redshift:変更前のクラスター | n=redshift:暗�
 a>o 1 設定を変更; o>n 1 自動で移行; n>k 暗号化; c>o 2 SELECT; w>o x ③書き込み不可; n>s 4'''),
 6: dict(wrong='バケットポリシーだけで許可する', right='キーポリシーで別アカウントに kms:Decrypt を許可する', cmp='''
 . | q-=tag:キーポリシー／自社のロールだけ & p+=tag:キーポリシー／分析会社に Decrypt | k=kms:カスタマーマネージドキー
-r=role:分析会社のロール | . | s=s3:売上のデータ（SSE-KMS）
+r=role:分析会社のロール | . | s=s3:売上のデータ
 [acct 分析会社のアカウント] r [acct みなと商店のアカウント] k s q p
 - r>s GetObject; s>k x Decrypt; q>k dash
 + r>s GetObject; s>k Decrypt; p>k dash''',
  mech='''
 i=tag:IAM ポリシー／GetObject と Decrypt | b=tag:バケットポリシー／s3:GetObject を許可 | q=tag:キーポリシー／kms:Decrypt を許可
-r=role:分析会社のロール | s=s3:売上のデータ（SSE-KMS） | k=kms:カスタマーマネージドキー
+r=role:分析会社のロール | s=s3:売上のデータ | k=kms:カスタマーマネージドキー
 . | . | m=kms:AWS マネージドキー aws/s3
 [acct 分析会社のアカウント] r i [acct みなと商店のアカウント] s k m b q
 b>s 1 dash; q>k 2 dash; i>r 3 dash; r>s GetObject; s>k Decrypt; r>m x ④使えない'''),

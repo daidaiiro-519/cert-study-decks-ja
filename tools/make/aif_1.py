@@ -108,7 +108,7 @@ D.items([
  ('1.1-4', 'Describe the different types of data in AI models (for example, labeled and unlabeled, tabular, time-series, image, text, structured and unstructured).', 'AI モデルで使うデータの種類（ラベル付きとラベルなし、表形式、時系列、構造化と非構造化など）を説明する'),
  ('1.1-5', 'Describe different types of AI/ML learning (for example, supervised learning, unsupervised learning, reinforcement learning methods).', 'AI/ML の学習の種類（教師あり学習、教師なし学習、強化学習など）を説明する')])
 D.goal('需要予測と会員分析の ML 構成', G.goal('1.1', '需要予測と会員分析の ML 構成', T1), [],
- 'みなと商店の 3 つの用途の構成です。上の段は、ラベル付きの売上データで回帰モデルをトレーニングし、バッチ変換で販売数を予測します。中央の段は、ラベルのない購買履歴を、教師なし学習でグループ化します。下の段は、Amazon Bedrock の生成 AI で紹介文を作成します。番号はケースの番号です。', back_title='用途に合う学習の種類と推論方式')
+ 'みなと商店の 3 つの用途の構成です。上の段は、ラベル付きの売上データで回帰モデルをトレーニングし、バッチ変換で販売数を予測します。中央の段は、ラベルのない購買履歴を、教師なし学習でグループ化します。下の段は、Amazon Bedrock の生成 AI で紹介文を作成します。「ケース1」などの札を選ぶと、そのケースに移動します。', back_title='用途に合う学習の種類と推論方式')
 D.services([('s3', 'Amazon S3', 'トレーニングデータ、モデル、推論の結果を保存するオブジェクトストレージ'), ('sagemaker', 'Amazon SageMaker AI', 'ML モデルの構築・トレーニング・デプロイを行うマネージドサービス'), ('smtrain', 'SageMaker AI のトレーニング', 'トレーニングの間だけインスタンスを起動し、モデルを S3 に保存する'), ('bedrock', 'Amazon Bedrock', '基盤モデルを API で呼び出し、生成 AI アプリケーションを構築するサービス')], '用語とサービス')
 D.case('用途を決めずに、チャットボットを導入する', T1[0], '売上の予測と、紹介文の作成に、それぞれ合う技術を使いたい',
  problem='生成 AI のチャットボットは、文章の生成に向きます。過去のデータから売上の数値を予測する用途には、ML を使います',
@@ -158,7 +158,7 @@ D.case('ラベルのないデータで、分類モデルを作る', T1[3], '購�
    [F('①教師あり学習', Flow('ci-doc:ラベル付きデータ|売上の実績 -> *ci-check:予測|販売数 82 個'), color='blue'), F('②教師なし学習', Flow('ci-doc:ラベルなしデータ|購買履歴 -> *ci-split:クラスタリング|会員の 4 グループ'), color='green')],
    F('③強化学習', Flow('ci-agent:エージェント|搬送ロボット -[行動]-> ci-cube:環境|倉庫の通路 -[報酬]-> *ci-loop:方策の更新|報酬を最大化'), color='purple'),
    F('④そのほかの学習方法', Chips('半教師あり学習：少量のラベル付きデータと、大量のラベルなしデータ', '自己教師あり学習：入力データ自体からラベルを作成', 'RLHF：人間のフィードバックを報酬に使用'), color='amber')],
-  steps=['教師あり学習は、ラベル付きデータでトレーニングし、新しいデータの値やクラスを予測します。回帰と分類に使います。', '教師なし学習は、ラベルなしデータから、グループや外れ値を見つけます。', '強化学習は、エージェントが環境で行動し、報酬を最大化する方策を学習します。ロボットの制御や経路の最適化に使います。', '基盤モデルの事前トレーニングは、自己教師あり学習です。人がラベルを付けずに、大量のテキストを使えます。']),
+  steps=['教師あり学習は、ラベル付きデータでトレーニングし、新しいデータの値やクラスを予測します。回帰と分類に使います。', '教師なし学習は、ラベルなしデータから、グループや外れ値を見つけます。', '基盤モデルの事前トレーニングは、自己教師あり学習です。人がラベルを付けずに、大量のテキストを使えます。', '強化学習は、エージェントが環境で行動し、報酬を最大化する方策を学習します。ロボットの制御や経路の最適化に使います。']),
  quiz=[dict(q='過去のメールに「迷惑メール」「通常のメール」のラベルが付いています。新しいメールを判定するモデルを作るには、どの学習を使いますか。', a='教師あり学習',
    w=[('教師なし学習', 'ラベルがないデータに使います。'), ('強化学習', '行動と報酬から学習する方法です。'), ('トレーニングをせずに、推論だけを行う', '判定に使うモデルが、まだありません。')], why='ラベル付きデータがあるので、教師あり学習で分類モデルを作成します。'),
   dict(q='倉庫の搬送ロボットが、早く到着すると報酬を得て、衝突すると減点されながら、最適な経路を学習します。どの学習ですか。', a='強化学習',
@@ -189,7 +189,7 @@ D.items([
  ('1.2-5', 'Explain the capabilities of AWS managed AI/ML services (for example, Amazon SageMaker AI, Amazon Transcribe, Amazon Translate, Amazon Comprehend, Amazon Lex, Amazon Polly).', 'AWS のマネージド AI/ML サービス（SageMaker AI、Transcribe、Translate、Comprehend、Lex、Polly など）の機能を説明する'),
  ('1.2-6', 'Identify when traditional ML models or foundation models (FMs) are appropriate for a specific use case (for example, based on regulatory concerns, explainability requirements, operational constraints).', '従来の ML モデルと基盤モデル（FM）の適した方を、規制、説明可能性、運用上の制約に基づいて特定する')])
 D.goal('部門のユースケースと AWS のサービス', G.goal('1.2', '部門のユースケースと AWS のサービス', T2), [],
- '部門ごとのユースケースと、使うサービスの構成です。税込み金額は Lambda の計算式で求め、AI は使いません。販売数の予測と審査は SageMaker AI、通話の分析は Transcribe と Comprehend、おすすめの商品は Personalize、文章の下書きは Bedrock を使います。番号はケースの番号です。', back_title='用途に合う手法とサービスの選択')
+ '部門ごとのユースケースと、使うサービスの構成です。税込み金額は Lambda の計算式で求め、AI は使いません。販売数の予測と審査は SageMaker AI、通話の分析は Transcribe と Comprehend、おすすめの商品は Personalize、文章の下書きは Bedrock を使います。「ケース1」などの札を選ぶと、そのケースに移動します。', back_title='用途に合う手法とサービスの選択')
 D.services([('transcribe', 'Amazon Transcribe', '音声をテキストに変換する（自動音声認識）'), ('polly', 'Amazon Polly', 'テキストを、自然な音声に変換する'), ('translate', 'Amazon Translate', 'テキストを、別の言語に翻訳する'), ('comprehend', 'Amazon Comprehend', 'テキストから、感情・エンティティ・キーフレーズ・言語を検出する（NLP）'),
  ('lex', 'Amazon Lex', '音声とテキストで対話するチャットボットを構築する'), ('rekognition', 'Amazon Rekognition', '画像と動画から、物体・顔・テキストを検出する'), ('textract', 'Amazon Textract', '書類の画像から、テキスト・フォーム・表のデータを抽出する'), ('personalize', 'Amazon Personalize', 'ユーザーの行動データから、レコメンデーションを生成する')], 'AWS の AI サービス')
 D.case('税込み金額の計算に、ML モデルを使う', T2[0], 'AI/ML が適切な業務と、適切でない業務を判断したい',
@@ -268,7 +268,7 @@ D.items([
  ('1.3-5', 'Describe fundamental concepts of ML operations (MLOps) (for example, experimentation, repeatable processes, scalable systems, managing technical debt, achieving production readiness, model monitoring, model re-training).', 'MLOps の基本概念（実験、反復可能なプロセス、技術的負債の管理、モデルの監視、再トレーニングなど）を説明する'),
  ('1.3-6', 'Describe model performance metrics (for example, accuracy, precision, recall, F1 score) and business metrics (for example, cost per user, development costs, customer feedback, ROI) to evaluate ML models.', 'モデルのパフォーマンスメトリクス（正解率、適合率、再現率、F1 など）と、ビジネスメトリクス（ROI など）を説明する')])
 D.goal('需要予測の MLOps と紹介文の生成 AI', G.goal('1.3', '需要予測の MLOps と紹介文の生成 AI', T3), [],
- 'みなと商店の本番環境の構成です。店長が決めたビジネス目標から始め、SageMaker Pipelines でトレーニングと評価を行い、承認済みのモデルをエンドポイントにデプロイします。CloudWatch が予測の誤差の増加を検知すると、EventBridge が再トレーニングを開始します。紹介文のアプリは、Bedrock の事前トレーニング済みモデルを API で呼び出します。番号はケースの番号です。', back_title='開発から監視・再トレーニングまで')
+ 'みなと商店の本番環境の構成です。店長が決めたビジネス目標から始め、SageMaker Pipelines でトレーニングと評価を行い、承認済みのモデルをエンドポイントにデプロイします。CloudWatch が予測の誤差の増加を検知すると、EventBridge が再トレーニングを開始します。不正検出モデルは再現率と適合率で評価し、モデルの継続は Quick の ROI のダッシュボードで判断します。紹介文のアプリは、Bedrock の事前トレーニング済みモデルを API で呼び出します。「ケース1」などの札を選ぶと、そのケースに移動します。', back_title='開発から監視・再トレーニングまで')
 D.services([('sagemaker', 'Amazon SageMaker AI', 'データの準備から、トレーニング・評価・デプロイ・監視までを行う'), ('bedrock', 'Amazon Bedrock', '複数の会社の基盤モデルを、サーバーレスの API で提供する'), ('smmodel', 'SageMaker JumpStart', '事前トレーニング済みのモデルを、SageMaker AI のエンドポイントにデプロイする'), ('kiro', 'Kiro', '仕様に基づいてコードを生成する、AI 搭載の統合開発環境'), ('quick', 'Amazon Quick', 'データをダッシュボードで可視化し、自然言語の質問と業務の自動化に対応する')], 'ライフサイクルで使うサービス')
 D.case('ビジネス目標を決めずに、トレーニングを始める', T3[0], '開発のやり直しを減らし、業務で使われるモデルを作りたい',
  problem='解決する課題と成功の基準がないと、精度が高くても業務で使われないモデルになります。データの収集もやり直しになります',
