@@ -70,24 +70,24 @@ dict(skill='3.2.K1 3.2.1',
  code=dict(title='|1 タスクあたりの件数|を保つスケーリングポリシーを定義する', sec='YAML ・ CloudFormation', cap='キューの件数を実行中のタスク数で割り、目標の 100 件に保つスケーリングポリシー', lang='yaml', src='''Policy:
   Type: AWS::ApplicationAutoScaling::ScalingPolicy
   Properties:
-    { PolicyName: backlog, PolicyType: TargetTrackingScaling,
-      ScalingTargetId: !Ref Target }
+    PolicyName: backlog
+    PolicyType: TargetTrackingScaling
+    ScalingTargetId: !Ref Target
     TargetTrackingScalingPolicyConfiguration:
       TargetValue: 100
       ScaleOutCooldown: 30
       ScaleInCooldown: 300
-      CustomizedMetricSpecification:
-        Metrics:
-          - { Id: b, Expression: "q / t", ReturnData: true }
-          - { Id: q, ReturnData: false, MetricStat: { Stat: Average,
+      CustomizedMetricSpecification: { Metrics: [
+          { Id: b, Expression: "q / t", ReturnData: true },
+          { Id: q, ReturnData: false, MetricStat: { Stat: Average,
               Metric: { Namespace: AWS/SQS,
                 MetricName: ApproximateNumberOfMessagesVisible,
-                Dimensions: [ { Name: QueueName, Value: slip } ] } } }
-          - { Id: t, ReturnData: false, MetricStat: { Stat: Average,
+                Dimensions: [ { Name: QueueName, Value: slip } ] } } },
+          { Id: t, ReturnData: false, MetricStat: { Stat: Average,
               Metric: { Namespace: ECS/ContainerInsights,
                 MetricName: RunningTaskCount, Dimensions:
                   [ { Name: ClusterName, Value: shop },
-                    { Name: ServiceName, Value: slip } ] } } }''', marks=[(7, '100', '1 件の処理時間と、許容できる遅れから決めます。'), (9, '300', '減らした後は 5 分待ち、増減のくり返しを防ぎます。'), (12, 'q / t', 'メトリクスの計算式で割ります。計算用の Lambda 関数は不要です。')], d='''し 最小の 4 と最大の 80 は、`Target` に書く `ScalableTarget` のリソースで指定します。
+                    { Name: ServiceName, Value: slip } ] } } } ] }''', marks=[(8, '100', '1 件の処理時間と、許容できる遅れから決めます。'), (10, '300', '減らした後は 5 分待ち、増減のくり返しを防ぎます。'), (12, 'q / t', 'メトリクスの計算式で割ります。計算用の Lambda 関数は不要です。')], d='''し 最小の 4 と最大の 80 は、`Target` に書く `ScalableTarget` のリソースで指定します。
 し ECS のクールダウンの既定は、スケールアウトもスケールインも 300 秒です。ここでは、増やす側だけを 30 秒に短くしています。
 し `ReturnData` を true にするのは、計算式の 1 つだけです。元の 2 つのメトリクスは false にします。
 ほ 計算した値をカスタムメトリクスとして送信する方法もあります。計算式なら、値を送信するプログラムを管理せずに済みます。

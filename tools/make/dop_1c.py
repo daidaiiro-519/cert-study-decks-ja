@@ -299,7 +299,7 @@ dict(skill='1.3.3',
     ImageRecipeArn: !Ref BaseRecipe
     InfrastructureConfigurationArn: !Ref BuildInfra
     DistributionConfigurationArn: !Ref ToProd
-    Schedule: { ScheduleExpression: cron(0 3 ? * MON *),
+    Schedule: { ScheduleExpression: "cron(0 3 ? * MON *)",
       Timezone: Asia/Tokyo, PipelineExecutionStartCondition:
         EXPRESSION_MATCH_AND_DEPENDENCY_UPDATES_AVAILABLE }
 ToProd:
