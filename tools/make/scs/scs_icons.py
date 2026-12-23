@@ -284,7 +284,8 @@ norm = lambda t: re.sub(r'^(AWS|Amazon) |[ 　（）()・]', '', t).lower()
 def find(ic, label, terms):
     """→ (鍵, 公式名, 説明, URL, 札の名前。公式名と同じなら空)"""
     base = ICON.get(ic, ('', '', '')); hit = None
-    if label in LABEL: hit = ('l:' + label, *LABEL[label])
+    lk = next((k for k in (f'{ic}:{label}', label) if k in LABEL), None)      # 「アイコン:札の名前」で書いた説明を先に引く（同じ名前の札が、別の意味で使われるとき）
+    if lk: hit = ('l:' + lk, *LABEL[lk])
     elif label and base[0] and (norm(label) in norm(base[0]) or norm(base[0]) in norm(label)): hit = (ic, *base)
     elif label in terms: hit = ('t:' + label, label, terms[label], base[2] if ic not in ('permissions', 'tag', 'doc') else '')
     else:
