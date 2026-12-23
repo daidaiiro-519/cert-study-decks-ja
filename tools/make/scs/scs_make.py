@@ -5,7 +5,7 @@
 import glob, html, importlib, json, os, re, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(HERE + '/../../..')
 sys.path.insert(0, HERE)
-import awsfig
+import awsfig, figui
 AC, TINT, LIGHT, RED = '#166534', '22,101,52', '#E6F3EA', '#B42318'
 CIRC = '①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳'
 esc = lambda s: html.escape(s, quote=False)
@@ -102,6 +102,7 @@ def wrap(t, w, fs):
 def rect(x, y, w, h, rx=8, fill='#FFFFFF', st='#D0D7DE', sw=1.5, extra=''): return f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" rx="{rx}" fill="{fill}" stroke="{st}" stroke-width="{sw}"{extra}/>'
 def txt(x, y, t, fs=24, c='#1F2328', b=0, a='middle'): return f'<text x="{x:.1f}" y="{y:.1f}" font-size="{fs}" font-weight="{700 if b else 400}" fill="{c}" text-anchor="{a}">{esc(t)}</text>'
 def pill(x, y, t, c, fs=20): return rect(x, y, tw(t, fs) + 28, 36, 18, c, c, 0) + txt(x + 14, y + 25, t, fs, '#FFFFFF', 1, 'start')
+def pill2(x, y, t, c, fs=20): return rect(x, y, tw(t, fs) * 1.05 + 32, 36, 18, c, c, 0) + txt(x + 16, y + 25, t, fs, '#FFFFFF', 1, 'start')
 def chip(cx, y, t, bad, fs=22):
     w = tw(t, fs) + 32; c = RED if bad else AC
     return rect(cx - w / 2, y, w, 42, 8, '#FDECEA' if bad else LIGHT, c, 2, ' stroke-dasharray="6 4"' if bad else '') + txt(cx, y + 29, t, fs, c, 1)
@@ -109,6 +110,10 @@ def num(cx, cy, n, c=AC): return f'<rect x="{cx-17:.1f}" y="{cy-17:.1f}" width="
 MK = ''.join(f'<marker id="dm{k}" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="{c}"/></marker>' for k, c in (('N', '#57606A'), ('A', AC), ('B', RED)))
 def frame(x, y, w, h, label, fill='#E6F4F4', st='#00A4A6', pc='#00838A', dash=1): return rect(x, y, w, h, 14, fill, st, 2.5, (' stroke-dasharray="8 6"' if dash else '') + ' data-frame="1"') + (pill(x + 12, y + 10, label, pc) if label else '')
 ICONS = set(); ME = sys.modules[__name__]
+SVC, TM, CS = {}, {}, {}                         # 図のホバーの説明 {鍵: [公式名, 説明, URL]}／用語の説明／{ケースの番号: (目印, 題)}
+def case_href(n): return '#' + CS[n][0]
+def case_tip(n): return f'ケース{n}：{CS[n][1]}（選ぶと、このケースに移動します）'
+def cref(n, t=''): return f'<a class="cref" href="{case_href(n)}">{t or "ケース" + str(n)}</a>'
 def node(n, cx, cy, maxw, size=72, good=None, fs=24, tag=None):
     """cy はアイコンの中心。戻り値は (svg, 札の下端, 札の半幅)"""
     ICONS.add(n.kind); h = size / 2; f1 = fs
@@ -180,22 +185,25 @@ def compare(c):
     g += f'<rect x="804" y="277" width="56" height="56" rx="28" fill="{AC}"/><path d="M816 305 H846 M834 292 L848 305 L834 318" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>'
     return svg('carded cmp2', 1664, 540, f'左：{c.wrong}。右：{c.right}', g)
 def mech(m):
+    """左に図、右に番号の説明。線・線の番号・右の説明に同じ data-n を付け、どれかにマウスを置くと、同じ番号だけが目立つ"""
     if isinstance(m.n, str): g = awsfig.draw(ME, m.n, (1090, 700), '図：' + m.title)
     else: rows = max(n.r for n in m.n); Y = [118, 338, 558] if rows == 2 else ([190, 470] if rows == 1 else [300]); g = frame(0, 0, 1090, 700, 'みなと商店の AWS 環境') + graph(m.n, m.e, {0: 160, 1: 352, 2: 545, 3: 738, 4: 930}, Y, 270 if not any(n.c % 2 for n in m.n) else 180, 84)
-    x, w = 1114, 550; g += rect(x, 0, w, 700, 14, '#FBF4E6', '#B7791F', 2.5, ' data-frame="1"') + pill(x + 12, 10, '番号の順に見る', '#975A16')
+    x, w = 1114, 550; g += rect(x, 0, w, 700, 14, '#FBF4E6', '#B7791F', 2.5, ' data-frame="1"') + pill2(x + 12, 10, f'図の流れ：左の図の番号 1〜{len(m.steps)} の説明', '#975A16')
     blocks = [(h, wrap(t, w - 64, 23)) for h, t in m.steps]; hs = [54 + 33 * len(l) for _, l in blocks]; gap = min(26, (700 - 62 - sum(hs)) / len(hs)); chk(gap >= 7, ('手順の文が長い', m.title, gap)); y = 62
     for i, ((h, l), H) in enumerate(zip(blocks, hs), 1):
         chk(tw(h, 24) <= 462, ('手順の見出しが長い', h))
-        g += rect(x + 14, y, w - 28, H, 10, extra=' data-card="1"') + num(x + 40, y + 25, i) + txt(x + 66, y + 34, h, 24, AC, 1, 'start')
+        g += f'<g class="stepc" data-n="{i}" tabindex="0">' + rect(x + 14, y, w - 28, H, 10, extra=' data-card="1"') + num(x + 40, y + 25, i) + txt(x + 66, y + 34, h, 24, AC, 1, 'start')
         for k, s in enumerate(l): g += txt(x + 32, y + 67 + 33 * k, s, 23, a='start')
-        y += H + gap
+        g += '</g>'; y += H + gap
+    if isinstance(m.n, str): n = {int(v) for v in re.findall(r':(\d+)', m.n.split('|')[2])}; chk(n == set(range(1, len(m.steps) + 1)), ('図の番号と、番号の説明が合わない', m.title, sorted(n), len(m.steps)))
     return svg('mech', 1664, 700, m.title, g)
 def arch(D, fixed):
     """章の全体の構成図。fixed=False はいまの状態（赤い札）、True は直したあと"""
     if 'G' in D.dt.get('図', {}):
-        g = awsfig.draw(ME, D.dt['図']['G'], 'goal', '全体の図', '', {a.id: a.nums for a in D.arch}, {a.id: (a.fixed if fixed else a.now) for a in D.arch}, not fixed)
+        g = awsfig.draw(ME, D.dt['図']['G'], (1220, 770), '全体の図', '', {a.id: a.nums for a in D.arch}, {a.id: (a.fixed if fixed else a.now) for a in D.arch}, not fixed)
         ids = set(awsfig.parts(D.dt['図']['G'])); chk({a.id for a in D.arch if a.nums} <= ids, ('全体の図に番号のある部品がない', [a.id for a in D.arch if a.nums and a.id not in ids]))
-        return svg('carded newfig', 1664, 770, ('正しい設計にした構成' if fixed else 'いまの構成') + f'（タスク {D.task}）。番号はケースの番号', g)
+        L = [(c.n, c.right if fixed else c.wrong) for c in D.cases]; used = {n for a in D.arch for n in a.nums}; chk(used == {n for n, _ in L}, ('全体の図に無いケース', sorted({n for n, _ in L} - used)))
+        return '<div class="ep withnum">' + svg('carded newfig', 1220, 770, ('正しい設計にした構成' if fixed else 'いまの構成') + f'（タスク {D.task}）。札の「ケース1」などは、その{"設計を学ぶ" if fixed else "問題を直す"}ケースの番号', g) + f'<ol class="numlist {"goal" if fixed else "now"}{" many" if len(L) > 15 else ""}">' + ''.join(f'<li><a href="{case_href(n)}" data-c="{n}"><b>ケース{n}</b><span>{esc(x)}</span></a></li>' for n, x in L) + '</ol></div>'
     g = frame(0, 0, 1664, 770, 'みなと商店の AWS 環境'); X = [150 + 272.8 * i for i in range(6)]; Y = [118, 354, 590]; ln = body = mk = ''; P, occ = {}, {}
     for z in D.zones: g += frame(X[z[1]] - 134, Y[z[2]] - 62, X[z[3]] - X[z[1]] + 268, Y[z[4]] - Y[z[2]] + 226, '', '#EAF1F8', '#5A7FA8', dash=0)
     for n in D.arch:
@@ -206,7 +214,7 @@ def arch(D, fixed):
         P[n.id] = (X[n.c], Y[n.r], b, w); occ[n.c, n.r] = n
     by = {n.id: n for n in D.arch}
     for a, b in D.links: ln += line(route(by[a], by[b], P, occ, 72), 'good' if fixed else '')
-    return svg('carded newfig', 1664, 770, ('直したあとの構成' if fixed else 'いまの構成') + f'（タスク {D.task}）。番号はケースの番号', g + ln + body + mk)
+    return '<div class="ep">' + svg('carded newfig', 1664, 770, ('直したあとの構成' if fixed else 'いまの構成') + f'（タスク {D.task}）。番号はケースの番号', g + ln + body + mk) + '</div>'
 
 # ---- 文字とスライド ----
 class Tips:
@@ -219,12 +227,20 @@ class Tips:
             if k in seen: return k
             seen.add(k); return f'<span class="tip" tabindex="0" data-tip="{html.escape(k + "：" + s.t[k])}">{k}</span>'
         return ''.join(p if p.startswith('<') else s.rx.sub(one, p) for p in re.split(r'(<[^>]+>)', h))
+    def fig(s, v):                               # 図の中の文字にも、1 つの図で 1 回だけ説明を付ける。部品の札（svc）は札ごと説明が出るため、付けない
+        seen = set()
+        def one(m):
+            k = m[0]
+            if k in seen: return k
+            seen.add(k); s.used.add(k); return f'<tspan class="tip" data-tip="{html.escape(k + "：" + s.t[k])}">{k}</tspan>'
+        txts = lambda p: re.sub(r'(<text\b[^>]*>)([^<]*)(</text>)', lambda m: m[0] if 'data-num' in m[1] else m[1] + s.rx.sub(one, m[2]) + m[3], p)
+        return ''.join(p if p.startswith('<g class="svc"') else txts(p) for p in re.split(r'(<g class="svc".*?</g>)', v, flags=re.S))
 class Build:
     def __init__(s, D, terms): s.D, s.out, s.tip, s.part, s.strict = D, [], Tips(terms), f'{D.task} {D.short}', bool(D.dt)
     def add(s, body, note, sec='', part=None, case='', cls='', tip=True, slug=None):
         n = len(s.out) + 1; seen = set()
-        if tip:                                  # 図とコードには付けない
-            body = ''.join(p if re.match(r'<(svg|pre|h2)', p) else s.tip(p, seen) for p in re.split(r'(<svg.*?</svg>|<pre.*?</pre>|<h2.*?</h2>)', body, flags=re.S))
+        if tip:                                  # 図は、図の中だけで数える。コードと見出しには付けない
+            body = ''.join(s.tip.fig(p) if p.startswith('<svg') and 'role="img"' in p[:p.find('>')] else p if re.match(r'<(svg|pre|h2|ol class="numlist)', p) else s.tip(p, seen) for p in re.split(r'(<svg.*?</svg>|<pre.*?</pre>|<h2.*?</h2>|<ol class="numlist.*?</ol>)', body, flags=re.S))
         a = (f' data-case="{case}"' if case else '') + f' class="slide{" " + cls if cls else ""}" data-slug="{slug or "%02d" % n}"' + (f' data-section="{html.escape(sec)}"' if sec else '') + (f' data-part="{part or s.part}"' if sec else '')
         if isinstance(note, list):               # 見出しと箇条書きの「詳しく」
             det = '\n    <div class="detail" hidden>' + ''.join(f'<h4>{h}</h4><ul>' + ''.join(f'<li>{esc(x)}</li>' for x in L) + '</ul>' for h, L in note) + '</div>'
@@ -242,7 +258,7 @@ def pre(c, size=0):
     L = c.text.strip('\n').split('\n'); tags = {l: i for i, (l, _) in enumerate(c.notes, 1)}; m = max(sum(1 if ord(x) > 0x2E80 else .6 for x in l) + (3 if i in tags else 0) for i, l in enumerate(L, 1))
     fs = min(26, int(800 / m) if m else 26, int(690 / len(L) / 1.65)); chk(fs >= 20, ('コードが大きい', c.title, fs))
     if size: return min(980, max(800, int(m * fs) + 90))        # コードの枠の幅
-    return f'<pre style="font-size:{fs}px !important">' + ''.join(f'<span class="line{" hl" if i in tags else ""}">{hl(l, c.lang) or " "}{f"<span class=tag>{tags[i]}</span>".replace("class=tag", chr(99) + "lass=" + chr(34) + "tag" + chr(34)) if i in tags else ""}</span>' for i, l in enumerate(L, 1)) + '</pre>'
+    return f'<pre style="font-size:{fs}px !important">' + ''.join(f'<span class="line{" hl" if i in tags else ""}"{f" data-n={chr(34)}{tags[i]}{chr(34)}" if i in tags else ""}>{hl(l, c.lang) or " "}{f"<span class=tag>{tags[i]}</span>".replace("class=tag", chr(99) + "lass=" + chr(34) + "tag" + chr(34)) if i in tags else ""}</span>' for i, l in enumerate(L, 1)) + '</pre>'
 X_ = f'<svg class="mk x" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="{RED}"/><path d="M13 13 L27 27 M27 13 L13 27" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/></svg>'
 O_ = f'<svg class="mk o" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="{AC}"/><path d="M11 21 L17 27 L29 14" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 def chunks(L, n):
@@ -265,22 +281,22 @@ def two(a, *b):                                  # 章の扉・一覧・完成�
 USE = 'このページの使い方'
 def build(D):
     from scs_terms import TERMS
-    ICONS.clear(); D.dt = read_detail(D.id.split('-')[1]); X = lambda c: D.dt.get(str(c.n), {'d': {}, 'S': []}); B = Build(D, dict(TERMS, **getattr(D, 'terms', {}))); t = D.task; dom = int(t[0]); C = D.cases; nq = 0; rng = {}; qno = {}
+    ICONS.clear(); SVC.clear(); TM.clear(); CS.clear(); D.dt = read_detail(D.id.split('-')[1]); X = lambda c: D.dt.get(str(c.n), {'d': {}, 'S': []}); B = Build(D, dict(TERMS, **getattr(D, 'terms', {}))); t = D.task; TM.update(B.tip.t); CS.update({c.n: (f'c{t.replace(".", "-")}-{c.n}', X(c).get('title', c.right)) for c in D.cases}); dom = int(t[0]); C = D.cases; nq = 0; rng = {}; qno = {}
     cp = lambda tag: f'{t} {tag}'
     B.add(f'    <div class="panel-map bg" aria-hidden="true"><svg width="860" height="1080" viewBox="0 0 860 1080"><use href="#shields"/></svg></div>\n    <div class="copy"><p class="term">AWS SCS-C03 対策 ・ 分野 {dom} ・ タスク {t}</p><h1 style="font-size:{min(84, int(880 / max(tw(x, 1.06) for x in D.h1)))}px">{D.h1[0]}<br><span class="accent">{D.h1[1]}</span></h1><p style="font-size:34px;color:var(--muted)">{D.lead}</p><p class="caption">{len(C)} のケース ・ 確認問題 {sum(len(c.quiz) for c in C)} 問</p></div>',
           [(USE, [f'SCS-C03 の分野{dom}「{WEIGHTS[dom-1][0]}」のうち、タスク{t}「{D.task_ja}」を扱います。', f'架空の会社「みなと商店」が成長する順に、{len(C)} のケースで、よくある間違いと正しい設計を比べます。', '各ページの右下の「詳しく」に、スライドの補足と、試験での問われ方があります。'])], cls='with-map', tip=False)
     B.add(f'    <h2>分野{dom}は採点の <span class="accent">{WEIGHTS[dom-1][1]}%</span>。このデッキはタスク {t}</h2>\n    <div class="bars">' + ''.join(f'<div class="row{" on" if i == dom else ""}"><span>{i}. {n}</span><div class="track"><div class="fill" style="width:{w/20*100:.0f}%"></div></div><span class="pct">{w}%</span></div>' for i, (n, w) in enumerate(WEIGHTS, 1)) +
           f'</div>\n    <div class="facts" style="gap:16px"><div class="fact"><b>50 + 15</b><span>採点＋採点外の問題</span></div><div class="fact"><b>750</b><span>合格ライン／1,000</span></div><div class="fact"><b>{len(D.items)} 項目</b><span>このデッキのスキル</span></div><div class="fact"><b>4 形式</b><span>択一・複数選択・並べ替え・対応付け</span></div></div>\n    <p class="caption">出典：AWS Certified Security - Specialty (SCS-C03) Exam Guide</p>',
           [(USE, ['採点される 50 問と、採点されない 15 問の、合わせて 65 問です。どの問題が採点されないかは、試験中に分かりません。', '合格は 1,000 点中 750 点です。分野ごとの合格点はなく、全体の点で決まります。', '回答しない問題は不正解になります。間違えても減点はないため、すべての問題に回答します。'])], 'SCS-C03 試験 ・ 配点と出題形式', '概要')
-    B.add(f'    <h2>いまの構成（{t}）：<span class="accent">{D.now_title}</span></h2>\n    <div class="ep">{arch(D, 0)}</div>', two([f'この章では、赤い札の {len(C)} の問題を、番号の順に直します。'], *sents(D.now_note)), f'SCS-C03 分野{dom} ・ みなと商店のいまの構成', '概要', cls='episode big')
+    B.add(f'    <h2>いまの構成（{t}）：<span class="accent">{D.now_title}</span></h2>\n    {arch(D, 0)}', two([f'この章では、赤い札の {len(C)} の問題を、ケースの番号の順に直します。'], *sents(D.now_note)), f'SCS-C03 分野{dom} ・ みなと商店のいまの構成', '概要', cls='episode big')
     B.add(f'    <div class="sec"><span class="num">{t}</span><div><h2{" style=" + chr(34) + "font-size:84px" + chr(34) if len(D.short) > 10 else ""}>{D.short}</h2><p>{D.task_ja}</p></div></div>', two([f'{t}-{s_}：{ja}' for s_, _, ja, _ in D.items] if sum(len(i[2]) for i in D.items) < 330 else [f'{t}-{s_}：{re.sub(r"（[^（）]*）", "", ja)}' for s_, _, ja, _ in D.items], f'試験ガイドの原文は「{D.task_en}」です。英語の問題文でも、同じ言葉で出ます。'), f'タスク {t}', cls='layout-section', tip=False)
-    B.add(f'    <h2>{t} の完成図：<span class="accent">{D.goal_title}</span></h2>\n    <div class="ep">{arch(D, 1)}</div>', two(D.goal_note, '緑の番号は、その構成を学ぶケースの番号です。最初に全体を見て、各ケースの後で、もう一度この図に戻ります。'), f'みなと商店の完成図（タスク {t}）', case=cp('ゴール'), cls='episode big')
+    B.add(f'    <h2>{t} の完成図：<span class="accent">{D.goal_title}</span></h2>\n    {arch(D, 1)}', two(D.goal_note, '緑の札の「ケース1」などは、その構成を学ぶケースの番号です。札か右の題を選ぶと、そのケースに移動します。', 'アイコンにマウスを置く（スマホはタップする）と、サービスの説明と、この図での役目が出ます。'), f'みなと商店の完成図（タスク {t}）', case=cp('ゴール'), cls='episode big')
     ch = chunks(C, 9)
     for i, L in enumerate(ch, 1):
-        B.add(f'    <h2>{t} で扱う <span class="accent">{len(C)} のよくある間違い</span>{pg(i, len(ch))}</h2>\n    <table class="caselist"><thead><tr><th></th><th>よくある間違い</th><th>正しい設計</th></tr></thead><tbody>' + ''.join(f'<tr><th><span class="cnum">{CIRC[c.n-1]}</span>ケース{c.n}</th><td class="w"><div class="cl">{X_}<span>{c.wrong}</span></div></td><td class="r"><div class="cl">{O_}<span>{c.right}</span></div></td></tr>' for c in L) + '</tbody></table>',
-              two([f'{n}（ケース{a}〜{b}）' if a != b else f'{n}（ケース{a}）' for n, a, b in D.phases], '番号は、完成図の番号と同じです。', '前のケースの正しい設計が、次のケースの出発点になります。復習では、左の列だけを見て、右の列を答えられるかを確認します。'), f'タスク {t} ・ ケースの一覧', case=cp('一覧'))
-    ph = ''.join(f'<li><b>{CIRC[a-1]}〜{CIRC[b-1]}　{n}</b>{C[a-1].when}　→　{C[b-1].when}</li>' for n, a, b in D.phases)
-    B.add(f'    <h2>みなと商店の<span class="accent">成長と、起きた問題</span></h2>\n    <ol class="eplist few" style="flex:1;align-content:space-evenly">{ph}</ol>', two(['会社の成長に合わせて、どのセキュリティの問題が、どの順に起きるかを学びます。'], 'みなと商店は、干物と海産物を、実店舗 3 店と通販サイトで販売する架空の会社です。店長、開発担当、運用担当、セキュリティ担当がいます。', '人数やアカウントの数は物語の設定で、AWS の仕様ではありません。'), f'タスク {t} ・ みなと商店の成長', case=cp('物語'))
+        B.add(f'    <h2>{t} で扱う <span class="accent">{len(C)} のよくある間違い</span>{pg(i, len(ch))}</h2>\n    <table class="caselist"><thead><tr><th></th><th>よくある間違い</th><th>正しい設計</th></tr></thead><tbody>' + ''.join(f'<tr><th>{cref(c.n)}</th><td class="w"><div class="cl">{X_}<span>{c.wrong}</span></div></td><td class="r"><div class="cl">{O_}<span>{c.right}</span></div></td></tr>' for c in L) + '</tbody></table>',
+              two([f'{n}（ケース{a}〜{b}）' if a != b else f'{n}（ケース{a}）' for n, a, b in D.phases], 'ケースの番号は、完成図の「ケース1」などの札と同じです。番号を選ぶと、そのケースに移動します。', '前のケースの正しい設計が、次のケースの出発点になります。復習では、左の列だけを見て、右の列を答えられるかを確認します。'), f'タスク {t} ・ ケースの一覧', case=cp('一覧'))
+    ph = ''.join(f'<li><b>{f"ケース{a}〜{b}" if a != b else f"ケース{a}"}　{n}</b>{C[a-1].when}　→　{C[b-1].when}</li>' for n, a, b in D.phases)
+    B.add(f'    <h2>みなと商店の成長と、<span class="accent">ケースの対応</span></h2>\n    <ol class="eplist few" style="flex:1;align-content:space-evenly">{ph}</ol>', two(['会社の成長に合わせて、どのセキュリティの問題が、どの順に起きるかを学びます。'], 'みなと商店は、干物と海産物を、実店舗 3 店と通販サイトで販売する架空の会社です。店長、開発担当、運用担当、セキュリティ担当がいます。', '人数やアカウントの数は物語の設定で、AWS の仕様ではありません。'), f'タスク {t} ・ みなと商店の成長', case=cp('物語'))
     ch = chunks(D.svcs, 6)
     for i, L in enumerate(ch, 1):
         for k, *_ in L: ICONS.add(k)
@@ -296,12 +312,12 @@ def build(D):
         if D.dt: chk(set(ds) >= {'比', '図', '表', '問1', '問2'} | ({'コ'} if c.code else set()), ('詳しくがそろっていない', c.n, sorted(ds)))
         cs, cont = cp(f'ケース{c.n}'), f'ケース{c.n} の続き ・ '
         a = B.add(f'    <h2>{ttl}</h2>\n    <div class="ep">{compare(c)}<div class="eptext"><p class="bad"><b><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#ci-warn"/></svg>問題点</b>{esc(c.prob)}</p><p class="key"><b><svg class="ico" aria-hidden="true" viewBox="0 0 24 24"><use href="#ci-key"/></svg>見分け方（問題文のキーワード）</b>{esc(c.key)}</p></div></div>',
-              [('場面', sents(f'{c.when}。{c.story}'))] + group(ds['比']) if '比' in ds else f'【{c.when}】{c.story}左がよくある間違い（{c.wrong}）、右が正しい設計（{c.right}）です。', f'タスク {t} のケース{c.n} ・ 完成図の{CIRC[c.n-1]}', case=cs, cls='episode cmpslide')
+              [('場面', sents(f'{c.when}。{c.story}'))] + group(ds['比']) if '比' in ds else f'【{c.when}】{c.story}左がよくある間違い（{c.wrong}）、右が正しい設計（{c.right}）です。', f'タスク {t} のケース{c.n} ・ 完成図のケース{c.n}', case=cs, cls='episode cmpslide')
         B.add(f'    <h2>{c.mech.title}</h2>\n    {mech(c.mech)}', note('図', ''.join(f'{CIRC[i]} {h}：{y}' for i, (h, y) in enumerate(c.mech.steps))), cont + '構成と流れ', case=cs, cls='figfill mech')
         if c.code:
             k = c.code; L = k.text.strip('\n').split('\n'); lab = lambda n: re.sub(r'\s*\\$|[{,\[]\s*$', '', L[n - 1].strip()).strip() or L[n - 1].strip()
             lab2 = lab
-            B.add(f'    <h2>{k.title}</h2>\n    <div class="codewrap sx" style="grid-template-columns:{pre(k, 1)}px minmax(0,1fr)"><div class="codebox"><p class="codecap"><b>これは</b>{k.cap}</p>{pre(k)}</div><ol class="notes-list sx">' + ''.join(f'<li><span class="badge">{i}</span><div><b style="font-family:var(--font-code);font-size:23px">{esc(lab2(n))}</b><span class="muted">{x}</span></div></li>' for i, (n, x) in enumerate(k.notes, 1)) + '</ol></div>',
+            B.add(f'    <h2>{k.title}</h2>\n    <div class="codewrap sx" style="grid-template-columns:{pre(k, 1)}px minmax(0,1fr)"><div class="codebox"><p class="codecap"><b>これは</b>{k.cap}</p>{pre(k)}</div><ol class="notes-list sx">' + ''.join(f'<li data-n="{i}"><span class="badge">{i}</span><div><b style="font-family:var(--font-code);font-size:23px">{esc(lab2(n))}</b><span class="muted">{x}</span></div></li>' for i, (n, x) in enumerate(k.notes, 1)) + '</ol></div>',
                   note('コ', f'これは、{k.cap}です。' + ''.join(y for _, y in k.notes)), cont + f'{k.svc} ・ 設定の実物', case=cs)
         tb = c.table; b = B.add(f'    <h2>{tb.title}</h2>\n    <table class="vs big"><thead><tr>' + ''.join(f'<th>{h}</th>' for h in tb.head) + '</tr></thead><tbody>' + ''.join(f'<tr{" class=" + chr(34) + "hi" + chr(34) if i == tb.hi else ""}><th style="white-space:normal;width:{"34%" if len(r) == 2 else "24%"}">{esc(r[0])}</th>' + ''.join(f'<td>{esc(x)}</td>' for x in r[1:]) + '</tr>' for i, r in enumerate(tb.rows)) + f'</tbody></table>\n    <p class="callout">{esc(tb.note)}</p>', note('表', tb.note), cont + '仕様と選び方', case=cs)
         qs = []
@@ -313,11 +329,11 @@ def build(D):
         rng[c.n] = (a, len(B.out)); qno[c.n] = qs
     ch = chunks(C, 5)
     for i, L in enumerate(ch, 1):
-        B.add(f'    <h2>問題文の言葉から、<span class="accent">答え</span>を選ぶ{pg(i, len(ch))}</h2>\n    <table class="kw"><thead><tr><th>問題文に出てきたら</th><th>答え</th><th>ケース</th></tr></thead><tbody>' + ''.join('<tr><td>%s</td><td class="svc">%s</td><td class="note">%s</td></tr>' % (*[esc(x.strip()) for x in c.key.split('→', 1)], CIRC[c.n - 1]) for c in L) + '</tbody></table>', [(USE, ['左の言葉だけを見て、答えを言えるかを確認します。試験の直前の復習に使えます。', '答えられなかった行は、右の番号のケースに戻り、間違いの構成と比べます。'])], f'タスク {t} ・ 問題文のキーワード', case=cp('選び方')); kw1 = len(B.out)
-    B.add(f'    <h2>{t} のまとめ図：<span class="accent">{len(C)} の間違いを直した構成</span></h2>\n    <div class="ep">{arch(D, 1)}</div>', [(USE, sents(D.end_note))], f'みなと商店のまとめ図（タスク {t}）', case=cp('ゴールに戻る'), cls='episode big')
+        B.add(f'    <h2>問題文のキーワードと、<span class="accent">正解の対応</span>{pg(i, len(ch))}</h2>\n    <table class="kw"><thead><tr><th>問題文のキーワード</th><th>正解のサービスと設定</th><th>ケース</th></tr></thead><tbody>' + ''.join('<tr><td>%s</td><td class="svc">%s</td><td class="note">%s</td></tr>' % (*[esc(x.strip()) for x in c.key.split('→', 1)], cref(c.n)) for c in L) + '</tbody></table>', [(USE, ['左のキーワードだけを見て、正解のサービスと設定を言えるかを確認します。試験の直前の復習に使えます。', '答えられなかった行は、右の「ケース1」などを選んでそのケースに戻り、よくある間違いの構成と比べます。'])], f'タスク {t} ・ 問題文のキーワード', case=cp('選び方')); kw1 = len(B.out)
+    B.add(f'    <h2>{t} のまとめ図：<span class="accent">{len(C)} の間違いを直した構成</span></h2>\n    {arch(D, 1)}', [(USE, sents(D.end_note))], f'みなと商店のまとめ図（タスク {t}）', case=cp('ゴールに戻る'), cls='episode big')
     ch = chunks(C, 9)
     for i, L in enumerate(ch, 1):
-        B.add(f'    <h2>{t} のまとめ：<span class="accent">よくある間違いと正しい設計</span>{pg(i, len(ch))}</h2>\n    <table class="kw recap"><thead><tr><th>よくある間違い</th><th>正しい設計</th></tr></thead><tbody>' + ''.join(f'<tr><td>{CIRC[c.n-1]} {c.wrong}</td><td class="used">{c.right}</td></tr>' for c in L) + '</tbody></table>', [(USE, ['左の間違いを見て、右の正しい設計と、その理由を言えるかを確認します。', '試験の誤答の選択肢は、左の列の形でよく出ます。'])], f'タスク {t} ・ 振り返り', case=cp('まとめ'))
+        B.add(f'    <h2>{t} のまとめ：<span class="accent">よくある間違いと正しい設計</span>{pg(i, len(ch))}</h2>\n    <table class="kw recap"><thead><tr><th>よくある間違い</th><th>正しい設計</th></tr></thead><tbody>' + ''.join(f'<tr><td>{cref(c.n)}　{c.wrong}</td><td class="used">{c.right}</td></tr>' for c in L) + '</tbody></table>', [(USE, ['左の間違いを見て、右の正しい設計と、その理由を言えるかを確認します。', '試験の誤答の選択肢は、左の列の形でよく出ます。'])], f'タスク {t} ・ 振り返り', case=cp('まとめ'))
     # 対応表
     n1 = len(B.out) + 1; ch = chunks(D.items, 3 if sum(len(en) + 2 * len(ja) for _i, en, ja, _c in D.items[:4]) > 1100 else 4); nc = len(ch); allq = sum(len(v) for v in qno.values()); assert {c for i in D.items for c in i[3]} == {c.n for c in C}, '項目に入っていないケースがある'
     B.add(f'    <h2>試験ガイドの<span class="accent">{len(D.items)}項目</span>すべてに、説明と確認問題がある</h2>\n    <table class="vs covtbl covsum"><thead><tr><th>タスク（試験ガイドの原文）</th><th>項目</th><th>確認問題</th><th>対応表</th></tr></thead><tbody><tr><th style="white-space:normal">Task {t}: {D.task_en}.<span class="ja">{D.task_ja}</span></th><td>{len(D.items)}/{len(D.items)}</td><td>{allq} 問</td><td>{"・".join(str(n1 + k) for k in range(1, nc + 1))}</td></tr></tbody></table>\n    <p class="caption">抜け 0件 ／ 全{len(D.items)}項目 ／ 確認問題 {allq}問（出典：SCS-C03 試験ガイド）</p>',
@@ -343,7 +359,9 @@ def build(D):
     miss = ICONS - set(sy); assert not miss, ('アイコンが無い', miss)
     b = head.find('<svg width="0"'); keep = ''.join(x for x in re.findall(r'<symbol id="ci-.*?</symbol>', head, re.S))
     head = head[:b] + '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>' + keep + ''.join(sy[i] for i in sorted(ICONS)) + f'<g id="shields">{motif(0)}</g><g id="shields2">{motif(1)}</g></defs></svg>\n<main class="deck">\n'
-    head = head.replace('</head>', '<style>.quiz pre{font-size:22px !important;margin:0}.quiz:has(pre) .q{padding-top:14px !important;padding-bottom:14px !important}.quiz:has(pre) .opt{padding-top:10px !important;padding-bottom:10px !important;min-height:0 !important}table.kw.recap td{padding:15px 24px;line-height:1.4}table.kw td{padding-top:20px;padding-bottom:20px}table.caselist td{padding:12px 28px}.bars{gap:12px}.bars .row{font-size:28px;grid-template-columns:640px minmax(0,1fr) 110px}.bars .row span:first-child{white-space:nowrap}.bars .track{height:26px}.bars{padding:20px 24px !important}.fact span{font-size:25px}.fact b{font-size:44px}.fact{padding:18px 24px}.bars+.facts+.caption{margin:0}.notes-list.sx b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.notes-list.sx li>div{min-width:0}.slide .callout:not(.answer){font-size:27px;line-height:1.6}.slide h2{font-size:46px}.covitem td:nth-child(4){width:190px!important}</style></head>', 1)
+    head = head.replace('</head>', '<style>' + figui.CSS + '.quiz pre{font-size:22px !important;margin:0}.quiz:has(pre) .q{padding-top:14px !important;padding-bottom:14px !important}.quiz:has(pre) .opt{padding-top:10px !important;padding-bottom:10px !important;min-height:0 !important}table.kw.recap td{padding:15px 24px;line-height:1.4}table.kw td{padding-top:20px;padding-bottom:20px}table.caselist td{padding:12px 28px}.bars{gap:12px}.bars .row{font-size:28px;grid-template-columns:640px minmax(0,1fr) 110px}.bars .row span:first-child{white-space:nowrap}.bars .track{height:26px}.bars{padding:20px 24px !important}.fact span{font-size:25px}.fact b{font-size:44px}.fact{padding:18px 24px}.bars+.facts+.caption{margin:0}.notes-list.sx b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.notes-list.sx li>div{min-width:0}.slide .callout:not(.answer){font-size:27px;line-height:1.6}.slide h2{font-size:46px}.covitem td:nth-child(4){width:190px!important}</style></head>', 1)
+    a = tail.index("(()=>{const S=JSON.parse(document.getElementById('svcdata')"); z = tail.index('</script>', a); tail = tail[:a] + figui.JS + '\n' + tail[z:]      # 図のホバーの動きと説明を、このデッキの物に入れ替える
+    tail, k = re.subn(r'(<script[^>]*id="svcdata"[^>]*>).*?(</script>)', lambda m: m[1] + json.dumps(dict(sorted(SVC.items())), ensure_ascii=False).replace('</', '<\\/') + m[2], tail, count=1, flags=re.S); assert k == 1
     tail = tail.replace('#6D28D9', AC); out = f'{ROOT}/decks/scs/{D.id}.html'; os.makedirs(os.path.dirname(out), exist_ok=True)
     open(out, 'w', encoding='utf-8').write(head + '\n'.join(B.out) + tail); print(D.id, len(B.out), '枚', nq, '問', len(C), 'ケース', '用語', len(G))
 if __name__ == '__main__':

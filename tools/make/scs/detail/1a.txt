@@ -1,6 +1,6 @@
 # SCS-C03 1.1 見直しの原稿：図（AWS 公式の書き方）と「詳しく」
 @図
-G cloud@1,0-5,2; region 東京リージョン@1,0-5,2; vpc 通販サイトの VPC@1,0-1,2; ext 社外@6,2-6,2 | u users お客様/通販サイトを利用 0,0; app alb ALB/通販サイト 1,0; st ec2 Amazon EC2/在庫 API 1,1; ec ec2 Amazon EC2/120 台のサーバー 1,2; api apigw API Gateway/会員 API 2,0; img s3 Amazon S3/会員の画像 2,1; cfg config AWS Config/設定の評価 2,2; gd guardduty GuardDuty/脅威の検出 3,0; mc macie Macie/機密データの検出 3,1; ct cloudtrail CloudTrail/API の記録 3,2; eb eventbridge EventBridge/重大度で選別 4,0; hub securityhub Security Hub CSPM/検出結果の集約 4,1; lk securitylake Security Lake/ログの一元化 4,2; sn sns Amazon SNS/担当者に通知 5,0; cw cwalarm CloudWatch/複合アラーム 5,1; fx ssmautomation SSM Automation/自動修復 5,2; us users セキュリティ担当/検出結果に対応 6,0; xs onprem 監視センター/ログを分析 6,2 | u>app app>api app>st api>img api>gd st>img ec>cfg img>mc mc>hub gd>eb eb>sn sn>us cw>sn hub>fx ct>lk lk>xs
+G cloud@1,0-5,2; region 東京リージョン@1,0-5,2; vpc 通販サイトの VPC@1,0-1,2 | u users お客様/通販サイトを利用 0,1; app alb ALB/通販サイト 1,0; ec ec2 Amazon EC2/120 台のサーバー 1,2; st ec2 Amazon EC2/在庫 API 1,1; api apigw API Gateway/会員 API 2,0; img s3 Amazon S3/会員の画像 2,1; mc macie Macie/機密データの検出 2,2; ct cloudtrail CloudTrail/API の記録 3,1; gd guardduty GuardDuty/脅威の検出 3,0; cfg config AWS Config/設定の評価 5,2; hub securityhub Security Hub CSPM/検出結果の集約 5,0; eb eventbridge EventBridge/重大度で選別 4,0; fx ssmautomation SSM Automation/自動修復 4,2; cw cwalarm CloudWatch/複合アラーム 5,1; sn sns Amazon SNS/担当者に通知 4,1; lk securitylake Security Lake/ログの一元化 3,2; us users セキュリティ担当/検出結果に対応 6,1; xs onprem 監視センター/ログを分析 6,2 | u>app u>api app>ec ec>st api>img img>mc mc>hub ct>gd gd>hub cfg>hub hub>eb eb>sn eb>fx sn>us api>cw cw>sn ct>lk lk>xs
 @1 GuardDuty・Macie・CloudTrail を脅威ごとに選ぶ
 L cloud@0,0-1,1; acct 本番アカウント@0,0-1,1 | w ec2 Amazon EC2/通販サイト 0,0; d s3 Amazon S3/会員の画像 0,1; s s3 Amazon S3/全部のログ 1,0!; u users セキュリティ担当/何を見るか未定 2,0! | w>s=ログ d>s=ログ s>u!
 R cloud@0,0-1,1; acct 本番アカウント@0,0-1,1 | w ec2 Amazon EC2/通販サイト 0,0; d s3 Amazon S3/会員の画像 0,1; g guardduty GuardDuty/不審な通信を検出 1,0; m macie Macie/個人情報を検出 1,1; u users セキュリティ担当/検出結果に対応 2,0 | w>g=通信 d>m=内容 g>u m>u
@@ -90,6 +90,9 @@ R cloud@1,0-3,1; region 東京@1,0-1,1; region 大阪@2,0-2,1; region バージ�
 比|仕 集約のデータの複製に、追加の料金はかかりません。取り込みと評価の料金は、元のリージョンで発生します。|違 GuardDuty の画面はリージョンごとです。リージョンをまたいで見るには、Security Hub CSPM などの集約が必要です。|試 「複数のアカウント」は委任管理者、「複数のリージョン」はホームリージョンの設定です。両方が必要な問題もあります。|注 ホームリージョンを変えるには、集約の設定をいったん削除してから作り直します。
 MT リンクされたリージョンの検出結果を、ホームリージョンに複製する
 M cloud@0,0-3,2; region 大阪リージョン（リンク）@0,0-1,2; region 東京リージョン（ホーム）@3,0-3,2 | g guardduty GuardDuty/脅威 0,0; i inspector Inspector/脆弱性 0,1; m macie Macie/機密データ 0,2; l securityhub Security Hub CSPM/ASFF で受信 1,1; h securityhub Security Hub CSPM/全リージョンを集約 3,1; u users 担当者/状態を更新 4,1 | g>l:1 i>l m>l l>h:2=複製 h>l:3=更新 u>h
+S 検出結果を ASFF で受け取る｜各サービスの検出結果を、共通の形式 ASFF で受け取ります。
+S ホームリージョンに複製する｜検出結果とコントロールの状態を複製します。対象は、Security Hub CSPM が有効なリージョンだけです。
+S 状態の変更を元に反映する｜ホームリージョンで変更したワークフローの状態は、元のリージョンにも反映されます。
 図|仕 新しく使い始めたリージョンも、将来のリージョンを自動でリンクする設定で対象にできます。|違 Security Lake の「ロールアップリージョン」は元のログの集約、Security Hub CSPM の「ホームリージョン」は検出結果の集約です。|試 「あるリージョンの結果だけが集約されない」→ そのリージョンで Security Hub CSPM が有効かを確認します。
 TT Security Hub CSPM は基準での評価、Security Hub は関連付け
 表|違 CSPM の検出結果の多くは、AWS Config のルールの評価で作られます。Config が記録していないリソースは評価されません。|試 「CIS や PCI DSS の基準で評価」→ Security Hub CSPM です。|注 古い教材の「Security Hub」は、今の Security Hub CSPM を指すことがほとんどです。

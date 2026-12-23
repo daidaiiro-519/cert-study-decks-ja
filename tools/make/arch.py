@@ -20,13 +20,15 @@
 大きさ  'side'（比較の片側 768×396）・'arch'（構成図 1130×720）・'goal'（完成図 1664×770）、または (幅, 高さ)
 枠      (種類, 題, 左の列, 上の段, 右の列, 下の段)。範囲が入れ子なら、描く線も入れ子になる。交わる枠は誤り
         種類: cloud acct region vpc az public private sg asg dc（企業データセンター） ec2 sfn box（任意の枠） vendor（ほかの会社）。題が '' なら既定の名前
-部品    id=(アイコン, 名前, 役目, 列, 段[, dict(n=ケースの番号か番号の一覧, tone='bad'|'key')])
+部品    id=(アイコン, 名前, 役目, 列, 段[, dict(n=ケースの番号か番号の一覧, cs=ケースの番号の一覧, st=状態の文, tone='bad'|'key')])
+        n はアイコンの左上の丸い番号。st は役目の下に色を付けて書く状態（いまの問題、直した後）。cs は、その下の「ケース7」の札（番号ごとに、href(番号) へのリンクと tip(番号) の説明が付く）
         名前が '' なら、アイコンから公式の短い名前を入れる。列と段は 0 から。間に置くときは 1.5 のように書く
         アイコンの代わりに 'tag'（設定・ポリシー・データなど、公式のアイコンがない物）を書くと、文字だけの札になる
 線      (始点, 終点[, 番号か文か (番号, 文)[, 種類]])。種類: 'dash'（非同期・複製・参照） 'bad'（よくない流れ） 'x'（遮断） 'both'（往復）。'bad dash' のように重ねてよい
 線は直角に曲げ、部品・札・枠の題を避けて引く。避けられない、文字が入らない、枠が交わる、枠の外の物が枠の中に入る、どの線ともつながらない部品があるときは ArchError で止める（strict=False なら PROBLEMS に残して描く）。
+線・線の番号・線の文には data-n="番号"、hook(種類, 部品か枠, SVG) を渡すと、部品（'part'。p['ns'] は、つながる線の番号）と枠の題（'frame'）を包める（ホバーの説明を付けるとき）。
 アイコンは <use href="#aws-…">。中身は parts/icons.json の symbol を、使う側が入れる（icons_of(svg) で一覧）。"""
-import heapq, html, json, math, os, re
+import heapq, html, json, math, os, re, zlib
 HERE = os.path.dirname(os.path.abspath(__file__))
 SIZES = {'side': (768, 396), 'arch': (1130, 720), 'goal': (1664, 770)}
 INK, MUTE, LINE, BAD = '#1F2328', '#414D5C', '#545B64', '#B42318'
@@ -62,7 +64,7 @@ _NOHEAD = set('、。）」』】・ー々ぁぃぅぇぉっゃゅょァィゥ�
 def wrap(t, w, fs):
     """英数字とカタカナの語の途中で切らずに、幅 w で折り返す"""
     out, cur = [], ''
-    for k in [z for v in re.findall(r"[A-Za-z0-9_./:%\-+()*@#$&'\"=]+ ?|[ァ-ヶー]+|[一-龥々]{1,4}|.", str(t)) for z in (_KANA.split(v) if len(v) > 7 and v[0] >= 'ァ' and v[0] <= 'ヶ' else [v]) if z]:
+    for k in [z for v in re.findall(r"\d+ ?(?:[一-龥]{1,2}|つ)|[A-Za-z0-9_./:%\-+()*@#$&'\"=]+ ?|[ァ-ヶー]+|[一-龥々]{1,4}|.", str(t)) for z in (_KANA.split(v) if len(v) > 7 and v[0] >= 'ァ' and v[0] <= 'ヶ' else [v]) if z]:
         if cur and tw((cur + k).rstrip(), fs) > w and k[0] not in _NOHEAD:
             tail = ''
             while cur and cur[-1] in '（「『': tail = cur[-1] + tail; cur = cur[:-1]
@@ -81,13 +83,14 @@ def seg_hits(x1, y1, x2, y2, r):
     a, b, c, d = min(x1, x2), max(x1, x2), min(y1, y2), max(y1, y2)
     return a < r[2] and b > r[0] and c < r[3] and d > r[1]
 
-def draw(size, title, frames=(), parts=None, lines=(), accent='#6D28D9', colw=None, strict=True, aria=None, fs=None, inner=False):
+def draw(size, title, frames=(), parts=None, lines=(), accent='#6D28D9', colw=None, strict=True, aria=None, fs=None, inner=False, hook=None, href=None, tip=None):
     W, H = SIZES.get(size, size); small = (W, H) == SIZES['side']; err = []; parts = parts or {}
     FN, FS = fs or ((19, 18) if small else (18, 17)); TT = 18 if small else 17
     P = {}
     for i, p in parts.items():
         ic, nm, role, c, r = p[:5]; o = p[5] if len(p) > 5 else {}
-        P[i] = dict(ic=ic, name=nm or NAME.get(ic, ''), role=role or '', c=float(c), r=float(r), n=[o['n']] if isinstance(o.get('n'), (int, str)) else list(o.get('n', ())), tone=o.get('tone', ''))
+        P[i] = dict(id=i, ic=ic, name=nm or NAME.get(ic, ''), role=role or '', c=float(c), r=float(r), n=[o['n']] if isinstance(o.get('n'), (int, str)) else list(o.get('n', ())), cs=list(o.get('cs', ())), st=o.get('st', ''), ns=[], tone=o.get('tone', ''))
+        P[i]['cw'] = 16 + tw('ケース', 16) + sum(tw(v, 17) + 8 for v in P[i]['cs']) + 9 * (len(P[i]['cs']) - 1) if P[i]['cs'] else 0; P[i]['ch'] = 30 if P[i]['cs'] else 0
         if not P[i]['name']: err.append(f'名前がない：{i}（{ic}）')
     G = []
     for f in frames:                                                           # 範囲は、列と段か、中に入れる部品の id の一覧
@@ -125,11 +128,11 @@ def draw(size, title, frames=(), parts=None, lines=(), accent='#6D28D9', colw=No
             fix |= set(big)
     def minw(p):
         m = 24 if p['ic'] == 'tag' else 0; f = lambda t, fs: next((w for w in range(56, 420, 6) if len(q := wrap(t, w, fs)) <= 2 and all(tw(x, fs) <= w + 2 for x in q)), 420)
-        return max([f(p['name'], FN)] + ([f(p['role'], FS)] if p['role'] else [])) + m + 12
+        return max([f(p['name'], FN), p['cw']] + [f(p[k], FS) for k in ('role', 'st') if p[k]]) + m + 12
     free = W - sum(gx) - 4; nw = [max([minw(p) for p in P.values() if p['c'] == i] + [70]) for i in range(C)]
     cw = [free * v / sum(colw[:C]) for v in colw[:C]] if colw else share(free, nw)
     if sum(nw) > free + 2: err.append(f'列の幅が足りない（要る {sum(nw):.0f} > {free:.0f}）')
-    def lab(p, w): return 23 * len(wrap(p['name'], w, FN)) + (21 * len(wrap(p['role'], w, FS)) if p['role'] else 0) + 4
+    def lab(p, w): return 23 * len(wrap(p['name'], w, FN)) + sum(21 * len(wrap(p[k], w, FS)) for k in ('role', 'st') if p[k]) + 4 + p['ch']
     def need(ic): return [max([(ic if p['ic'] != 'tag' else 16) + lab(p, cw[min(int(p['c']), C - 1)] - (34 if p['ic'] == 'tag' else 10)) + 6 for p in P.values() if p['r'] == j] + [40]) for j in range(M)]
     room = H - sum(gy) - 4; IC = next((v for v in (64, 56, 48) if sum(need(v)) + 16 * M <= room), 48); rhs = share(room, need(IC))
     if sum(need(IC)) > room + 4: err.append(f'段の高さが足りない（要る {sum(need(IC)):.0f} > {room:.0f}）')
@@ -144,11 +147,11 @@ def draw(size, title, frames=(), parts=None, lines=(), accent='#6D28D9', colw=No
     for i, p in P.items():
         p['x'] = cen(X0, lambda k: cw[k], p['c']); lw = cw[min(int(p['c']), C - 1)] - 10; p['w'] = lw
         if p['ic'] == 'tag':
-            p['nl'] = wrap(p['name'], lw - 24, FN); p['rl'] = wrap(p['role'], lw - 24, FS) if p['role'] else []
-            p['bw'] = min(lw, max([tw(t, FN) for t in p['nl']] + [tw(t, FS) for t in p['rl']]) + 26); p['bh'] = 16 + 24 * len(p['nl']) + 22 * len(p['rl'])
-        else: p['nl'] = wrap(p['name'], lw, FN); p['rl'] = wrap(p['role'], lw, FS) if p['role'] else []
-        if len(p['nl']) > 2 or len(p['rl']) > 2 or any(tw(t, FN) > lw + 2 for t in p['nl']) or any(tw(t, FS) > lw + 2 for t in p['rl']): err.append(f'札の文が入らない：{p["name"]}／{p["role"]}')
-        p['lh'] = 4 + 23 * len(p['nl']) + 21 * len(p['rl'])
+            p['nl'] = wrap(p['name'], lw - 24, FN); p['rl'] = wrap(p['role'], lw - 24, FS) if p['role'] else []; p['sl'] = wrap(p['st'], lw - 24, FS) if p['st'] else []
+            p['bw'] = min(lw, max([tw(t, FN) for t in p['nl']] + [tw(t, FS) for t in p['rl'] + p['sl']] + [p['cw'] - 12]) + 26); p['bh'] = 16 + 24 * len(p['nl']) + 22 * len(p['rl'] + p['sl']) + p['ch']
+        else: p['nl'] = wrap(p['name'], lw, FN); p['rl'] = wrap(p['role'], lw, FS) if p['role'] else []; p['sl'] = wrap(p['st'], lw, FS) if p['st'] else []
+        if len(p['nl']) > 2 or len(p['rl']) > 2 or len(p['sl']) > 2 or any(tw(t, FN) > lw + 2 for t in p['nl']) or any(tw(t, FS) > lw + 2 for t in p['rl'] + p['sl']): err.append(f'札の文が入らない：{p["name"]}／{p["role"]}')
+        p['lh'] = 4 + 23 * len(p['nl']) + 21 * len(p['rl'] + p['sl']) + p['ch']
     rows = {}
     for p in P.values(): rows.setdefault(p['r'], []).append(p)
     def rowtop(r): j = int(r); return Y0[j] + rhs[j] / 2 if r == j else (Y0[j] + rhs[j] / 2 + Y0[j + 1] + rhs[j + 1] / 2) / 2
@@ -158,7 +161,7 @@ def draw(size, title, frames=(), parts=None, lines=(), accent='#6D28D9', colw=No
             cy = top + IC / 2 if has else rowtop(r); p['y'] = cy
             if p['ic'] == 'tag': w, h = p['bw'], p['bh']; p['i'] = (p['x'] - w / 2, cy - h / 2, p['x'] + w / 2, cy + h / 2); p['l'] = None; p['bot'] = cy + h / 2
             else:
-                w = max([tw(t, FN) for t in p['nl']] + [tw(t, FS) for t in p['rl']] + [0]) + 8; p['i'] = (p['x'] - IC / 2, cy - IC / 2, p['x'] + IC / 2, cy + IC / 2)
+                w = max([tw(t, FN) for t in p['nl']] + [tw(t, FS) for t in p['rl'] + p['sl']] + [p['cw'] - 8, 0]) + 8; p['i'] = (p['x'] - IC / 2, cy - IC / 2, p['x'] + IC / 2, cy + IC / 2)
                 p['l'] = (p['x'] - w / 2, cy + IC / 2 + 3, p['x'] + w / 2, cy + IC / 2 + p['lh'] + 3); p['bot'] = p['l'][3]
             p['q'] = p['i'] if p['ic'] == 'tag' or not p['tone'] else (min(p['i'][0], p['l'][0]) - 5, p['i'][1] - 7, max(p['i'][2], p['l'][2]) + 5, p['bot'] + 4)
             if p['q'] is not p['i']: p['bot'] = p['q'][3]
@@ -312,40 +315,52 @@ def draw(size, title, frames=(), parts=None, lines=(), accent='#6D28D9', colw=No
         if mark: l['np'] = (x, y); put.append((x - NR, y - NR, x + NR, y + NR))
         if r: l['tp'] = r; l['tv'] = v; put.append(r)
     # ---- 描く
-    uid = 'a' + format(abs(hash((title, W))) % 0xFFFF, 'x'); o = []
+    uid = 'a' + format(zlib.crc32(f'{title}{W}{len(P)}{len(L)}'.encode()) & 0xFFFFFF, 'x'); o = []; hook = hook or (lambda kind, x, svg: svg); dn = lambda l: f' data-n="{l["n"]}"' if l['n'] else ''
+    def chip(p, y):                                                            # 「ケース7」の札。番号ごとに選べる
+        c = BAD if p['tone'] == 'bad' else accent; x = p['x'] - p['cw'] / 2; o.append(R(x, y, p['cw'], 25, 12.5, c, c)); a = x + 8 + tw('ケース', 16); one = len(p['cs']) == 1
+        if not one: o.append(T(x + 8, y + 18, 'ケース', 16, '#FFFFFF', True, 'start'))
+        for z, v in enumerate(p['cs']):
+            if z: o.append(T(a + 4.5, y + 18, '・', 16, '#FFFFFF', True)); a += 9
+            w = tw(v, 17) + 8; b = (x, p['cw']) if one else (a, w); g = R(b[0], y, b[1], 25, 12.5, c, c) + (T(x + 8, y + 18, 'ケース', 16, '#FFFFFF', True, 'start') if one else '') + T(a + w / 2, y + 18.5, v, 17, '#FFFFFF', True, ex=' data-num="1"')
+            o.append(f'<a class="casenum" href="{href(v)}" data-c="{v}"' + (f' data-tip="{html.escape(tip(v))}"' if tip else '') + f'>{g}</a>' if href else g); a += w
     mk = lambda i, c: f'<marker id="{uid}{i}" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="{5.6 if small else 6}" markerHeight="{5.6 if small else 6}" orient="auto-start-reverse"><path d="M2 1.5L10 6L2 10.5" fill="none" stroke="{c}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></marker>'
     for g in sorted(G, key=lambda g: -(g['b'][2] - g['b'][0] + 1) * (g['b'][3] - g['b'][1] + 1)):
         b, f, tc, ds, ic, _ = FRAME[g['k']]; l, t, r, u = g['r']
         o.append(R(l, t, r - l, u - t, 0, f or 'none', b, 2, (f' stroke-dasharray="{ds}"' if ds else '') + ' data-frame="1"'))
     for g in G:
         b, f, tc, ds, ic, _ = FRAME[g['k']]; l, t, r, u = g['r']
-        if ic: o.append(f'<use href="#aws-{ic}" x="{l:.1f}" y="{t:.1f}" width="26" height="26"/>')
-        o.append(R(l, t, g['tw'] + 6, 27) + T(l + (32 if ic else 9), t + 20, g['t'], TT, tc, True, 'start'))
+        o.append(hook('frame', g, (f'<use href="#aws-{ic}" x="{l:.1f}" y="{t:.1f}" width="26" height="26"/>' if ic else '') + R(l, t, g['tw'] + 6, 27) + T(l + (32 if ic else 9), t + 20, g['t'], TT, tc, True, 'start', ' class="nm"')))
     for l in L:
         if not l['p']: continue
         c = BAD if l['tone'] == 'bad' else LINE; m = uid + ('B' if l['tone'] == 'bad' else 'N')
-        o.append('<path d="M' + ' L'.join(f'{x:.1f} {y:.1f}' for x, y in l['p']) + f'" fill="none" stroke="{c}" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#{m})"' + (f' marker-start="url(#{m})"' if 'both' in l['k'] else '') + (' stroke-dasharray="7 5"' if 'dash' in l['k'] else '') + '/>')
+        if l['n']: P[l['a']]['ns'].append(l['n']); P[l['b']]['ns'].append(l['n'])
+        o.append('<path' + dn(l) + ' d="M' + ' L'.join(f'{x:.1f} {y:.1f}' for x, y in l['p']) + f'" fill="none" stroke="{c}" stroke-width="2.4" stroke-linejoin="round" marker-end="url(#{m})"' + (f' marker-start="url(#{m})"' if 'both' in l['k'] else '') + (' stroke-dasharray="7 5"' if 'dash' in l['k'] else '') + '/>')
     for p in P.values():
-        (x1, y1, x2, y2), t = p['i'], p['tone']; c = BAD if t == 'bad' else accent if t == 'key' else INK
+        (x1, y1, x2, y2), t = p['i'], p['tone']; c = BAD if t == 'bad' else accent if t == 'key' else INK; k0 = len(o)
         if p['ic'] == 'tag':
             o.append(R(x1, y1, x2 - x1, y2 - y1, 6, '#FFF5F3' if t == 'bad' else '#FFFFFF', c if t else '#7D8998', 2 if t else 1.6, ' data-card="1"')); y = y1 + 8
-            for s in p['nl']: o.append(T(p['x'], y + 18, s, FN, c, True)); y += 24
+            for s in p['nl']: o.append(T(p['x'], y + 18, s, FN, c, True, ex=' class="nm"')); y += 24
             for s in p['rl']: o.append(T(p['x'], y + 16, s, FS, MUTE)); y += 22
+            for s in p['sl']: o.append(T(p['x'], y + 16, s, FS, BAD if t == 'bad' else accent, True)); y += 22
         else:
             if t: q = p['q']; o.append(R(q[0], q[1], q[2] - q[0], q[3] - q[1], 8, '#FFF5F3' if t == 'bad' else '#FFFFFF', c, 2, ' data-frame="1"'))
             o.append(f'<use href="#{p["ic"] if p["ic"].startswith("ci-") else "aws-" + p["ic"]}" x="{x1:.1f}" y="{y1:.1f}" width="{IC}" height="{IC}"' + (f' color="{c if t else INK}"' if p['ic'].startswith('ci-') else '') + '/>')
             a, b, d, e = p['l']; o.append(R(a, b, d - a, e - b)); y = b + 1
-            for s in p['nl']: o.append(T(p['x'], y + 18, s, FN, c, True)); y += 23
+            for s in p['nl']: o.append(T(p['x'], y + 18, s, FN, c, True, ex=' class="nm"')); y += 23
             for s in p['rl']: o.append(T(p['x'], y + 16, s, FS, MUTE)); y += 21
+            for s in p['sl']: o.append(T(p['x'], y + 16, s, FS, BAD if t == 'bad' else accent, True)); y += 21
+        o[k0:] = [hook('part', p, ''.join(o[k0:]))]
+        if p['cs']: chip(p, y + 4)
         for k, n in enumerate(p['n']): cx = x1 + 1 + k * 27; o.append(R(cx - 14, y1 - 14, 28, 28, 14, accent, '#FFFFFF', 2) + T(cx, y1 + 6, n, 17, '#FFFFFF', True, ex=' data-num="1"'))
     for l in L:
         if l.get('np'):
             x, y = l['np']
             if 'x' in l['k']: o.append(R(x - 14, y - 14, 28, 28, 14, BAD, '#FFFFFF', 2) + f'<path d="M{x - 5.5:.1f} {y - 5.5:.1f}l11 11m0 -11l-11 11" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>')
-            else: o.append(R(x - NR, y - NR, 2 * NR, 2 * NR, NR, BAD if l['tone'] == 'bad' else accent, '#FFFFFF', 2) + T(x, y + 6.3, l['n'], 18, '#FFFFFF', True, ex=' data-num="1"'))
+            else: o.append(f'<g{dn(l)}>' + R(x - NR, y - NR, 2 * NR, 2 * NR, NR, BAD if l['tone'] == 'bad' else accent, '#FFFFFF', 2) + T(x, y + 6.3, l['n'], 18, '#FFFFFF', True, ex=' data-num="1"') + '</g>')
         if l.get('tp'):
-            r = l['tp']; o.append(R(r[0], r[1], r[2] - r[0], r[3] - r[1]))
+            r = l['tp']; o.append(f'<g{dn(l)}>' + R(r[0], r[1], r[2] - r[0], r[3] - r[1]))
             for k, v in enumerate(l['tv']): o.append(T((r[0] + r[2]) / 2, r[1] + 17 + 21 * k, v, TT, BAD if l['tone'] == 'bad' else '#2F3A47', True, ex=' stroke="#FFFFFF" stroke-width="4" paint-order="stroke" stroke-linejoin="round"'))
+            o.append('</g>')
     err = list(dict.fromkeys(err)); PROBLEMS.extend(f'{title}：{e}' for e in err)
     if err and strict: raise ArchError(f'{title}：' + '／'.join(err))
     say = aria or f'{title}。' + '、'.join(f'{P[l["a"]]["name"]}{"（" + P[l["a"]]["role"] + "）" if P[l["a"]]["role"] else ""}から{P[l["b"]]["name"]}{"（" + P[l["b"]]["role"] + "）" if P[l["b"]]["role"] else ""}へ' + (f'「{l["t"]}」' if l['t'] else '') + ('（遮断）' if 'x' in l['k'] else '') for l in L)

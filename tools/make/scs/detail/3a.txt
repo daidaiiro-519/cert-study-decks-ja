@@ -20,7 +20,10 @@ TT 脅威の種類から、エッジの対策を選ぶ
 L cloud@1,0-2,1; vpc@2,0-2,0; pub@2,0-2,0 | x internet 攻撃者/ALB の名前を発見 0,0!; c cloudfront CloudFront/WAF あり 1,1; a alb 公開の ALB/WAF を通らない 2,0! | x>a! c>a
 R cloud@1,0-2,0; vpc@2,0-2,0; priv@2,0-2,0 | x internet 利用者と攻撃者/入口は 1 つ 0,0; c cloudfront CloudFront/WAF あり 1,0; a alb 内部の ALB/公開の IP なし 2,0 | x>c c>a
 MT オリジンの種類ごとに、CloudFront だけを許可する
-M cloud@1,0-4,2; vpc@3,0-4,1; priv@4,0-4,0; pub@4,1-4,1 | u users 利用者/HTTPS 0,1; c cloudfront CloudFront/1 つの入口 1,1; v vpce VPC オリジン/内部の接続 3,0; p alb 内部の ALB/公開の IP なし 4,0; h alb 公開の ALB/ヘッダーを確認 4,1; s s3 Amazon S3/バケットポリシー 4,2; o permissions OAC/署名を付ける 3,2 | u>c c>v:1 v>p c>h:2 c>o:4 o>s
+M cloud@1,0-4,2; vpc@3,0-4,1; priv@4,0-4,0; pub@4,1-4,1 | u users 利用者/HTTPS 0,1; c cloudfront CloudFront/1 つの入口 1,1; v vpce VPC オリジン/内部の接続 3,0; p alb 内部の ALB/公開の IP なし 4,0; h alb 公開の ALB/ヘッダーを確認 4,1; s s3 Amazon S3/バケットポリシー 4,2; o permissions OAC/署名を付ける 3,2 | u>c c>v:1 v>p c>h:2 c>o:3 o>s
+S 内部の ALB に VPC オリジンで接続｜VPC オリジンなら、CloudFront がプライベートサブネットの ALB に接続できます。
+S 公開の ALB はヘッダーで確認｜CloudFront がカスタムヘッダーを付け、ALB のルールで確認します。接続元は、CloudFront のマネージドプレフィックスリストで制限します。
+S S3 は OAC の署名で許可する｜OAC の署名と、ディストリビューションの ARN の条件で、S3 の読み取りを許可します。
 比|仕 VPC オリジンを使うと、CloudFront がプライベートサブネットの ALB、NLB、EC2 に接続できます。|違 OAC は S3 や Lambda 関数 URL に使います。ALB には使えません。|試 「シークレットを管理せずに ALB を守る」→ VPC オリジンです。|注 ALB の DNS 名を隠すだけでは、IP の走査で見つかります。
 図|仕 公開の ALB では、カスタムヘッダーの値を ALB のリスナールールで確認し、CloudFront の IP のプレフィックスリストでも絞ります。|違 OAI は古い方式です。SSE-KMS や新しいリージョンに対応する OAC を選びます。|試 「S3 を CloudFront からだけ読ませる」→ OAC とバケットポリシーです。
 CT AWS:SourceArn で、自社のディストリビューションだけを許可
