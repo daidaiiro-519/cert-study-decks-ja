@@ -27,7 +27,9 @@
 線      (始点, 終点[, 番号か文か (番号, 文)[, 種類]])。種類: 'dash'（非同期・複製・参照） 'bad'（よくない流れ） 'x'（遮断） 'both'（往復）。'bad dash' のように重ねてよい
 線は直角に曲げ、部品・札・枠の題を避けて引く。避けられない、文字が入らない、枠が交わる、枠の外の物が枠の中に入る、どの線ともつながらない部品があるときは ArchError で止める（strict=False なら PROBLEMS に残して描く）。
 アイコンは <use href="#aws-…">。中身は parts/icons.json の symbol を、使う側が入れる（icons_of(svg) で一覧）。"""
-import heapq, html, json, math, os, re
+import functools, heapq, html, json, math, os, re
+import sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import jaline
 HERE = os.path.dirname(os.path.abspath(__file__))
 SIZES = {'side': (768, 396), 'arch': (1130, 720), 'goal': (1664, 770)}
 INK, MUTE, LINE, BAD = '#1F2328', '#414D5C', '#545B64', '#B42318'
@@ -89,11 +91,12 @@ def wrap(t, w, fs):
             out.append(cur.rstrip()); cur = tail + k
         else: cur += k
     out.append(cur.rstrip())
-    if len(out) == 2 and tw(out[1], fs) < tw(out[0], fs) * .34:              # 2 行目だけ短いときは、釣り合う所で切る
-        for f in (.62, .7, .78, .86, .93):
-            o = wrap(t, w * f, fs) if f * w > fs * 4 else out
-            if len(o) == 2: return o
-    return out
+    return (jaline.two(t, w + 1, lambda x: tw(x, fs), names()) or out) if len(out) == 2 else out      # 2 行のときは、文節の切れ目で、長さの近い 2 行にする
+@functools.lru_cache(1)
+def names():
+    """途中で折り返したくない、2 語以上の公式の名前"""
+    N = {v[0] for v in NAMES.values()} | set(NAMES) | {v[0] for v in SVCD.values()} | {k for k in NAMES}; N |= {re.sub(r'^(?:Amazon|AWS) ', '', n) for n in N}
+    return tuple(sorted(n for n in N if ' ' in n))
 def R(x, y, w, h, rx=0, fill='none', st='none', sw=0, ex=''): return f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" rx="{rx}" fill="{fill}" stroke="{st}" stroke-width="{sw}"{ex}/>'
 def T(x, y, s, fs, c=INK, b=False, a='middle', ex=''): return f'<text x="{x:.1f}" y="{y:.1f}" font-size="{fs}" font-weight="{700 if b else 400}" fill="{c}" text-anchor="{a}"{ex}>{esc(s)}</text>'
 def hitr(a, b, m=0): return a[0] < b[2] - m and b[0] < a[2] - m and a[1] < b[3] - m and b[1] < a[3] - m
@@ -322,24 +325,25 @@ def draw(size, title, frames=(), parts=None, lines=(), accent='#6D28D9', colw=No
         V = [[l['t']]] + ([wrap(l['t'], f * tw(l['t'], TT), TT) for f in (.55, .62, .7, .8)] if len(l['t']) > 5 else [])
         return [(v, max(tw(x, TT) for x in v) + 6, 21 * len(v) + 1, 14 * i) for i, v in enumerate(V) if len(v) <= 2 and (i == 0 or len(v) == 2)]
     for l in sorted((l for l in L if l['p'] and (l['n'] or l['t'] or 'x' in l['k'])), key=lambda l: sum(abs(x1 - x2) + abs(y1 - y2) for (x1, y1), (x2, y2) in zip(l['p'], l['p'][1:]))):
-        mark = bool(l['n']) or 'x' in l['k']; best = None
+        mark = bool(l['n']) or 'x' in l['k']; pair = 16 if l['n'] and 'x' in l['k'] else 0; best = None      # 番号のある遮断の線は、番号と × を並べる
         for x, y, hz, d, n in pts_of(l):
-            r0 = (x - NR - 1, y - NR - 1, x + NR + 1, y + NR + 1) if mark else None
-            if mark and (not free(r0) or d < 4): continue
+            NX, NY = (NR + pair, NR) if hz else (NR, NR + pair)
+            r0 = (x - NX - 1, y - NY - 1, x + NX + 1, y + NY + 1) if mark else None
+            if mark and (not free(r0) or d < 4 + pair): continue
             base = 60 * shared(l, x, y) - min(n, 160) * .25 - min(d, 60) * .3 + (n / 2 - d) * .06 + (max(0, 26 - d) * 2 + 25 * fbad(r0) if mark else 0)
             for v, w, h, ex in texts(l):
                 if not v: opt = [(None, 0)]
-                elif mark and hz: opt = [((x - w / 2, y - NR - 1 - h, x + w / 2, y - NR - 1), 0), ((x - w / 2, y + NR + 1, x + w / 2, y + NR + 1 + h), 5), ((x + NR + 3, y - 4 - h, x + NR + 3 + w, y - 4), 3), ((x - NR - 3 - w, y - 4 - h, x - NR - 3, y - 4), 3), ((x + NR + 3, y + 4, x + NR + 3 + w, y + 4 + h), 6), ((x - NR - 3 - w, y + 4, x - NR - 3, y + 4 + h), 6)]
+                elif mark and hz: opt = [((x - w / 2, y - NY - 1 - h, x + w / 2, y - NY - 1), 0), ((x - w / 2, y + NY + 1, x + w / 2, y + NY + 1 + h), 5), ((x + NX + 3, y - 4 - h, x + NX + 3 + w, y - 4), 3), ((x - NX - 3 - w, y - 4 - h, x - NX - 3, y - 4), 3), ((x + NX + 3, y + 4, x + NX + 3 + w, y + 4 + h), 6), ((x - NX - 3 - w, y + 4, x - NX - 3, y + 4 + h), 6)]
                 elif hz: opt = [((x - w / 2, y - 4 - h, x + w / 2, y - 4), 0), ((x - w / 2, y + 4, x + w / 2, y + 4 + h), 5)]
                 else: g = NR + 3 if mark else 6; opt = [((x + g, y - h / 2, x + g + w, y + h / 2), 0), ((x - g - w, y - h / 2, x - g, y + h / 2), 3)]
                 for r, s in opt:
                     if r and not free(r): continue
                     c = base + ex + s + (200 * sum(seg_hits(q[0], q[1], q[2], q[3], r) for q in segs) + 30 * fbad(r) + (max(0, w / 2 - d) * .3 if hz else 0) if r else 0)
-                    if best is None or c < best[0]: best = (c, x, y, r, v)
+                    if best is None or c < best[0]: best = (c, x, y, r, v, NX, NY)
         if best is None: err.append(f'線の番号か文を置けない：{l["n"] or ""}{l["t"] or ("×" if "x" in l["k"] else "")}（{P[l["a"]]["name"]}→{P[l["b"]]["name"]}）'); continue
-        c, x, y, r, v = best
+        c, x, y, r, v, NX, NY = best
         if r and any(seg_hits(q[0], q[1], q[2], q[3], (r[0] + 2, r[1] + 3, r[2] - 2, r[3] - 3)) for q in segs): err.append(f'線の文が、線に重なる：{l["t"]}')
-        if mark: l['np'] = (x, y); put.append((x - NR, y - NR, x + NR, y + NR))
+        if mark: l['np'] = (x, y, NX - NR, NY - NR); put.append((x - NX, y - NY, x + NX, y + NY))
         if r: l['tp'] = r; l['tv'] = v; put.append(r)
     # ---- 描く
     uid = 'a' + format(abs(hash((title, W))) % 0xFFFF, 'x'); o = []
@@ -371,9 +375,10 @@ def draw(size, title, frames=(), parts=None, lines=(), accent='#6D28D9', colw=No
         if 'pill' in p: o.append(pill(*p['pill'], p['n'], accent, cases))
     for l in L:
         if l.get('np'):
-            x, y = l['np']
-            if 'x' in l['k']: o.append(R(x - 14, y - 14, 28, 28, 14, BAD, '#FFFFFF', 2) + f'<path d="M{x - 5.5:.1f} {y - 5.5:.1f}l11 11m0 -11l-11 11" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>')
-            else: o.append(f'<g class="fn" data-n="{l["n"]}">' + R(x - NR, y - NR, 2 * NR, 2 * NR, NR, BAD if l['tone'] == 'bad' else accent, '#FFFFFF', 2) + T(x, y + 6.3, l['n'], 18, '#FFFFFF', True, ex=' data-num="1"') + '</g>')
+            x, y, ax, ay = l['np']
+            if 'x' in l['k']: o.append(R(x + ax - 14, y + ay - 14, 28, 28, 14, BAD, '#FFFFFF', 2) + f'<path d="M{x + ax - 5.5:.1f} {y + ay - 5.5:.1f}l11 11m0 -11l-11 11" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>')
+            x, y = x - ax, y - ay
+            if l['n']: o.append(f'<g class="fn" data-n="{l["n"]}">' + R(x - NR, y - NR, 2 * NR, 2 * NR, NR, BAD if l['tone'] == 'bad' else accent, '#FFFFFF', 2) + T(x, y + 6.3, l['n'], 18, '#FFFFFF', True, ex=' data-num="1"') + '</g>')
         if l.get('tp'):
             r = l['tp']; o.append(R(r[0], r[1], r[2] - r[0], r[3] - r[1]))
             for k, v in enumerate(l['tv']): o.append(T((r[0] + r[2]) / 2, r[1] + 17 + 21 * k, v, TT, BAD if l['tone'] == 'bad' else '#2F3A47', True, ex=' stroke="#FFFFFF" stroke-width="4" paint-order="stroke" stroke-linejoin="round"'))

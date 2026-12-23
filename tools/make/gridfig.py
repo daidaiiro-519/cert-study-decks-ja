@@ -3,7 +3,7 @@ flow_svg(fig, aria)：左に構成図（最大 5 列 × 3 段）、右に番号�
 線は、アイコンと札を避ける道を自動で選ぶ。避けられないときは WARN に残す（座標を変えて直す）。"""
 import html, re, sys, unicodedata
 import os, sys; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import figs
+import figs, jaline
 ACC, BAD, INK, MUTE = '#6D28D9', '#B42318', '#1F2328', '#57606A'
 WARN = []
 KIND = {  # 面, 縁, 札, 破線
@@ -16,20 +16,9 @@ def rect(x, y, w, h, rx, fill, stroke, sw, extra=''): return f'<rect x="{x:.1f}"
 def text(x, y, s, fs, fill=INK, b=False, a='middle', extra=''): return f'<text x="{x:.1f}" y="{y:.1f}" font-size="{fs}" font-weight="{700 if b else 400}" fill="{fill}" text-anchor="{a}"{extra}>{html.escape(s)}</text>'
 def num(cx, cy, n, r=15): return rect(cx - r, cy - r, 2 * r, 2 * r, r, ACC, '#FFFFFF', 2) + text(cx, cy + 6.5, str(n), 18, '#FFFFFF', True, extra=' data-num="1"')
 def wrap(s, w, fs):
-    # 英数字・カタカナ・5 字までの漢字の語・「3 件」のような数と単位は、行の途中で切らない
-    toks = re.findall(r"\d[\d,.]*(?: ?%| ?(?:つ|か月|か所|[一-龥]{1,3}(?![一-龥])))|(?:[A-Za-z0-9$@_\-./:%+'’=]|(?<=\d),(?=\d))+ ?|[ァ-ヶー]+|(?<![一-龥々])[一-龥々]{2,5}(?![一-龥々])|[ぁ-ん]{2,6}(?=。)|.", s); out, cur = [], ''
-    for t in toks:
-        if tw(cur + t, fs) <= w or (t in '、。）」・ー' and cur): cur += t; continue
-        if len(t) > 1 and tw(t, fs) > w:
-            for ch in t:
-                if tw(cur + ch, fs) > w: out.append(cur); cur = ''
-                cur += ch
-            continue
-        tail = ''
-        while cur and cur[-1] in '（「': tail = cur[-1] + tail; cur = cur[:-1]
-        out.append(cur.rstrip()); cur = tail + t.lstrip()
-    if cur: out.append(cur)
-    return out
+    """文節の切れ目で折り返す（jaline.py）"""
+    import arch
+    return jaline.wrap(s, w, lambda t: tw(t, fs), arch.names())
 def fit(s, w, hi, lo):
     fs = hi
     while tw(s, fs) > w and fs > lo: fs -= .5

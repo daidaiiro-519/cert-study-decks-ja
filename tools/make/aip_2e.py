@@ -1,306 +1,470 @@
 # -*- coding: utf-8 -*-
 """AIP-C01 分野2 その5（タスク 2.5：アプリケーションの統合と開発の道具）の原稿。"""
-D = 'https://docs.aws.amazon.com/'
 META = dict(gl_per=10,
- id='aip-2e', task='2.5', title='アプリケーションの統合と開発の道具', part_title='分野2 その5', task_ja='アプリケーションの統合のパターンと、開発の道具を使う',
- hero=('使う人にも、', '作る人にも使いやすく'), hero_sub='AWS Amplify・Amazon Bedrock Flows・Amazon Quick・Kiro・Strands Agents・AWS Step Functions・CloudWatch Logs Insights',
- intro='呼び出し方は整いました。けれども、使うのは一部の部署だけです。店の人は画面に入れず、企画の人は開発の順番を待ち、開発の人は同じコードを書いています。このデッキでは、生成 AI 向けの API、画面の部品、ノーコードの入口、業務システムの強化、開発の道具、設計パターンの組み合わせ、調査の速め方を扱います。',
- how_title='広げるしくみは、|使う・作る・直す|の 3 つ',
- how=[('1. 使う', 'blue', 'amplify:画面の部品|すぐ使える -> users:現場|店・企画', ['生成 AI 向けの部品で、画面を作ります。', 'API の約束を、1 つの文書にします。', '企画の人は、つなぐだけで作れます。']),
-      ('2. 作る', 'purple', 'kiro:仕様から|要件・設計 -> ci-code:コード|テストつき', ['仕様を先に書き、コードとテストを作ります。', '型の決まった設計を、組み合わせます。', '業務の流れに、小さく足します。']),
-      ('3. 直す', 'green', 'logs:記録|同じ質問で探す -> ci-search:原因|6 分で', ['よく使う調べ方を、保存しておきます。', '入力・出力・道筋を、番号でつなぎます。', '直した例を、テストに足します。'])],
- how_note='試験ガイドには Amazon Q Developer の名前が出ます。IDE のプラグインは、2026 年 5 月に新規の受付を終え、2027 年 4 月 30 日にサポートを終えます。後継は Kiro です。AWS の画面の中の Amazon Q は続きます。',
- goal='使う部署が、6 から 31 に', back='7 の間違いを直した構成',
- zones=[('使う', 'blue', 1, ['①apigw:生成 AI の API|長さ・時間切れ', '②amplify:画面の部品|店の画面', '③ci-split:つなぐだけ|企画の人が作る']),
-        ('作る', 'purple', 1, ['④sfn:業務の流れ|書類・顧客', '⑤kiro:仕様から開発|テストも', '⑥ci-agent:設計パターン|組み合わせ']),
-        ('直す', 'green', 1, ['⑦logs:保存した質問|すぐ探せる', '⑦xray:道筋|どの段か', '⑦ci-check:例を足す|同じ失敗を防ぐ'])],
- links=['a>d', 'b>e', 'd>g', 'e>h', 'f>i'],
- goal_note='みなと商店グループの、生成 AI の開発と利用の全体図です。左から、使う、作る、直すしくみです。番号は、このあとのケースの番号と同じです。',
- closing=('作れる人を増やし、', '守りは 1 つに'),
- rules=[('長さの上限は、設計で扱う', '入る量を数え、切れたら続きを頼む。エラーにしない'), ('業務の流れに、小さく足す', '読み取り・下書きをモデルに、決定と計算は決まりと人に'), ('決まった手順なら、連鎖で足りる', '次の手を実行中に決めるときだけ、エージェントにする')],
+ id='aip-2e',
+ task='2.5',
+ title='アプリケーションの統合と開発の道具',
+ part_title='分野2 その5',
+ task_ja='アプリケーションの統合のパターンと、開発の道具を使う',
+ hero=('使う人にも、', '作る人にも使いやすく'),
+ hero_sub='AWS Amplify・Amazon Bedrock Flows・Strands Agents・AWS Step Functions・Kiro・CloudWatch Logs Insights',
+ intro='40 のアプリは安定しましたが、使う部門は 12 だけです。画面・ノーコード・業務システム・開発ツールを整え、31 の部門に広げる方法を、7 つのケースで学びます。',
+ how_title='アプリの統合は、|API と画面 → 業務の処理 → 開発と運用|の順に設計する',
+ how=[('1. API と画面', 'blue', 'amplify:AWS Amplify|会話の画面 -> bedrock:Amazon Bedrock|回答と終了の理由', ['回答が途中で切れていないかを確認します。', '会話の画面は、AI 用のコンポーネントで作ります。', '別のチームには、OpenAPI の定義を渡します。']), ('2. 業務の処理', 'purple', 'sfn:Step Functions|手順の管理 -> lambda:AWS Lambda|計算と照合', ['企画の担当は、ノードをつないでフローを作ります。', '読み取りはモデル、計算は Lambda で行います。', '照合で合わない請求書は、担当が確認します。']), ('3. 開発と運用', 'green', 'kiro:Kiro|規約に沿うコード -> codepipeline:CodePipeline|7 つの検査', ['生成するコードに、社内の規約を適用します。', '手順が決まった処理は、プロンプトチェーンにします。', '保存したクエリで、原因を絞り込みます。'])],
+ goal='生成 AI を使う部門が、12 から 31 に増えた構成',
+ back='7 つの間違いを直した構成',
+ closing=('計算は Lambda で行い、', '文章はモデルが作成する'),
+ rules=[('stopReason を確認して、回答を返す', '200 の応答でも、途中で切れていることがある'), ('会員向けの画面は、AWS Amplify で作る', '社員が社内のデータに質問するなら、AWS Quick'), ('決まった手順は、プロンプトチェーンにする', '次の手順が結果で変わるなら、エージェントにする')],
  next='次は「分野3 その1・入力と出力の安全」（タスク 3.1）',
- terms={'AWS Amplify': '画面と、その裏側をまとめて作り、公開するサービス', 'OpenAPI': 'API の形を書く、共通の書式', 'ノーコード': 'プログラムを書かずに、画面の操作で作ること', 'Amazon Bedrock Flows': 'プロンプトやナレッジベースを、図でつないで動かす機能', 'Amazon Quick': '社内のデータへの質問や、作業の自動化を行うサービス', 'Kiro': '仕様を書くところから進める、AWS の AI 開発環境', 'リファクタリング': '動きを変えずに、コードの作りを整えること', 'プロンプトの連鎖': '1 つの仕事を分け、前の答えを次の指示に渡すこと', 'Strands Agents': 'エージェントを作る、AWS のオープンソースの開発キット', 'CloudWatch Logs Insights': 'ログを、質問の文で検索・集計する機能'})
+ terms={'stopReason': '生成が終わった理由を示す、Converse API の応答の項目', '最大トークン数': '1 回の応答で生成するトークン数の上限（maxTokens）', 'コンテキストウィンドウ': 'モデルが 1 回に扱える、入力と出力のトークン数の上限', 'AppSync': 'GraphQL の API を作り、データの変更を画面にリアルタイムで通知するサービス', 'OpenAPI': 'API のパス・リクエスト・応答の形式を記述する、標準の仕様', 'モック': '開発やテストで、本物の代わりに決まった応答を返すもの', 'Bedrock Flows': 'プロンプトや条件などのノードを画面でつなぐ、ノーコードの機能', 'ノード': 'フローの中の 1 つの処理。プロンプト・条件・Lambda 関数など', 'エイリアス': '公開するバージョンを指す名前。切り替えても、呼び出す側の変更は不要', 'ブループリント': 'Bedrock Data Automation で、取り出す項目と形式を定義する設定', '信頼度': '抽出した値が正しい可能性を示す数値', 'スペック': 'Kiro で、要件・設計・タスクを順に決めてからコードを作る方法', 'ステアリング': '社内の規約などを Kiro に伝える、Markdown のファイル', 'フック': 'ファイルの保存などをきっかけに、Kiro が自動で実行する処理', 'プロンプトチェーン': '処理を小さな手順に分け、前の出力を次のプロンプトに渡す設計', 'requestMetadata': 'モデル呼び出しのログに残せる、アプリの名前などの情報', 'Step Functions': 'AWS Step Functions。複数の処理の順番・分岐・再試行・待機を、ワークフローとして管理するサービス', 'ゲートウェイ': '全アプリのモデルの呼び出しを受け、認証・上限・記録をまとめて管理する API（2c で作成）', 'リファクタリング': '動作を変えずに、コードの構造を整理すること', 'ルーティング': '入力を分類し、合う処理や専門のエージェントに渡す設計', 'AWS Agent Squad': '会話を分類し、専門のエージェントに渡すオープンソースのフレームワーク', 'AWS Transform custom': '多くのリポジトリのコードに、同じ変換を繰り返し適用する機能', 'AWS assistant': 'コンソールで、質問への回答やエラーの診断を行う AI アシスタント（旧 コンソールの Amazon Q Developer）', 'Strands Agents': 'AWS が公開している、エージェントを作るオープンソースの SDK', 'Bedrock Data Automation': '文書・画像・音声・動画から、決めた項目や要約を取り出す Amazon Bedrock の機能', 'Textract': 'Amazon Textract。文書の画像から、文字・表・フォームの項目を抽出するサービス', 'S3': 'Amazon S3。データをオブジェクトとして保存するストレージサービス', 'DynamoDB': 'Amazon DynamoDB。キーを指定して、データをすばやく読み書きする NoSQL データベース', 'ガバナンス': '組織の方針とルールに沿って、システムの利用を管理・統制すること', 'Lambda': 'AWS Lambda。サーバーを管理せずに、コードを実行するサービス', 'Lambda 関数': 'AWS Lambda で実行するコード。イベントや API の呼び出しで起動する', 'API Gateway': 'Amazon API Gateway。API を公開し、認証・検証・上限の管理を行うサービス', 'EventBridge': 'Amazon EventBridge。イベントを受け取り、ルールに合う宛先に送るサービス', 'RDS': 'Amazon RDS。マネージドのリレーショナルデータベースのサービス', 'Athena': 'Amazon Athena。S3 のデータを、標準の SQL で分析するサーバーレスのクエリサービス', 'IAM': 'AWS Identity and Access Management。AWS のリソースへのアクセスを、認証と認可で制御するサービス', 'CloudTrail': 'AWS CloudTrail。だれが・いつ・どの API を呼び出したかを記録するサービス', 'CloudWatch Logs': 'アプリケーションや AWS のサービスのログを、保存して検索する CloudWatch の機能', 'CloudWatch Logs Insights': 'CloudWatch Logs のログを、クエリで検索・集計する機能', 'Logs Insights': 'CloudWatch Logs Insights。CloudWatch Logs のログを、クエリで検索・集計する機能', 'アラーム': 'CloudWatch で、メトリクスがしきい値を超えると状態が変わり、通知などの操作を実行する機能', '証跡': 'CloudTrail のイベントを、S3 バケットなどに継続して配信する設定', 'コンソール': 'AWS マネジメントコンソール。ブラウザで AWS を操作する画面', 'Converse': 'Bedrock で、どのモデルも同じ形式で呼び出せる、会話用の API', 'InvokeModel': 'Bedrock で、基盤モデルを呼び出す API。リクエストの形式は、モデルごとに違う', 'FM': '基盤モデル（Foundation Model）の略。大量のデータで事前に学習し、多くの用途に使えるモデル', '基盤モデル': '大量のデータで事前に学習し、多くの用途に使える AI のモデル', 'guardrail_intervened': 'ガードレールが介入したことを示す、stopReason の値', 'ストリーミング': '生成した部分から、順に返す方法', 'InvocationThrottles': 'Amazon Bedrock のメトリクス。スロットリングされたリクエストの数', 'スロットリング': '上限を超えたリクエストを、一時的に拒否すること', '429': '上限を超えたリクエストに返す、HTTP のステータスコード（Too Many Requests）', 'クォータ': 'アカウントやリージョンごとに決まっている、リソースの数やリクエストの上限', 'ステータスコード': 'HTTP の応答の結果を示す、3 桁の番号。200 は成功を示す', 'リクエスト': 'クライアントがサービスに送る、処理の依頼', '再試行': '失敗した処理を、もう一度実行すること', 'ステートマシン': 'Step Functions で、ステートの順番と条件を定義したもの。JSON 形式の Amazon States Language で書く', 'ステート': 'ステートマシンの 1 つのステップ。Task・Choice・Parallel などの種類がある', 'タスクトークン': '待機中のタスクに Step Functions が発行する文字列。結果と一緒に返すと、次に進む', 'イベント': 'システムで起きた変化や操作を知らせるデータ', 'クエリ': 'データを検索・集計するための問い合わせの文', '正規表現': '一致させたい文字の並びを、記号で表す書き方', '単体テスト': '関数などの小さな単位ごとに、動作を確認するテスト', 'Git': 'ファイルの変更の履歴を管理する、バージョン管理システム', 'リポジトリ': 'Git で、ファイルと変更の履歴を保存する場所', 'オープンソース': 'ソースコードが公開され、ライセンスの条件に従って自由に使えるソフトウェア', 'SaaS': 'インターネット経由で利用する、ソフトウェアのサービス', 'UI': 'ユーザーインターフェイス。利用者が操作する画面'},
+ d_how='''章 タスク 2.5 で問われるのは、API・利用者の画面・業務システム・開発ツール・設計パターン・調査の 6 つです。
+章 共通する考え方は「読み取りと文章はモデル、計算と手順の管理はプログラム」です。
+読 左の列から順に検討します。右の列は、作る人と使う部門が増えてから効果が出ます。''',
+ d_task='''章 生成 AI 用の API・会話の画面・ノーコードのフローを、用途に合わせて選びます。
+章 CRM や文書の処理に生成 AI を組み込み、判断をどこで行うかを決めます。
+章 Kiro などの開発ツールと、エージェントの設計パターンを選び分けます。
+読 ケース 1〜3 が API と画面、4 が業務システム、5 が開発ツール、6 が設計パターン、7 が調査です。''',
+ goal_g='''
+ u=client:会員の画面／買い物の相談 | m=amplify:AWS Amplify／会話の画面と API#2 | . | b=bedrock:Amazon Bedrock／基盤モデル | q=logs:CloudWatch Logs Insights／保存したクエリ#7
+ e=users:企画の担当 | f=bedrock:Amazon Bedrock Flows／案内文のフロー#3 | g=apigw:Amazon API Gateway／全社のゲートウェイ | c=lambda:AWS Lambda／終了の理由を確認#1 | x=xray:AWS X-Ray／処理ごとのトレース#7
+ k=kiro:Kiro／規約に沿うコード#5 | p=codepipeline:AWS CodePipeline／7 つの検査#5 | t=sfn:AWS Step Functions／商品の案内#6 | . | .
+ . | . | n=sfn:AWS Step Functions／請求書の照合#4 | r=bedrock:Amazon Bedrock Data Automation／請求書の読み取り#4 | .
+ [dc 開発者の PC] k [region 東京リージョン] m b q f g c x p t [region フランクフルトリージョン] n r
+ u>m; m>b; e>f; f>b; t>g; g>c; c>b; b>q; c>x dash; k>p; p>t dash; p>n dash; n>r both''',
+ d_goal='''章 会員・企画・経理・開発が使う機能は、どれも同じ 7 つの検査に合格してから公開されます。
+章 計算・照合・手順の管理は、Lambda と Step Functions が行います。モデルは、読み取りと文章の作成に使います。
+読 左の列が使う人と開発者の PC、右の列が不具合の調査です。「ケース1」などのラベルは、その部分を直したケースです。
+読 CodePipeline から出る点線は、検査に合格したコードの公開です。欧州の子会社の処理は、フランクフルトリージョンに公開します。''',
+ d_back='''章 7 つのケースで直した設計を、1 つの構成図で振り返ります。ケース 1 から順に、間違いと正しい設計を言えるかを確かめてください。
+章 モデルを呼び出す経路は 3 つです。会員の画面は Amplify、案内文は Bedrock Flows、商品の案内は全社のゲートウェイから呼び出します。
+読 図の上半分が回答を作る処理、下半分が開発・公開と、請求書の処理です。
+読 不具合は、右の列の X-Ray で失敗した処理を特定し、Logs Insights で本文を確認します。''',
+ no=['Agents', 'Automation', 'Transform', 'シーケンス', 'ドラフト', '環境', '調査', 'バージョン', 'タスク', '分類'],
+ names={'CountTokens API': ('モデルを呼び出す前に、入力のトークン数を数える Bedrock の API。料金はかからない', 'https://docs.aws.amazon.com/bedrock/latest/userguide/count-tokens.html')})
 CASES = [
-dict(skill='2.5.1', wrong='普通の API と同じ約束で出す', right='長さと時間の約束を足す',
- need='長い入力や、途中で切れた答えを、正しく扱える API にしたい',
- L=[('apigw', '普通の API', ''), ('ci-warn', '長くて失敗', '400'), ('ci-doc', '途中で切れた文', '')], Lc=['切れた文を送信 38 件', '原因が分からない'],
- R=[('ci-list', '① 先に数える', ''), ('ci-loop', '続きを頼む', ''), ('ci-check', '終わり方を返す', '')], Rc=['切れたまま 0 件', '長い文書も通る'],
- prob='答えが長さの上限で切れても「成功」と返す API だったため、店長あての案内が、文の途中で切れたまま 38 店に送られた',
- key='「答えが途中で切れる」→ 停止の理由（stopReason）が max_tokens かを確かめ、長さを直すか、続きを頼む',
- kw=('送る前に、入力のトークン数を知りたい', 'CountTokens API（対応するモデル）', '成功の返事でも、停止の理由は必ず見る'),
- story='振り分けまで整い、API を使う係が増えました。月曜、38 の店に案内が届きます。「今週の特売は、りんご、みかん、それから」。続きがありません。API は「200 成功」と返していました。長さの上限で切れたことは、返事の中の小さな項目にだけ書かれています。だれも、見ていませんでした。',
- fig=dict(title='|数える・返す・続ける|',
-  groups=[('n', '生成 AI の API', 1, 0, 3, 2)],
-  nodes=dict(q=('ci-doc', '長い依頼', '', 0, 1), c=('ci-list', '数える', 'CountTokens', 1, 1), m=('bedrock', '生成', '', 2, 1), s=('ci-search', '終わり方', '4 種類', 3, 1), z=('ci-check', '完了と返す', '', 4, 1), sp=('ci-split', '分ける・要約', '入りきらない', 1, 2), k=('ci-loop', '続きを頼む', '2 回まで', 3, 2), b=('ci-list', '答えの分を残す', '', 1, 0), t=('ci-list', '時間の予算', '25 秒', 2, 0), x=('ci-warn', '「途中までです」', '', 4, 2), g=('shield', '止めた理由', 'ガードレール', 3, 0), u=('ci-list', '使った量も返す', '', 4, 0)),
-  edges=[('q', 'c', None, ''), ('b', 'c', 1, ''), ('c', 'sp', 2, 'bad'), ('c', 'm', None, ''), ('t', 'm', None, ''), ('m', 's', 3, ''), ('s', 'z', None, ''), ('s', 'g', None, ''), ('s', 'k', 4, 'bad'), ('k', 'x', 5, 'bad'), ('z', 'u', None, '')],
-  steps=['送る前に数えます。答えの分の空きも、残しておきます。', '入りきらなければ、分けるか、要約してから入れます。', '終わった理由を必ず見ます。「言い切った」「長さで切れた」「止められた」は違います。', '長さで切れたら、続きを頼みます。回数は決めておきます。', 'それでも足りなければ、途中だと伝えます。成功に見せません。']),
- code=dict(title='|終わり方|を、必ず確かめる', sec='Python ・ Amazon Bedrock の Converse', cap='入力を数え、切れたら続きを頼み、理由を返すもの', lang='python',
-  src='''LIMIT, ROOM = 200_000, 3_000      # モデルの上限と、答えの分
+dict(skill='2.5.1',
+ t='|CountTokens と stopReason|で、回答の途切れを防ぐ',
+ wrong='途切れた回答を成功として返す',
+ right='stopReason を確認してから返す',
+ need='長い入力と、途中で終わった回答を正しく扱う API にしたい',
+ cmp='''
+ b=bedrock:基盤モデル | l=lambda:回答の API | a=ecs:案内の配信
+ . | . | s=users:38 店の担当
+ - b>l 最大トークン数で終了; l>a bad 200 で返す; a>s bad 途中までの文
+ + b>l both 続きを生成; l>a 終了の理由; a>s 全文だけ''',
+ prob='最大トークン数で途切れた回答を、API が 200 で返していた。店舗向けの案内が、文の途中で終わったまま 38 店に届いた',
+ key='「回答が文の途中で終わる」「エラーは出ていない」→ 応答の stopReason が max_tokens かを確認する',
+ kw=('大きなモデルの応答を待つ間に、SDK がタイムアウトする', 'SDK の読み取りタイムアウトを延ばす', 'boto3 の既定は 60 秒。延ばさずに再試行すると、同じ生成を繰り返す'),
+ d='''場 2d で、最初の文字は 0.9 秒で表示され、429 のエラーも減りました。そのために、最大トークン数を 600 まで下げています。
+場 月曜の朝、38 店に「今週の特売は、りんご、みかん、それから」という案内が届きました。API の応答は 200 で、エラーの記録はありません。
+し 最大トークン数に達すると、モデルは生成を途中で止めます。エラーではなく、応答の `stopReason` が `max_tokens` になります。
+し API は `stopReason` を確認し、続きを生成するか、途中であることを呼び出し元に伝えます。
+ほ 最大トークン数を大きくするだけでは、さらに長い案内で同じことが起きます。上限は残し、途切れたときの処理を実装します。
+試 「エラーはないが、回答が途中で終わる」→ `stopReason` の確認です。''',
+ fig=dict(title='入力のトークン数と|終了の理由|を確認して、回答を返す', g='''
+ . | . | . | c=bedrock:CountTokens API／入力のトークン数 | .
+ s=users:店舗の担当／案内を受け取る | a=ecs:Amazon ECS／案内の配信 | g=apigw:Amazon API Gateway／回答の API | l=lambda:AWS Lambda／長さと終了の理由を確認 | b=bedrock:Converse API／回答の生成
+ . | . | w=cloudwatch:Amazon CloudWatch／途切れた件数 | r=ci-split:stopReason／max_tokens か end_turn | .
+ [region] * -s
+ a>g 1 both; g>l; l>c 2 both; l>b 3; b>r 4; r>l; a>s 5; r>w 6''', steps=['配信のアプリが、案内の条件を API に送ります。画面で待つ利用者はいないので、全文をまとめて受け取ります。', 'CountTokens で入力の長さを数えます。モデルの上限を超えるなら、生成せずに 413 を返します。', 'Converse で生成します。最大トークン数は、案内の用途に合わせて 1,500 にします。', 'stopReason が max_tokens なら、続きを 2 回まで生成してつなぎます。', '全文がそろった案内だけを、店舗に送ります。途中までの回答は、担当の確認に回します。', '途切れた件数を用途ごとに記録します。増えたら、最大トークン数の設定を見直します。'], d='''し CountTokens は料金がかからず、課金される入力トークン数と同じ数を返します。数え方はモデルごとに違います。
+し 応答が遅いモデルでは、SDK が先にタイムアウトすることがあります。boto3 の読み取りタイムアウトは、既定で 60 秒です。
+ほ 利用者が画面で待つ回答なら、API Gateway の応答のストリーミング（2d）を使います。終了の理由は、最後の `messageStop` のイベントで届きます。
+試 2.5.1 の例は、ストリーミングに対応した API、トークンの上限の管理、モデルのタイムアウトの再試行の 3 つです。
+注 タイムアウトの後にすぐ再試行すると、同じ長さの生成をもう一度待ちます。先に、読み取りタイムアウトを延ばします。'''),
+ code=dict(title='|stopReason| を確認し、途切れた回答の続きを生成する', sec='Python ・ Amazon Bedrock', cap='入力のトークン数を数え、途切れたら続きを生成するコード（boto3）', lang='python', src='''MAX_OUTPUT = 1_500                    # この用途の最大トークン数
 
-def generate(messages, more=2):
+def generate(messages, context_window, more=2):
     n = brt.count_tokens(modelId=MODEL, input={
         "converse": {"messages": messages}})["inputTokens"]
-    if n + ROOM > LIMIT:
-        raise TooLong(n)                 # 分けて頼む側へ
+    if n + MAX_OUTPUT > context_window:
+        raise TooLong(n)              # 413 を返し、文書の分割を案内する
     text, msgs = "", list(messages)
     for _ in range(more + 1):
         r = brt.converse(modelId=MODEL, messages=msgs,
-                         inferenceConfig={"maxTokens": ROOM})
+                         inferenceConfig={"maxTokens": MAX_OUTPUT},
+                         requestMetadata={"app": "store-notice",
+                                          "prompt_version": VERSION})
         out = r["output"]["message"]
         text += "".join(c.get("text", "") for c in out["content"])
-        why = r["stopReason"]
-        if why != "max_tokens":
+        if r["stopReason"] != "max_tokens":
             break
         msgs += [out, {"role": "user", "content": [
-            {"text": "途中で切れました。続きだけを書いてください。"}]}]
-    return {"text": text, "complete": why == "end_turn",
-            "why": why}''', marks=[(4, 'count_tokens', '文字の数からの見込みでなく、モデルの数え方で数えます。'), (15, 'max_tokens', '長さで切れたときだけ、続きを頼みます。'), (19, 'complete', '言い切ったかどうかを返します。呼ぶ側が、送ってよいか決められます。')], note='数える API は、使えるモデルとリージョンを確かめてください。続きを頼む方法は、JSON の出力には向きません。長さを増やすか、項目を分けます。'),
- table=dict(title='|停止の理由|と、次にすること', cols=['stopReason', '意味', '次にすること'], rows=[('end_turn', '言い切った', 'そのまま使う'), ('max_tokens', '長さの上限で切れた', '続きを頼む・上限を直す'), ('tool_use', '道具を使いたい', '道具を動かし、結果を返す'), ('guardrail_intervened', 'ガードレールが止めた', '決めた文を出す'), ('stop_sequence', '決めた印で止まった', '印の前までを使う')], hi=1),
- quiz=[('Bedrock の答えが、ときどき文の途中で終わる。API のエラーは出ていない。最初に確かめるのはどれか。',
-  [('返事の stopReason が max_tokens になっていないか', '長さの上限で切れると、エラーでなく、停止の理由で分かります。'), ('IAM の権限が足りているか', '足りなければ、エラーになります。'), ('リージョンが東京か', '文の長さとは、関係しません。'), ('温度が 0 か', '表現のばらつきの設定です。')]),
-  ('利用者が貼り付ける文書の長さは、まちまちである。モデルの入力の上限を超えるエラーを、送る前に防ぎたい。どうするか。',
-  [('CountTokens で数え、超えるときは分割か要約をしてから送る', 'モデルと同じ数え方なので、確かに防げます。'), ('文字数が 1,000 を超えたら、いつも断る', '入るはずの文書まで、断ります。'), ('エラーが出るまで、再試行する', '何度送っても、同じ長さです。'), ('答えの最大の長さを、最大にする', '入力の空きが、もっと減ります。')])]),
+            {"text": "途中で終わりました。続きだけを出力してください。"}]}]
+    return {"text": text, "complete": r["stopReason"] == "end_turn",
+            "stopReason": r["stopReason"]}''', marks=[(4, 'count_tokens', 'モデルと同じ方法で数えます。文字数からの見積もりより正確です。'), (16, 'max_tokens', '最大トークン数で途切れたときだけ、続きを生成します。'), (20, 'complete', '最後まで生成できたかを返します。呼び出し元は、送ってよいかを判断できます。')], d='''し `count_tokens` には、`system` と `toolConfig` も渡せます。実際の呼び出しと同じ内容を渡して数えます。
+し 続きを生成するときは、途中までの回答を会話に加えます。モデルは、その続きから生成します。
+ほ JSON の出力では、続きをつなぐと形式が崩れることがあります。項目を分けて、1 回の出力を短くします。
+注 CountTokens に対応していないモデルもあります。モデルカードで確認し、`bedrock:CountTokens` の権限を付けます。'''),
+ table=dict(title='|stopReason の値|ごとに、次の処理を決める', cols=['stopReason の値', '意味', '次の処理'], rows=[('end_turn', '最後まで生成した', 'そのまま返す'), ('max_tokens', '最大トークン数に達した', '続きを生成するか、途中だと伝える'), ('tool_use', 'ツールの実行を求めている', 'ツールを実行し、結果を渡す'), ('guardrail_intervened', 'ガードレールが介入した', '定義した文を表示する'), ('stop_sequence', '停止シーケンスを生成した', '停止シーケンスの前までを使う')], hi=1, d='''し `stopReason` は全部で 9 種類あります。表は、アプリでよく扱う 5 つです。
+し `model_context_window_exceeded` は、入力と出力の合計がコンテキストウィンドウに達した場合です。会話の履歴を減らします。
+ほ 429 や 503 は、回答が返らないエラーです。`stopReason` ではなく、2d の再試行で対応します。
+試 「本文がなく、ツールの名前と引数だけが返る」→ `tool_use` です。ツールの結果を渡して、もう一度 Converse を呼び出します。'''),
+ quiz=[('Amazon Bedrock の Converse API を使うアプリで、回答がときどき文の途中で終わる。ステータスコードは 200 で、CloudWatch にもエラーはない。原因を見つけるために、最初に何を確認するか。', [('応答の stopReason が max_tokens になっていないか', '最大トークン数に達した場合は、エラーではなく、終了の理由で分かります。'), ('Bedrock の InvocationThrottles のメトリクス', 'スロットリングなら 429 のエラーになり、回答は返りません。'), ('Lambda 関数のタイムアウトの設定', 'タイムアウトなら、200 ではなくエラーになります。'), ('推論パラメータの temperature', '回答のばらつきの設定です。長さの上限には影響しません。')], '200 の応答でも、stopReason で終了の理由を確認します。'), ('利用者が貼り付ける文書の長さは、数百字から数十万字までさまざまである。モデルの入力の上限を超えるリクエストを、推論の料金をかけずに、呼び出しの前に見つけたい。どうするか。', [('CountTokens API で入力のトークン数を数え、超える文書は分割してから送る', 'モデルと同じ方法で数えられ、料金もかかりません。'), ('1,000 字を超える文書を、すべて拒否する', '上限に収まる文書まで拒否します。文字数は、トークン数と一致しません。'), ('ValidationException が返ったら、同じ文書で再試行する', '長すぎる入力は、何度送っても失敗します。'), ('最大トークン数を、モデルの最大値に変更する', '出力の上限の設定です。入力の長さは変わりません。')], '入力の長さは、CountTokens で呼び出しの前に確認します。')]),
 
-dict(skill='2.5.2', wrong='会話の画面を一から作る', right='できている部品を使う',
- need='現場の人が使える会話の画面を、少ない手間で早く出したい',
- L=[('ci-code', '手作りの画面', '3 か月'), ('ci-warn', '再接続も履歴も', ''), ('users', '読み上げに未対応', '')], Lc=['店の画面が遅れる', '使えない人がいる'],
- R=[('amplify', '② 部品と裏側', ''), ('cognito', '本人の確認', ''), ('ci-chat', '9 日で公開', '')], Rc=['312 店で使う', '読み上げにも対応'],
- prob='会話の画面・履歴・少しずつの表示・ログインを全部手作りしていたため、3 か月たっても店に出せず、読み上げにも対応していなかった',
- key='「Web やモバイルの開発者が、AI の画面を早く作る」→ AWS Amplify の AI の部品（UI コンポーネント）',
- kw=('モデルの答えの中に、商品の部品を出したい', '応答コンポーネント（データで画面の部品を出す）', '出典・止める・直す・人へ、の 4 つを画面に置く'),
- story='API は、切れたときも正直に伝えるようになりました。次は、店の人の画面です。開発の 2 人が、会話の画面を一から作り始めます。少しずつの表示。履歴。つなぎ直し。ログイン。3 か月後、まだ完成しません。試した店員の 1 人が言いました。「画面の読み上げを使うと、何も聞こえません」。',
- fig=dict(title='|画面の部品|と裏側を、1 つの定義から',
-  groups=[('n', 'AWS Amplify', 1, 0, 3, 2)],
-  nodes=dict(u=('users', '店の人', '', 0, 1), a=('amplify', '会話の部品', '履歴・少しずつ', 1, 1), s=('appsync', 'つなぐ API', 'リアルタイム', 2, 1), l=('lambda', '会話の処理', '', 3, 1), b=('bedrock', 'モデル', '', 4, 1), c=('cognito', '本人の確認', '', 1, 0), d=('dynamodb', '会話の履歴', '本人だけ', 2, 2), t=('ci-tool', '在庫を調べる', '本人の権限で', 3, 2), r=('ci-cube', '商品の部品', '写真・在庫', 1, 2), h=('ci-chat', '人につなぐ', '', 0, 2), k=('ci-list', '出典・止める', '', 0, 0), g=('shield', 'ガードレール', '', 4, 0)),
-  edges=[('u', 'a', None, ''), ('c', 'a', 1, ''), ('a', 's', 2, ''), ('s', 'l', None, ''), ('l', 'b', None, ''), ('s', 'd', 3, ''), ('l', 't', 4, ''), ('a', 'r', 5, ''), ('g', 'b', None, ''), ('u', 'h', None, '')],
-  steps=['ログインした人だけが使えます。', '会話の画面は、できている部品です。少しずつの表示と、つなぎ直しが入っています。', '履歴は、本人だけが読めます。', '在庫を調べる道具も、本人の権限で動きます。', '答えの中に、文だけでなく、商品の写真や在庫の部品を出せます。']),
- code=dict(title='|会話の定義|から、画面と裏側を作る', sec='TypeScript ・ AWS Amplify（AI kit）', cap='会話の決まりと使える道具を書き、本人だけに許すもの', lang='typescript',
-  src='''// amplify/data/resource.ts
+dict(skill='2.5.2',
+ t='|AWS Amplify|で、会員向けの会話の画面を作る',
+ wrong='画面と履歴をすべて手作りする',
+ right='Amplify のコンポーネントを使う',
+ need='会員が買い物の相談をする画面を、少ない開発で早く公開したい',
+ cmp='''
+ u=mobile:会員 | w-=ecs:手作りの画面とサーバー & a+=amplify:会話のコンポーネント | s+=appsync:会話の API
+ . | b=bedrock:基盤モデル | l+=lambda:会話の処理
+ - u>w bad 読み上げに未対応; w>b 接続も自作
+ + u>a 9 日で公開; a>s; s>l; l>b''',
+ prob='手作りした会話の画面は、3 か月たっても履歴とサインインが完成せず、スクリーンリーダーの読み上げにも対応していなかった',
+ key='「少ない開発で、AI の会話の画面を作る」→ AWS Amplify の宣言型の UI コンポーネント',
+ kw=('モデルの回答の中に、商品のカードを表示したい', 'Amplify の応答コンポーネント（response components）', 'モデルが返すのは、コンポーネントの名前と値だけ'),
+ d='''場 途切れた案内は 0 件になりました。次は、会員が「買い物の相談」をする画面です。開発の 2 人が、画面のコードをすべて手作りします。
+場 3 か月たっても、順次表示・再接続・履歴・サインインが完成しません。先行公開では、スクリーンリーダーを使う会員が回答を聞けませんでした。
+し Amplify AI kit は、会話のルートを 1 つ定義すると、AppSync の API・Lambda 関数・履歴の保存先を作ります。
+し 画面には、用意された `AIConversation` コンポーネントを置きます。公開まで 9 日でした。
+ほ 社員が社内のデータに質問するだけなら、画面を開発せずに AWS Quick を使えます。
+試 「宣言型の UI コンポーネント」「フロントエンドの開発者」→ AWS Amplify です。''',
+ fig=dict(title='|Amplify の 1 つの定義|から、会話の画面・API・履歴を作る', g='''
+ . | h=amplify:AWS Amplify／画面の配信 | d=dynamodb:Amazon DynamoDB／会話の履歴 | .
+ u=client:会員の画面／会話のコンポーネント | s=appsync:AWS AppSync／会話の API | l=lambda:AWS Lambda／会話の処理 | b=bedrock:Amazon Bedrock／Converse API
+ . | c=cognito:Amazon Cognito／会員のサインイン | p=dynamodb:Amazon DynamoDB／商品と在庫 | .
+ [region] * -u [box Amplify の定義から作る範囲] h s c d l p
+ h>u; u>c 1; u>s 2 both; s>d 3; s>l; l>b 4; s>p 5''', steps=['会員は Cognito でサインインします。画面は、会員のアクセストークンで API を呼び出します。', '画面が質問を AppSync に送ります。生成した文字も、AppSync から画面に順に届きます。', '会話を DynamoDB に保存し、Lambda 関数を起動します。履歴は、本人だけが読めます。', 'Lambda 関数が、Converse API で回答を生成します。', 'モデルが在庫の確認を求めると、会員の権限で AppSync に問い合わせ、商品の表を調べます。'], d='''し 会話のルートは、複数ターンの会話を非同期に処理します。要約などの 1 回の生成には、同期の生成のルートを使います。
+し Amplify UI のコンポーネントは、アクセシビリティの標準の WCAG と WAI-ARIA に沿って作られています。
+ほ 見た目を自由に作りたいときは、`useAIConversation` で会話のデータだけを受け取り、画面を自分で作ります。
+試 「画面とバックエンドを 1 つのコードで定義」→ Amplify です。API だけなら、AppSync か API Gateway を使います。
+注 この Lambda 関数は、全社のゲートウェイを通りません。直接の呼び出しを拒否する SCP（2c）の例外に、この関数のロールだけを登録します。'''),
+ code=dict(title='|Amplify の会話のルート|とツールを定義し、画面に表示する', sec='TypeScript ・ AWS Amplify', cap='会話の API・商品を調べるツール・画面を定義するコード（Amplify AI kit）', lang='typescript', src='''// amplify/data/resource.ts（バックエンドの定義）
 const schema = a.schema({
-  Stock: a.model({ sku: a.string(), count: a.integer() })
+  Product: a.model({ name: a.string(), stock: a.integer() })
     .authorization(allow => [allow.authenticated().to(["read"])]),
 
-  shopChat: a.conversation({
+  shoppingChat: a.conversation({
     aiModel: { resourcePath: MODEL_ID },
-    systemPrompt: "店の人の質問に、規則と在庫をもとに答えます。",
+    systemPrompt: "会員の買い物の相談に、商品の表をもとに回答します。",
     tools: [ a.ai.dataTool({
-      name: "stock_search",
-      description: "商品番号から、在庫の数を調べる",
-      model: a.ref("Stock"), modelOperation: "list" }) ],
+      name: "search_products",
+      description: "商品の名前と在庫を調べる",
+      model: a.ref("Product"), modelOperation: "list" }) ],
   }).authorization(allow => allow.owner()),
 });
 
-// 画面の側
+// 画面（React）
 const [{ data: { messages }, isLoading }, send] =
-  useAIConversation("shopChat");
-return <AIConversation messages={messages}
-         isLoading={isLoading} handleSendMessage={send}
-         responseComponents={{ StockCard }} />;''', marks=[(9, 'dataTool', 'モデルが、在庫の表を調べられます。読む権限は、使う人のものです。'), (13, 'owner', '会話は、本人だけが読めます。'), (21, 'StockCard', '答えの中に、在庫の部品を出せます。')]),
- table=dict(title='入口の画面を、|使う人|で選ぶ', cols=['使う人', '方法', '手間'], rows=[('自社の Web・アプリの利用者', 'AWS Amplify の部品', '中'), ('社員（社内の文書に質問）', 'Amazon Quick', '小'), ('いつものチャット', 'チャットへの連携', '小'), ('業務の画面の中', '今の画面にボタン（API）', '小〜中'), ('ほかの会社の開発者', 'OpenAPI の文書つき API', '中')], hi=0),
- quiz=[('React の Web アプリに、履歴と少しずつの表示がある AI の会話を、少ない開発で足したい。ログインは Cognito である。どうするか。',
-  [('AWS Amplify の AI の会話の機能と、画面のコンポーネントを使う', '履歴・表示・本人の確認が、まとめて用意されています。'), ('会話の画面を、すべて手で作る', '同じ機能を、作り直すことになります。'), ('EC2 に、チャットのサーバーを立てる', '運用の手間が、増えます。'), ('Bedrock のコンソールを、利用者に開いてもらう', '社内の画面を、利用者に渡すことになります。')]),
-  ('全社員が、社内の規程や売上のデータに質問できるようにしたい。開発の人は付けられない。どうするか。',
-  [('Amazon Quick で、社内のデータにつなぎ、本人の権限で使ってもらう', '作らずに、社内のデータへの質問の入口を用意できます。'), ('Amplify で、画面を一から作る', '開発の人が、必要です。'), ('SageMaker AI で、モデルを学習する', '質問の入口には、なりません。'), ('S3 のファイルを、全員に配る', '探す手間が残り、権限も守れません。')])]),
+  useAIConversation("shoppingChat");
+return <AIConversation messages={messages} isLoading={isLoading}
+         handleSendMessage={send}
+         responseComponents={{ ProductCard }} />;''', marks=[(9, 'dataTool', 'モデルが商品の表を調べるツールです。会員の権限で読み取ります。'), (13, 'owner', '会話の履歴は、作成した本人だけが読めます。'), (21, 'ProductCard', '回答の中に、商品のカードを表示します。')], d='''し `dataTool` で表に対して使える操作は `list` だけです。モデルが商品の表を書き換えることはありません。
+し `ProductCard` には、説明・React のコンポーネント・props の形式を書きます。モデルは、表示するカードと値を選びます。
+ほ `AIConversation` は React と Next.js 用です。Angular や Vue では、クライアントのライブラリで会話を受け取り、画面を作ります。
+注 回答に Markdown が含まれても、整形されません。整形の方法を `messageRenderer` で指定します。'''),
+ table=dict(title='生成 AI の画面の作り方を、|使う人|に合わせて選ぶ', cols=['使う人', '作り方', '必要な開発'], rows=[('自社の Web アプリの会員', 'AWS Amplify のコンポーネント', '画面とツールの定義'), ('社内のデータに質問する社員', 'AWS Quick', '接続の設定だけ'), ('業務システムを使う担当', '既存の画面から API を呼び出す', 'ボタンと呼び出し処理'), ('コードを書かない企画の担当', 'Amazon Bedrock Flows', 'フローの作成'), ('API を使う別のチーム', 'OpenAPI の定義と API', '定義とモックの応答')], hi=0, d='''し AWS Quick は、社内の文書と売上などのデータに質問し、定型の作業を自動化するサービスです。会社の ID でのシングルサインオンに対応します。
+し AWS Quick は、2026 年 11 月に Amazon Quick から名前が変わりました。試験ガイドには、前の名前で載っています。
+ほ Amazon Q Business も社内の文書に質問するサービスですが、2026-07-31 に新規の受付を終了しました。新しく導入するなら AWS Quick です。
+試 「社員向け」「開発者を割り当てられない」→ AWS Quick、「自社のアプリの利用者」→ Amplify です。'''),
+ quiz=[('React で作った会員向けの Web アプリに、生成 AI との会話の画面を追加する。会話の履歴、回答の順次表示、Amazon Cognito のサインインが必要である。フロントエンドの開発者 2 人で、早く公開したい。どうするか。', [('AWS Amplify で会話のルートを定義し、AI 用の UI コンポーネントを画面に置く', 'API・履歴の保存・サインインとの連携が、1 つの定義から作られます。'), ('Amazon ECS で WebSocket のサーバーを動かし、履歴と再接続の処理を実装する', '同じ機能を自分で開発し、運用も続けることになります。'), ('Amazon Lex のボットを作り、会話の流れとスロットを定義する', '用件と聞き取る項目が決まった会話に向きます。自由な相談には、流れの定義が増え続けます。'), ('AWS Quick のチャットを、会員に公開する', 'Quick に登録したユーザーが使うサービスです。社員向けで、多数の会員に公開する用途には向きません。')], '自社の Web アプリの会話の画面は、AWS Amplify のコンポーネントで作ります。'), ('従業員 5,000 人が、社内規程の文書と売上のデータに、自然言語で質問できるようにしたい。開発者は割り当てられない。新しく導入するサービスとして、どれを選ぶか。', [('AWS Quick で社内のデータに接続し、社員に使ってもらう', '文書と業務のデータへの質問と、作業の自動化を、開発せずに始められます。'), ('Amazon Q Business のアプリケーションを作成する', '2026-07-31 に新規の受付を終了しました。似た機能には、AWS Quick が推奨されています。'), ('AWS Amplify で、会話の画面を開発する', '画面とツールを開発する担当が必要です。'), ('Amazon Bedrock のコンソールを、全社員に使ってもらう', '開発者がモデルを試すための画面です。社内のデータを、社員の権限で検索する用途には向きません。')], '社員が社内のデータに質問する画面は、AWS Quick で用意します。')]),
 
-dict(skill='2.5.2 2.5.5', wrong='小さな変更も開発が作る', right='つなぐ道具を企画に渡す',
- need='企画の人が、守りの中で、自分で流れを作って試したい',
- L=[('users', '企画の 43 件', ''), ('ci-list', '開発の順番待ち', '11 週'), ('ci-warn', '個人の道具で代用', '')], Lc=['古くなって不要に', '守りの外で使う'],
- R=[('ci-split', '③ 図でつなぐ', ''), ('shield', '守りは入ったまま', ''), ('ci-check', '半日で試す', '')], Rc=['自分で 29 件', '公開は検査の後'],
- prob='企画の小さな依頼まで開発が作っていたため、43 件が平均 11 週待ち、待てない人が個人の外部サービスに商品情報を入れていた',
- key='「プロンプトやナレッジベースを、コードなしで図でつなぐ」→ Amazon Bedrock Flows',
- kw=('違うチームが、API の形を先に決めて同時に作りたい', 'OpenAPI の定義を先に書く（API ファースト）', '作るのは自由に、公開は同じ検査を通す'),
- story='店の画面は、9 日で出ました。すると、企画の人から依頼が続きます。「季節の案内文を 3 つ出してほしい」「書き出しだけ変えたい」。どれも小さな変更です。43 件が並び、待ち時間は 11 週。夏の案内の順番が来たのは、秋でした。待てなかった人は、自分の外部サービスに、まだ発表前の商品名を貼っています。',
- fig=dict(title='|企画が作り|、同じ検査で公開',
-  groups=[('n', '企画の人が作る（Bedrock Flows）', 0, 0, 3, 1)],
-  nodes=dict(i=('ci-doc', '商品の情報', '', 0, 1), p=('bedrock', '案内を 3 つ', 'プロンプト', 1, 1), c=('ci-split', '条件', '酒・薬か', 2, 1), o=('ci-check', '下書き', '', 3, 1), kb=('ci-search', '書き方の決まり', 'ナレッジベース', 1, 0), l=('lambda', '法令の確認', '開発が用意', 2, 0), g=('shield', 'ガードレール', '外せない', 0, 0), t=('ci-list', '例で試す', '20 件', 3, 0), v=('ci-branch', '版', '変えられない', 3, 2), a=('ci-key', '公開の承認', '', 4, 2), z=('users', '全店', '別名で呼ぶ', 4, 1), y=('ci-doc', 'OpenAPI の文書', '', 2, 2)),
-  edges=[('i', 'p', None, ''), ('kb', 'p', 1, ''), ('p', 'c', None, ''), ('c', 'l', 2, 'bad'), ('c', 'o', None, ''), ('o', 'v', 3, ''), ('t', 'o', None, ''), ('v', 'a', 4, ''), ('a', 'z', None, ''), ('y', 'v', 5, 'dash')],
-  steps=['部品を線でつなぎます。書き方の決まりは、ナレッジベースから入ります。', '酒や薬は、開発が用意した確認の部品を通します。', '試した流れを、版にします。版は後から変わりません。', '公開は、同じ検査と承認を通します。作る自由と、出す責任を分けます。', 'ほかの係が呼べるように、形を OpenAPI に書きます。']),
- code=dict(title='つないだ流れを、|1 つの API|で呼ぶ', sec='Python ・ Amazon Bedrock Flows', cap='企画の人が作った流れを、別名で動かすもの', lang='python',
-  src='''ag = boto3.client("bedrock-agent-runtime")
+dict(skill='2.5.2 2.5.5',
+ t='|Bedrock Flows|で、企画の担当が案内文のフローを作る',
+ wrong='小さな変更も開発が担当する',
+ right='企画がフローを作り、検査して公開する',
+ need='コードを書かない担当も、社内の検査を守って生成 AI の処理を作りたい',
+ cmp='''
+ p=users:企画の担当 | d-=users:開発チーム | l-=lambda:案内文のアプリ & f+=bedrock:Amazon Bedrock Flows／案内文のフロー
+ . | x-=internet:外部の AI サービス | c+=codepipeline:7 つの検査と承認
+ - p>d bad 11 週待ち; d>l; p>x bad 商品名を入力
+ + p>f 半日で作成; f>c 公開の前''',
+ prob='開発への依頼 43 件が、平均 11 週待っていた。待てない企画の担当が、外部の AI サービスに発表前の商品名を入力した',
+ key='「コードを書かずに、プロンプト・ナレッジベース・条件をつなぐ」→ Amazon Bedrock Flows',
+ kw=('画面と API のチームが、同時に開発を始めたい', 'OpenAPI の定義を先に決める（API ファースト）', '同じ定義から、モックの応答とクライアントのコードを作る'),
+ d='''場 会話の画面が 9 日で公開され、企画の担当からの依頼が増えました。「案内文を 3 案出したい」「書き出しを変えたい」など、小さな変更が 43 件です。
+場 順番待ちは平均 11 週です。夏の案内を作るのが秋になり、待てない担当は、個人で使う外部サービスに発表前の商品名を入力しました。
+し Bedrock Flows は、プロンプト・ナレッジベース・条件・Lambda 関数のノードを画面でつなぎ、処理の順番を作る機能です。
+し 43 件のうち 29 件は、企画の担当が自分で作りました。作成とテストにかかる時間は、1 件に半日です。
+ほ 人の承認を数日待つ処理や、支払いを伴う処理は、Step Functions で作ります。
+試 「ノーコード」「ワークフロービルダー」→ Bedrock Flows です。試験ガイドには、前の名前の Prompt Flows で載っています。''',
+ fig=dict(title='企画の担当が作ったフローを、|アプリと同じ検査|で公開する', g='''
+ p=users:企画の担当／画面で作成 | k=bedrock:ナレッジベースノード／書き方の規則 | m=bedrock:プロンプトノード／案内文を 3 案 | c=ci-split:条件ノード／酒か薬の案内か | l=lambda:Lambda 関数ノード／法令の表示の確認
+ . | v=tag:フローのバージョン／変更できない | q=codepipeline:AWS CodePipeline／7 つの検査と承認 | a=tag:エイリアス live／公開するバージョン | e=ecs:Amazon ECS／案内の配信
+ [region] * -p [box Amazon Bedrock Flows] k m c l
+ p>k 1; k>m 2; m>c; c>l 3; p>v 4; v>q; q>a 5; e>a 6''', steps=['企画の担当が、コンソールの画面でノードをつなぎます。20 件の例で試し、ノードごとの入出力を確認します。', 'ナレッジベースから書き方の規則を検索し、プロンプトノードが案内文を 3 案作ります。', '酒と薬の案内だけ、開発チームが用意した Lambda 関数で、法令の表示を確認します。', '試し終えたら、フローのバージョンを作ります。作った後は変更できません。', '2c と同じ 7 つの検査と承認に合格したら、エイリアスが指すバージョンを切り替えます。', '配信のアプリは、エイリアスを指定してフローを呼び出します。'], d='''し プロンプトノードとナレッジベースノードには、ガードレールを設定できます。設定の有無を、検査の項目に加えます。
+し フローは、API や AWS CDK でも作成・更新できます。定義を Git に保存し、パイプラインで本番に公開します。
+ほ 苦情の返信（1f）は開発チームが作るフローでした。ここでは、作る人が企画の担当に変わり、公開の検査は変わりません。
+試 「問題があれば、すぐに前の処理に戻す」→ エイリアスが指すバージョンを、前のバージョンに切り替えます。
+注 フローも、全社のゲートウェイを通りません。ケース 2 と同じように、フローのサービスロールを SCP の例外に登録します。'''),
+ code=dict(title='公開したフローを、|エイリアス|を指定して呼び出す', sec='Python ・ Amazon Bedrock Flows', cap='企画の担当が作ったフローを実行し、3 つの案を受け取るコード（boto3）', lang='python', src='''agent = boto3.client("bedrock-agent-runtime")
 
 def run_flow(item):
-    r = ag.invoke_flow(
-        flowIdentifier="season-notice",
-        flowAliasIdentifier="live",        # 承認した版を指す
+    r = agent.invoke_flow(
+        flowIdentifier=FLOW_ID,
+        flowAliasIdentifier=LIVE_ALIAS_ID,   # 承認したバージョンを指す
         enableTrace=True,
         inputs=[{ "nodeName": "FlowInputNode",
                   "nodeOutputName": "document",
                   "content": { "document": item } }])
     drafts = {}
-    for ev in r["responseStream"]:
-        if "flowOutputEvent" in ev:
-            e = ev["flowOutputEvent"]
-            drafts[e["nodeName"]] = e["content"]["document"]
-        if "flowCompletionEvent" in ev:
-            why = ev["flowCompletionEvent"]["completionReason"]
-            if why != "SUCCESS":
-                raise RuntimeError(why)
-    return drafts''', marks=[(6, 'live', '別名を呼びます。版を替えても、呼ぶ側は変わりません。'), (7, 'enableTrace', 'どの部品で何が起きたかを、後で見られます。'), (18, 'SUCCESS', '最後まで終わったかを確かめます。')], note='flowIdentifier と別名には、実際には ID か ARN を入れます。'),
- table=dict(title='作り方を、|作る人と複雑さ|で選ぶ', cols=['作る人・仕事', '道具', '向かないこと'], rows=[('企画：文と検索をつなぐ', 'Bedrock Flows', '長く続く処理'), ('社員：毎日の作業の自動化', 'Amazon Quick', '社外の利用者'), ('業務：承認や待ちがある', 'Step Functions', '次の手をモデルが決める'), ('開発：次の手が変わる', 'Strands Agents', '決まった手順だけの仕事'), ('試すだけ', 'Bedrock の画面', '本番')], hi=0),
- quiz=[('マーケティングの担当が、プロンプト・ナレッジベース・条件の分岐を、コードを書かずにつないで試したい。どれを使うか。',
-  [('Amazon Bedrock Flows', '画面の図で部品をつなぎ、版と別名で公開できます。'), ('AWS CDK', 'プログラムで書く、構築の道具です。'), ('Amazon SageMaker の学習ジョブ', 'モデルの学習のためのものです。'), ('AWS CodeBuild', 'コードを組み立てて、試験する道具です。')]),
-  ('画面のチームと、生成 AI の API のチームが、同時に開発を始めたい。形の食い違いを防ぐには、どうするか。',
-  [('OpenAPI で、要求と返事の形を先に決め、そこから見本の返事とクライアントを作る', '約束が 1 つなので、別々に進めても合います。'), ('API が完成してから、画面を始める', '同時に、進められません。'), ('形は口頭で決め、最後に合わせる', '食い違いが、最後に見つかります。'), ('画面が、モデルを直接呼ぶ', '守りと上限を、通りません。')])]),
+    for event in r["responseStream"]:
+        if "flowOutputEvent" in event:
+            out = event["flowOutputEvent"]
+            drafts[out["nodeName"]] = out["content"]["document"]
+        if "flowCompletionEvent" in event:
+            reason = event["flowCompletionEvent"]["completionReason"]
+            if reason != "SUCCESS":
+                raise RuntimeError(reason)
+    return drafts''', marks=[(6, 'LIVE_ALIAS_ID', 'エイリアスを指定します。バージョンを切り替えても、アプリは変更しません。'), (7, 'enableTrace', 'ノードごとの入力と出力を、応答の中で確認できます。'), (18, 'SUCCESS', '最後のノードまで実行できたかを確認します。')], d='''し 応答はイベントのストリームで届きます。`flowOutputEvent` が出力、`flowTraceEvent` がノードごとのトレースです。
+し `completionReason` が `INPUT_REQUIRED` なら、フローは追加の入力を待っています。
+ほ `invoke_flow` は 5 分でタイムアウトします。長い処理には、非同期の `start_flow_execution`（プレビュー）を使います。
+注 フローとエイリアスは、名前ではなく、ID か ARN で指定します。'''),
+ table=dict(title='生成 AI の処理を作るサービスを、|作る人と特徴|で選ぶ', cols=['作る人と処理の特徴', '使うサービス', '向かない処理'], rows=[('企画：プロンプトと検索をつなぐ', 'Amazon Bedrock Flows', '数日の承認を待つ処理'), ('社員：自分の定型作業を自動化する', 'AWS Quick の Quick Flows', '会員向けのアプリ'), ('開発：承認や再試行がある業務', 'AWS Step Functions', '次の手順をモデルが決める処理'), ('開発：次の手順をモデルが決める', 'Strands Agents', '手順が決まった処理'), ('開発：1 つのプロンプトを試す', 'Bedrock のプレイグラウンド', '本番での利用')], hi=0, d='''し Quick Flows は、自然言語の説明から、定型の作業を自動化するフローを作る機能です。AWS Quick に含まれます。
+し OpenAPI は、API の形式を決める標準の仕様です。API Gateway にインポートして API を作れます。
+ほ 名前の似た Bedrock Flows と Quick Flows は、使う場所で区別します。アプリから呼び出すなら Bedrock Flows です。
+試 「マーケティングの担当がプロンプトをつなぐ」→ Bedrock Flows、「長時間の承認待ち」→ Step Functions です。'''),
+ quiz=[('マーケティングの担当が、プロンプトの実行、社内の規則の検索、条件の分岐を組み合わせた処理を、コードを書かずに作りたい。完成した処理は、アプリから API で呼び出す。どれを使うか。', [('Amazon Bedrock Flows', '画面でノードをつないで作り、エイリアスを指定して API で呼び出せます。'), ('AWS Step Functions', '各状態の API の引数と入出力の加工を、開発者が設計します。承認や再試行がある業務に向きます。'), ('Strands Agents', 'Python や TypeScript のコードで書く SDK です。'), ('Amazon SageMaker Pipelines', 'データの処理・学習・評価など、機械学習の手順を自動化する機能です。')], 'コードを書かずにプロンプトと検索をつなぐなら、Bedrock Flows です。'), ('画面のチームと、生成 AI の API のチームが、同時に開発を始める。リクエストと応答の形式の食い違いを、早く見つけたい。どうするか。', [('OpenAPI で API の形式を先に定義し、同じ定義からモックの応答とクライアントのコードを作る', '2 つのチームが同じ定義を使うので、API の完成を待たずに開発できます。'), ('API が完成してから、画面の開発を始める', '同時に開発を始められません。'), ('形式は打ち合わせで決め、公開の前の結合テストで確認する', '食い違いが、開発の終わりに見つかります。'), ('画面から、Bedrock の Converse API を直接呼び出す', 'アプリごとの上限や、終了の理由の確認を通らなくなります。')], 'API ファーストでは、OpenAPI の定義を先に決め、両方のチームが使います。')]),
 
-dict(skill='2.5.3', wrong='業務をまるごとモデルに渡す', right='読む・書く所だけを任せる',
- need='顧客対応や書類の処理を、正しさを保ったまま速くしたい',
- L=[('ci-doc', '請求書の束', ''), ('bedrock', '読む・計算・支払い', ''), ('ci-warn', '桁違いの支払い', '')], Lc=['二重払い 7 件', 'なぜその額か不明'],
- R=[('bedrock', '④ 読み取りだけ', ''), ('lambda', '計算と照合', ''), ('users', '合わない分は人', '')], Rc=['86% が自動', '誤払い 0 件'],
- prob='請求書の読み取りから計算・支払いの判断まで、1 つの指示でモデルに任せたため、桁の違う支払いと二重払いが 7 件起きた',
- key='「書類の処理の流れを、段ごとに・人の確認つきで」→ Step Functions ＋ モデル（読み取り）＋ Lambda（照合）',
- kw=('問い合わせの要約や返信の下書きを、CRM に足したい', 'Lambda ＋ Bedrock を、CRM の出来事から呼ぶ', '計算・照合・支払いは、決まったプログラムで'),
- story='企画の人は、自分で流れを作っています。次は、経理でした。請求書が毎月 4,200 枚届きます。「読んで、計算して、支払ってよいか決めて」。1 つの指示で、全部を頼みました。ほとんどは合っています。けれども、7 件の支払いが違いました。一、十、百。1 つの丸を、モデルは読み落としていたのです。',
- fig=dict(title='|読むのはモデル、決めるのは決まり|',
-  groups=[('n', 'AWS Step Functions', 1, 0, 3, 2)],
-  nodes=dict(d=('s3', '請求書', '4,200 枚', 0, 1), r=('bedrock', '読み取る', '画像 → JSON', 1, 1), c=('lambda', '足し算・照合', '発注の記録と', 2, 1), p=('ci-split', '合うか', '', 3, 1), z=('ci-check', '支払いの予定へ', '86%', 4, 1), s=('ci-code', '項目の形', '根拠の場所も', 1, 0), dup=('dynamodb', '二重の番号', '', 2, 0), h=('users', '経理の人', '違う所に印', 3, 2), k=('ci-list', '直した記録', '見本に足す', 2, 2), cr=('ci-chat', '顧客対応にも', '要約と下書き', 0, 2), m=('cloudwatch', '人に回る割合', '', 4, 2), tr=('ci-list', '判断の記録', '', 3, 0)),
-  edges=[('d', 'r', None, ''), ('s', 'r', 1, ''), ('r', 'c', 2, ''), ('dup', 'c', None, ''), ('c', 'p', 3, ''), ('p', 'z', None, ''), ('p', 'h', 4, 'bad'), ('p', 'tr', None, ''), ('h', 'k', 5, ''), ('h', 'm', None, '')],
-  steps=['決めた形で読み取ります。書類のどこに書いてあったかも、返させます。', '足し算と、発注の記録との照合は、プログラムで行います。', '合えば進み、合わなければ止まります。モデルの「たぶん」では進みません。', '人には、違う所だけを見せます。全部を読み直しません。', '直した内容を、次の見本とテストに足します。']),
- code=dict(title='読み取りの後に、|照合と人|を置く', sec='AWS Step Functions ・ 書類の処理', cap='読む・照合する・分ける・人を待つ、の流れ', lang='json',
-  src='''"Read": { "Type": "Task",
+dict(skill='2.5.3',
+ t='|Step Functions|で、請求書の読み取りと照合を分ける',
+ wrong='支払いの判断もモデルで行う',
+ right='読み取りはモデル、照合は Lambda',
+ need='請求書の処理を自動化し、金額の誤りと二重払いを防ぎたい',
+ cmp='''
+ s=s3:請求書 | m-=bedrock:読み取りと支払いの判断 & r+=bedrock:Amazon Bedrock Data Automation／項目の読み取り | l+=lambda:計算と照合
+ . | k@1,1.3=server:会計システム | h+@2,1.3=users:経理の担当
+ [sfn] r l
+ - s>m; m>k bad 誤払い 7 件
+ + s>r; r>l; l>k 一致; l>h 不一致''',
+ prob='請求書の読み取りから支払いの判断までを、1 つのプロンプトで処理した。桁の違う支払いと二重払いが、合わせて 7 件起きた',
+ key='「書類の処理を自動化し、合わない分は人が確認する」→ Step Functions ＋ Bedrock Data Automation ＋ Lambda の照合',
+ kw=('CRM の画面を変えずに、問い合わせの要約を表示したい', 'CRM のイベントで Lambda を起動し、Bedrock で要約する', '要約は CRM の API で書き込む。返金の決定は担当が行う'),
+ d='''場 企画の担当に続いて、欧州の子会社の経理も自動化を始めました。英語やドイツ語の請求書、月 4,200 枚の読み取りから支払いの判断までを、1 つのプロンプトで処理します。
+場 ほとんどは正しい結果でしたが、7 件を誤って支払いました。モデルが金額の 0 を 1 つ読み落とし、支払い済みの請求書も確認していませんでした。
+し 書類から項目を読み取るのは Bedrock Data Automation、合計の計算と発注との照合は Lambda 関数です。
+し 86% は自動で支払いの予定に入り、残りは経理の担当が確認します。誤った支払いは 0 件になりました。
+ほ Amazon Textract にも、請求書の項目を抽出する API があります。Bedrock Data Automation は、画像・音声・動画も同じ API で扱えます。
+試 「文書の処理のワークフロー」→ Step Functions、「CRM の機能強化」→ Lambda です。''',
+ fig=dict(title='請求書の読み取りはモデル、|計算と照合は Lambda| で行う', g='''
+ s=s3:Amazon S3／請求書 4,200 枚 | r=bedrock:Amazon Bedrock Data Automation／項目の読み取り | l=lambda:AWS Lambda／合計の計算と照合 | c=ci-split:Choice ステート／一致したか | k=server:会計システム／支払いの予定
+ e=eventbridge:Amazon EventBridge／ワークフローの開始 | . | d=dynamodb:Amazon DynamoDB／発注と支払いの記録 | q=sqs:Amazon SQS／確認の依頼 | h=users:経理の担当／違う項目を確認
+ [region フランクフルトリージョン] * -k -h [sfn] r l c
+ s>e 1; e>r; s>r 2; r>l; l>d 3 both; l>c; c>k 4; c>q 5; q>h both''', steps=['請求書が S3 に届くと、EventBridge のルールがワークフローを開始します。', 'S3 の請求書から、ブループリントで定義した項目を読み取り、信頼度と一緒に返します。', '合計を計算し直し、発注の記録と、支払い済みの請求書番号を照合します。', '一致した請求書だけを、会計システムの支払いの予定に登録します。', '不一致か、信頼度の低い請求書は、経理の担当に回します。回答が届くまで、ワークフローは待ちます。'], d='''し 非同期の `InvokeDataAutomationAsync` は、結果を S3 に保存し、完了を EventBridge で通知します。10 ページまでの文書なら、同期の API も使えます。
+し 信頼度のしきい値は、自社の請求書で試して決めます。低くするほど、人の確認は減り、誤りは増えます。
+し Bedrock Data Automation の文書は、英語・ドイツ語・フランス語など 6 つの言語が対象です。日本語の請求書は、1c のマルチモーダルモデルで読み取ります。
+ほ Amazon A2I も人の確認に使えましたが、新規の受付を終了しました。新しい設計では、Step Functions のコールバックを使います。
+試 2.5.3 の例は、CRM の強化に Lambda、文書の処理に Step Functions、データの自動処理に Bedrock Data Automation です。
+注 Bedrock Data Automation は、使えるリージョンも限られます。設計の前に、リージョンと言語を公式の一覧で確認します。'''),
+ code=dict(title='|Step Functions| は照合の結果で分岐し、担当の回答を待つ', sec='Amazon States Language ・ AWS Step Functions', cap='読み取り・照合・分岐・人の確認を定義したステートマシンの一部', lang='json', src='''"Extract": { "Type": "Task",
   "Resource": "arn:aws:states:::lambda:invoke",
-  "Parameters": { "FunctionName": "read-invoice",
+  "Parameters": { "FunctionName": "extract-invoice",
                   "Payload.$": "$" },
-  "ResultSelector": { "v.$": "$.Payload" },
-  "ResultPath": "$.read", "Next": "Check" },
+  "ResultSelector": { "fields.$": "$.Payload" },
+  "ResultPath": "$.invoice", "Next": "Check" },
 "Check": { "Type": "Task",
   "Resource": "arn:aws:states:::lambda:invoke",
   "Parameters": { "FunctionName": "check-against-order",
-                  "Payload.$": "$.read.v" },
-  "ResultSelector": { "ok.$": "$.Payload.ok" },
-  "ResultPath": "$.check", "Next": "Same?" },
-"Same?": { "Type": "Choice", "Choices": [ {
-    "Variable": "$.check.ok", "BooleanEquals": true,
-    "Next": "Schedule" } ], "Default": "Person" },
-"Person": { "Type": "Task",
-  "Resource":
-    "arn:aws:states:::sqs:sendMessage.waitForTaskToken",
+                  "Payload.$": "$.invoice.fields" },
+  "ResultSelector": { "matched.$": "$.Payload.matched" },
+  "ResultPath": "$.check", "Next": "Matched?" },
+"Matched?": { "Type": "Choice", "Choices": [ {
+    "Variable": "$.check.matched", "BooleanEquals": true,
+    "Next": "SchedulePayment" } ], "Default": "AskAccounting" },
+"AskAccounting": { "Type": "Task",
+  "Resource": "arn:aws:states:::sqs:sendMessage.waitForTaskToken",
   "Parameters": { "QueueUrl": "${Queue}", "MessageBody": {
-      "token.$": "$$.Task.Token", "item.$": "$" } },
-  "TimeoutSeconds": 259200, "Next": "Schedule" }''', marks=[(9, 'check', '足し算と照合は、モデルでなくプログラムです。'), (15, 'Default', '合わないものは、すべて人に回ります。'), (18, 'TaskToken', '人が答えるまで、流れが止まって待ちます。')]),
- table=dict(title='業務を、|モデルに任せる所|と任せない所に', cols=['業務', '任せる', '任せない'], rows=[('請求書', '読み取り・項目の抜き出し', '計算・照合・支払い'), ('顧客対応（CRM）', '要約・下書き・分類', '返金の決定・送信'), ('契約書', '条項の比べ・要点', '法律の判断'), ('社内の質問', '探して、出典つきで答える', '人事の決定'), ('週の報告', '文章にする', '数字の集計')], hi=0),
- quiz=[('請求書の処理を自動にする。読み取り、発注との照合、金額が合わないときの人の確認、後からの説明が必要である。どうするか。',
-  [('Step Functions で段を分け、読み取りはモデル、照合は Lambda、合わないものは人の確認を待つ', '段ごとに記録が残り、決まりで照合できます。'), ('1 つのプロンプトで、支払いまで全部決めさせる', '計算の誤りを止められず、説明もできません。'), ('全部を、人が手で入力する', '自動に、なりません。'), ('照合を、もう 1 つのモデルに「合っていますか」と聞く', '足し算と照合は、プログラムが確かです。')]),
-  ('顧客管理のシステム（CRM）で、担当が問い合わせの長い履歴を読むのに時間がかかる。CRM は変えずに速くしたい。どうするか。',
-  [('問い合わせの出来事をきっかけに Lambda が Bedrock で要約し、CRM の API で要約の欄に書く', '今の画面のまま、読む時間を減らせます。'), ('CRM を、作り直す', '変えたくない、という条件に合いません。'), ('担当に、別の画面へ写してもらう', '手間が増え、情報も外に出ます。'), ('履歴を、短く消す', '必要な記録が、なくなります。')])]),
+      "token.$": "$$.Task.Token", "invoice.$": "$" } },
+  "TimeoutSeconds": 259200, "Next": "SchedulePayment" }''', marks=[(9, 'check-against-order', '計算と照合は、モデルではなく Lambda 関数で行います。'), (15, 'Default', '一致しない請求書は、すべて経理の担当に回します。'), (17, 'waitForTaskToken', 'タスクトークン付きの回答が届くまで、次に進みません。')], d='''し 経理の担当が承認すると、画面のアプリが `SendTaskSuccess` を呼び出します。差し戻しでは `SendTaskFailure` を呼び出します。
+し `TimeoutSeconds` は 3 日です。過ぎるとエラーになるので、`Catch` で経理の責任者に通知します。
+ほ Express ワークフローでは、タスクトークンで待てません。標準ワークフローなら最長 1 年待つことができ、待つ時間に料金はかかりません。
+注 `extract-invoice` は、Bedrock Data Automation の同期の API を呼び出し、必要な項目だけを返す関数です。'''),
+ table=dict(title='業務ごとに、|モデルで行う処理|を決める', cols=['業務', 'モデルで行う処理', 'プログラムか人が行う処理'], rows=[('請求書の処理', '項目の読み取り', '計算・照合・支払い'), ('CRM の問い合わせ対応', '要約・分類・返信のドラフト', '返金の決定・送信'), ('契約書の確認', '条項の比較・要点の抽出', '法律上の判断'), ('社内規則の質問', '検索と、出典付きの回答', '例外の承認'), ('週次の報告', '文章の作成', '数値の集計')], hi=0, d='''し CRM の例では、問い合わせの更新のイベントを EventBridge で受け取り、Lambda 関数を起動します。要約は、CRM の API で書き込みます。
+ほ CRM のデータを定期的に S3 や Amazon Redshift に取り込むなら、Amazon AppFlow を使います。更新のたびの要約には、イベントが向きます。
+試 「計算の誤り」「なぜその金額になったかを説明できない」→ 計算と判断を、モデルから Lambda に移します。
+注 モデルに「合計は正しいですか」と確認させても、正確さは保証されません。同じ計算をプログラムで行います。'''),
+ quiz=[('取引先ごとに書式が違う英語の請求書を、毎月 4,000 枚処理する。項目の読み取り、発注データとの照合、合わないときの人の確認、手順ごとの記録が必要である。サーバーの運用は避けたい。どうするか。', [('Step Functions で手順を分け、Bedrock Data Automation で読み取り、Lambda で照合し、不一致はコールバックで人の回答を待つ', '計算は毎回同じ結果になり、手順ごとの入力と出力も残ります。'), ('1 つのプロンプトで、読み取りから支払いの決定まで行う', '計算の誤りを検出できず、どこで誤ったかも分かりません。'), ('照合の結果が正しいかを、別のモデルに確認させる', 'モデルの確認では、計算の正確さは保証されません。'), ('Amazon Textract で文字を抽出し、Amazon EC2 のプログラムで手順を管理する', 'サーバーの運用と、書式ごとの規則の保守が必要です。')], '読み取りはモデル、計算と照合はプログラム、不一致は人が確認します。'), ('SaaS の CRM で、担当が問い合わせの長い履歴を読むのに時間がかかる。CRM の画面は変更できないが、イベントの通知と API は使える。担当に履歴の要約を見せるには、どうするか。', [('更新のイベントで Lambda 関数を起動し、Bedrock で要約して、CRM の API で要約の欄に書き込む', '担当は、今までと同じ CRM の画面で要約を読めます。'), ('要約を表示する画面を AWS Amplify で作り、担当に使ってもらう', '担当が 2 つの画面を切り替えて使うことになります。'), ('履歴を毎晩 Amazon S3 に取り込み、Amazon Athena で検索する', '検索と集計の方法です。要約は作られません。'), ('Step Functions で、担当の承認を待つワークフローを作る', '承認を待つ処理は必要ありません。更新のたびに要約を書き込みます。')], '既存の業務システムは、イベント・Lambda・API で強化します。')]),
 
-dict(skill='2.5.4', wrong='コードをその場で頼んで貼る', right='仕様とテストから作る',
- need='開発を速くしながら、品質と決まりを守りたい',
- L=[('ci-chat', '「作って」', ''), ('ci-code', '貼り付け', ''), ('ci-warn', '古い書き方・鍵入り', '')], Lc=['直しに 2 倍の時間', 'テストなし 71%'],
- R=[('ci-doc', '⑤ 仕様を先に', ''), ('kiro', '決まりを読む', ''), ('ci-check', 'テストつき', '')], Rc=['作る時間 45% 減', '戻し 1 件'],
- prob='思いつきの頼み方でコードを作って貼っていたため、会社の決まりと違う書き方や、テストのないコードが増え、直しに倍の時間がかかった',
- key='「仕様から、設計・コード・テストまで。会社の決まりも守らせたい」→ Kiro（仕様・ステアリング・フック）',
- kw=('古い Java を、新しい版に上げたい', 'AWS Transform（または Kiro）で移行を助ける', '作ったコードも、人のコードと同じ検査を通す'),
- story='経理の流れは、正しく動いています。作る仕事が増え、開発の 9 人は、AI にコードを頼むようになりました。「再試行の処理を作って」。貼り付けると、動きます。けれども 3 週間後、同じ処理が 5 とおり見つかりました。1 つには鍵が書かれ、2 つは古い書き方です。直す時間が、書く時間を超えていました。',
- fig=dict(title='|仕様 → 設計 → 作業 → 検査|',
-  groups=[('n', 'Kiro（開発の環境）', 1, 0, 3, 2)],
-  nodes=dict(q=('users', '開発の人', '', 0, 1), r=('ci-doc', '1. 要件', 'いつ・何を', 1, 1), d=('ci-list', '2. 設計と作業', '人が確かめる', 2, 1), c=('ci-code', '3. コードとテスト', '', 3, 1), p=('codepipeline', '公開の流れ', '7 つの検査', 4, 1), s=('ci-key', '会社の決まり', 'ステアリング', 1, 0), m=('ci-tool', 'AWS の文書', 'MCP', 2, 0), h=('ci-loop', '保存のたびに', 'フックで試験', 3, 0), t=('awstransform', '古いコード', '版を上げる', 2, 2), w=('ci-check', '人が読む', '', 3, 2), k=('ci-warn', '鍵を入れない', '', 4, 0), u=('ci-list', '戻しの数を見る', '', 4, 2)),
-  edges=[('q', 'r', None, ''), ('s', 'r', 1, ''), ('r', 'd', 2, ''), ('m', 'd', 3, ''), ('d', 'c', None, ''), ('h', 'c', 4, ''), ('c', 'w', None, ''), ('c', 'p', 5, ''), ('k', 'p', None, ''), ('p', 'u', None, '')],
-  steps=['会社の決まりを、ファイルに書いて置きます。毎回、頼み文に書きません。', '要件と設計を先に作り、人が確かめます。直すなら、ここがいちばん安いです。', 'AWS の新しい文書を読ませます。古い書き方が減ります。', '保存のたびに、形の検査とテストが動きます。', '人のコードと同じ検査を通します。AI が作ったものを、特別に扱いません。']),
- code=dict(title='|会社の決まり|を、開発の環境に渡す', sec='Kiro のステアリング ・ .kiro/steering/genai.md', cap='生成 AI のコードで、いつも守らせること', lang='yaml',
-  src='''---
+dict(skill='2.5.4',
+ t='|Kiro|のスペックとステアリングで、規約に沿うコードを作る',
+ wrong='AI のコードをそのまま使う',
+ right='Kiro に規約を渡して作り、検査する',
+ need='生成 AI でコードを速く作り、社内の規約とテストも守りたい',
+ cmp='''
+ u=users:開発者 | c-=ci-chat:AI のチャット & k+=kiro:スペックから生成 | g-=git:アプリのコード／再試行が 5 とおり & h+=git:アプリのコード／再試行は共通 | p+=codepipeline:7 つの検査
+ . | s+=ci-doc:ステアリング／社内の規約 | . | .
+ [none] [box 開発者の PC] c k s [cloud] p
+ - u>c 依頼; c>g bad
+ + u>k 要件; s>k; k>h; h>p''',
+ prob='AI が作ったコードをそのまま使った。再試行の書き方が 5 とおりに増え、1 つにはアクセスキーが入り、71% にはテストがなかった',
+ key='「仕様から設計・コード・テストを作る」「規約を毎回守らせる」→ Kiro のスペックとステアリング',
+ kw=('多くの Java アプリを、新しいバージョンに更新したい', 'AWS Transform custom', '同じ変換を、多くのリポジトリに繰り返し適用する'),
+ d='''場 誤った支払いは 0 件になり、各部門からの開発の依頼が増えました。開発の 9 人は、AI のチャットに「再試行の処理を作って」と頼み、出力を貼り付けます。
+場 3 週間後、2d で 1 か所にまとめた再試行が、5 とおりに増えていました。1 つにはアクセスキーが書かれ、2 つは古い SDK の書き方です。
+し Kiro は、AWS の AI 開発環境です。スペックで要件・設計・タスクを順に作り、開発者が確認してからコードを生成します。
+し 開発の時間は 45% 減り、レビューでの差し戻しは 1 件になりました。
+ほ 試験ガイドの例は Amazon Q Developer です。IDE プラグインは 2027-04-30 に終了し、後継は Kiro です。
+試 「コードの生成とリファクタリング」→ Amazon Q Developer と Kiro のうち、選択肢にあるほうを選びます。''',
+ fig=dict(title='Kiro で、|要件 → 設計 → コード → 検査|の順に開発する', g='''
+ . | q=ci-doc:スペック／要件・設計・タスク | . | . | .
+ u=users:開発者／内容を確認 | k=kiro:Kiro／コードの生成 | c=ci-code:コードとテスト | g=git:Git リポジトリ／レビュー | p=codepipeline:AWS CodePipeline／7 つの検査
+ . | s=ci-doc:ステアリング／社内の規約 | h=ci-loop:フック／保存時の検査 | . | .
+ [none] [box 開発者の PC] q s k c h [cloud] p
+ u>k 1; k>q 2 both; s>k 3; k>c; c>h 4 both; c>g 5; g>p''', steps=['開発者が、作りたい機能を自然言語で説明します。', 'Kiro がスペックに要件・設計・タスクを書き、開発者が 1 つずつ確認します。', '生成 AI のコードを扱うたびに、ステアリングの規約を読み込みます。再試行の書き方が統一されます。', 'ファイルを保存すると、フックが静的解析と単体テストを実行します。', 'Git に送ったコードは、人が書いたコードと同じレビューと、2c の 7 つの検査を通します。'], d='''し スペックは、`requirements.md`・`design.md`・`tasks.md` の 3 つのファイルです。Git に保存し、設計のレビューに使えます。
+し AWS のドキュメントを検索する MCP サーバーを追加すると、新しい SDK の書き方を参照できます。
+ほ フックには、コマンドを実行する種類と、AI に確認させる種類があります。毎回同じ結果が要る検査には、コマンドを使います。
+試 「コードを書く前に、要件の漏れを見つける」→ スペックです。「規約を毎回プロンプトに書く手間を省く」→ ステアリングです。
+注 ステアリングは、必ず守られるとは限りません。アクセスキーは、パイプラインのシークレットの検査で止めます。'''),
+ code=dict(title='|社内の規約|を、Kiro のステアリングに書く', sec='Markdown ・ .kiro/steering/genai.md', cap='生成 AI を呼び出すコードに適用する規約（ステアリングのファイル）', lang='yaml', src='''---
 inclusion: fileMatch
 fileMatchPattern: "src/genai/**/*.py"
 ---
-# 生成 AI のコードの決まり
+# 生成 AI を呼び出すコードの規約
 
-- モデルは `common.gateway.ask()` で呼ぶ。
-  boto3 の bedrock-runtime を、直接作らない。
-- モデルの ID を、コードに書かない。別名（small, large）を使う。
-- 再試行は common の設定だけ。自分でくり返しを書かない。
-- `stopReason` を必ず確かめる。
-- 鍵・個人情報・実際の会話を、コードとテストに書かない。
+- モデルは `common.gateway.ask()` で呼び出す。
+  boto3 の `bedrock-runtime` のクライアントを、直接作らない。
+- モデル ID を書かず、別名（small、large）を使う。
+- 再試行は common の設定だけを使い、自分でループを書かない。
+- `stopReason` を確認してから、回答を返す。
+- アクセスキー・個人情報・実際の会話を、コードとテストに書かない。
 
 ## テスト
-- モデルの返事は、記録した見本で置き換える。
-- 上限で切れた、断られた、時間切れ、の 3 つを必ず試す。
-- 質の評価は `eval/` に例を足す。文の完全一致で比べない。
+- モデルの応答は、記録した例を使ってモックにする。
+- 途切れた回答・ガードレールの介入・タイムアウトを必ず試す。
+- 回答の品質は `eval/` の評価データで確認し、文の完全一致で比べない。
 
-## 見本
-#[[file:src/genai/order/draft.py]]''', marks=[(3, 'src/genai', '生成 AI のコードを触るときだけ、読み込まれます。'), (7, 'gateway', '全社の入口を通す決まりです。5 とおりの書き方がなくなります。'), (15, '見本で', 'テストのたびに、モデルを呼びません。速く、結果も変わりません。')]),
- table=dict(title='開発の仕事を、|道具|で速くする', cols=['仕事', '道具', '確かめること'], rows=[('新しい機能', 'Kiro の仕様（要件・設計・作業）', '人が設計を読む'), ('小さな直し・整理', 'Kiro のチャット', 'テストが先にある'), ('版上げ・移行', 'AWS Transform', '動きが同じ'), ('テストを足す', 'Kiro・フック', '失敗の場合も試す'), ('AWS の画面での調査', 'コンソールの Amazon Q', '根拠のログ')], hi=0),
- quiz=[('開発チームが、AI でコードを作っている。人によって書き方が違い、会社の決まりも守られない。頼み文に毎回書くのは、続かない。どうするか。',
-  [('Kiro のステアリングのファイルに決まりを書き、リポジトリで共有する', '全員の環境で、いつも同じ決まりが読み込まれます。'), ('AI の利用を、禁止する', '速さの利点を、なくします。'), ('各自が、好きな頼み文を使う', '今の困りごとが、続きます。'), ('公開した後に、まとめて直す', '直しの手間が、増えます。')]),
-  ('生成 AI を呼ぶコードの単体テストが、毎回モデルを呼ぶため、遅く、結果も変わって失敗する。どう直すか。',
-  [('モデルの返事を、記録した見本に置き換え、質は別の評価で確かめる', 'コードの動きと、答えの質を、分けて確かめられます。'), ('テストを、なくす', '壊れても、気づけません。'), ('文が完全に同じになるまで、くり返す', '時間と費用が、かかります。'), ('もっと大きなモデルを使う', '遅さとばらつきは、残ります。')])]),
+## 実装の例
+#[[file:src/genai/order/draft.py]]''', marks=[(3, 'src/genai', 'このパターンに合うファイルを扱うときだけ、読み込まれます。'), (7, 'gateway', '全社のゲートウェイを通します。再試行の設定も、共通になります。'), (15, 'モック', 'テストでモデルを呼び出しません。速く、結果も変わりません。')], d='''し `inclusion` を省略すると `always` になり、毎回読み込まれます。規約が増えたら、`fileMatch` で対象を絞ります。
+し リポジトリの `.kiro/steering/` に置くと、全員に同じ規約が適用されます。
+ほ `AGENTS.md` に書いた内容も使われます。ただし、読み込む条件は選べず、常に読み込まれます。
+注 作成したカスタムエージェントには、ステアリングが自動で入りません。エージェントの `resources` に追加します。'''),
+ table=dict(title='開発の作業ごとに、|Kiro などのサービス|を選ぶ', cols=['開発の作業', '使うサービスと機能', '人が確認する内容'], rows=[('新しい機能を作る', 'Kiro のスペック', '要件と設計'), ('リファクタリングする', 'Kiro のチャット', '既存のテストに合格するか'), ('古い Java のバージョンを更新する', 'AWS Transform custom', '更新の前後で動作が同じか'), ('単体テストを追加する', 'Kiro のフック', 'エラーの場合のテストがあるか'), ('コンソールでエラーを調べる', 'AWS assistant', '根拠として示されたログ')], hi=0, d='''し 遅い処理の改善にも Kiro を使えます。X-Ray などで測った時間を渡し、変更の前後で同じ測定をします。
+ほ Amazon Q Developer の IDE プラグインは、2026-05-15 に新規の登録を停止しました。新しく選ぶなら Kiro です。
+ほ コンソールの Amazon Q Developer は、AWS assistant に名前が変わりました。こちらは続けて使えます。
+試 2.5.4 の例は、コードの生成とリファクタリング、API のコード提案、AI コンポーネントのテスト、パフォーマンスの最適化です。'''),
+ quiz=[('開発チームが、生成 AI でコードを作っている。開発者ごとに書き方が違い、社内のセキュリティの規約も守られない。毎回のプロンプトに規約を書く運用は、長く続かなかった。どうするか。', [('Kiro のステアリングファイルに規約を書き、Git リポジトリで共有する', '全員の開発環境で、同じ規約が自動で読み込まれます。'), ('規約を社内の Wiki に掲載し、各自がプロンプトに貼り付ける', '貼り付け忘れが起き、今と同じ問題が残ります。'), ('AWS Transform custom で、全リポジトリのコードを毎晩変換する', '既存のコードの更新に使う機能です。新しいコードを書くときの規約は伝わりません。'), ('Amazon Bedrock Guardrails の拒否トピックに、規約に反する書き方を登録する', '会話の話題を制限する機能です。コードの書き方の規約には使えません。')], '毎回守らせる規約は、ステアリングのファイルに書き、リポジトリで共有します。'), ('生成 AI を呼び出す関数の単体テストが、毎回モデルを呼び出している。実行に時間がかかり、回答の文が変わるたびに失敗する。どう直すか。', [('モデルの応答をモックに置き換え、回答の品質は別の評価データで確認する', 'コードの動作と回答の品質を、分けて確認できます。'), ('temperature を 0 にして、文の完全一致で比べる', 'ばらつきは減りますが、毎回同じ文になる保証はありません。'), ('失敗したテストを、成功するまで再実行する', '時間とコストが増え、本当の不具合も見落とします。'), ('テストで使うモデルを、大型のモデルに変更する', '呼び出しの時間も、文のばらつきも残ります。')], '単体テストはモックで行い、回答の品質は評価データで確認します。')]),
 
-dict(skill='2.5.5', wrong='何でも 1 つの大きな係に', right='仕事の形で型を選ぶ',
- need='仕事に合う設計パターンを選び、必要な所だけを賢くしたい',
- L=[('ci-agent', '道具 41 個の係', ''), ('ci-loop', '平均 23 手', ''), ('ci-warn', '同じ手順でも毎回違う', '')], Lc=['1 件 64 円・3 分', '再現できない'],
- R=[('ci-list', '⑥ 決まりは連鎖', ''), ('ci-split', '並べて見る', ''), ('ci-agent', '迷う所だけ係', '')], Rc=['1 件 9 円・22 秒', '同じ道を通る'],
- prob='手順の決まった仕事まで、道具 41 個の 1 つのエージェントに任せたため、毎回道順が変わり、1 件 64 円・3 分かかっていた',
- key='「手順が決まっている多段の処理」→ プロンプトの連鎖（Bedrock Flows か Step Functions）。エージェントは要らない',
- kw=('専門の係を複数使い、質問に合う係へ渡したい', 'Strands Agents や Agent Squad での協調', '型の順：1 回 → 連鎖 → 振り分け → 並列 → エージェント'),
- story='決まりが行き渡り、開発は速くなりました。勢いに乗って、商品の案内を作る「何でもできる係」が生まれます。道具は 41 個。同じ商品を 2 回頼むと、1 回目は 12 手、2 回目は 34 手。できる文も違います。担当が仕事を書き出すと、手順は、いつも同じ 4 つでした。考える必要は、ほとんどなかったのです。',
- fig=dict(title='|型を重ねる|：連鎖＋並列＋評価',
-  groups=[('n', '決まった道（Step Functions）', 0, 0, 3, 2)],
-  nodes=dict(i=('ci-doc', '商品の情報', '', 0, 1), f=('bedrock', '1. 事実を抜く', '小さいモデル', 1, 1), w=('bedrock', '2. 書く', '大きいモデル', 2, 1), e=('ci-check', '3. 確かめる', '決まり＋採点', 3, 1), z=('users', '担当が選ぶ', '', 4, 1), a=('ci-split', '並べて：法令', '', 2, 0), b=('ci-split', '並べて：表現', '', 3, 0), g=('ci-warn', '事実が足りない', '止まる', 1, 2), r=('ci-loop', '直しは 2 回まで', '', 3, 2), ag=('ci-agent', '調べものだけ係', '道具 4 個', 1, 0), c=('ci-list', '1 件 9 円', '', 4, 0), h=('ci-search', '例外は人へ', '', 4, 2)),
-  edges=[('i', 'f', None, ''), ('ag', 'f', 1, ''), ('f', 'g', 2, 'bad'), ('f', 'w', None, ''), ('a', 'b', 3, 'dash'), ('b', 'e', None, ''), ('w', 'e', None, ''), ('e', 'r', 4, 'bad'), ('e', 'z', 5, ''), ('r', 'h', None, 'bad')],
-  steps=['次の手が決まらない「調べもの」だけを、小さな係に任せます。', '段の間に、門を置きます。事実が足りなければ、書き始めません。', '法令と表現は、互いに関係しないので、並べて確かめます。', '直しは 2 回までです。止まる条件を決めます。', '最後は、担当が選びます。']),
- code=dict(title='|連鎖・門・並列|を、組み合わせる', sec='Python ・ Strands Agents と普通の関数', cap='決まった道はプログラムで、調べものだけを係に任せるもの', lang='python',
-  src='''from strands import Agent
-finder = Agent(model=SMALL, tools=[search_spec, ask_maker],
-               system_prompt="足りない事実だけを調べる。")
+dict(skill='2.5.5',
+ t='|プロンプトチェーン|で、手順が決まった処理を実行する',
+ wrong='すべてをエージェントで処理する',
+ right='決まった手順をプロンプトチェーンにする',
+ need='商品の案内を、低いコストで、毎回同じ手順で作りたい',
+ cmp='''
+ i=s3:商品の情報 | g-=ci-agent:エージェント／ツール 41 個 & p+=sfn:決まった 4 つの手順 | b=bedrock:基盤モデル
+ . | o=users:企画の担当 | .
+ - i>g; g>b both bad 平均 23 回; g>o 64 円・3 分
+ + i>p; p>b both 手順ごと; p>o 9 円・22 秒''',
+ prob='手順が決まっている案内の作成に、ツール 41 個のエージェントを使った。平均 23 回モデルを呼び出し、1 件に 64 円と 3 分かかった',
+ key='「順番が決まっている」「前の出力を次の入力に使う」→ プロンプトチェーン（Bedrock Flows か Step Functions）',
+ kw=('質問に合う専門のエージェントに、会話を振り分けたい', 'AWS Agent Squad', '分類器が、会話の履歴とエージェントの説明から 1 つを選ぶ'),
+ d='''場 規約に沿うコードを速く作れるようになり、商品の案内を作るエージェントも開発しました。社内の API を、41 個のツールとしてつないでいます。
+場 同じ商品を 2 回頼むと、1 回目は 12 回、2 回目は 34 回モデルを呼び出し、文も違います。作業を書き出すと、手順はいつも同じ 4 つでした。
+し プロンプトチェーンは、処理を小さな手順に分け、前の出力を次のプロンプトに渡す設計です。手順の間で、結果を検証できます。
+し 次の手順をモデルに考えさせないので、呼び出しの回数が減り、1 件 9 円・22 秒になりました。
+ほ 結果によって次の手順が変わる調査には、エージェントが向きます。
+試 「順番が固定」→ プロンプトチェーン、「次の手順を実行中に決める」→ エージェントです。''',
+ fig=dict(title='商品の案内を、|抽出 → 作成 → 確認 → 修正|の順に作る', g='''
+ . | a=ci-agent:Strands Agents／足りない事実の調査 | . | c1=lambda:AWS Lambda／法令の表示 | . | .
+ i=s3:Amazon S3／商品の情報 | e=lambda:AWS Lambda／事実の抽出 | w=bedrock:Amazon Bedrock／案内文の作成 | c2=bedrock:Amazon Bedrock／表現の確認 | j=ci-split:Choice ステート／合格か | o=users:企画の担当／案を選ぶ
+ . | . | r=ci-loop:修正／2 回まで | c3=lambda:AWS Lambda／事実との一致 | . | .
+ [region] * -o [sfn] a e w c1 c2 c3 r j
+ i>e 1; e>a 2 both; e>w 3; w>c1,c2,c3 4; c1>j; c2>j; c3>j; j>r 5; r>w; j>o 6''', steps=['小型のモデルで、商品の情報から案内に使う事実だけを、JSON で取り出します。', '足りない項目があるときだけ、ツール 2 個のエージェントが調べます。', '事実がそろったら、大型のモデルが案内文を作ります。そろわなければ、担当に返します。', '法令の表示・表現・事実との一致を、Parallel ステートで同時に確認します。', '不合格なら、指摘をプロンプトに加えて修正します。修正は 2 回までです。', '合格した案から、企画の担当が 1 つを選びます。'], d='''し Step Functions は、Lambda 関数なしで Bedrock を呼び出せます。この会社では、上限と記録のために全社のゲートウェイを通します。
+し 手順ごとに、必要な大きさのモデルを選べます。抽出は小型、文章の作成は大型のモデルです。
+ほ 同じチェーンは Bedrock Flows でも作れます。並列の確認と修正の繰り返しがあるので、ここでは Step Functions を使います。
+試 「どの手順で誤ったかを特定したい」→ 手順を分け、それぞれの入力と出力を記録します。
+注 修正の回数に上限がないと、合格するまで繰り返し、コストが増え続けます。'''),
+ code=dict(title='|足りない事実の調査|だけに、エージェントを使う', sec='Python ・ Strands Agents', cap='事実を取り出し、足りない項目だけをエージェントが調べる関数', lang='python', src='''from strands import Agent, tool
+from common import gateway
 
-def make_notice(item):
-    facts = ask(SMALL, "extract_facts", item, schema=FACTS)
-    if facts["missing"]:
-        found = str(finder(f"調べる項目: {facts['missing']}"))
-        facts = ask(SMALL, "merge", facts, found, schema=FACTS)
-    if facts["missing"]:
-        return to_person(item, facts["missing"])       # 門
-    text = ask(LARGE, "write", facts)
-    for _ in range(3):
-        with ThreadPoolExecutor() as ex:
-            found = ex.map(lambda check: check(text, facts),
-                           (check_law, check_style, check_facts))
-            notes = [n for n in found if n]
-        if not notes:
-            return {"text": text, "ok": True}
-        text = ask(LARGE, "revise", text, notes)
-    return to_person(item, notes)''', marks=[(2, 'finder', '係に任せるのは、調べものだけです。道具も 2 つに絞ります。'), (11, 'to_person', '事実がそろわなければ、書かずに人へ渡します。'), (14, 'Executor', '3 つの確認を、同時に行います。待ち時間が短くなります。')]),
- table=dict(title='|仕事の形|で選ぶ、5 つの型', cols=['仕事の形', '型', '例'], rows=[('段が決まっている', 'プロンプトの連鎖', '抜き出す → 書く'), ('種類で行き先が違う', '振り分け', '返品・配送・在庫'), ('互いに関係しない', '並列', '法令と表現の確認'), ('基準がはっきり', '書く係と確かめる係', '翻訳・案内文'), ('次の手が決まらない', 'エージェント', '原因の調べもの')], hi=0),
- quiz=[('契約書から、要点を抜き、危ない条項を調べ、要約を書く。順番はいつも同じで、段ごとに結果を確かめたい。どうするか。',
-  [('プロンプトの連鎖にし、段の間に検査を置く（Bedrock Flows か Step Functions）', '同じ道を通り、どこで間違えたかも分かります。'), ('道具を 40 個持つ、1 つのエージェントに任せる', '道順が毎回変わり、確かめにくくなります。'), ('1 つの長いプロンプトに、全部を書く', '段ごとの確認が、できません。'), ('モデルを、新しく学習する', '手順の組み立ては、解決しません。')]),
-  ('エージェントが、専門の違う 4 つの係に仕事を分け、結果をまとめる。AWS のオープンソースの開発キットで作りたい。どれが合うか。',
-  [('Strands Agents の、複数エージェントの協調の型（まとめ役と専門の係）', 'まとめ役が、係を道具として呼ぶ形などを作れます。'), ('Amazon Rekognition', '画像や動画を調べるサービスです。'), ('AWS Glue のクローラー', 'データの表を見つける機能です。'), ('Amazon SNS のトピックだけ', '知らせは送れますが、結果をまとめる役がいません。')])]),
+@tool
+def search_spec(sku: str, item: str) -> str:
+    """商品の仕様書から、項目の値と出典を返す。"""
+    return spec_index.search(sku, item)
 
-dict(skill='2.5.6 2.4.3', wrong='毎回、違う探し方で調べる', right='決めた質問で、すぐ絞る',
- need='生成 AI の不具合を、だれが当番でも速く調べたい',
- L=[('users', '当番ごとの調べ方', ''), ('logs', 'ログを目で読む', ''), ('ci-warn', '同じ原因を 4 回', '')], Lc=['平均 3 時間 40 分', '詳しい人だけ'],
- R=[('ci-search', '⑦ 保存した質問', ''), ('xray', '番号で道筋へ', ''), ('ci-check', '例をテストに', '')], Rc=['平均 14 分', 'だれでも同じ順'],
- prob='当番ごとに調べ方が違い、入力と出力の記録も残していなかったため、1 件の調査に平均 3 時間 40 分かかり、同じ原因を 4 回調べていた',
- key='「プロンプトと応答を、検索・集計して調べる」→ モデル呼び出しのログ ＋ CloudWatch Logs Insights',
- kw=('AWS のエラーの意味や、設定の誤りを早く知りたい', 'コンソールの Amazon Q（よくある誤りのパターン）', '順番：数字 → 道筋 → 入力と出力 → 再現 → 例を足す'),
- story='型を選ぶようになり、係は 31 の部署で動いています。夜、電話が鳴りました。「答えが途中で英語になる」。当番は、ログを上から読み始めます。朝になって、原因が分かりました。先月、別の当番が 5 時間かけて見つけたものと、同じ原因です。その記録は、本人のメモにだけ残っていました。',
- fig=dict(title='|数字 → 道筋 → 中身 → 例|の順に',
-  groups=[('n', '調べる順番', 0, 1, 3, 1)],
-  nodes=dict(a=('cloudwatch', '1. 数字', 'いつ・どのモデル', 0, 1), t=('xray', '2. 道筋', 'どの段', 1, 1), l=('logs', '3. 入力と出力', '保存した質問', 2, 1), r=('ci-loop', '4. 同じ入力で再現', '設定も同じ', 3, 1), z=('ci-check', '5. 例をテストに', '', 4, 1), m=('bedrock', '呼び出しのログ', '有効にする', 2, 0), p=('ci-key', '個人情報は伏せる', '', 1, 0), q=('ci-list', '12 の質問', 'だれでも使う', 2, 2), n=('ci-chat', 'Amazon Q に聞く', 'エラーの意味', 1, 2), k=('ci-doc', '原因の一覧', '', 4, 2), v=('ci-branch', '指示の版', '変えた日と重ねる', 3, 0), s=('sns', '当番へ', 'リンクつき', 0, 0)),
-  edges=[('s', 'a', None, ''), ('a', 't', 1, ''), ('t', 'l', 2, ''), ('m', 'l', None, ''), ('p', 'm', None, ''), ('q', 'l', 3, ''), ('n', 't', None, 'dash'), ('l', 'r', None, ''), ('v', 'r', 4, ''), ('r', 'z', 5, ''), ('z', 'k', None, '')],
-  steps=['まず数字で、いつから、どのモデルかを絞ります。', '道筋で、どの段かを決めます。', '保存した 12 の質問から選びます。書き方を覚えなくてかまいません。', '同じ入力・同じ版で、もう一度起こします。版を変えた日とも重ねます。', '直したら、その例をテストに足します。5 回目は、起きません。']),
- code=dict(title='|よく使う質問|を、保存しておく', sec='CloudWatch Logs Insights ・ モデル呼び出しのログ', cap='長さで切れた呼び出しを、係ごとに数えるもの', lang='sql',
-  src='''-- 1. 長さの上限で切れた呼び出し（係ごと）
-fields @timestamp, requestId, modelId
-| filter output.outputBodyJson.stopReason = "max_tokens"
-| stats count(*) as cut,
-        avg(output.outputTokenCount) as out_avg
+def handler(event, context):                  # 手順 1：事実の抽出
+    facts = gateway.ask("small", "extract_facts", event, schema=FACTS)
+    if not facts["missing"]:
+        return {"ok": True, "facts": facts}   # エージェントは使わない
+
+    finder = Agent(model=gateway.model("small"),
+                   tools=[search_spec, ask_maker],
+                   system_prompt="足りない項目だけを調べる。推測で書かない。")
+    found = finder(f"商品 {event['sku']} の {facts['missing']} を調べる。")
+    facts = gateway.ask("small", "merge", [facts, str(found)],
+                        schema=FACTS)
+    return {"ok": not facts["missing"], "facts": facts}''', marks=[(12, 'エージェントは使わない', '事実がそろっていれば、モデルの呼び出しは 1 回で終わります。'), (15, 'tools', 'ツールを 2 個に絞ります。モデルが選び間違えにくくなります。'), (20, 'ok', 'そろわなければ、次の Choice ステートで担当に回します。')], d='''し Strands Agents は、モデル・ツール・プロンプトを渡すだけでエージェントを作れる、オープンソースの SDK です。
+し 関数に `@tool` を付けると、関数の説明と引数の型から、ツールの定義が作られます。
+し `common.gateway` は社内の共通の関数です。エージェントの呼び出しも、全社のゲートウェイを通します。
+ほ LangGraph などのフレームワークも使えます。試験ガイドは、Strands Agents と AWS Agent Squad を例に挙げています。
+注 エージェントには、ターン数やトークン数の上限を設定します。調査が終わらないときに、担当へ回せます。'''),
+ table=dict(title='処理の特徴に合わせて、|エージェントの設計パターン|を選ぶ', cols=['処理の特徴', '設計パターン', '例'], rows=[('順番が決まっている', 'プロンプトチェーン', '抽出 → 作成'), ('種類によって担当が違う', 'ルーティング', '返品・配送・在庫の質問'), ('互いに影響しない', '並列化', '法令と表現の確認'), ('合格の基準が決まっている', '評価と修正の繰り返し', '翻訳・案内文'), ('次の手順が結果で変わる', 'エージェント', '障害の原因の調査')], hi=0, d='''し パターンは組み合わせられます。この例は、チェーンの中に、並列化と、評価と修正の繰り返しを入れています。
+ほ AWS Agent Squad は、会話を分類し、合うエージェントに渡すフレームワークです。ルーティングのパターンに当たります。
+ほ Strands Agents では、まとめ役のエージェントが、専門のエージェントをツールとして呼び出すこともできます。
+試 2.5.5 の例の「Step Functions でエージェントの設計パターンを管理」とは、分岐・並列・繰り返し・人の承認を、ステートで定義することです。'''),
+ quiz=[('法務部が、契約書から要点を抽出し、リスクのある条項を調べ、要約を作る。順番は毎回同じで、手順ごとに結果を検証してから次に進みたい。コストも抑えたい。どうするか。', [('Step Functions でプロンプトチェーンを作り、手順の間に検証を入れる', '毎回同じ手順で動き、誤りが起きた手順も特定できます。'), ('40 個のツールを持つエージェントに、手順を考えさせる', '手順が毎回変わり、モデルの呼び出しも増えます。'), ('1 つの長いプロンプトに、すべての手順を書く', '途中の結果を検証できません。'), ('過去の契約書で、モデルをファインチューニングする', '出力の形式や文体をそろえる方法です。手順ごとの検証はできません。')], '順番が決まった処理は、プロンプトチェーンにして、手順の間で検証します。'), ('会話の画面は 1 つで、返品・配送・商品の 3 つの専門エージェントがある。質問の内容と会話の履歴から、担当するエージェントを選ぶ処理を、オープンソースのフレームワークで作りたい。どれを使うか。', [('AWS Agent Squad', '分類器が、エージェントの説明と会話の履歴から、担当する 1 つを選びます。'), ('Step Functions の Parallel ステート', '3 つを同時に実行する状態です。1 つを選ぶ処理ではありません。'), ('Bedrock のインテリジェントプロンプトルーティング', '同じモデルファミリーの中から、モデルを選ぶ機能です。エージェントは選びません。'), ('Amazon EventBridge のルール', 'イベントの項目の値で送り先を決めます。会話の意味や履歴では選べません。')], '会話を分類して専門のエージェントに渡すのは、AWS Agent Squad です。')]),
+
+dict(skill='2.5.6 2.4.3',
+ t='|CloudWatch Logs Insights|で、プロンプトと回答を検索する',
+ wrong='ログを 1 件ずつ目で読む',
+ right='Logs Insights のクエリで絞り込む',
+ need='生成 AI の不具合を、どのオンコール担当者でも早く調べたい',
+ cmp='''
+ o=users:オンコール担当者 | l=logs:呼び出しのログ | b=bedrock:基盤モデル
+ . | q+=ci-search:12 の保存したクエリ | .
+ - b>l; o>l bad 3 時間 40 分
+ + b>l; o>q 14 分; q>l 検索と集計''',
+ prob='ログを 1 件ずつ読み、調べ方も人によって違った。調査に平均 3 時間 40 分かかり、同じ原因を 4 回調べていた',
+ key='「プロンプトと回答を検索・集計して、不具合を調べる」→ モデル呼び出しのログ記録と CloudWatch Logs Insights',
+ kw=('コンソールに出た AWS のエラーの原因と、直し方を知りたい', 'AWS assistant のエラーの診断（旧コンソールの Amazon Q）', 'IAM の権限エラーや、Lambda などの一般的なエラーに対応する'),
+ d='''場 設計のパターンがそろい、生成 AI を使う部門は 31、エージェントも 31 になりました。ある夜「回答に社内の商品コードが出る」と連絡が入ります。
+場 オンコール担当者は、ログを上から読み、朝に原因を見つけました。先月、別の担当が 5 時間かけて見つけた原因と同じです。記録は、本人のメモにだけありました。
+し モデル呼び出しのログには、入力と出力の本文・モデル ID・トークン数・リクエスト ID が、JSON で残ります。
+し Logs Insights は、このログをクエリで検索・集計します。12 のクエリを保存して共有し、調査は平均 14 分になりました。
+ほ AWS CloudTrail は、だれがいつ API を呼び出したかの記録です。プロンプトの本文は残りません。
+試 「プロンプトと回答の分析」→ Logs Insights、「FM の API の呼び出しの追跡」→ X-Ray です。''',
+ fig=dict(title='不具合の原因を、|アラーム → トレース → ログ|の順に絞り込む', g='''
+ . | n=sns:Amazon SNS／アラームの通知 | w=cloudwatch:CloudWatch アラーム／エラーと遅延 | .
+ o=users:オンコール担当者 | x=xray:AWS X-Ray／失敗した処理 | a=lambda:AWS Lambda／アプリとエージェント | b=bedrock:Amazon Bedrock／基盤モデル
+ . | q=logs:CloudWatch Logs Insights／12 の保存したクエリ | l=bedrock:モデル呼び出しのログ記録／入力と出力の本文 | e=ci-list:評価データ／再発を防ぐテスト
+ [region] * -o
+ a>b; a>w dash; a>x dash; b>l 1 dash; w>n dash; n>o 2 dash; x>o 3; l>q; q>o 4; l>e 5''', steps=['1a で有効にしたモデル呼び出しのログ記録が、入力と出力の本文を CloudWatch Logs に保存します。', 'アラームの通知で、エラーが起きた時刻とアプリを確認します。', 'トレースで、検索・モデル・ツールのどの処理で起きたかを特定し、リクエスト ID を取得します。', 'リクエスト ID を保存したクエリに入れ、プロンプトと回答の本文を表示します。', '同じ入力とプロンプトのバージョンで再現します。直したら、評価データに加えます。'], d='''し 記録の対象は `bedrock-runtime` の呼び出しです。OpenAI 互換などの API を使う `bedrock-mantle` の呼び出しは、記録されません。
+し CloudWatch Logs に残る本文は 100 KB までです。超える本文は、指定した S3 バケットに保存されます。
+ほ CloudWatch investigations は、AI エージェントがメトリクス・ログ・トレースを調べ、原因の仮説を示す機能です。
+試 「1 件のリクエストが、どのサービスで失敗したか」→ X-Ray、「同じ失敗が何件あるか」→ Logs Insights です。
+注 ログ記録は、初期設定では無効です。有効にする前の呼び出しは、後から調べられません。'''),
+ code=dict(title='よく使う 3 つのクエリを、|Logs Insights| に保存する', sec='Logs Insights QL ・ モデル呼び出しのログ', cap='商品コードの混入・途切れた回答・1 件の本文を調べるクエリ', lang='sql', src='''# 1. 社内の商品コードが出た回答を、プロンプトのバージョンごとに数える
+fields output.outputBodyJson.output.message.content.0.text as answer
+| filter answer like /MK-[0-9]{6}/
+| stats count(*) as hits, min(@timestamp) as first_seen
+    by requestMetadata.app, requestMetadata.prompt_version
+| sort hits desc
+
+# 2. 最大トークン数で途切れた回答を、アプリごとに数える
+filter output.outputBodyJson.stopReason = "max_tokens"
+| stats count(*) as truncated, avg(output.outputTokenCount) as tokens
     by requestMetadata.app, modelId
-| sort cut desc
+| sort truncated desc
 
--- 2. 入力が、急に長くなった時刻
-stats pct(input.inputTokenCount, 95) as p95,
-      sum(input.inputTokenCount) as total
-    by bin(15m), requestMetadata.app
-| sort p95 desc
-| limit 20
-
--- 3. 1 つの要求の、入力と出力
-fields @timestamp, input.inputBodyJson.messages.0.content.0.text,
-       output.outputBodyJson.output.message.content.0.text
-| filter requestId = "ここに要求の番号"''', marks=[(3, 'stopReason', '「途中で切れた」という声は、まずこれで数えます。'), (6, 'app', '呼ぶときに requestMetadata で付けた、係の名前です。'), (19, 'requestId', '道筋で見つけた番号を入れます。その 1 件の中身が見えます。')], note='質問は 1 つずつ実行します。少しずつ返す呼び出しや、大きな本文では、項目の入り方が違うことがあります。本文のログは、読める人を絞ります。'),
- table=dict(title='症状から、|最初に見る所|', cols=['症状', '最初に見る所', 'よくある原因'], rows=[('途中で切れる', 'stopReason', '長さの上限'), ('急に質が落ちた', '指示とモデルの版の日付', '版の変更・文書の更新'), ('ときどき失敗', '断られた数（429）', '上限・再試行'), ('違う答え・作り話', '検索で入った文書', '検索の外れ'), ('費用が増えた', '係ごとの入力の長さ', '履歴のため込み')], hi=1),
- quiz=[('Bedrock を使うアプリで、特定の日から答えの質が落ちた。そのときのプロンプトと応答を検索し、傾向を集計したい。どうするか。',
-  [('モデル呼び出しのログを CloudWatch Logs に送り、Logs Insights で検索・集計する', '入力と出力の本文まで、質問の文で調べられます。'), ('CloudTrail で、プロンプトの本文を読む', 'API の操作の記録で、本文の分析には向きません。'), ('Lambda のメモリの使用量を見る', '答えの中身は、分かりません。'), ('AWS Config の履歴を見る', '資源の設定の記録です。')]),
-  ('複数の Lambda とモデルを通る生成 AI アプリで、ある 1 件の失敗を調べたい。当番が、段をまたいで追えるようにするには、どうするか。',
-  [('X-Ray のトレースの番号を全部の段とログに付け、番号で道筋から本文のログへ移れるようにする', '1 件の失敗を、最初から最後まで追えます。'), ('段ごとに、別々の番号を付ける', 'つながりが、分かりません。'), ('時刻だけで、ログを並べる', '同じ時刻の別の要求が、混ざります。'), ('失敗したら、すぐにモデルを替える', '原因が、分からないままです。')])])]
-SERVICES = [('amplify', 'AWS Amplify', '会話の画面と裏側を、まとめて作る'), ('bedrock', 'Amazon Bedrock Flows', 'コードなしで、図でつなぐ'), ('amazonq', 'Amazon Quick・Amazon Q', '社内の質問の入口と、画面での調査'), ('kiro', 'Kiro', '仕様からコードとテストを作る'), ('ci-agent', 'Strands Agents', 'エージェントを作る開発キット'), ('sfn', 'AWS Step Functions', '業務の段と、人の確認'), ('awstransform', 'AWS Transform', '古いコードの移行を助ける'), ('logs', 'CloudWatch Logs Insights', 'プロンプトと応答を検索する')]
-SOURCES = [D + x for x in ('bedrock/latest/userguide/count-tokens.html|Bedrock：トークンを数える', 'bedrock/latest/userguide/conversation-inference.html|Bedrock：Converse API と停止の理由', 'bedrock/latest/userguide/flows.html|Bedrock：Flows', 'decision-guides/latest/decision-guides/genai-guide.html|生成 AI のサービスの選び方', 'amazonq/latest/qdeveloper-ug/q-developer-ide-end-of-support.html|Amazon Q Developer：IDE プラグインの終了', 'step-functions/latest/dg/connect-to-resource.html|Step Functions：人の応答を待つ', 'AmazonCloudWatch/latest/monitoring/model-invocations.html|CloudWatch：モデルの呼び出し', 'AmazonCloudWatch/latest/logs/AnalyzingLogData.html|CloudWatch Logs Insights')] + ['https://docs.amplify.aws/react/ai/conversation/ai-conversation/|Amplify：AI の会話の部品', 'https://kiro.dev/docs/steering/|Kiro：ステアリング']
+# 3. 1 件のリクエストの、プロンプトと回答を表示する
+fields @timestamp, modelId,
+       input.inputBodyJson.messages.0.content.0.text as prompt,
+       output.outputBodyJson.output.message.content.0.text as answer
+| filter requestId = "{{request_id}}"''', marks=[(3, 'like', '回答の本文を、正規表現で検索します。商品コードの形式の文字だけが対象です。'), (5, 'prompt_version', '呼び出しに付けたバージョンです。どの変更の後に起きたかが分かります。'), (18, 'request_id', '実行するときに、トレースで見つけたリクエスト ID を入力します。')], d='''し `requestMetadata` は、Converse などの呼び出しに付ける任意のキーと値です。アプリの名前とプロンプトのバージョンを入れます。
+し `{{request_id}}` は、保存したクエリのパラメータです。クエリを書き直さずに、値だけを変えて実行できます。
+ほ Logs Insights は、OpenSearch の PPL と SQL でも書けます。パラメータは、Logs Insights QL だけの機能です。
+注 3 つのクエリは 1 つずつ実行します。本文の項目の名前は、呼び出しに使う API とモデルによって違います。'''),
+ table=dict(title='生成 AI の不具合の症状から、|最初に確認するデータ|を選ぶ', cols=['症状', '最初に確認するデータ', 'よくある原因'], rows=[('回答が途中で切れる', '応答の stopReason', '最大トークン数の不足'), ('ある日から品質が下がった', 'プロンプトのバージョンと公開日', 'プロンプト・モデル・文書の変更'), ('ときどき失敗する', '429 と 5xx の件数', 'クォータの超過'), ('事実と違う回答をする', '検索で取得したチャンク', '正しい文書が検索されていない'), ('コストが増えた', 'アプリごとの入力トークン数', '会話の履歴の送りすぎ')], hi=1, d='''し 原因と使ったクエリは、共有の一覧に残します。次のオンコール担当者は、症状から同じクエリを選べます。
+ほ 2.5.6 の例に、Amazon Q Developer で生成 AI のエラーのパターンを見つける方法があります。今のコンソールでは、AWS assistant がエラーを診断します。
+ほ AWS assistant の診断は、AWS のエラーの調査に使います。回答の質が下がった原因は、ログの本文で調べます。
+注 ログの本文には、個人情報が含まれることがあります。読める人の制限とマスクは、タスク 3.2 で扱います。'''),
+ quiz=[('Bedrock を使うアプリで、回答の品質が下がった時期と原因を調べたい。プロンプトと回答の本文を検索し、プロンプトのバージョンごとに集計する。運用の負担を最も少なくするには、どうするか。', [('モデル呼び出しのログを CloudWatch Logs に保存し、Logs Insights のクエリで集計する', '本文と、呼び出しに付けたメタデータを、サーバーなしで検索・集計できます。'), ('AWS CloudTrail の証跡で、InvokeModel のイベントを検索する', '呼び出した人と時刻の記録です。プロンプトと回答の本文は残りません。'), ('AWS X-Ray のトレースで、応答の遅い処理を探す', '処理の時間とエラーを調べる方法です。回答の内容は集計できません。'), ('Lambda 関数で本文を Amazon RDS に保存し、SQL で集計する', '同じ集計はできますが、関数とデータベースの運用が増えます。')], '本文の検索と集計は、モデル呼び出しのログと Logs Insights で行います。'), ('API Gateway、2 つの Lambda 関数、Bedrock を通るアプリで、1 件のリクエストだけが失敗した。失敗した処理と、そのときの本文を、オンコール担当者が順に調べられるようにしたい。どうするか。', [('X-Ray のトレース ID を全サービスに引き継ぎ、アプリのログにも同じ ID を記録する', 'トレースで失敗した処理を見つけ、同じ ID でログを検索できます。'), ('サービスごとに別の ID を付けて、ログに記録する', 'サービスをまたいで、1 件のリクエストを追えません。'), ('ログを時刻の順に並べて、同じリクエストを推測する', '同じ時刻の別のリクエストと混ざります。'), ('失敗したリクエストを、別のモデルで再実行する', '成功しても、失敗した原因は分かりません。')], '1 件のリクエストは、トレース ID で全サービスのログと結び付けます。')])]
+SERVICES = [('amplify', 'AWS Amplify', '会話の画面・API・履歴を 1 つの定義で作る'),
+ ('bedrock', 'Amazon Bedrock Flows', 'プロンプトと検索を、コードを書かずにつなぐ'),
+ ('bedrock', 'Amazon Bedrock Data Automation', '書類から項目と信頼度を取り出す'),
+ ('sfn', 'AWS Step Functions', '読み取り・照合・人の確認の順番を管理する'),
+ ('kiro', 'Kiro', 'スペックと規約から、コードとテストを作る'),
+ ('ci-agent', 'Strands Agents', 'エージェントを作る（会話の振り分けは AWS Agent Squad）'),
+ ('quick', 'AWS Quick', '社員が社内のデータに質問し、定型の作業を自動化する'),
+ ('logs', 'CloudWatch Logs Insights', 'プロンプトと回答のログを検索・集計する')]
+SOURCES = ['https://docs.aws.amazon.com/bedrock/latest/userguide/count-tokens.html|Bedrock：CountTokens',
+ 'https://docs.aws.amazon.com/bedrock/latest/APIReference/API_runtime_Converse.html|Bedrock：Converse API と stopReason',
+ 'https://docs.amplify.aws/react/ai/conversation/|AWS Amplify：会話のルートとコンポーネント',
+ 'https://docs.aws.amazon.com/bedrock/latest/userguide/flows.html|Bedrock：Bedrock Flows',
+ 'https://docs.aws.amazon.com/bedrock/latest/userguide/bda.html|Bedrock：Bedrock Data Automation',
+ 'https://docs.aws.amazon.com/step-functions/latest/dg/connect-to-resource.html|Step Functions：タスクトークンのコールバック',
+ 'https://kiro.dev/docs/steering/|Kiro：ステアリング',
+ 'https://aws.amazon.com/blogs/devops/amazon-q-developer-end-of-support-announcement/|Amazon Q Developer の終了と Kiro への移行',
+ 'https://docs.aws.amazon.com/amazonq/latest/qbusiness-ug/qbusiness-availability-change.html|Amazon Q Business の新規受付の終了',
+ 'https://docs.aws.amazon.com/bedrock/latest/userguide/model-invocation-logging.html|Bedrock：モデル呼び出しのログ記録',
+ 'https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/AnalyzingLogData.html|CloudWatch Logs Insights']
