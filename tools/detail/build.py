@@ -128,7 +128,7 @@ def boiler(s):
         if q: n = '%s問題文のキーワードと正解の対応%s' % (k + ' の' if k else '', q[1] or '')
         if n: a, c, z = n.partition('：'); P[i] = head(b, html.escape(a, quote=False) + c + ('<span class="accent">%s</span>' % html.escape(z, quote=False) if z else ''), n)
     return ''.join(P)
-HUE = {'CLF': '#0369A1', 'AIF': '#4338CA', 'SAA': '#1E3A8A', 'DVA': '#0F766E', 'SOA': '#B45309', 'DEA': '#6D28D9', 'MLA': '#A21CAF'}   # 試験ごとに 1 色（基準の 3）
+HUE = {'CLF': '#0369A1', 'AIF': '#4338CA', 'SAA': '#1E3A8A', 'DVA': '#0F766E', 'SOA': '#4D7C0F', 'DEA': '#6D28D9', 'MLA': '#A21CAF'}   # 試験ごとに 1 色（基準の 3）。間違いの赤と見分けにくい色（橙・茶）は使わない
 KEEP = {'FAF8F3', 'F6F8FA', 'F3F5F7', 'E6F4F4', 'E3F4F4', 'F3F1EC', 'F1F3F5', 'F1EEE6', 'EEF1F4', 'F4F1EA', 'F7F5F0'}   # 地の色と、AWS の枠の面の色
 def hue(s):
     """デッキの色を、試験の色にそろえる。色を白と混ぜた薄い色（図の面など）も、同じ割合で置き換える"""
