@@ -1,0 +1,172 @@
+# SCS-C03 6.2 見直しの原稿：図（AWS 公式の書き方）と「詳しく」
+@図
+G acct デプロイ用アカウント@1,0-2,2; ou Workloads OU@3,0-3,2; acct 共有サービス@4,0-4,2 | gt code Git リポジトリ/IaC のコード 0,1; ln codebuild AWS CodeBuild/テンプレートの検査 1,1; hk cfn CloudFormation Hooks/デプロイ直前の検査 1,0; st cfnstack StackSets/監視のロール 2,0; tf s3 Amazon S3/Terraform の状態ファイル 1,2; fw fwm Firewall Manager/WAF の適用 2,1; ra ram AWS RAM/ネットワークの共有 2,2; tg ec2 Amazon EC2/リソースのタグ 3,0; sg sg セキュリティグループ/SSH の許可 3,1; an redshift Amazon Redshift/分析の環境 3,2; am ami 標準の AMI/組織への共有 4,1; rg ssm AWS Systems Manager/EC2 の一括操作 4,0; sc servicecatalog AWS Service Catalog/分析の環境の提供 4,2 | gt>ln ln>hk hk>st gt>tf st>tg fw>sg ra>an am>tg rg>tg sc>an
+@1 CloudFormation StackSets で、全アカウントに同じロールを作る
+L acct 28 アカウント@1,0-2,0 | m users 運用担当/手順書を見て作成 0,0; r role 監視のロール/9 個で権限が違う 1,0!; a role 監視のロール/2 個で信頼先が違う 2,0! | m>r! r>a!
+R acct 委任管理者のアカウント@1,0-1,1; ou Workloads OU@2,0-2,1 | t cfntemplate テンプレート/ロールの定義は 1 つ 0,0; s cfnstack StackSets/組織に展開 1,0; a role 監視のロール/全アカウントで同じ 2,0; n account 新しいアカウント/自動で展開 2,1 | t>s s>a s>n
+MT StackSets は OU を対象にし、新しいアカウントにも自動で展開する
+M acct 委任管理者のアカウント@0,0-2,0; ou Workloads OU@4,0-4,2 | g cfntemplate テンプレート/Git でレビュー 0,0; d cfnstack StackSets/OU とリージョンを指定 2,0; o role 監視のロール/検証用の OU から展開 4,0; f cfnstack 失敗の許容数/超えたら停止 3,1; n account 新しいアカウント/自動で展開 4,2; c cfn ドリフト検出/設定の違いを検出 2,2 | g>d:1 d>o:2 f>o:3 o>n:4 c>n
+比|仕 StackSets は、1 つのテンプレートから、複数のアカウントとリージョンにスタックを作成します。Control Tower の CfCT も、リソースの展開に StackSets を使います。|違 通常のスタックは、1 つのアカウントの 1 つのリージョンだけに作成されます。|試 「すべてのアカウントとリージョンに展開」→ StackSets です。
+図|仕 同時に展開するアカウントの数と、失敗の許容数を指定できます。複数のリージョンへの展開は、順番に行うか、並列に行うかを選べます。|違 サービスマネージド型は組織や OU で、セルフマネージド型はアカウント ID で、展開先を指定します。|試 「新しいアカウントにも自動で展開」→ サービスマネージド型と自動デプロイです。|注 StackSets の操作は委任管理者のアカウントで行い、管理アカウントの使用を減らします。
+CT StackSets の AutoDeployment で、新しいアカウントにもロールを展開する
+コ|仕 FailureToleranceCount を 0 にすると、1 つのアカウントの失敗で展開が停止します。IAM ロールを作成するテンプレートでは、Capabilities の指定も必要です。|試 「IAM リソースを含むスタックの作成が失敗」→ CAPABILITY_NAMED_IAM の指定です。
+TT StackSets の 2 つの方式は、展開先が組織内か組織外かで選ぶ
+表|違 サービスマネージド型では、必要なロールを AWS が作成します。セルフマネージド型では、管理用と実行用のロールを自分で作成します。|試 「組織に参加していないアカウントに展開」→ セルフマネージド型です。|注 IAM はグローバルサービスのため、IAM ロールの展開先は 1 つのリージョンだけにします。
+問1|覚 「新しいアカウントにも自動で」は、OU を対象にしたサービスマネージド型と、自動デプロイの組み合わせです。
+問2|覚 管理アカウントに必要なリソースは、通常のスタックで作成します。
+@2 cfn-lint と CloudFormation Guard でテンプレートを検査する
+L cloud@2,0-2,0 | d cfntemplate テンプレート/400 行 0,0; r users 人のレビュー/3 回見落とし 1,0!; s s3 Amazon S3/公開されたバケット 2,0! | d>r r>s!
+R cloud@1,0-2,0 | d cfntemplate テンプレート/変更したコード 0,0; l codebuild cfn-lint/構文を検査 1,0; g codebuild CloudFormation Guard/自社のルールへの準拠を検証 2,0; r users 人のレビュー/設計だけを確認 2,1 | d>l l>g g>r
+MT デプロイ前に、テンプレートの構文・ルールへの準拠・変更の影響を確認する
+M cloud@2,0-4,2 | p code プルリクエスト/変更を提案 0,0; l codebuild cfn-lint/構文を検査 2,0; g codebuild CloudFormation Guard/自社のルールへの準拠を検証 4,0; c cfnstack 変更セット/変更の影響を表示 4,2; d cfn AWS CloudFormation/承認後にデプロイ 2,2; a users 承認する担当者/削除と置換を確認 0,2 | p>l:1 l>g:2 g>c:3 a>d:4 c>d
+比|仕 Guard は、テンプレートの設定値を、ルールと照合します。ルールもコードとして Git で管理し、テストできます。|違 cfn-lint は CloudFormation の仕様どおりに書かれているかを、Guard は自社のルールに準拠しているかを検査します。|試 「コードとして定義したポリシーで、テンプレートを検証」→ CloudFormation Guard です。
+図|仕 変更セットは、追加、変更、置換、削除されるリソースを、実行の前に表示します。|違 「変更」は、既存のリソースを更新します。「置換」は、新しいリソースを作成して古いリソースを削除するため、データベースではデータを失うおそれがあります。|試 「意図しない置換を防ぐ」→ 変更セットの確認とスタックポリシーです。
+CT Guard のルールで、S3 のブロックパブリックアクセスを必須にする
+コ|仕 << >> の中に、違反したときのメッセージを書きます。cfn-guard test を使うと、ルールが意図どおりに動くかをテストできます。|試 「違反があればビルドを失敗させる」→ cfn-guard validate の終了コードを使います。
+TT デプロイ前に見つけたい問題ごとに、テンプレートの検査ツールを選ぶ
+表|違 IAM Access Analyzer のポリシー検証は、テンプレートの中の IAM ポリシーを専門に検査します。|試 「IAM ポリシーの許可が広すぎないかを、CI で検査」→ Access Analyzer のカスタムポリシーチェックです。|注 テンプレートに書かれたシークレットは、シークレット検出ツールで見つけます。
+問1|覚 自社のルールを定義し、違反したテンプレートのデプロイを防ぐのは、CloudFormation Guard です。
+問2|覚 リソースが置換されるかどうかは、変更セットの Replacement の項目で確認できます。
+@3 CloudFormation Hooks で、スタックの操作にルールを強制する
+L cloud@1,0-2,0 | d client 開発担当の端末/直接デプロイ 0,0!; c cfn AWS CloudFormation/検査なしで作成 1,0!; p codepipeline AWS CodePipeline/Guard で検査 2,0 | d>c! p>c
+R cloud@1,0-2,1 | d client 開発担当の端末/直接デプロイ 0,0; h cfn Guard Hook/必ず検査 1,0; c cfn AWS CloudFormation/合格した変更だけ実行 2,0; p codepipeline AWS CodePipeline/Guard で先に検査 1,1 | d>h p>h h>c
+MT Guard Hook は、スタックの操作を実行前に検査し、違反があれば中止する
+M cloud@1,0-4,2 | r s3 Guard のルール/バージョンを固定 1,0; h cfn Guard Hook/全アカウントで有効 2,0; o cfn AWS CloudFormation/スタックの作成・更新 4,0; j cfn 検査の結果/違反なら中止 4,2; l s3 Amazon S3/検査結果のログ 2,2; w users 開発担当/テンプレートを修正 0,2 | r>h:1 h>o:2 o>j:3 j>l:4 l>w
+比|仕 CloudFormation は、リソースを作成または更新する直前に、フックを呼び出します。どこからデプロイしても、同じフックで検査されます。|違 パイプラインの検査は、パイプラインを通る変更だけが対象です。フックは、端末からの直接のデプロイも検査します。|試 「CloudFormation の操作で必ず検査」→ CloudFormation Hooks です。|注 CloudFormation と Cloud Control API を使わない操作は、フックの対象外です。コンソールでの S3 バケットの作成などは、検査されません。
+図|仕 フックの種類には、Guard Hook、Lambda Hook、自作のカスタムフックがあります。AWS Control Tower のプロアクティブコントロールも使えます。|違 Guard Hook は、ルールのファイルだけで動作します。Lambda Hook は、Lambda 関数で複雑な判定ができます。|試 「関数を作成せずに検査を強制」→ Guard Hook です。
+CT Guard Hook の FailureMode を FAIL にし、違反した操作を中止する
+コ|仕 AWS::CloudFormation::GuardHook で設定し、RuleLocation に、ルールのファイルの S3 の URI とバージョン ID を指定します。|試 「デプロイを中止せずに影響を調べる」→ FailureMode の WARN です。
+TT 自社のルールへの準拠を、デプロイの前・直前・後に検査する
+表|違 SCP は、API の操作だけを制限します。CloudFormation Hooks は、作成するリソースの詳細な設定まで検査します。|試 「コンソールからの直接の作成も防ぐ」→ SCP か宣言型ポリシーです。|注 FailureMode が FAIL のフックは、違反があれば、緊急の修正のデプロイも中止します。例外の手順を決めておきます。
+問1|覚 すべてのアカウントでフックを有効にするときは、StackSets で展開します。
+問2|覚 導入時は FailureMode を WARN にして違反を調べ、直した後に FAIL に変えます。
+@4 Terraform の状態ファイルを、S3 の暗号化とロックで保護する
+L cloud@2,0-2,0 | t code Git リポジトリ/状態ファイルにパスワード 0,0!; u users 2 人の担当者/同時に実行 1,0!; v vpcsvc Amazon VPC/設定が壊れた 2,0! | t>u! u>v!
+R cloud@2,0-2,1 | g code Git リポジトリ/コードだけを保存 0,0; p terraform terraform apply/一時的な認証情報を使用 1,0; v vpcsvc Amazon VPC/承認した変更だけを適用 2,0; s s3 Amazon S3/状態ファイルを暗号化・ロック 2,1 | g>p p>v s>p
+MT Terraform は OIDC で認証し、承認したプランだけを適用する
+M cloud@2,0-2,2 | g code プルリクエスト/コードの変更 0,0; r role 実行用のロール/OIDC で引き受け 2,0; p terraform terraform plan/差分とルールを検査 4,0; a users 承認する担当者/変更の差分を確認 5,1; c terraform terraform apply/承認したプランだけを適用 4,2; s s3 Amazon S3/状態ファイルをロックして更新 2,2 | g>r:1 r>p:2 a>c:4 p>c:3 c>s
+S 変更のプルリクエストを作成する｜状態ファイルは Git に置かず、コードの変更だけをプルリクエストで提案します。
+S OIDC で IAM ロールを引き受ける｜長期のアクセスキーを保存せず、実行のたびに一時的な認証情報を受け取ります。
+S terraform plan で変更内容を検査する｜terraform plan の結果を JSON にし、Guard などで自社のルールへの準拠を検証します。
+S 承認した Terraform プランを適用する｜状態ファイルをロックし、承認したプランだけを terraform apply で適用します。
+比|仕 状態ファイルは、Terraform が管理しているリソースの記録です。パスワードなどの値が、平文で含まれることがあります。|違 CloudFormation では、スタックの状態を AWS が管理します。Terraform では、状態ファイルの保存先を自分で用意して保護します。|試 「Terraform の状態ファイルを安全に共有」→ S3 バックエンドと、KMS の暗号化、ロックです。
+図|仕 OIDC で使うロールの信頼ポリシーでは、sub の条件で、リポジトリとブランチを限定します。|違 terraform plan は読み取りの権限だけで実行でき、terraform apply には変更の権限が必要です。ロールを分けると、変更の権限を使う場面を限定できます。|試 「GitHub に AWS のアクセスキーを保存しない」→ OIDC と AssumeRoleWithWebIdentity です。
+CT S3 バックエンドに、KMS の暗号化と use_lockfile のロックを設定する
+コ|仕 use_lockfile を使うと、S3 だけでロックできます。DynamoDB テーブルでロックする以前の方法は、非推奨になりました。|試 「誤って変更した状態ファイルを、以前の内容に戻す」→ S3 バージョニングです。
+TT Terraform の状態ファイル・権限・モジュールを安全に管理する
+表|違 sensitive は、値を画面に表示しないだけの設定です。ephemeral の値は、状態ファイルにもプランにも保存されません。|試 「手動での変更を見つける」→ 定期的な terraform plan です。|注 状態ファイルを読み取れるロールは、データベースのパスワードも読み取れます。データベースの管理者と同じように管理します。
+問1|覚 状態ファイルの保護では、S3 の暗号化、ロック、バージョニングの 3 つを設定します。
+問2|覚 OIDC で使うロールは、信頼ポリシーで、引き受けられるリポジトリとブランチを限定します。
+@5 CloudFormation のドリフト検出で、手動での変更を見つける
+L cloud@1,0-2,0 | u users 運用担当/コンソールで修正 0,0; s sg セキュリティグループ/テンプレートと設定が違う 1,0!; d cfn AWS CloudFormation/同じルールの更新で上書き 2,0! | u>s! d>s!
+R cloud@0,0-2,1 | c cfn ドリフト検出/毎日検査 0,0; g code Git リポジトリ/テンプレートに反映 1,0; d cfnstack スタック/テンプレートと同じ設定 2,0; p permissions スタックポリシー/置換と削除を禁止 2,1 | c>g g>d p>d
+MT ドリフトを検出して原因を調べ、テンプレートと実際の設定をそろえる
+M cloud@0,0-4,2 | d cfn ドリフト検出/設定の違いを検出 0,0; w cloudtrail AWS CloudTrail/変更した人を確認 2,0; f code Git リポジトリ/必要な変更を反映 4,0; r cfnstack ドリフト対応変更セット/誤った変更を元に戻す 4,2; l role 担当者のロール/読み取りだけを許可 2,2; p permissions スタックポリシー/重要なリソースを保護 0,2 | d>w:1 w>f:2 f>r:3 l>r:4 p>l
+比|仕 スタックの更新では、前回のテンプレートから内容を変えたリソースだけが更新されます。ほかのリソースでは、手動の変更が残ったままになります。ドリフト検出は、テンプレートから期待される値と現在の値を比べ、IN_SYNC や DRIFTED などの状態を示します。|違 標準変更セットは、前回と新しいテンプレートの違いだけを表示します。ドリフト対応変更セットは、実際の設定とも比べ、手動の変更をテンプレートの値に戻せます。|試 「スタックの外で行われた変更を見つける」→ ドリフト検出です。
+図|仕 AWS Config のマネージドルールでも、スタックのドリフトを定期的に検査できます。|違 AWS Config は、リソースの設定の変化を記録します。ドリフト検出は、テンプレートとの違いだけを調べます。|試 「誰が変更したか」→ CloudTrail です。「どの設定が違うか」→ ドリフト検出です。
+TT 終了保護・スタックポリシー・DeletionPolicy で、スタックを保護する
+表|違 終了保護はスタックの削除を防ぎ、スタックポリシーは更新による変更を防ぎます。DeletionPolicy は、スタックからリソースを削除するときに、データを残します。|試 「スタックの更新で、本番の DB を置換させない」→ スタックポリシーです。|注 スタックポリシーでは、RDS などのコンソールからの直接の削除を防げません。
+問1|覚 スタックイベントで分かるのは、スタックに対する操作だけです。手動での変更は、ドリフト検出で見つけます。
+問2|覚 サービスロールを使うと、開発担当に EC2 や RDS の権限を渡さずに、スタックの更新だけを任せられます。
+@6 AWS Organizations のタグポリシーで、タグの表記と値を統一する
+L cloud@1,0-2,0 | u users 各チーム/自由にタグを付ける 0,0; t ec2 Amazon EC2/キーが 14 種類 1,0!; r costexplorer 費用の集計/集計できない 2,0! | u>t t>r!
+R cloud@1,0-2,1 | u users 各チーム/決めたキーを付ける 0,0; t ec2 Amazon EC2/表記が同じタグ 1,0; p permissions タグポリシー/キーと値を統一 1,1; r resexp 違反の一覧/組織全体で確認 2,0 | u>t p>t t>r
+MT タグポリシーを OU に適用し、違反したタグを直してから強制する
+M acct 管理アカウント@1,0-2,2; ou Workloads OU@4,0-4,2 | d users タグの担当者/キーと値を決定 0,0; p permissions タグポリシー/OU に適用 2,0; r resexp 違反のレポート/既存のリソース 4,0; f resexp Tag Editor/タグをまとめて修正 4,2; e permissions enforced_for/違う値を拒否 2,2; c costexplorer 費用の集計/部門ごとに集計 1,2 | d>p:1 p>r:2 r>f:3 f>e:4 e>c
+比|仕 タグポリシーでは、キーの大文字・小文字の表記、使える値、強制するリソースの種類を、組織で指定します。|違 SCP は、タグのないリソースの作成を拒否するために使います。タグポリシーは、付けたタグの表記と値を統一するために使います。|試 「タグの表記を組織全体で統一」→ タグポリシーです。
+図|仕 違反のレポートは、組織全体を対象にした CSV ファイルでも出力できます。|違 タグポリシーを適用しただけでは、操作は拒否されません。enforced_for に指定した種類のリソースだけ、違う値を付ける操作を拒否します。|試 「影響を調べてから強制」→ レポートで見つけた違反を直した後に、enforced_for を追加します。
+CT タグポリシーで、キーの表記・使える値・強制する対象を指定する
+コ|仕 @@assign で値を指定します。enforced_for には、ec2:instance のように、サービスとリソースの種類を書きます。|試 「キーの大文字・小文字の表記を指定」→ tag_key に書いた表記が、正しい表記になります。
+TT タグのキーは、費用の集計・連絡・保護などの目的から決める
+表|違 コスト配分タグは費用の集計に、ABAC のタグはアクセス許可の判定に使います。アクセス許可に使うタグは、変更できる担当者を限定します。|試 「部門ごとの費用を集計」→ コスト配分タグを有効にします。|注 コスト配分タグのバックフィルをリクエストできるのは、管理アカウントです。リソースにタグを付ける前の費用には、タグは適用されません。
+問1|覚 タグの表記と値を統一し、違反を一覧で確認できるのは、タグポリシーです。
+問2|覚 タグがないリソースの作成を拒否するには、SCP を組み合わせます。
+@7 SCP の aws:RequestTag で、タグのないリソースの作成を拒否する
+L cloud@1,0-1,0 | u users 開発担当/タグを付けずに作成 0,0; e ec2 Amazon EC2/タグなしが毎月 60 個 1,0!; o users 所有者/特定できない 2,0! | u>e! e>o!
+R ou Workloads OU@1,0-2,1 | u users 開発担当/作成時にタグを付ける 0,0; h cfn CloudFormation Hooks/タグがないと中止 1,0; e ec2 Amazon EC2/必須のタグ付き 2,0; s permissions SCP/タグなしの作成を拒否 2,1 | u>h h>e s>e
+MT リソースの作成前・作成時・作成後の 3 段階で、必須のタグを検査する
+M ou Workloads OU@2,0-4,2 | t cfntemplate テンプレート/共通のタグを設定 0,0; h cfn CloudFormation Hooks/必須のタグを検証 2,0; s permissions SCP/タグなしの作成を拒否 4,0; d permissions タグの変更の制限/変更と削除を拒否 4,2; c config AWS Config/required-tags で検出 2,2; l ssmautomation Systems Manager/タグを自動で追加 0,2 | t>h:1 h>s:2 s>d:3 d>c:4 c>l
+比|仕 aws:RequestTag は、リクエストで付けるタグの値を表す条件キーです。Null 条件演算子で、タグがないことを判定します。|違 aws:RequestTag は「これから付けるタグ」を、aws:ResourceTag は「すでに付いているタグ」を条件にします。|試 「タグのないリソースの作成を拒否」→ aws:RequestTag と Null です。
+図|仕 スタックにタグを設定すると、スタックの中の対応するリソースにも同じタグが付きます。|違 AWS Config の required-tags は、作成後にタグのないリソースを検出します。SCP は、作成の操作そのものを拒否します。|試 「タグのない既存のリソースを直す」→ AWS Config と自動修復、または Tag Editor です。
+CT SCP の Null 条件で、CostCenter タグのない EC2 の起動を拒否する
+コ|仕 起動後のタグの削除を防ぐステートメントでは、ec2:DeleteTags の操作と、aws:TagKeys の条件を使います。|試 「EC2 の起動と同時にタグを付ける権限」→ ec2:CreateTags の許可も必要です。
+TT タグを必須にする方法は、拒否・検証・検出・修正の目的で選ぶ
+表|違 タグポリシーの必須タグキーは、IaC のツールでのデプロイだけを検証します。API からの直接の作成は、SCP で拒否します。|試 「既存のリソースにまとめてタグ付け」→ Tag Editor です。|注 作成と同時にタグを付けられない API もあります。SCP で拒否する操作が、作成時のタグ付けに対応しているかを確認します。
+問1|覚 アカウントの管理者にも適用され、どの操作方法でも拒否できるのは SCP です。
+問2|覚 RunInstances では、AMI、サブネット、SG なども、対象のリソースとして判定されます。
+@8 Resource Groups で、タグの付いた EC2 をまとめて操作する
+L cloud@1,0-2,0 | l users 運用担当/先月の一覧を使用 0,0; s ssm Systems Manager/一覧の EC2 だけに適用 1,0!; e ec2 Amazon EC2/13 台がパッチ未適用 2,0! | l>s s>e!
+R cloud@0,0-2,1 | g resexp AWS Resource Groups/タグで自動的に選択 0,0; s ssmpatch Patch Manager/開発・本番の順に適用 1,0; e ec2 Amazon EC2/全台に適用 2,0; a cloudwatch Amazon CloudWatch/グループごとに監視 1,1 | g>s s>e s>a
+MT リソースグループごとに、開発・本番の順でパッチを適用する
+M cloud@0,0-4,2 | t ec2 Amazon EC2/環境とシステムのタグ 0,0; g resexp AWS Resource Groups/タグでグループ化 2,0; d ssmpatch Patch Manager/先に開発のグループに適用 4,0; p ssmpatch Patch Manager/本番のグループに少しずつ適用 4,2; r ssmcompliance パッチの適用結果/グループごとに確認 2,2 | t>g:1 g>d:2 d>p:3 p>r:4
+比|仕 リソースグループは、タグの条件に一致するリソースを自動でまとめます。CloudFormation のスタックを基準に作成することもできます。|違 手作業の一覧は、EC2 の台数が変わると実際と合わなくなります。タグの条件で選ぶと、常に現在のリソースが対象になります。|試 「Auto Scaling で増えた EC2 も対象にする」→ タグで対象を選ぶ方法です。
+図|仕 Systems Manager のターゲットには、タグかリソースグループを指定できます。同時に実行する割合も指定できます。|違 Tag Editor は、リソースを検索してタグを付ける機能です。Resource Groups は、タグの条件でリソースをまとめる機能です。|試 「環境ごとにまとめて操作」→ Resource Groups と Systems Manager です。
+TT タグで、アクセス許可・パッチ・バックアップなどの対象を指定する
+表|違 ABAC では、aws:PrincipalTag と aws:ResourceTag の値が一致したときに許可します。対象のリソースが増えても、ロールを増やす必要がありません。|試 「バックアップの対象をタグで選ぶ」→ AWS Backup のリソースの割り当てです。|注 条件に使うタグを変更できる人は、リソースを保護の対象から外せます。
+問1|覚 起動テンプレートでタグを付けると、増えた EC2 も自動で対象になります。
+問2|覚 バックアップなどの条件に使うタグの変更は、担当のロールだけに許可します。
+@9 AWS Firewall Manager で、すべての ALB に WAF を適用する
+L cloud@1,0-2,0 | t users 各チーム/手動で設定 0,0; w waf AWS WAF/設定を忘れる 1,0!; a alb 7 台の ALB/WAF なし 2,0! | t>w! w>a!
+R acct 管理者アカウント@0,0-0,1; ou Workloads OU@1,0-2,1 | f fwm Firewall Manager/組織のポリシー 0,0; w waf AWS WAF/自動で適用 1,0; a alb すべての ALB/新しい ALB も対象 2,0; s securityhub 違反の一覧/組織全体で確認 0,1 | f>w w>a f>s
+MT Firewall Manager のポリシーで、WAF のない ALB を自動で修復する
+M acct 管理者アカウント@0,0-2,0; ou Workloads OU@4,0-4,2 | p fwm Firewall Manager/管理者を指定 0,0; r wafrule WAF ポリシー/最初と最後のルールを設定 2,0; m config AWS Config/対象の ALB を検出 4,0; x waf AWS WAF/ALB に自動で適用 4,2; t users 各チーム/自分のルールを追加 2,2 | p>r:1 r>m:2 m>x:3 t>x:4
+S Firewall Manager 管理者を指定する｜管理アカウントで、Firewall Manager の管理者になるアカウントを指定します。
+S WAF の対象と共通ルールを決める｜対象をアカウント、OU、リソースの種類、タグで指定し、最初と最後に評価するルールを設定します。
+S WAF のない ALB を自動で修復する｜最初は違反の確認だけを行い、影響を調べてから自動修復を有効にします。
+S 各チームが WAF ルールを追加する｜最初と最後の共通ルールの間に、各チームが自分のルールを追加できます。
+比|仕 Firewall Manager は、対象のリソースを検出して WAF を関連付け、関連付けが外された場合も修復します。|違 AWS WAF は、ルールで HTTP リクエストを検査します。Firewall Manager は、WAF などの設定を組織全体に適用し、維持します。|試 「すべてのアカウントに WAF を強制」→ Firewall Manager です。
+図|仕 最初と最後のルールグループは、Firewall Manager の管理者だけが変更できます。必ず最初に評価するルールは、最初のルールグループに入れます。|違 StackSets でも WAF を作成できますが、後から作成された ALB には自動で関連付けられません。|試 「新しい ALB にも WAF を自動で適用」→ Firewall Manager です。
+TT Firewall Manager で適用できる、WAF・Shield・SG などのポリシー
+表|違 Network Firewall のポリシーは VPC の通信を、WAF のポリシーは HTTP リクエストを検査します。|試 「Firewall Manager を使う前に必要な準備」→ Organizations のすべての機能、管理者アカウント、AWS Config の 3 つです。|注 Firewall Manager は、ポリシーごとに月額の料金がかかります。
+問1|覚 Firewall Manager のポリシーでは、既存の ALB と新しい ALB の両方が、自動で対象になります。
+問2|覚 対象のリソースが一覧に表示されないときは、そのリージョンの AWS Config を確認します。
+@10 Firewall Manager で、SSH を全 IP に許可した SG を修復する
+L cloud@1,0-2,0 | c users 運用担当/年 1 回だけ確認 0,0; s sg セキュリティグループ/18 個が全 IP を許可 1,0!; e ec2 Amazon EC2/外部から接続できる 2,0! | c>s s>e!
+R acct 管理者アカウント@0,0-0,1; ou Workloads OU@1,0-2,1 | f fwm Firewall Manager/継続的に監査 0,0; s sg 違反の SG/違反のルールを削除 1,0; e ec2 Amazon EC2/外部から接続できない 2,0; b sg 共通の SG/自動で適用 2,1 | f>s s>e b>e
+MT Firewall Manager の 3 種類のポリシーで、SG を適用・監査・整理する
+M acct 管理者アカウント@0,1-0,1; ou Workloads OU@2,0-4,2 | a fwm Firewall Manager/ポリシーを作成 0,1; c sg 共通の SG/すべての EC2 に適用 2,0; x fwm コンテンツ監査/広すぎる許可を検出 2,1; u fwm 使用状況監査/未使用と重複を検出 2,2; r fwm 自動修復/違反のルールを削除 4,1 | a>c:1 a>x:2 x>r:3 a>u:4
+比|仕 コンテンツ監査ポリシーは、SG のルールを、許可または禁止の基準と照合し、違反を検出します。|違 AWS Config の restricted-ssh ルールも、違反を検出できます。Firewall Manager は、組織全体への適用と修復を、1 つのポリシーで行えます。|試 「SG の広すぎる許可を組織全体で監査し、修復」→ コンテンツ監査ポリシーです。
+図|仕 監査の基準には、監査用の SG か、AWS が用意したマネージドルールを使えます。|違 共通 SG ポリシーは、必要な許可を追加します。コンテンツ監査ポリシーは、危険な許可を検出して削除します。|試 「使っていない SG を整理」→ 使用状況監査ポリシーです。
+TT 組織全体に設定を適用するサービスを、設定の種類で選ぶ
+表|違 Firewall Manager は通信を制限する設定を適用し、StackSets は CloudFormation のリソースを展開し、State Manager はサーバーの中の設定を維持します。|試 「違反を検出するルールを、組織全体にまとめて展開」→ コンフォーマンスパックです。|注 自動修復を有効にする前に、違反の一覧で影響を確認します。
+問1|覚 コンテンツ監査ポリシーでは、違反の検出と修復を、1 つのポリシーで継続できます。
+問2|覚 例外にするリソースは、タグを使ってポリシーの範囲から除外します。
+@11 AWS Service Catalog の起動制約で、承認した構成を提供する
+L cloud@1,0-2,0 | u users 分析担当/環境の用意に 9 日 0,0; i iam 管理者権限/すべての操作が可能 1,0!; r redshift Amazon Redshift/暗号化なし 2,0! | u>i! i>r!
+R cloud@1,0-2,1 | u users 分析担当/製品を選んで起動 0,0; c servicecatalog AWS Service Catalog/承認した製品を提供 1,0; r redshift Amazon Redshift/暗号化あり 2,0; l role 起動ロール/リソースの作成権限 1,1 | u>c c>r l>c
+MT Service Catalog の製品に制約を付け、起動ロールでリソースを作成する
+M acct 共有サービスアカウント@0,0-2,0; acct 分析アカウント@4,0-4,2 | a cfntemplate テンプレート/製品として登録 0,0; p servicecatalog ポートフォリオ/製品に制約を設定 2,0; s servicecatalog 共有された製品/OU に共有 4,0; r role 起動ロール/リソースの作成権限 4,1; d redshift Amazon Redshift/承認した構成で作成 4,2; u users 分析担当/製品を選んで起動 5,0 | a>p:1 p>s:2 u>s:3 s>r:4 r>d
+比|仕 起動制約を設定すると、リソースは起動ロールの権限で作成されます。担当者には、製品を使う権限だけを付けます。|違 起動制約がない場合は、製品を起動した担当者の権限でリソースを作成するため、担当者に RDS などの権限が必要です。|試 「作成権限を渡さずに、利用者自身にリソースを作成させる」→ 起動制約です。
+図|仕 製品の新しいバージョンを登録すると、担当者は使用中の環境を新しいバージョンに更新できます。|違 StackSets では、管理者がリソースを各アカウントに展開します。Service Catalog では、担当者が製品を選んで作成します。|試 「承認した製品だけを、セルフサービスで起動」→ Service Catalog です。
+TT Service Catalog の制約で、作成に使うロールと選べる値を制限する
+表|違 テンプレート制約は入力できる値を、スタックセット制約は展開先のアカウントとリージョンを限定します。|試 「小さいインスタンスタイプだけを選ばせる」→ テンプレート制約です。|注 起動制約でロールの名前を指定するときは、共有先のアカウントにも同じ名前の起動ロールを作成します。
+問1|覚 リソースの作成権限は、起動ロールだけに付けます。
+問2|覚 ポートフォリオの利用者は、共有先のアカウントで許可します。
+@12 AWS RAM で、サブネットや Transit Gateway を組織内に共有する
+L acct ネットワーク用アカウント@0,0-0,0; acct 無関係な会社のアカウント@1,0-2,0 | n tgw AWS Transit Gateway/ID を手入力して共有 0,0; w ram AWS RAM/誤った招待が届く 1,0!; v vpcsvc 別の会社の VPC/接続できる 2,0! | n>w! w>v!
+R acct ネットワーク用アカウント@0,0-1,1; ou Workloads OU@2,0-2,1 | n tgw AWS Transit Gateway/1 つを共有 0,0; r ram AWS RAM/OU に共有 1,0; v vpcsvc 各アカウントの VPC/接続だけできる 2,0; s permissions SCP/組織外との共有を拒否 1,1 | n>r r>v s>r
+MT AWS RAM で組織内の共有を有効にし、共有先の OU と操作を指定する
+M acct ネットワーク用アカウント@0,0-2,2; ou Workloads OU@4,0-4,2 | e orgs 組織内での共有/管理アカウントで有効化 0,0; s ram リソース共有/共有先に OU を指定 2,0; p permissions RAM のアクセス許可/使える操作を指定 4,0; u ec2 Amazon EC2/共有サブネットに作成 4,2; o subnet サブネットとルートテーブル/所有者が管理 2,2 | e>s:1 s>p:2 p>u:3 o>u:4
+比|仕 AWS RAM を使うと、リソースを複製せずに、ほかのアカウントに共有できます。追加の料金はありません。|違 VPC ピアリングは、別々の VPC を接続します。サブネットの共有では、1 つの VPC を複数のアカウントで使います。|試 「サブネットを別のアカウントと共有」→ AWS RAM です。
+図|仕 共有先のアカウントは、共有サブネットに自分の EC2 を作成できますが、ルートテーブルや NACL は変更できません。|違 組織内での共有を有効にすると、招待の承認が不要になります。無効の場合は、アカウントごとに承認します。|試 「OU に共有できない」→ 管理アカウントで、組織内での共有を有効にします。
+CT SCP で、AWS RAM による組織外のアカウントとの共有を拒否する
+コ|仕 CreateResourceShare と UpdateResourceShare では、組織外との共有を許可するリクエストだけを拒否します。AcceptResourceShareInvitation は、条件を付けずに拒否します。|試 「組織外との共有を防ぐ」→ ram:RequestedAllowsExternalPrincipals です。
+TT 共有したサブネットは、所有者と参加者で管理する範囲が違う
+表|違 共有した VPC では、SG は参加者がそれぞれ作成します。VPC 全体のフローログは、所有者が取得できます。|試 「AWS RAM で共有できるリソース」→ Transit Gateway、サブネット、Route 53 VPC Resolver のルール、AWS Private CA などです。|注 デフォルト VPC のサブネットは共有できません。
+問1|覚 サブネットを共有すると、所有者がルートテーブルを管理し、共有先のアカウントはリソースの作成だけができます。
+問2|覚 アカウントの管理者にも適用する制限には、SCP を使います。
+@13 暗号化した AMI の共有では、KMS キーの使用も許可する
+L acct 共有サービスアカウント@0,0-1,0; acct 12 アカウント@2,0-2,0 | a ami 標準の AMI/組織に共有 0,0; k kms AWS KMS/キーの使用許可なし 1,0!; e ec2 Amazon EC2/起動に失敗 2,0! | a>k! k>e!
+R acct 共有サービスアカウント@0,0-1,1; ou Workloads OU@2,0-2,1 | a ami 標準の AMI/OU に共有 0,0; k kms AWS KMS/キーの使用を組織に許可 1,0; e ec2 Amazon EC2/起動に成功 2,0; x accessanalyzer IAM Access Analyzer/組織外との共有を検出 1,1 | a>k k>e x>k
+MT AMI の起動許可・KMS キーポリシー・共有先の IAM の 3 つを設定する
+M acct 共有サービスアカウント@0,0-2,2; ou Workloads OU@4,0-4,2 | k ami 標準の AMI/KMS キーで暗号化 0,0; r ami 起動許可/組織か OU を指定 2,0; i iam 共有先の IAM/起動とキーの使用を許可 4,0; n ec2 Amazon EC2/起動に成功 4,2; e kms AWS KMS/復号とグラントを許可 2,2; a accessanalyzer IAM Access Analyzer/組織外との共有を検出 0,2 | k>r:1 r>i:2 e>n:3 i>n:4 a>e
+S AMI の起動許可を設定する｜AMI は、起動許可の設定を変更して、別のアカウントに共有します。
+S 共有先を組織か OU に限定する｜アカウント ID を 1 つずつ指定するより、組織か OU を指定するほうが、間違いと漏れを防げます。
+S KMS キーの使用を許可する｜キーポリシーで、共有先のアカウントに、復号とグラントの作成を許可します。
+S 共有先の IAM でもキーの使用を許可する｜共有先のロールの IAM ポリシーでも、EC2 の起動と KMS キーの操作を許可します。
+比|仕 暗号化した AMI を起動するには、AMI のスナップショットの復号に使う KMS キーの許可が必要です。|違 暗号化していない AMI は、起動許可だけで使えます。暗号化した AMI では、KMS キーの使用の許可も必要です。|試 「共有した AMI から起動した EC2 インスタンスが、すぐに終了する」→ KMS のキーポリシーの確認です。
+図|仕 キーポリシーでは、aws:PrincipalOrgID で組織に限定し、Decrypt、CreateGrant などを許可します。|違 共有先のアカウントで AMI をコピーし、自分のキーで暗号化し直すと、元のキーに依存しなくなります。|試 「信頼した発行元の AMI だけを使わせる」→ 許可された AMI（Allowed AMIs）です。
+TT アカウント間の共有方法は、リソースの種類で選ぶ
+表|違 S3 や KMS は、バケットポリシーやキーポリシーで共有します。Transit Gateway などは、AWS RAM で共有します。|試 「データレイクのテーブルの、一部の列だけを共有」→ Lake Formation です。|注 不要になった共有の設定は削除します。IAM Access Analyzer で、組織外への共有を継続的に確認します。
+問1|覚 AMI の起動許可と、KMS キーの使用の許可は、別々に設定します。
+問2|覚 ネットワークは AWS RAM、S3 のデータはバケットポリシー、承認した構成は Service Catalog で共有します。
